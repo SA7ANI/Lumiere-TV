@@ -674,34 +674,13 @@ final class Finish {
 
         private boolean drawLiquidShader(Canvas c) {
             if (Build.VERSION.SDK_INT < 33 || shaderBroken) return false;
-            if (!homeBehind(host.getContext())) return false;
-            BitmapShader s = null;
-            HeroWall wall = Glass.wall();
-            if (wall != null) {
-                int n = wall.pictures(pics, places, strength, tones);
-                if (n > 0) {
-                    int idx = n - 1;
-                    Bitmap full = pics[idx];
-                    pics[0] = pics[1] = null;
-                    if (full != null) {
-                        s = shader(2, full);
-                        m.set(places[idx]);
-                        m.postTranslate(-loc[0], -loc[1]);
-                        unzoom(m);
-                        s.setLocalMatrix(m);
-                    }
-                }
-            }
-            if (s == null) {
-                Bitmap art = Glass.soft();
-                if (art == null) return false;
-                s = shader(2, art);
-                toHost(m, U.W / (float) art.getWidth(), U.H / (float) art.getHeight());
-                s.setLocalMatrix(m);
-            }
+            Bitmap art = homeBehind(host.getContext()) ? Glass.soft() : null;
+            if (art == null) return false;
             try {
                 if (liquidShader == null) liquidShader = new android.graphics.RuntimeShader(LIQUID_GLASS_AGSL);
-                s.setFilterMode(BitmapShader.FILTER_MODE_LINEAR);
+                BitmapShader s = shader(2, art);
+                toHost(m, U.W / (float) art.getWidth(), U.H / (float) art.getHeight());
+                s.setLocalMatrix(m);
                 liquidShader.setInputShader("content", s);
                 liquidShader.setFloatUniform("size", (float) w, (float) h);
                 liquidShader.setFloatUniform("radius", r);
