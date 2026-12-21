@@ -44,6 +44,8 @@ public class AllAppsActivity extends Activity {
     private SharedPreferences prefs;
     private List<Apps.App> allApps = new ArrayList<>();
     private List<Apps.App> dockApps = new ArrayList<>();
+    private String activeCat = "";
+    private String appQuery = "";
     /** The tile being moved within its group (Change order, 1.8.0), and the line at the bottom that says how. */
     private View movingTile;
     private TextView moveHint;
@@ -189,6 +191,46 @@ public class AllAppsActivity extends Activity {
         hdr.addView(sub, sp);
         list.addView(hdr, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
 
+        // Category & search filter bar
+        LinearLayout filterBar = U.row(this);
+        filterBar.setGravity(Gravity.CENTER_VERTICAL);
+        filterBar.setClipChildren(false);
+        String[][] filters = {
+                {"", Tr.s(R.string.aa_filter_all)},
+                {Apps.WATCH, Tr.s(R.string.aa_watch)},
+                {Apps.PLAY, Tr.s(R.string.aa_play)},
+                {Apps.LISTEN, Tr.s(R.string.aa_listen)},
+                {Apps.TOOLS, Tr.s(R.string.aa_tools)},
+        };
+        for (int i = 0; i < filters.length; i++) {
+            final String code = filters[i][0];
+            final boolean sel = code.equals(activeCat);
+            LinearLayout pill = filterPill(filters[i][1], sel, false, () -> {
+                if (!code.equals(activeCat)) {
+                    activeCat = code;
+                    build(allApps, null);
+                }
+            });
+            LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(U.WRAP, V.dp(28));
+            if (i > 0) fp.leftMargin = V.dp(8);
+            filterBar.addView(pill, fp);
+        }
+        final String searchLabel = appQuery.isEmpty() ? Tr.s(R.string.search) : "\u00d7 " + appQuery;
+        LinearLayout searchPill = filterPill(searchLabel, !appQuery.isEmpty(), true, () -> {
+            if (!appQuery.isEmpty()) {
+                appQuery = "";
+                build(allApps, null);
+            } else {
+                askAppSearch();
+            }
+        });
+        LinearLayout.LayoutParams spSearch = new LinearLayout.LayoutParams(U.WRAP, V.dp(28));
+        spSearch.leftMargin = V.dp(12);
+        filterBar.addView(searchPill, spSearch);
+        LinearLayout.LayoutParams fbp = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
+        fbp.topMargin = V.dp(12);
+        list.addView(filterBar, fbp);
+
         // Liquid Glass App Grid (unified N-column grid by default, or grouped by category)
         List<View> tiles = new ArrayList<>();
         List<String> tilePkgs = new ArrayList<>();
@@ -201,8 +243,15 @@ public class AllAppsActivity extends Activity {
         int ht = Math.round(w * 9f / 16f);
 
         List<Apps.App> ordered = new ArrayList<>();
-        String[] cats = {Apps.WATCH, Apps.PLAY, Apps.LISTEN, Apps.TOOLS, Apps.OTHER};
-        for (String cat : cats) ordered.addAll(Apps.inCategory(apps, cat, order));
+        String[] cats = activeCat.isEmpty()
+                ? new String[] {Apps.WATCH, Apps.PLAY, Apps.LISTEN, Apps.TOOLS, Apps.OTHER}
+                : new String[] {activeCat};
+        String q = appQuery.trim().toLowerCase(java.util.Locale.ROOT);
+        for (String cat : cats) {
+            for (Apps.App a : Apps.inCategory(apps, cat, order)) {
+                if (q.isEmpty() || a.label.toLowerCase(java.util.Locale.ROOT).contains(q)) ordered.add(a);
+            }
+        }
         if (!ordered.isEmpty()) {
             LinearLayout.LayoutParams spTop = new LinearLayout.LayoutParams(U.MATCH, V.dp(16));
             list.addView(new View(this), spTop);
@@ -347,8 +396,55 @@ public class AllAppsActivity extends Activity {
         moveEnded((String) t.getTag());
     }
 
+    private LinearLayout filterPill(String text, boolean selected, boolean withSearchIcon, final Runnable onClick) {
+        final LinearLayout p = U.row(this);
+        p.setGravity(Gravity.CENTER_VERTICAL);
+        p.setFocusable(true);
+        p.setFocusableInTouchMode(true);
+        p.setPadding(V.dp(12), 0, V.dp(12), 0);
+        final int idleFill = selected ? U.alpha(V.accent(), 0.28f) : 0x16FFFFFF;
+        final int idleStroke = selected ? V.accent() : 0x33FFFFFF;
+        final GradientDrawable idle = V.shape(idleFill, 14, idleStroke);
+        p.setBackground(Finish.onPicture(p, V.dpf(14), selected, idle));
+        if (withSearchIcon) {
+            Icon ic = new Icon(this, Icon.SEARCH);
+            ic.setColor(V.TEXT);
+            p.addView(ic, new LinearLayout.LayoutParams(V.dp(12), V.dp(12)));
+        }
+        TextView tv = V.text(this, text, 11f, selected ? 700 : 500, V.TEXT);
+        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
+        if (withSearchIcon) tp.leftMargin = V.dp(6);
+        p.addView(tv, tp);
+        p.setOnFocusChangeListener((v, has) -> {
+            p.setBackground(has ? V.cinemaSurface(true, 14) : Finish.onPicture(p, V.dpf(14), selected, idle));
+            p.animate().scaleX(has ? 1.05f : 1f).scaleY(has ? 1.05f : 1f).setDuration(V.FOCUS_MS).start();
+        });
+        p.setOnClickListener(v -> onClick.run());
+        return p;
+    }
+
+    private void askAppSearch() {
+        final android.widget.EditText et = new android.widget.EditText(this);
+        et.setHint(Tr.s(R.string.search));
+        et.setSingleLine(true);
+        et.setTextColor(0xFFFFFFFF);
+        et.setHintTextColor(0x88FFFFFF);
+        et.setPadding(V.dp(16), V.dp(12), V.dp(16), V.dp(12));
+        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(Tr.s(R.string.search))
+                .setView(et)
+                .setPositiveButton(Tr.s(R.string.ok), (d, w) -> {
+                    appQuery = et.getText() == null ? "" : et.getText().toString().trim();
+                    build(allApps, null);
+                })
+                .setNegativeButton(Tr.s(R.string.cancel), null)
+                .show();
+    }
+
     /** Concentric outer-ring translucent Liquid Glass app card. */
     private View tile(final Apps.App a, int w, int h, int pad) {
+        final int shape = prefs == null ? 0 : prefs.getInt(U.P_DOCK_SHAPE, 0);
+        final int radDp = shape == 2 ? 4 : shape == 1 ? 9 : 17;
         final FrameLayout wrap = new FrameLayout(this);
         wrap.setFocusable(true);
         wrap.setFocusableInTouchMode(true);
@@ -356,7 +452,7 @@ public class AllAppsActivity extends Activity {
         wrap.setClipToPadding(false);
 
         final FrameLayout t = new FrameLayout(this);
-        V.round(t, 12);
+        V.round(t, radDp);
         if (a.banner != null) {
             t.setBackgroundColor(0x88141822);
             ImageView iv = V.image(this, ImageView.ScaleType.CENTER_CROP);
@@ -381,9 +477,9 @@ public class AllAppsActivity extends Activity {
         final View sheen = new View(this);
         GradientDrawable sg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[] {0x22FFFFFF, 0x04FFFFFF, 0x00FFFFFF, 0x0DFFFFFF});
-        sg.setCornerRadius(V.dpf(12));
+        sg.setCornerRadius(V.dpf(radDp));
         sg.setStroke(Math.max(1, V.dp(0.8f)), 0x33FFFFFF);
-        sheen.setBackground(Finish.cap(sheen, V.dpf(12), sg));
+        sheen.setBackground(Finish.cap(sheen, V.dpf(radDp), sg));
         wrap.addView(sheen, new FrameLayout.LayoutParams(w, h, Gravity.CENTER));
 
         // Subtle accent dot in top-right corner when pinned in the Cinema Dock
@@ -402,7 +498,7 @@ public class AllAppsActivity extends Activity {
 
         // Concentric outer neutral focus ring (zero clipping)
         final View ring = new View(this);
-        GradientDrawable rg = V.shape(0, 15, 0), mg = V.shape(0, 15, 0);
+        GradientDrawable rg = V.shape(0, radDp + 3, 0), mg = V.shape(0, radDp + 3, 0);
         rg.setStroke(V.dp(1.5f), V.FOCUS);
         mg.setStroke(V.dp(2.5f), V.accent()); // while it's being moved
         StateListDrawable rings = new StateListDrawable();

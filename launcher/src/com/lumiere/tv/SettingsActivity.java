@@ -1692,6 +1692,7 @@ public class SettingsActivity extends Activity {
         section(Tr.s(R.string.sec_icons_motion));
         action(SettingsIndex.ICON_PACK, this::iconPackLabel, this::pickIconPack);
         toggle(SettingsIndex.REDUCED_MOTION, U.P_REDUCED_MOTION, false);
+        toggle(SettingsIndex.UI_SOUNDS, U.P_UI_SOUNDS, false);
         toggle(SettingsIndex.INTRO, U.P_INTRO, true);
     }
 
@@ -1829,6 +1830,9 @@ public class SettingsActivity extends Activity {
         final View oneShelf = toggle(SettingsIndex.ONE_SHELF, U.P_ONE_SHELF, true);
         final View dockAutoHide = toggle(SettingsIndex.DOCK_AUTOHIDE, U.P_DOCK_AUTOHIDE, false);
         final View dockCap = toggle(SettingsIndex.DOCK_CAPTION, U.P_DOCK_CAPTION, true);
+        toggle(SettingsIndex.SHELF_CW, U.P_SHELF_CW, true);
+        toggle(SettingsIndex.SHELF_WL, U.P_SHELF_WL, true);
+        toggle(SettingsIndex.SHELF_SVC, U.P_SHELF_SVC, true);
         final View appsFirst = toggle(SettingsIndex.APPS_FIRST, U.P_APPS_FIRST, true);
 
         refreshers.add(() -> {

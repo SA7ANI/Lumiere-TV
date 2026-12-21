@@ -4586,4 +4586,43 @@
 
     <!-- en: Open Notification access -->
     <string name="now_playing_page_open">Otwórz „Dostęp do powiadomień”</string>
+
+    <!-- en: Subtle UI sounds -->
+    <string name="set_look_ui_sounds">Subtelne dźwięki interfejsu</string>
+
+    <!-- en: Play a gentle click when navigating with the remote on Home -->
+    <string name="set_look_ui_sounds_help">Odtwarza delikatne kliknięcie podczas nawigacji na ekranie głównym</string>
+
+    <!-- en: ui sounds click audio navigation remote feedback -->
+    <string name="set_look_ui_sounds_words">dźwięki klik audio nawigacja pilot</string>
+
+    <!-- en: Show Continue watching shelf -->
+    <string name="set_dock_shelf_cw">Pokaż półkę Oglądaj dalej</string>
+
+    <!-- en: Show or hide the Continue watching shelf below Home -->
+    <string name="set_dock_shelf_cw_help">Pokazuje lub ukrywa półkę Oglądaj dalej pod ekranem głównym</string>
+
+    <!-- en: shelf continue watching hide show -->
+    <string name="set_dock_shelf_cw_words">półka oglądaj dalej ukryj pokaż</string>
+
+    <!-- en: Show Watchlist & For you shelf -->
+    <string name="set_dock_shelf_wl">Pokaż półkę Lista i Dla Ciebie</string>
+
+    <!-- en: Show or hide the Watchlist, For you, and add-on lists shelf -->
+    <string name="set_dock_shelf_wl_help">Pokazuje lub ukrywa Listę, Dla Ciebie i listy dodatków</string>
+
+    <!-- en: shelf watchlist for you addons hide show -->
+    <string name="set_dock_shelf_wl_words">półka lista dla ciebie dodatki ukryj</string>
+
+    <!-- en: Show Streaming services shelf -->
+    <string name="set_dock_shelf_svc">Pokaż półkę Serwisy streamingowe</string>
+
+    <!-- en: Show or hide the Streaming services shelf below Home -->
+    <string name="set_dock_shelf_svc_help">Pokazuje lub ukrywa półkę serwisów pod ekranem głównym</string>
+
+    <!-- en: shelf streaming services hide show -->
+    <string name="set_dock_shelf_svc_words">półka serwisy streamingowe ukryj pokaż</string>
+
+    <!-- en: All -->
+    <string name="aa_filter_all">Wszystkie</string>
 </resources>

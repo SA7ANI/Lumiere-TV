@@ -4520,4 +4520,43 @@
 
     <!-- en: Open Notification access -->
     <string name="now_playing_page_open">Toegang tot meldingen openen</string>
+
+    <!-- en: Subtle UI sounds -->
+    <string name="set_look_ui_sounds">Subtiele UI-geluiden</string>
+
+    <!-- en: Play a gentle click when navigating with the remote on Home -->
+    <string name="set_look_ui_sounds_help">Speelt een zachte klik bij navigeren op het startscherm</string>
+
+    <!-- en: ui sounds click audio navigation remote feedback -->
+    <string name="set_look_ui_sounds_words">geluiden klik audio navigatie afstandsbediening</string>
+
+    <!-- en: Show Continue watching shelf -->
+    <string name="set_dock_shelf_cw">Rij Verder kijken tonen</string>
+
+    <!-- en: Show or hide the Continue watching shelf below Home -->
+    <string name="set_dock_shelf_cw_help">Toont of verbergt de rij Verder kijken onder Start</string>
+
+    <!-- en: shelf continue watching hide show -->
+    <string name="set_dock_shelf_cw_words">rij verder kijken verbergen tonen</string>
+
+    <!-- en: Show Watchlist & For you shelf -->
+    <string name="set_dock_shelf_wl">Rij Kijklijst &amp; Voor jou tonen</string>
+
+    <!-- en: Show or hide the Watchlist, For you, and add-on lists shelf -->
+    <string name="set_dock_shelf_wl_help">Toont of verbergt Kijklijst, Voor jou en add-onlijsten</string>
+
+    <!-- en: shelf watchlist for you addons hide show -->
+    <string name="set_dock_shelf_wl_words">rij kijklijst voor jou addons verbergen</string>
+
+    <!-- en: Show Streaming services shelf -->
+    <string name="set_dock_shelf_svc">Rij Streamingdiensten tonen</string>
+
+    <!-- en: Show or hide the Streaming services shelf below Home -->
+    <string name="set_dock_shelf_svc_help">Toont of verbergt de rij Streamingdiensten onder Start</string>
+
+    <!-- en: shelf streaming services hide show -->
+    <string name="set_dock_shelf_svc_words">rij streamingdiensten verbergen tonen</string>
+
+    <!-- en: All -->
+    <string name="aa_filter_all">Alles</string>
 </resources>

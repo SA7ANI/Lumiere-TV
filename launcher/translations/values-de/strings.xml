@@ -4520,4 +4520,43 @@
 
     <!-- en: Open Notification access -->
     <string name="now_playing_page_open">„Zugriff auf Benachrichtigungen“ öffnen</string>
+
+    <!-- en: Subtle UI sounds -->
+    <string name="set_look_ui_sounds">Dezente UI-Töne</string>
+
+    <!-- en: Play a gentle click when navigating with the remote on Home -->
+    <string name="set_look_ui_sounds_help">Spielt ein leises Klicken beim Navigieren auf dem Startbildschirm</string>
+
+    <!-- en: ui sounds click audio navigation remote feedback -->
+    <string name="set_look_ui_sounds_words">ui töne klick audio navigation feedback</string>
+
+    <!-- en: Show Continue watching shelf -->
+    <string name="set_dock_shelf_cw">Regal „Weiterschauen“ anzeigen</string>
+
+    <!-- en: Show or hide the Continue watching shelf below Home -->
+    <string name="set_dock_shelf_cw_help">Zeigt oder verbirgt das Regal „Weiterschauen“ unter Home</string>
+
+    <!-- en: shelf continue watching hide show -->
+    <string name="set_dock_shelf_cw_words">regal weiterschauen ausblenden anzeigen</string>
+
+    <!-- en: Show Watchlist & For you shelf -->
+    <string name="set_dock_shelf_wl">Regal „Merkliste &amp; Für dich“ anzeigen</string>
+
+    <!-- en: Show or hide the Watchlist, For you, and add-on lists shelf -->
+    <string name="set_dock_shelf_wl_help">Zeigt oder verbirgt Merkliste, Für dich und Add-on-Listen</string>
+
+    <!-- en: shelf watchlist for you addons hide show -->
+    <string name="set_dock_shelf_wl_words">regal merkliste für dich addons ausblenden</string>
+
+    <!-- en: Show Streaming services shelf -->
+    <string name="set_dock_shelf_svc">Regal „Streamingdienste“ anzeigen</string>
+
+    <!-- en: Show or hide the Streaming services shelf below Home -->
+    <string name="set_dock_shelf_svc_help">Zeigt oder verbirgt das Regal „Streamingdienste“ unter Home</string>
+
+    <!-- en: shelf streaming services hide show -->
+    <string name="set_dock_shelf_svc_words">regal streamingdienste ausblenden anzeigen</string>
+
+    <!-- en: All -->
+    <string name="aa_filter_all">Alle</string>
 </resources>

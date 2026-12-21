@@ -4520,4 +4520,43 @@
 
     <!-- en: Open Notification access -->
     <string name="now_playing_page_open">Ouvrir « Accès aux notifications »</string>
+
+    <!-- en: Subtle UI sounds -->
+    <string name="set_look_ui_sounds">Sons discrets de l’interface</string>
+
+    <!-- en: Play a gentle click when navigating with the remote on Home -->
+    <string name="set_look_ui_sounds_help">Joue un léger clic lors de la navigation sur l’accueil</string>
+
+    <!-- en: ui sounds click audio navigation remote feedback -->
+    <string name="set_look_ui_sounds_words">sons clic audio navigation télécommande</string>
+
+    <!-- en: Show Continue watching shelf -->
+    <string name="set_dock_shelf_cw">Afficher Continuer à regarder</string>
+
+    <!-- en: Show or hide the Continue watching shelf below Home -->
+    <string name="set_dock_shelf_cw_help">Affiche ou masque la rangée Continuer à regarder sous l’accueil</string>
+
+    <!-- en: shelf continue watching hide show -->
+    <string name="set_dock_shelf_cw_words">rangée continuer regarder masquer afficher</string>
+
+    <!-- en: Show Watchlist & For you shelf -->
+    <string name="set_dock_shelf_wl">Afficher Ma liste et Pour vous</string>
+
+    <!-- en: Show or hide the Watchlist, For you, and add-on lists shelf -->
+    <string name="set_dock_shelf_wl_help">Affiche ou masque Ma liste, Pour vous et les listes d’extensions</string>
+
+    <!-- en: shelf watchlist for you addons hide show -->
+    <string name="set_dock_shelf_wl_words">rangée liste pour vous extensions masquer</string>
+
+    <!-- en: Show Streaming services shelf -->
+    <string name="set_dock_shelf_svc">Afficher Services de streaming</string>
+
+    <!-- en: Show or hide the Streaming services shelf below Home -->
+    <string name="set_dock_shelf_svc_help">Affiche ou masque la rangée Services de streaming sous l’accueil</string>
+
+    <!-- en: shelf streaming services hide show -->
+    <string name="set_dock_shelf_svc_words">rangée services streaming masquer afficher</string>
+
+    <!-- en: All -->
+    <string name="aa_filter_all">Tout</string>
 </resources>

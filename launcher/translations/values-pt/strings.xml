@@ -4520,4 +4520,43 @@
 
     <!-- en: Open Notification access -->
     <string name="now_playing_page_open">Abrir Acesso a notificações</string>
+
+    <!-- en: Subtle UI sounds -->
+    <string name="set_look_ui_sounds">Sons sutis da interface</string>
+
+    <!-- en: Play a gentle click when navigating with the remote on Home -->
+    <string name="set_look_ui_sounds_help">Reproduz um clique suave ao navegar pelo controle na tela inicial</string>
+
+    <!-- en: ui sounds click audio navigation remote feedback -->
+    <string name="set_look_ui_sounds_words">sons clique áudio navegação controle</string>
+
+    <!-- en: Show Continue watching shelf -->
+    <string name="set_dock_shelf_cw">Mostrar fileira Continuar assistindo</string>
+
+    <!-- en: Show or hide the Continue watching shelf below Home -->
+    <string name="set_dock_shelf_cw_help">Mostra ou oculta a fileira Continuar assistindo abaixo da tela inicial</string>
+
+    <!-- en: shelf continue watching hide show -->
+    <string name="set_dock_shelf_cw_words">fileira continuar assistindo ocultar mostrar</string>
+
+    <!-- en: Show Watchlist & For you shelf -->
+    <string name="set_dock_shelf_wl">Mostrar fileira Minha lista e Para você</string>
+
+    <!-- en: Show or hide the Watchlist, For you, and add-on lists shelf -->
+    <string name="set_dock_shelf_wl_help">Mostra ou oculta Minha lista, Para você e listas de add-ons</string>
+
+    <!-- en: shelf watchlist for you addons hide show -->
+    <string name="set_dock_shelf_wl_words">fileira minha lista para você addons ocultar</string>
+
+    <!-- en: Show Streaming services shelf -->
+    <string name="set_dock_shelf_svc">Mostrar fileira Serviços de streaming</string>
+
+    <!-- en: Show or hide the Streaming services shelf below Home -->
+    <string name="set_dock_shelf_svc_help">Mostra ou oculta a fileira de serviços abaixo da tela inicial</string>
+
+    <!-- en: shelf streaming services hide show -->
+    <string name="set_dock_shelf_svc_words">fileira serviços streaming ocultar mostrar</string>
+
+    <!-- en: All -->
+    <string name="aa_filter_all">Tudo</string>
 </resources>

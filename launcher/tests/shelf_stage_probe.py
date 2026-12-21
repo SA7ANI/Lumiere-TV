@@ -183,7 +183,7 @@ public class HomeActivity {
     static class R { static class string { static final int hm_services = 1; } }
     static class Tr { static String s(int id) { return "Streaming services"; } }
     static class Main { void post(Runnable r) { posted.add(r); } }
-    static class U { static final Main MAIN = new Main(); static final String P_APPS_FIRST = "apps_first"; }
+    static class U { static final Main MAIN = new Main(); static final String P_APPS_FIRST = "apps_first", P_SHELF_CW = "shelf_cw", P_SHELF_WL = "shelf_wl", P_SHELF_SVC = "shelf_svc"; }
     static class Prefs { boolean getBoolean(String k, boolean d) { return d; } }
     static class Menu { boolean isOpen() { return sheet; } }
     static class Ring { void hide(int ms) {} }

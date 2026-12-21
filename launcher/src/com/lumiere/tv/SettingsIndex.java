@@ -179,6 +179,8 @@ final class SettingsIndex {
             R.string.set_sources_icon_pack_help, R.string.set_sources_icon_pack_words);
     static final Def REDUCED_MOTION = def("look.reduced_motion", "look", R.string.set_look_reduced_motion,
             R.string.set_look_reduced_motion_help, R.string.set_look_reduced_motion_words);
+    static final Def UI_SOUNDS = def("look.ui_sounds", "look", R.string.set_look_ui_sounds,
+            R.string.set_look_ui_sounds_help, R.string.set_look_ui_sounds_words);
     static final Def INTRO = def("layout.intro", "look", R.string.set_layout_intro,
             R.string.set_layout_intro_help, R.string.set_layout_intro_words);
 
@@ -203,6 +205,12 @@ final class SettingsIndex {
             R.string.set_dock_autohide_help, R.string.set_dock_autohide_words, "layout.dock", R.string.set_needs_layout_dock_on, null));
     static final Def DOCK_CAPTION = add(new Def("dock.caption", "dock", R.string.set_dock_caption, new int[] {R.string.set_dock_caption},
             R.string.set_dock_caption_help, R.string.set_dock_caption_words, "layout.dock", R.string.set_needs_layout_dock_on, null));
+    static final Def SHELF_CW = def("dock.shelf_cw", "dock", R.string.set_dock_shelf_cw,
+            R.string.set_dock_shelf_cw_help, R.string.set_dock_shelf_cw_words);
+    static final Def SHELF_WL = def("dock.shelf_wl", "dock", R.string.set_dock_shelf_wl,
+            R.string.set_dock_shelf_wl_help, R.string.set_dock_shelf_wl_words);
+    static final Def SHELF_SVC = def("dock.shelf_svc", "dock", R.string.set_dock_shelf_svc,
+            R.string.set_dock_shelf_svc_help, R.string.set_dock_shelf_svc_words);
 
     // ---- Home & ambient (size, clock, weather and all four Ambient & screensaver settings)
     static final Def UI_SIZE = def("layout.ui_size", "layout", R.string.set_layout_ui_size,

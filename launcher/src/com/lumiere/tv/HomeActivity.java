@@ -894,7 +894,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // new press, focus moving and Home stopping still end the wait as before.
         if (columnWait != null && e.getAction() == KeyEvent.ACTION_DOWN
                 && Glide.sameHeldPress(e.getRepeatCount(), e.getKeyCode(), e.getDownTime(), columnWaitCode, columnWaitDownTime)) return true;
-        if (e.getAction() == KeyEvent.ACTION_DOWN) { firstKeyDone = true; inputVersion++; dropColumnWait(); }
+        if (e.getAction() == KeyEvent.ACTION_DOWN) {
+            firstKeyDone = true; inputVersion++; dropColumnWait();
+            if (e.getRepeatCount() == 0 && prefs != null && prefs.getBoolean(U.P_UI_SOUNDS, false)) playUiTick(e.getKeyCode());
+        }
         if (atmosphere != null && e.getAction() == KeyEvent.ACTION_DOWN) {
             int k = e.getKeyCode();
             if (k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN
@@ -1274,6 +1277,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             refreshDockCaption();
         } else if (U.P_PERF_HUD.equals(key)) {
             refreshPerfHud();
+        } else if (U.P_SHELF_CW.equals(key) || U.P_SHELF_WL.equals(key) || U.P_SHELF_SVC.equals(key)) {
+            if (cinemaDock && shelvesOpen) setShelvesOpen(false, false);
+            placeShelves();
+            refreshDockCaption();
         }
     }
 
@@ -2173,14 +2180,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void refreshPerfHud() {
         boolean on = prefs != null && prefs.getBoolean(U.P_PERF_HUD, false);
         if (perfChip != null) perfChip.setVisibility(on ? View.VISIBLE : View.GONE);
+        if (on) updatePerfHudText();
         if (on && resumed) startPerfHud();
         else stopPerfHud();
     }
 
     private void startPerfHud() {
+        updatePerfHudText();
         if (perfRunning) return;
         perfRunning = true;
-        updatePerfHudText();
         U.MAIN.removeCallbacks(perfTick);
         U.MAIN.postDelayed(perfTick, 2000L);
     }
@@ -3243,7 +3251,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** Which shelves have something in them, top to bottom (ShelfStage's order). */
     private boolean[] filledShelves() {
-        return new boolean[] {cwHas, wlHas, svcRow != null && svcRow.getChildCount() > 0};
+        boolean showCw = prefs == null || prefs.getBoolean(U.P_SHELF_CW, true);
+        boolean showWl = prefs == null || prefs.getBoolean(U.P_SHELF_WL, true);
+        boolean showSvc = prefs == null || prefs.getBoolean(U.P_SHELF_SVC, true);
+        return new boolean[] {showCw && cwHas, showWl && wlHas, showSvc && svcRow != null && svcRow.getChildCount() > 0};
     }
 
     /** Classic: the rows with something in them, top to bottom. */
@@ -3363,7 +3374,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         boolean[] filled = filledShelves();
         for (int i = 0; i < filled.length; i++) {
             View block = shelfBlock(i);
-            boolean has = filled[i] || (!cinemaDock && i == ShelfStage.SERVICES); // Classic's services row is always there
+            boolean has = filled[i] || (!cinemaDock && i == ShelfStage.SERVICES && (prefs == null || prefs.getBoolean(U.P_SHELF_SVC, true)));
             int want = !has ? View.GONE : !cinemaDock || allShelves || i == stage.open() ? View.VISIBLE : View.INVISIBLE;
             if (block.getVisibility() != want) block.setVisibility(want);
         }
@@ -5402,13 +5413,27 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         int count = 0;
         boolean movingFound = false;
+        final int tileRad = dockTileRadiusDp();
         for (final Apps.App a : pins) {
             if (count >= maxPins) break;
             count++;
-            ImageView ic = V.image(this, ImageView.ScaleType.CENTER_CROP);
-            ic.setImageDrawable(dockBanners() && a.banner != null ? a.banner : a.icon);
-            ic.setBackground(V.shape(0x22FFFFFF, dockBanners() ? 12 : 10, 0));
-            FrameLayout item = dockIconWrap(ic, a.label, this::restoreSpotlightIfNeeded);
+            final View inner;
+            if (dockBanners() && a.banner == null) {
+                FrameLayout fb = new FrameLayout(this);
+                fb.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                        new int[] {U.alpha(U.mix(a.color, 0xFFFFFFFF, 0.14f), 0.72f), U.alpha(U.mix(a.color, 0xFF000000, 0.55f), 0.78f)}));
+                ImageView ic = V.image(this, ImageView.ScaleType.FIT_CENTER);
+                ic.setImageDrawable(a.icon);
+                int is = V.dp(Math.max(22, Math.round(dockTileSizeDp() * 0.72f)));
+                fb.addView(ic, new FrameLayout.LayoutParams(is, is, Gravity.CENTER));
+                inner = fb;
+            } else {
+                ImageView ic = V.image(this, ImageView.ScaleType.CENTER_CROP);
+                ic.setImageDrawable(dockBanners() && a.banner != null ? a.banner : a.icon);
+                ic.setBackground(V.shape(0x22FFFFFF, tileRad, 0));
+                inner = ic;
+            }
+            FrameLayout item = dockIconWrap(inner, a.label, this::restoreSpotlightIfNeeded);
             item.setTag(DOCK_TAG + a.pkg);
             if (a.pkg.equals(movingPkg)) { markMoving(item); movingFound = true; }
             item.setOnClickListener(v -> Apps.launch(this, a));
@@ -5437,11 +5462,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (customAll != null) {
             ImageView aic = V.image(this, ImageView.ScaleType.CENTER_CROP);
             aic.setImageDrawable(customAll);
-            aic.setBackground(V.shape(0x22FFFFFF, 10, 0));
+            aic.setBackground(V.shape(0x22FFFFFF, tileRad, 0));
             allInner = aic;
         } else {
             FrameLayout defAll = new FrameLayout(this);
-            defAll.setBackground(V.shape(0x1DFFFFFF, 10, 0));
+            defAll.setBackground(V.shape(0x1DFFFFFF, tileRad, 0));
             Icon gridIcon = new Icon(this, Icon.GRID9);
             gridIcon.setColor(V.TEXT);
             defAll.addView(gridIcon, U.flp(V.dp(18), V.dp(18), Gravity.CENTER));
@@ -5467,7 +5492,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (customLive != null) {
             ImageView lic = V.image(this, ImageView.ScaleType.CENTER_CROP);
             lic.setImageDrawable(customLive);
-            lic.setBackground(V.shape(0x22FFFFFF, 10, 0));
+            lic.setBackground(V.shape(0x22FFFFFF, dockTileRadiusDp(), 0));
             liveInner = lic;
         } else {
             LinearLayout defLive = U.col(this);
@@ -5702,7 +5727,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private int dockTileRadiusDp() {
         int shape = prefs == null ? 0 : prefs.getInt(U.P_DOCK_SHAPE, 0);
-        return shape == 2 ? 4 : shape == 1 ? 9 : 17;
+        if (shape == 2) return 4;
+        if (shape == 1) return dockBanners() ? 9 : 10;
+        return dockBanners() ? 17 : Math.round(dockTileSizeDp() / 2f);
     }
 
     private int dockTileSizeDp() {
@@ -6509,7 +6536,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         });
         btn.setOnKeyListener((v, code, ev) -> {
             if (ev.getAction() != KeyEvent.ACTION_DOWN || trend.isEmpty()) return false;
-            if (code == KeyEvent.KEYCODE_DPAD_RIGHT) { showTrend(trendIdx + 1); return true; }
+            if (code == KeyEvent.KEYCODE_DPAD_RIGHT) {
+                if (spotTrailerBtn != null && spotTrailerBtn.getVisibility() == View.VISIBLE) {
+                    spotTrailerBtn.requestFocus();
+                } else {
+                    showTrend(trendIdx + 1);
+                }
+                return true;
+            }
             if (code == KeyEvent.KEYCODE_DPAD_LEFT) { showTrend(trendIdx - 1); return true; }
             return false;
         });
@@ -6527,6 +6561,45 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         spotBtn = btn;
         styleSpotBtn(false);
         spotRow.addView(btn, new LinearLayout.LayoutParams(U.WRAP, V.dp(26)));
+
+        final LinearLayout trBtn = U.row(this);
+        trBtn.setId(View.generateViewId());
+        trBtn.setGravity(Gravity.CENTER_VERTICAL);
+        trBtn.setPadding(V.dp(11), 0, V.dp(13), 0);
+        trBtn.setFocusable(true);
+        trBtn.setFocusableInTouchMode(true);
+        trBtn.setElevation(0f);
+        trBtn.addView(new Icon(this, Icon.PLAY), new LinearLayout.LayoutParams(V.dp(10), V.dp(10)));
+        TextView trTxt = V.text(this, Tr.s(R.string.ds_trailer), 10.5f, 600, V.TEXT);
+        trTxt.setShadowLayer(V.dpf(4), 0, V.dpf(1), 0xB3000000);
+        trBtn.addView(trTxt, lp(U.WRAP, U.WRAP, 6, 0, 0, 0));
+        trBtn.setContentDescription(Tr.s(R.string.ds_trailer));
+        trBtn.setOnClickListener(v -> {
+            if (!TextUtils.isEmpty(currentSpotTrailer)) Streaming.openTrailer(this, currentSpotTrailer);
+        });
+        trBtn.setOnKeyListener((v, code, ev) -> {
+            if (ev.getAction() != KeyEvent.ACTION_DOWN || trend.isEmpty()) return false;
+            if (code == KeyEvent.KEYCODE_DPAD_LEFT) {
+                if (spotBtn != null) spotBtn.requestFocus();
+                return true;
+            }
+            if (code == KeyEvent.KEYCODE_DPAD_RIGHT) { showTrend(trendIdx + 1); return true; }
+            return false;
+        });
+        trBtn.setOnFocusChangeListener((v, has) -> {
+            styleSpotTrailerBtn(has);
+            trBtn.animate().scaleX(cardZoom(trBtn, has)).scaleY(cardZoom(trBtn, has))
+                    .setDuration(focusMs()).setInterpolator(new DecelerateInterpolator()).start();
+            disarmTrend();
+            if (has) {
+                updateDockCaption(null);
+                spotArm(true);
+            }
+        });
+        spotTrailerBtn = trBtn;
+        styleSpotTrailerBtn(false);
+        trBtn.setVisibility(View.GONE);
+        spotRow.addView(trBtn, lp(U.WRAP, V.dp(26), 8, 0, 0, 0));
 
         spotDots = U.row(this);
         spotDots.setGravity(Gravity.CENTER_VERTICAL);
@@ -6549,6 +6622,47 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         spotBtn.setBackground(surface);
         V.tint(spotBtn, focused ? V.TEXT : U.alpha(V.TEXT, 0.70f));
+    }
+
+    private LinearLayout spotTrailerBtn;
+    private final Map<String, String> trendTrailers = new HashMap<>();
+    private String currentSpotTrailer;
+
+    private void styleSpotTrailerBtn(boolean focused) {
+        if (spotTrailerBtn == null) return;
+        Drawable surface;
+        if (focused) {
+            surface = focusGlass(spotTrailerBtn, V.dpf(13));
+        } else {
+            GradientDrawable g = V.shape(0x280A0E16, 13, 0);
+            g.setStroke(Math.max(1, V.dp(0.85f)), V.LINE);
+            surface = Finish.onPicture(spotTrailerBtn, V.dpf(13), false, g);
+        }
+        spotTrailerBtn.setBackground(surface);
+        V.tint(spotTrailerBtn, focused ? V.TEXT : U.alpha(V.TEXT, 0.70f));
+    }
+
+    private void updateSpotTrailerBtn() {
+        if (spotTrailerBtn == null) return;
+        boolean show = !TextUtils.isEmpty(currentSpotTrailer) && isTrendKey(pendingHeroKey != null ? pendingHeroKey : heroKey);
+        if (!show && spotTrailerBtn.hasFocus() && spotBtn != null) spotBtn.requestFocus();
+        spotTrailerBtn.setVisibility(show ? View.VISIBLE : View.GONE);
+    }
+
+    private void playUiTick(int keyCode) {
+        try {
+            android.media.AudioManager am = (android.media.AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            if (am == null) return;
+            int fx = -1;
+            if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) fx = android.media.AudioManager.FX_FOCUS_NAVIGATION_LEFT;
+            else if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) fx = android.media.AudioManager.FX_FOCUS_NAVIGATION_RIGHT;
+            else if (keyCode == KeyEvent.KEYCODE_DPAD_UP) fx = android.media.AudioManager.FX_FOCUS_NAVIGATION_UP;
+            else if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) fx = android.media.AudioManager.FX_FOCUS_NAVIGATION_DOWN;
+            else if (keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER) {
+                fx = android.media.AudioManager.FX_KEY_CLICK;
+            }
+            if (fx >= 0) am.playSoundEffect(fx, 0.35f);
+        } catch (Throwable ignored) {}
     }
 
     private void updateSpotDots() {
@@ -6703,7 +6817,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private int spotPlaceNow() {
         View f = getCurrentFocus();
         Object tag = f != null && dockRow != null && f.getParent() == dockRow ? f.getTag() : null;
-        return spotPlace(spotBtn != null && spotBtn.hasFocus(), tag, f != null && topBarBtns.contains(f), cinemaDock, shelvesOpen, movingPkg != null);
+        return spotPlace((spotBtn != null && spotBtn.hasFocus()) || (spotTrailerBtn != null && spotTrailerBtn.hasFocus()),
+                tag, f != null && topBarBtns.contains(f), cinemaDock, shelvesOpen, movingPkg != null);
     }
 
     private boolean spotCovered() {
@@ -6745,6 +6860,24 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         updateSpotDots();
         // Update hero immediately instead of waiting on a TMDB logo HTTP round-trip
         showTrendNow(idx);
+        currentSpotTrailer = trendTrailers.get(key);
+        updateSpotTrailerBtn();
+        if (it.tmdbId > 0 && !trendTrailers.containsKey(key)) {
+            trendTrailers.put(key, "");
+            final Context trApp = getApplicationContext();
+            U.IO.execute(() -> {
+                Streaming.Details d = Streaming.tmdbDetails(trApp, it);
+                final String tk = d != null && d.trailerKey != null ? d.trailerKey : "";
+                trendTrailers.put(key, tk);
+                U.MAIN.post(() -> {
+                    if (trend.isEmpty() || idx >= trend.size()) return;
+                    if (key.equals(trendKey(trend.get(trendIdx)))) {
+                        currentSpotTrailer = tk;
+                        updateSpotTrailerBtn();
+                    }
+                });
+            });
+        }
         if (n > 1) prefetchTrendLogo((idx + 1) % n);
         if (it.logo != null || trendLogos.containsKey(key)) return;
         trendLogos.put(key, null);
