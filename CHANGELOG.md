@@ -3,10 +3,11 @@
 What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 > [!TIP]
-> Every release replaces the APK in the permanent [`latest`](https://github.com/SA7ANI/Lumiere-TV/releases/tag/latest) release, so Downloader code **`4975548`** always installs the newest version. Your settings stay.
+> Every release replaces `LumiereTV.apk` in the permanent [`latest`](https://github.com/SA7ANI/Lumiere-TV/releases/tag/latest) release. Your settings stay.
 
 | Version | Date | In short |
 |---|---|---|
+| [Lumiere TV v1.0.0](#lumiere-tv-v100) | 22 Dec 2026 | First Lumiere TV release: Liquid Glass finish with Clear-to-Tinted slider, dedicated Cinema Dock tab (Icons/Banners, concentric Pill/Rounded/Square shapes, Auto-hide, caption toggle), Minimal spotlight, RAM details HUD, Diagnostics, Song at the top, Ambient artwork & bright-art shading, Second country, and hardware/Live TV/NextDNS fixes |
 | [v1.8.2](#v182) | 20 Dec 2026 | All shelves together again, if you prefer; Bedtime on time on Android 12 and 13 |
 | [v1.8.1](#v181) | 19 Dec 2026 | The sleep timer works again on Android 12 and 13; Down from Continue watching at Compact size |
 | [v1.8.0](#v180) | 18 Dec 2026 | One shelf at a time, with more room for the film; the Home button on Android 13 and newer without a computer; Interface size: Compact, Normal or Large; a Finish for every button and panel: Frost, Crystal or Basalt; your own order in All apps; a quick menu behind the gear; turning the TV off at a set time; a Spotlight from your own lists; sharper Continue watching pictures; works together with LumiereTV; Settings in six clearer pages |
@@ -29,6 +30,33 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.1.1](#v111) | 5 Dec 2026 | Custom icons for Lumiere's tiles, safe uninstall, setup checklist, update check |
 | [v1.1.0](#v110) | 5 Dec 2026 | Phone setup (QR), °C / °F, Nuvio forks |
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
+
+---
+
+<a id="lumiere-tv-v100"></a>
+## Lumiere TV v1.0.0
+
+*22 December 2026*
+
+**In short:** First release of **Lumiere TV** (`com.lumiere.tv`, forked from Vesper Home), adding a **Liquid Glass** finish, a dedicated **Cinema Dock** settings tab, **Minimal spotlight**, **RAM details** HUD, **Song at the top**, and enhanced **Ambient** & **Live TV** support.
+
+### Liquid Glass
+- **Liquid Glass finish:** Added **Liquid Glass** under **Settings → Look & feel**, with concentric glass edges, frosted highlights, and soft rim lighting across Home, Settings, and overlays.
+- **Clear to Tinted slider:** Adjust glass transparency and tint from **Clear** to **Tinted** directly under **Look & feel**.
+
+### Cinema Dock
+- **Dedicated Cinema Dock tab:** Moved dock controls into **Settings → Cinema Dock**.
+- **Dock style & concentric shapes:** Switch **Dock style** between **Icons** and **Banners**, pick **Pill**, **Rounded**, or **Square** dock shapes (with app icons and focus rings matching the outer dock curve), and tune **Dock icon size**, **Dock divider**, **Pinned apps in dock** (4–10), and **One shelf at a time**.
+- **Auto-hide & caption toggle:** Added **Auto-hide dock when idle** (fades the dock out after 5 seconds without input) and **Dock hint caption** toggle.
+
+### Spotlight, Ambient & Song at the top
+- **Minimal spotlight & rotation:** Added **Minimal spotlight** under **Settings → Spotlight & feeds**, **Second country**, and Spotlight rotation while focusing a Cinema Dock app or top-bar button.
+- **Song at the top & Ambient music:** Added **Settings → Home & ambient → Song at the top** (*Off*, *Song and artist*, *With the cover*, *Only the cover*) and media-key passthrough in Ambient.
+- **More artwork & readability in Ambient:** Alternate clean TMDB backdrops when titles return, soft corner shading behind clock/title on bright art, and **Evening mode** in the TV's screensaver.
+
+### Diagnostics, RAM HUD & Fixes
+- **RAM details HUD & Diagnostics:** Added **RAM details** (live used/total/free RAM pill in the top bar on Home) and **Diagnostics** under **Settings → Backup & updates**.
+- **Hardware & DNS fixes:** Late-arriving HDMI input detection, smooth held-volume stepping in Accessibility Service (`VolumeHold`), clean YouTube trailer Back handling, safe NextDNS vs custom private DNS detection, and large-playlist Live TV guide fixes.
 
 ---
 
