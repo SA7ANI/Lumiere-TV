@@ -11,7 +11,7 @@ No ads, no tracking, no Lumiere account.
 
 <br>
 
-[**Download Lumiere TV**](https://github.com/SA7ANI/Lumiere-TV/releases/latest) &nbsp;·&nbsp; Downloader&nbsp;**4975548**
+[**Download Lumiere TV v1.0.0**](https://github.com/SA7ANI/Lumiere-TV/releases/latest) &nbsp;·&nbsp; `LumiereTV.apk`
 
 <sub>[Watch a minute of Lumiere TV](https://raw.githubusercontent.com/SA7ANI/Lumiere-TV/main/screenshots/lumiere-1.6.0.mp4) (15 MB) &nbsp;·&nbsp; [Set up your TV](#install) &nbsp;·&nbsp; [What’s new](CHANGELOG.md)</sub>
 
@@ -21,11 +21,11 @@ No ads, no tracking, no Lumiere account.
 
 Lumiere TV is a launcher for Android TV 8+, Google TV and NVIDIA Shield. Film artwork fills the screen, with your own apps in a small dock along the bottom.
 
-Press **OK** on a film to see its page. From there you can open it in [Nuvio](https://nuvio.tv), Stremio or [LumiereTV](https://github.com/NoXqc/LumiereTV) with your own sources. Lumiere TV doesn’t play films itself.
+Press **OK** on a film to see its page. From there you can open it in [Nuvio](https://nuvio.tv) or Stremio with your own sources. Lumiere TV doesn’t play films itself.
 
 You can try Lumiere TV as an ordinary app before changing what the Home button does. You’ll need a free [TMDB API key](https://www.themoviedb.org/settings/api) for the artwork and film details.
 
-[Live TV & lists](#make-it-yours) &nbsp;·&nbsp; [With LumiereTV](#with-lumieretv) &nbsp;·&nbsp; [Movie night](#movie-night) &nbsp;·&nbsp; [TV controls](#apps-and-tv-controls) &nbsp;·&nbsp; [Privacy](docs/help-and-privacy.md#privacy)
+[Live TV & lists](#make-it-yours) &nbsp;·&nbsp; [Movie night](#movie-night) &nbsp;·&nbsp; [TV controls](#apps-and-tv-controls) &nbsp;·&nbsp; [Privacy](docs/help-and-privacy.md#privacy)
 
 <br>
 
@@ -54,7 +54,7 @@ Lumiere follows your TV’s language. Menus are available in English, Dutch, Fre
 
 <a id="on-the-tv-recommended"></a>
 
-1. On your TV, enter **`4975548`** in **Downloader by AFTVnews** and install (or download `LumiereTV.apk` from [the latest release](https://github.com/SA7ANI/Lumiere-TV/releases/latest)).
+1. Download `LumiereTV.apk` from [the latest release](https://github.com/SA7ANI/Lumiere-TV/releases/latest) and install it on your TV (or via `adb install LumiereTV.apk`).
 2. Open **Lumiere TV** and choose **Open setup checklist**. Add a free [TMDB API key](https://www.themoviedb.org/settings/api) by scanning the QR code with a phone on the same Wi-Fi — or press **Type TMDB key on TV**, or [set up from a computer](docs/help-and-privacy.md#install-from-a-computer).
 3. Choose whether to set Lumiere as your **Default home app**, switch on **Lumiere TV button** in Accessibility, and allow **Continue watching access**. You can return to the checklist any time under **Settings → Backup & updates → Setup checklist**.
 4. Ambient is off by default. To let the controls fade away, pick a delay under **Settings → Home & ambient → Ambient mode after**.
@@ -117,7 +117,7 @@ On the Cinema Dock, pause on **Live TV** for a muted preview when available. Pre
 
 - **Missing the tile?** Turn on **Settings → Apps & Live TV → Live TV on Home**.
 - **Using a TV add-on?** On the phone page, paste its Stremio-compatible link ending in `manifest.json` under **Add-ons** and choose **Add add-on**. Its channel lists appear in the guide’s country selector.
-- **Watch TV in another app?** **Settings → Apps & Live TV → Live TV opens** sends the Live TV tile there instead, such as Nuvio, LumiereTV or another IPTV app with its own guide.
+- **Watch TV in another app?** **Settings → Apps & Live TV → Live TV opens** sends the Live TV tile there instead, such as Nuvio or another IPTV app with its own guide.
 - **Hosting your own [Live TV add-on](livetv-addon/README.md)?** On the phone page, open **Advanced (Live TV & NextDNS)**, enter the **Live TV add-on URL** and choose **Save settings**. To use it in Nuvio too, choose **Settings → Apps & Live TV → Install Live TV in Nuvio**.
 
 [Full Live TV guide](docs/features.md#live-tv-optional)
@@ -166,9 +166,9 @@ Each person gets their own Watchlist, For you picks, Continue watching, Live TV 
 <details>
 <summary><b>Layouts, themes and wallpapers</b></summary>
 
-- **Cinema Dock or Classic.** Turn off **Settings → Home & ambient → Cinema Dock layout** for Classic. The dock shows one shelf at a time, with more room for the film; turn off **One shelf at a time** to bring them all up together. Classic keeps every row on screen. You can put apps first, show titles and years on posters, or adjust the screen margins if your TV cuts off the edges.
+- **Cinema Dock or Classic.** Customize the dock in **Settings → Cinema Dock**: switch **Dock style** between **Icons** and **Banners**, pick **Pill**, **Rounded**, or **Square** dock shapes (with concentric app icons and focus rings), tune **Dock icon size**, **Dock divider**, and **Pinned apps in dock** (4–10), toggle **Auto-hide dock when idle** or **Dock hint caption**, or turn off **One shelf at a time** to show all shelves together. Turn off **Cinema Dock layout** to use Classic.
 - **Colour and motion.** Pick one of eight glass themes in **Look & feel**. Let **Look & feel → Colours from artwork** tint the glass as you browse. **Reduced motion** in Look & feel stops the drifting background, zoom and gliding focus ring.
-- **Finish.** At the top of **Settings → Look & feel**, pick what buttons and panels are made of under **Finish**: **Frost** (dark glass), **Crystal** (clear glass) or **Basalt** (dark stone). On Android 10 and newer, Crystal’s edges bend the picture behind them.
+- **Finish.** At the top of **Settings → Look & feel**, pick what buttons and panels are made of under **Finish**: **Frost** (dark glass), **Crystal** (clear glass), **Basalt** (dark stone), or **Liquid Glass** with a **Clear to Tinted** slider for transparency and tint.
 - **Size.** Under **Home & ambient → Interface size**, make text, cards and the dock **Compact**, **Normal** or **Large**. Large needs the Cinema Dock.
 - **Your pictures.** Upload up to 20 wallpapers from your phone. Each profile can choose **Look & feel → Backdrop → Your wallpapers**. The pictures are shared across the TV.
 - **Icons.** Select an **Icon pack** under **Look & feel** or upload individual icons from your phone, even for Live TV, All apps and Settings.
@@ -196,13 +196,13 @@ Lumiere helps you find the film. You bring your own player, sources and subscrip
 <details>
 <summary><b>Tune Spotlight, language and region</b></summary>
 
-In **Settings → Spotlight & feeds**, pick films, series or both, set a minimum rating and choose how often titles change. **Change title every** rotates the current selection while **More info** has focus. **New titles every** brings in a fresh selection at set times: every 6 hours means 0:00, 6:00, 12:00 and 18:00.
+In **Settings → Spotlight & feeds**, pick films, series or both, set a minimum rating, turn on **Minimal spotlight** to hide extra hero metadata, and choose how often titles change. **Change title every** rotates the current selection while **More info**, a Cinema Dock app, or a top-bar button has focus. **New titles every** brings in a fresh selection at set times: every 6 hours means 0:00, 6:00, 12:00 and 18:00.
 
 **Titles from** decides where those titles come from: **Lumiere’s picks**, or a list of your own: **Continue watching**, your **Watchlist**, or one film or series list from your add-ons. Spotlight follows your list in order, skipping duplicates and titles without a picture. The rating and type filters and For you don’t apply. If there’s nothing to show, Spotlight falls back to **Lumiere’s picks**.
 
 - **Content language** follows your profile and changes TMDB titles and descriptions where available.
 - **Lumiere’s own menus** follow the TV’s language: English, Dutch, French, German, Italian, Spanish, Portuguese (Brazil) or Polish. If a translation reads wrong, [say so](https://github.com/SA7ANI/Lumiere-TV/issues).
-- **Spotlight & feeds → Content region** is shared by the TV. It shapes local releases and service catalogues. **New at home** highlights films recently released to stream, rent or buy in your region.
+- **Spotlight & feeds → Content region** and **Second country** let you shape local releases and service catalogues, or mix in films and series from a second country. **New at home** highlights films recently released to stream, rent or buy in your region.
 
 </details>
 
@@ -217,28 +217,12 @@ In **Settings → Spotlight & feeds**, pick films, series or both, set a minimum
 
 </details>
 
-<a id="with-lumieretv"></a>
-<details>
-<summary><b>Use Lumiere TV with LumiereTV</b></summary>
-
-<br>
-
-[LumiereTV](https://github.com/NoXqc/LumiereTV) is a free, open-source IPTV and media player for Android TV. It’s a separate app by another maker that happens to share the name, and the two work together:
-
-- **Open a title in LumiereTV:** hold **OK** on a film or series and choose **Open in LumiereTV**, or **Open with…** if you have more players. To use it every time, pick it under **Settings → Apps & Live TV → Player app**. LumiereTV opens the title’s page, ready to play. If none of your playlists or add-ons has the title, LumiereTV says so.
-- **Pick up where you stopped:** with **Continue watching access** and **Fill in from other apps** on, LumiereTV can share your progress on Home. Press **OK** to resume. Titles you’ve only saved stay in LumiereTV.
-- **Live TV:** go to **Settings → Apps & Live TV → Live TV opens → Another app…** and choose LumiereTV. The Live TV tile on Home then starts it.
-
-**Opening titles needs LumiereTV 1.0.77 or newer.** For now that’s a test build (1.0.77-dev.1331 or newer): in LumiereTV’s own settings, open **Backup & devices**, then **Check for Updates**, and set **Update channel** to **Test builds**.
-
-</details>
-
 <details>
 <summary><b>Choose a player for just one film</b></summary>
 
 Set your usual player under **Settings → Apps & Live TV → Player app**. For one title, hold **OK** on the play button in Details to open **Open with…** without changing your default.
 
-Nuvio and its forks, including Arc, KE, One and Enhanced, Stremio and [LumiereTV](#with-lumieretv) can open titles directly. LumiereTV and compatible Nuvio and Jellyfin clients can share progress with Continue watching. Stremio can open a title without sharing progress. You can pin Plex or Kodi as apps, but Lumiere doesn’t browse their libraries.
+Nuvio and its forks (including Arc, KE, One and Enhanced) and Stremio can open titles directly. Compatible Nuvio and Jellyfin clients can share progress with Continue watching. Stremio can open a title without sharing progress. You can pin Plex or Kodi as apps, but Lumiere doesn’t browse their libraries.
 
 </details>
 
@@ -247,8 +231,9 @@ Nuvio and its forks, including Arc, KE, One and Enhanced, Stremio and [LumiereTV
 
 - **At startup**, a star crosses the sky before Home appears. Skip it with **OK** or turn off **Welcome animation** in **Look & feel**.
 - **After sunset**, Evening mode warms and dims the artwork. In **Look & feel → Atmosphere**, try Cinema Night or let Live Weather bring rain or snow to Home. Set your city under **Home & ambient → Weather location**.
-- **When Home goes quiet**, the controls can fade away. Set **Home & ambient → Ambient mode after**. Just below it, choose whether to show the clock and let **Art-Frame backdrop rotation** change film stills or your own wallpapers every minute. Like a film you see? Press **OK** and its page opens.
-- **Over any app,** Ambient can be the TV’s own screensaver: **Settings → Home & ambient → TV screensaver**. A Fire TV with Amazon’s Ambient Experience keeps Amazon’s.
+- **When Home goes quiet**, the controls can fade away. Set **Home & ambient → Ambient mode after**. Just below it, choose whether to show the clock and let **Art-Frame backdrop rotation** show clean alternate film stills or your own wallpapers every minute, with soft corner shading on bright art. Like a film you see? Press **OK** and its page opens.
+- **Your music & Song at the top:** Turn on **Settings → Home & ambient → Song at the top** (*Song and artist*, *With the cover*, or *Only the cover*) to see what’s playing in Home’s top capsule and Ambient. Play/Pause, Next, Previous, Fast-forward and Rewind pass through to your music app without waking Ambient.
+- **Over any app,** Ambient can be the TV’s own screensaver: **Settings → Home & ambient → TV screensaver** (with **Evening mode** supported). A Fire TV with Amazon’s Ambient Experience keeps Amazon’s.
 - **Sleep timer** at the bottom of Settings offers 30, 60 or 90 minutes. If Continue watching knows how much is left, you can also choose **After** and the title, with three extra minutes for the credits. For a set time, hold **OK** on the gear on Home and choose **Sleep timer → Choose a time…**. The timer on Home lets you add time or cancel.
 - **Bedtime** under **Device & remote** sets the same bedtime every day. On Android 12 and 13 that uses Android's **Alarms & reminders** access: if it's switched off for Lumiere, the TV may switch off around ten minutes later, or later still while the TV saves power. An hour before, the timer shows on Home, so you can add time or cancel for tonight. It isn’t a lock: the TV can be turned back on.
 - Turning the TV off needs **Lumiere TV button** switched on (Android 9 or newer) or Network debugging. On a Fire TV, see [What works on each TV](#what-works-on-each-tv).
@@ -301,6 +286,7 @@ Wireless debugging alone won’t work for this setting. [Device requirements](do
 Use **Search settings** at the top of Settings. Say or type a setting’s name and press **OK** to jump to it. The TV’s own settings are one press away at the foot of Settings’ left column.
 
 - Under **Device & remote**, check free space or choose **Biggest apps**. With **Network debugging**, you can clear app caches, change animation speed and, on supported devices, turn off **Google TV recommendations**.
+- Under **Backup & updates**, toggle **RAM details** for a live used/total/free RAM pill in the top bar on Home, or run **Diagnostics** to check TMDB, player, Live TV, profiles, and cache size.
 - Finished setting up? Turn on **Hide setup checklist** at the bottom of the checklist. Next time you open Settings it stays out of the menu. Find it again under **Backup & updates → Setup checklist**.
 
 [Device help](docs/help-and-privacy.md#troubleshooting) · [Mac and Windows tools](docs/build-and-tools.md#mac-toolkit)
@@ -324,10 +310,8 @@ The file includes profiles, Watchlists, Live TV favourites and avatar photos. Ke
 
 <br>
 
-- **From v1.6.0 onwards**, with **Check for updates** on, Lumiere checks at most once a day. Home offers each new version once. Choose **Install now** (Android asks you to confirm installation), or come back to it in Settings.
-- **Manual updates from v1.4.0 onwards:** **Settings → Backup & updates → About & updates → Install now**.
-- **On v1.3.3:** **Settings → Device & Live TV → About → Install now**.
-- **Earlier versions:** enter **`4975548`** in Downloader. Your settings stay either way.
+- With **Check for updates** on, Lumiere checks at most once a day and offers new versions on Home (**Install now**), or anytime under **Settings → Backup & updates → About & updates**.
+- You can also download the latest `LumiereTV.apk` directly from [Releases](https://github.com/SA7ANI/Lumiere-TV/releases/latest) — your settings stay.
 - **Going back:** on Google TV or Android TV with Google’s launcher, start with **Settings → Device & remote → Uninstall Lumiere**. On stock Fire TV or other TVs, see [full update and recovery instructions](docs/help-and-privacy.md#updating-and-going-back).
 
 </details>
@@ -359,5 +343,5 @@ The file includes profiles, Watchlists, Live TV favourites and avatar photos. Ke
 </p>
 
 <p align="center">
-  <sub>Lumiere started as a fork of <a href="https://github.com/jyotiprakash101/horizon-home-kit">Horizon Home Kit</a>, and parts of it, such as its themes, are based on <a href="https://github.com/trbrnt/Veil">Veil</a>. This product uses the <a href="https://www.themoviedb.org">TMDB</a> API but is not endorsed or certified by TMDB. Lumiere hosts no video: it shows metadata from keys you provide and opens apps already on your TV.</sub>
+  <sub>Lumiere TV is a fork of <a href="https://github.com/KC900/vesper-home">Vesper Home</a> (which started from <a href="https://github.com/jyotiprakash101/horizon-home-kit">Horizon Home Kit</a> and <a href="https://github.com/trbrnt/Veil">Veil</a>). This product uses the <a href="https://www.themoviedb.org">TMDB</a> API but is not endorsed or certified by TMDB. Lumiere hosts no video: it shows metadata from keys you provide and opens apps already on your TV.</sub>
 </p>
