@@ -3,20 +3,20 @@ package com.lumiere.tv;
 import android.app.Activity;
 import android.app.ActivityManager;
 import android.content.Intent;
-import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -27,13 +27,14 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Recent apps & RAM manager: shows live RAM usage, a one-click "Clear all" background apps button,
- * and running/recent apps with memory usage or quick close/launch actions.
+ * Recent apps & RAM manager: TV-first horizontal Liquid Glass app switcher with live RAM meter,
+ * one-click "Clear all" background apps button, and per-app Open / Close / Info actions.
  */
 public class RecentsActivity extends Activity {
     private FrameLayout root;
-    private LinearLayout list;
-    private TextView ramTitle, ramSub, clearLabel;
+    private HorizontalScrollView hScroll;
+    private LinearLayout cardRow;
+    private TextView countSub, ramTitle, ramPct, ramSub, clearLabel;
     private View ramFill;
     private LinearLayout clearBtn;
     private GlassMenu glassMenu;
@@ -51,90 +52,124 @@ public class RecentsActivity extends Activity {
 
         root = new FrameLayout(this);
         root.setBackgroundColor(V.BG);
-        View bg = Ui.gradient(this, GradientDrawable.Orientation.TL_BR, 0xFF0A0D16, 0xFF151C2C);
+        View bg = Ui.gradient(this, GradientDrawable.Orientation.TL_BR, 0xFF090D16, 0xFF141D30);
         root.addView(bg, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
 
-        ScrollView scroll = new ScrollView(this);
-        scroll.setVerticalScrollBarEnabled(false);
-        scroll.setClipChildren(false);
-        scroll.setClipToPadding(false);
+        // Subtle ambient top glow so Liquid Glass cards refract cleanly
+        GradientDrawable glow = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[] {U.alpha(V.cinemaAccent(), 0.18f), 0x00000000});
+        View glowView = new View(this);
+        glowView.setBackground(glow);
+        root.addView(glowView, new FrameLayout.LayoutParams(U.MATCH, V.dp(240)));
 
-        LinearLayout col = U.col(this);
+        LinearLayout page = U.col(this);
         int edge = V.px(V.edge(this));
-        col.setPadding(edge, V.dp(28), edge, V.dp(32));
-        col.setClipChildren(false);
-        col.setClipToPadding(false);
+        page.setPadding(edge, V.dp(28), edge, V.dp(24));
+        page.setClipChildren(false);
+        page.setClipToPadding(false);
 
-        // Header
-        TextView title = V.text(this, Tr.s(R.string.rec_title), 24, 800, V.TEXT);
+        // Top Header: Title on left, RAM meter + Clear all on right
+        LinearLayout header = U.row(this);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setClipChildren(false);
+        header.setClipToPadding(false);
+
+        LinearLayout titleCol = U.col(this);
+        TextView title = V.text(this, Tr.s(R.string.rec_title), 26, 800, V.TEXT);
         title.setShadowLayer(V.dpf(10), 0, V.dpf(2), 0xB3000000);
-        col.addView(title);
+        titleCol.addView(title);
+        countSub = V.text(this, "", 12, 500, U.alpha(V.TEXT, 0.68f));
+        LinearLayout.LayoutParams csP = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
+        csP.topMargin = V.dp(3);
+        titleCol.addView(countSub, csP);
+        header.addView(titleCol, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
 
-        // RAM summary + Clear all bar
-        LinearLayout ramCard = U.row(this);
-        ramCard.setGravity(Gravity.CENTER_VERTICAL);
-        ramCard.setPadding(V.dp(16), V.dp(14), V.dp(16), V.dp(14));
-        ramCard.setBackground(Finish.panel(ramCard, V.dpf(16), V.shape(0x28141A28, 16, 0x33FFFFFF)));
+        // Compact Liquid Glass RAM Meter pill
+        LinearLayout ramCard = U.col(this);
+        ramCard.setPadding(V.dp(16), V.dp(11), V.dp(16), V.dp(11));
+        ramCard.setBackground(Finish.panel(ramCard, V.dpf(18), V.shape(0x24161E30, 18, 0x33FFFFFF)));
         ramCard.setClipChildren(false);
 
-        LinearLayout ramInfo = U.col(this);
-        ramTitle = V.text(this, "", 15, 700, V.TEXT);
-        ramSub = V.text(this, "", 11.5f, 500, U.alpha(V.TEXT, 0.72f));
-        ramInfo.addView(ramTitle);
-        LinearLayout.LayoutParams subP = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
-        subP.topMargin = V.dp(3);
-        ramInfo.addView(ramSub, subP);
+        LinearLayout ramTop = U.row(this);
+        ramTop.setGravity(Gravity.CENTER_VERTICAL);
+        ramTitle = V.text(this, "", 12.5f, 700, V.TEXT);
+        ramTop.addView(ramTitle, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
+        ramPct = V.text(this, "", 11.5f, 700, V.cinemaAccent());
+        LinearLayout.LayoutParams pctP = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
+        pctP.leftMargin = V.dp(12);
+        ramTop.addView(ramPct, pctP);
+        ramCard.addView(ramTop, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
 
         FrameLayout ramTrack = new FrameLayout(this);
-        ramTrack.setBackground(V.shape(0x33FFFFFF, 3, 0));
+        ramTrack.setBackground(V.shape(0x2EFFFFFF, 3, 0));
         V.round(ramTrack, 3);
         ramFill = new View(this);
         ramFill.setBackground(V.shape(V.cinemaAccent(), 3, 0));
         ramFill.setPivotX(0);
         ramTrack.addView(ramFill, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
-        LinearLayout.LayoutParams trP = new LinearLayout.LayoutParams(U.MATCH, V.dp(6));
-        trP.topMargin = V.dp(10);
-        ramInfo.addView(ramTrack, trP);
+        LinearLayout.LayoutParams trP = new LinearLayout.LayoutParams(V.dp(220), V.dp(5));
+        trP.topMargin = V.dp(7);
+        ramCard.addView(ramTrack, trP);
 
-        ramCard.addView(ramInfo, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
+        ramSub = V.text(this, "", 10.5f, 500, U.alpha(V.TEXT, 0.68f));
+        LinearLayout.LayoutParams subP = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
+        subP.topMargin = V.dp(5);
+        ramCard.addView(ramSub, subP);
 
+        header.addView(ramCard, new LinearLayout.LayoutParams(U.WRAP, U.WRAP));
+
+        // Clear all Liquid Glass pill button
         clearBtn = U.row(this);
         clearBtn.setGravity(Gravity.CENTER);
         clearBtn.setFocusable(true);
         clearBtn.setFocusableInTouchMode(true);
-        clearBtn.setPadding(V.dp(16), V.dp(10), V.dp(16), V.dp(10));
-        clearLabel = V.text(this, Tr.s(R.string.rec_clear_all), 12.5f, 700, V.TEXT);
+        clearBtn.setPadding(V.dp(20), V.dp(13), V.dp(20), V.dp(13));
+        clearLabel = V.text(this, Tr.s(R.string.rec_clear_all), 13, 700, V.TEXT);
         clearBtn.addView(clearLabel);
         styleClearBtn(false);
         clearBtn.setOnFocusChangeListener((v, has) -> {
             styleClearBtn(has);
-            clearBtn.animate().scaleX(has ? 1.05f : 1f).scaleY(has ? 1.05f : 1f).setDuration(V.FOCUS_MS).start();
+            clearBtn.animate().scaleX(has ? 1.06f : 1f).scaleY(has ? 1.06f : 1f).setDuration(V.FOCUS_MS).start();
         });
         clearBtn.setOnClickListener(v -> clearAll());
         LinearLayout.LayoutParams cbP = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
-        cbP.leftMargin = V.dp(18);
-        ramCard.addView(clearBtn, cbP);
+        cbP.leftMargin = V.dp(14);
+        header.addView(clearBtn, cbP);
 
-        LinearLayout.LayoutParams rcP = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
-        rcP.topMargin = V.dp(14);
-        col.addView(ramCard, rcP);
+        page.addView(header, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
 
-        list = U.col(this);
-        list.setClipChildren(false);
-        list.setClipToPadding(false);
-        LinearLayout.LayoutParams lpList = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
-        lpList.topMargin = V.dp(14);
-        col.addView(list, lpList);
+        // Centerpiece: Horizontal TV App Switcher Carousel
+        hScroll = new HorizontalScrollView(this);
+        hScroll.setHorizontalScrollBarEnabled(false);
+        hScroll.setClipChildren(false);
+        hScroll.setClipToPadding(false);
 
-        scroll.addView(col, new FrameLayout.LayoutParams(U.MATCH, U.WRAP));
-        root.addView(scroll, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        cardRow = U.row(this);
+        cardRow.setGravity(Gravity.CENTER_VERTICAL);
+        cardRow.setClipChildren(false);
+        cardRow.setClipToPadding(false);
+        cardRow.setPadding(V.dp(4), V.dp(18), V.dp(24), V.dp(18));
+        hScroll.addView(cardRow, new FrameLayout.LayoutParams(U.WRAP, U.WRAP));
+
+        LinearLayout.LayoutParams hsP = new LinearLayout.LayoutParams(U.MATCH, 0, 1f);
+        hsP.topMargin = V.dp(14);
+        page.addView(hScroll, hsP);
+
+        // Bottom D-pad hint pill
+        TextView hint = V.text(this, Tr.s(R.string.rec_open) + "  ·  " + Tr.s(R.string.rec_close_app)
+                + "  ·  " + Tr.s(R.string.rec_clear_all), 11.5f, 500, U.alpha(V.TEXT, 0.55f));
+        hint.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
+        hp.topMargin = V.dp(6);
+        page.addView(hint, hp);
+
+        root.addView(page, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
 
         glassMenu = new GlassMenu(this, root);
         setContentView(root);
         V.unclipAll(root);
         updateRamSummary();
         loadApps();
-        clearBtn.post(clearBtn::requestFocus);
     }
 
     @Override public void onBackPressed() {
@@ -144,9 +179,10 @@ public class RecentsActivity extends Activity {
 
     private void styleClearBtn(boolean focused) {
         if (clearBtn == null) return;
-        GradientDrawable gd = V.shape(focused ? U.alpha(V.cinemaAccent(), 0.35f) : 0x24FFFFFF, 14, 0);
-        gd.setStroke(Math.max(1, V.dp(focused ? 1.5f : 0.9f)), focused ? V.FOCUS : 0x44FFFFFF);
-        clearBtn.setBackground(Finish.onPicture(clearBtn, V.dpf(14), focused, gd));
+        GradientDrawable gd = V.shape(focused ? U.alpha(V.cinemaAccent(), 0.34f) : 0x22FFFFFF, 18,
+                focused ? V.FOCUS : 0x38FFFFFF);
+        clearBtn.setBackground(Finish.card(clearBtn, V.dpf(18), focused, gd));
+        clearBtn.setElevation(V.dpf(focused ? 10 : 2));
     }
 
     private static String fmtMb(long mb) {
@@ -162,8 +198,13 @@ public class RecentsActivity extends Activity {
             long availMb = Math.max(0L, mi.availMem >> 20);
             long usedMb = Math.max(0L, totalMb - availMb);
             float frac = Math.max(0.02f, Math.min(1f, usedMb / (float) totalMb));
-            ramTitle.setText(Tr.s(R.string.rec_ram_line, fmtMb(usedMb), fmtMb(totalMb)));
-            ramSub.setText(Tr.s(R.string.rec_ram_free, fmtMb(availMb), Math.round(frac * 100f)));
+            int pct = Math.round(frac * 100f);
+            int barColor = pct >= 85 ? 0xFFFF5A5F : (pct >= 65 ? 0xFFF5A623 : V.cinemaAccent());
+            ramTitle.setText(usedMb > 0 ? fmtMb(usedMb) + " / " + fmtMb(totalMb) : fmtMb(totalMb));
+            ramPct.setText(pct + "%");
+            ramPct.setTextColor(barColor);
+            ramSub.setText(Tr.s(R.string.rec_ram_free, fmtMb(availMb), pct));
+            ramFill.setBackground(V.shape(barColor, 3, 0));
             ramFill.setScaleX(frac);
         }
     }
@@ -209,65 +250,93 @@ public class RecentsActivity extends Activity {
                 }
             }
             if (rows.isEmpty()) {
-                for (Apps.App a : Apps.favourites(getApplicationContext(), installed, 20)) {
+                for (Apps.App a : Apps.favourites(getApplicationContext(), installed, 16)) {
                     rows.add(new RowItem(a.pkg, a.label, a.icon, Tr.s(R.string.rec_recent_tag), a));
                 }
             }
             U.MAIN.post(() -> {
                 if (isFinishing() || isDestroyed()) return;
-                renderRows(rows);
+                renderCards(rows);
             });
         });
     }
 
     private static final class RowItem {
-        final String pkg, label, right;
+        final String pkg, label, badge;
         final Drawable icon;
         final Apps.App app;
-        RowItem(String pkg, String label, Drawable icon, String right, Apps.App app) {
-            this.pkg = pkg; this.label = label; this.icon = icon; this.right = right; this.app = app;
+        RowItem(String pkg, String label, Drawable icon, String badge, Apps.App app) {
+            this.pkg = pkg; this.label = label; this.icon = icon; this.badge = badge; this.app = app;
         }
     }
 
-    private void renderRows(List<RowItem> rows) {
-        list.removeAllViews();
+    private void renderCards(List<RowItem> rows) {
+        cardRow.removeAllViews();
+        countSub.setText(rows.size() + " " + (rows.size() == 1 ? "app" : "apps"));
         if (rows.isEmpty()) {
-            TextView empty = V.text(this, Tr.s(R.string.rec_empty), 13, 500, U.alpha(V.TEXT, 0.65f));
-            list.addView(empty);
+            TextView empty = V.text(this, Tr.s(R.string.rec_empty), 14, 500, U.alpha(V.TEXT, 0.65f));
+            cardRow.addView(empty);
+            clearBtn.post(clearBtn::requestFocus);
             return;
         }
+
+        View firstCard = null;
         for (int i = 0; i < rows.size(); i++) {
             final RowItem r = rows.get(i);
-            final LinearLayout row = U.row(this);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setFocusable(true);
-            row.setFocusableInTouchMode(true);
-            row.setPadding(V.dp(14), V.dp(10), V.dp(16), V.dp(10));
-            final GradientDrawable idleBg = V.shape(0x16FFFFFF, 14, 0x26FFFFFF);
-            row.setBackground(Finish.onPicture(row, V.dpf(14), false, idleBg));
+            final LinearLayout card = U.col(this);
+            card.setGravity(Gravity.CENTER_HORIZONTAL);
+            card.setFocusable(true);
+            card.setFocusableInTouchMode(true);
+            card.setPadding(V.dp(16), V.dp(14), V.dp(16), V.dp(16));
+            card.setBackground(Finish.card(card, V.dpf(22), false, V.shape(0x18FFFFFF, 22, 0x2EFFFFFF)));
+            card.setElevation(V.dpf(3));
 
+            // Top-right badge pill (RAM size or Recent tag)
+            LinearLayout topRow = U.row(this);
+            topRow.setGravity(Gravity.END);
+            TextView badge = V.text(this, r.badge, 10.5f, 700, U.alpha(V.TEXT, 0.88f));
+            badge.setPadding(V.dp(9), V.dp(3), V.dp(9), V.dp(3));
+            badge.setBackground(V.shape(0x22FFFFFF, 10, 0x28FFFFFF));
+            topRow.addView(badge);
+            card.addView(topRow, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
+
+            // Center app icon in soft glass well
+            FrameLayout iconWell = new FrameLayout(this);
+            iconWell.setBackground(V.shape(0x16FFFFFF, 20, 0x24FFFFFF));
             ImageView iv = V.image(this, ImageView.ScaleType.CENTER_CROP);
             if (r.icon != null) iv.setImageDrawable(r.icon);
-            V.round(iv, 8);
-            row.addView(iv, new LinearLayout.LayoutParams(V.dp(32), V.dp(32)));
+            V.round(iv, 15);
+            FrameLayout.LayoutParams ivP = new FrameLayout.LayoutParams(V.dp(68), V.dp(68));
+            ivP.gravity = Gravity.CENTER;
+            iconWell.addView(iv, ivP);
+            LinearLayout.LayoutParams iwP = new LinearLayout.LayoutParams(V.dp(88), V.dp(88));
+            iwP.topMargin = V.dp(14);
+            card.addView(iconWell, iwP);
 
-            LinearLayout tx = U.col(this);
-            TextView nm = V.text(this, r.label, 13.5f, 600, V.TEXT);
-            TextView pk = V.text(this, r.pkg, 10.5f, 500, U.alpha(V.TEXT, 0.55f));
-            tx.addView(nm);
-            tx.addView(pk);
-            LinearLayout.LayoutParams txp = new LinearLayout.LayoutParams(0, U.WRAP, 1f);
-            txp.leftMargin = V.dp(12);
-            row.addView(tx, txp);
+            // App name (no raw package name)
+            TextView nm = V.text(this, r.label, 14.5f, 700, V.TEXT);
+            nm.setGravity(Gravity.CENTER);
+            nm.setMaxLines(2);
+            nm.setEllipsize(TextUtils.TruncateAt.END);
+            LinearLayout.LayoutParams nmP = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
+            nmP.topMargin = V.dp(14);
+            card.addView(nm, nmP);
 
-            TextView mem = V.text(this, r.right, 12.5f, 600, U.alpha(V.TEXT, 0.85f));
-            row.addView(mem);
+            // Subtle action hint
+            final TextView sub = V.text(this, Tr.s(R.string.rec_open), 11, 500, U.alpha(V.TEXT, 0.55f));
+            sub.setGravity(Gravity.CENTER);
+            LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
+            sp.topMargin = V.dp(6);
+            card.addView(sub, sp);
 
-            row.setOnFocusChangeListener((v, has) -> {
-                row.setBackground(has ? V.cinemaSurface(true, 14) : Finish.onPicture(row, V.dpf(14), false, idleBg));
-                row.animate().scaleX(has ? 1.015f : 1f).scaleY(has ? 1.015f : 1f).setDuration(V.FOCUS_MS).start();
+            card.setOnFocusChangeListener((v, has) -> {
+                card.setBackground(Finish.card(card, V.dpf(22), has,
+                        V.shape(has ? 0x36FFFFFF : 0x18FFFFFF, 22, has ? V.FOCUS : 0x2EFFFFFF)));
+                card.setElevation(V.dpf(has ? 16 : 3));
+                sub.setTextColor(has ? V.TEXT : U.alpha(V.TEXT, 0.55f));
+                card.animate().scaleX(has ? 1.07f : 1f).scaleY(has ? 1.07f : 1f).setDuration(V.FOCUS_MS).start();
             });
-            row.setOnClickListener(v -> {
+            card.setOnClickListener(v -> {
                 if (r.app != null) Apps.launch(this, r.app);
                 else {
                     Intent launch = getPackageManager().getLeanbackLaunchIntentForPackage(r.pkg);
@@ -275,19 +344,23 @@ public class RecentsActivity extends Activity {
                     if (launch != null) Apps.start(this, launch);
                 }
             });
-            row.setOnLongClickListener(v -> {
+            card.setOnLongClickListener(v -> {
                 String[] opts = {Tr.s(R.string.rec_open), Tr.s(R.string.rec_close_app), Tr.s(R.string.hm_app_info)};
                 glassMenu.show(r.label, opts, -1, which -> {
-                    if (which == 0) row.performClick();
+                    if (which == 0) card.performClick();
                     else if (which == 1) closeOneApp(r.pkg);
                     else Apps.start(this, new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + r.pkg)));
                 });
                 return true;
             });
-            LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
-            if (i > 0) rp.topMargin = V.dp(7);
-            list.addView(row, rp);
+
+            LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(V.dp(186), V.dp(226));
+            if (i > 0) cp.leftMargin = V.dp(18);
+            cardRow.addView(card, cp);
+            if (firstCard == null) firstCard = card;
         }
+        final View focusTarget = firstCard;
+        focusTarget.post(focusTarget::requestFocus);
     }
 
     private void closeOneApp(final String pkg) {
