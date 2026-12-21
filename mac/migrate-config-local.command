@@ -1,10 +1,10 @@
 #!/bin/bash
 # Moves your keys from windows/config.bat (inside iCloud Drive) to a local-only file
-# at ~/.config/vesper-kit/config.env (chmod 600), keeping them out of cloud sync.
+# at ~/.config/lumiere-kit/config.env (chmod 600), keeping them out of cloud sync.
 set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SRC="$ROOT/windows/config.bat"
-DEST_DIR="$HOME/.config/vesper-kit"
+DEST_DIR="$HOME/.config/lumiere-kit"
 DEST="$DEST_DIR/config.env"
 
 [ -f "$SRC" ] || { echo "No windows/config.bat found to migrate."; exit 1; }
@@ -12,7 +12,7 @@ mkdir -p "$DEST_DIR"
 chmod 700 "$DEST_DIR"
 
 {
-  echo "# Vesper Home Kit local config (kept outside iCloud Drive)"
+  echo "# Lumiere TV Kit local config (kept outside iCloud Drive)"
   sed -n 's/^set "\([^=]*\)=\(.*\)"\r*$/\1="\2"/p' "$SRC"
 } > "$DEST"
 chmod 600 "$DEST"

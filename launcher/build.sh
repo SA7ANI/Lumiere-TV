@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds VesperHome.apk without Gradle.
+# Builds LumiereTV.apk without Gradle.
 # Needs: JDK 17+, Python 3.8+, and the Android SDK (build-tools 30+ and platform android-30).
 #   ANDROID_HOME   path to the Android SDK            (default: ~/Android/Sdk)
 #   BUILD_TOOLS    build-tools version to use         (default: newest installed)
@@ -64,9 +64,9 @@ java -cp "$BT/lib/d8.jar" com.android.tools.r8.D8 --release --min-api 26 --lib "
 cp build/base.apk build/unsigned.apk
 (cd build/dex && zip -q -j ../unsigned.apk classes.dex)
 "$BT/zipalign" -f -p 4 build/unsigned.apk build/aligned.apk
-"$(pwd)/sign.sh" build/aligned.apk build/VesperHome.apk
+"$(pwd)/sign.sh" build/aligned.apk build/LumiereTV.apk
 # The finished app holds the licences, word for word (Codex's GPL review, 19 Dec)
-python3 - build/VesperHome.apk <<'PY'
+python3 - build/LumiereTV.apk <<'PY'
 import sys, zipfile
 apk = zipfile.ZipFile(sys.argv[1])
 for entry, source in (("assets/licenses/LICENSE", "../LICENSE"), ("assets/licenses/NOTICE", "../NOTICE"),
@@ -75,4 +75,4 @@ for entry, source in (("assets/licenses/LICENSE", "../LICENSE"), ("assets/licens
         sys.exit("The app's " + entry + " is missing or differs from " + source)
 print("Licences in the app: LICENSE, NOTICE, OFL-Manrope.txt")
 PY
-ls -la build/VesperHome.apk
+ls -la build/LumiereTV.apk

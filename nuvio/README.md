@@ -1,6 +1,6 @@
 # Nuvio Home layout (optional reference)
 
-> *Carried over from the upstream Horizon Home Kit as an optional example — Vesper Home works fine with any Nuvio setup.*
+> *Carried over from the upstream Horizon Home Kit as an optional example — Lumiere TV works fine with any Nuvio setup.*
 
 `collections-template.json` is an example Nuvio Home layout exported from Nuvio Personalized and cleaned:
 

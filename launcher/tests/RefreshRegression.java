@@ -1,4 +1,4 @@
-package com.vesper.home;
+package com.lumiere.tv;
 
 import android.view.KeyEvent;
 import java.lang.reflect.Field;
@@ -16,7 +16,7 @@ import java.util.Set;
  * <pre>
  * SDK_JAR="$HOME/Library/Android/sdk/platforms/android-30/android.jar"
  * javac -cp "launcher/build/classes:$SDK_JAR" -d launcher/build/test-classes launcher/tests/RefreshRegression.java
- * java -cp "launcher/build/test-classes:launcher/build/classes:$SDK_JAR" com.vesper.home.RefreshRegression
+ * java -cp "launcher/build/test-classes:launcher/build/classes:$SDK_JAR" com.lumiere.tv.RefreshRegression
  * </pre>
  * Activity allocation bypasses the Android stub constructor only to exercise
  * list-state methods; native focus, rendering and animation still require device/emulator QA.
@@ -165,16 +165,16 @@ public final class RefreshRegression {
      * 1.5.1: Google TV boxes carry Android TV's launcher and recommendations service as stubs. Read from the user's
      * Chromecast HD (Google TV, Android 14, 11 Dec 2026): com.google.android.tvlauncher is installed (TVLauncherStub,
      * no activities at all) next to Google TV's launcherx, and com.google.android.tvrecommendations is a stub the
-     * system keeps switched off. 1.5.0 took the stub for Google's home screen, so "Uninstall Vesper" there never got
+     * system keeps switched off. 1.5.0 took the stub for Google's home screen, so "Uninstall Lumiere" there never got
      * past "Turn on Network debugging" (Home opens launcherx, never the stub), and "Go back" would have pointed Home
      * at a screen that doesn't exist and switched the recommendations stub on. The package and HOME lists below are
      * the Chromecast's own; what Android does with the commands can only be seen on a TV.
      */
     private static void v151GoogleTvStubChecks() {
-        String pkg = "com.vesper.home", cls = pkg + ".HomeButtonService", svc = pkg + "/" + cls;
+        String pkg = "com.lumiere.tv", cls = pkg + ".HomeButtonService", svc = pkg + "/" + cls;
         String tvl = "com.google.android.tvlauncher", gtv = SettingsActivity.LAUNCHERX;
         String rec = "com.google.android.tvrecommendations";
-        String tvlHome = tvl + "/.MainActivity", gtvHome = gtv + "/.home.HomeActivity", vesper = pkg + "/.HomeActivity";
+        String tvlHome = tvl + "/.MainActivity", gtvHome = gtv + "/.home.HomeActivity", lumiere = pkg + "/.HomeActivity";
         String other = "com.example.reader/.Service";
 
         // the Chromecast HD: both Google launchers installed, HOME screens as Android lists them (switched-off ones too)
@@ -190,10 +190,10 @@ public final class RefreshRegression {
                 "com.android.tv.settings/com.android.tv.settings.system.FallbackHome");
         String home = SettingsActivity.googleHome(chromecast, chromecastHomes);
         equal(gtvHome, home, "Chromecast HD: Google TV's launcher, not Android TV's stub (1.5.0 said " + tvlHome + ")");
-        equal(gtvHome, SettingsActivity.googleHome(chromecast, Arrays.asList(vesper)),
+        equal(gtvHome, SettingsActivity.googleHome(chromecast, Arrays.asList(lumiere)),
                 "Google TV's launcher switched off as well: still its usual screen, not the stub's");
         equal(gtvHome, SettingsActivity.googleHome(chromecast, null), "nothing listed: Google TV's when both are installed");
-        equal(tvlHome, SettingsActivity.googleHome(setOf(tvl, rec, pkg), Arrays.asList(vesper)),
+        equal(tvlHome, SettingsActivity.googleHome(setOf(tvl, rec, pkg), Arrays.asList(lumiere)),
                 "Android TV (Shield) with its launcher's screen off: Android TV's usual screen, as before");
 
         // recommendations go with Android TV's launcher only
@@ -202,17 +202,17 @@ public final class RefreshRegression {
         truth(!SettingsActivity.withRecommendations(home, true), "Chromecast HD: the stub stays as the system keeps it");
         truth(!SettingsActivity.withRecommendations(null, true), "no Google home: none");
 
-        // "Make Vesper your home screen" keeps Google TV's own launcher switched on, not the stub
+        // "Make Lumiere your home screen" keeps Google TV's own launcher switched on, not the stub
         String make = SettingsActivity.makeHomeCommand(pkg, SettingsActivity.pkgOf(home), true, svc);
-        truth(make.startsWith("pm enable " + gtv + "; cmd package set-home-activity " + vesper + ";"), "Chromecast HD: launcherx kept on");
+        truth(make.startsWith("pm enable " + gtv + "; cmd package set-home-activity " + lumiere + ";"), "Chromecast HD: launcherx kept on");
         truth(!make.contains(tvl) && !make.contains(rec), "Chromecast HD: the stubs aren't touched");
 
-        // Uninstall on a stock Google TV: no Network debugging (only Wireless debugging), Vesper's Home button on.
+        // Uninstall on a stock Google TV: no Network debugging (only Wireless debugging), Lumiere's Home button on.
         // Android opens launcherx for Home whatever holds the HOME role (its HOME filter has priority 2), so Google's
-        // home screen is already the one Home falls back to once Vesper and its Home button are gone.
+        // home screen is already the one Home falls back to once Lumiere and its Home button are gone.
         RestoreTv stock = new RestoreTv(home, gtvHome, svc);
         stock.pkgsOn.addAll(Arrays.asList(gtv, tvl, pkg));
-        stock.screensOn.addAll(Arrays.asList(gtvHome, vesper));
+        stock.screensOn.addAll(Arrays.asList(gtvHome, lumiere));
         stock.recs = true;
         stock.adb = false;
         equal(null, SettingsActivity.restoreGoogleHome(stock, pkg, cls),
@@ -220,15 +220,15 @@ public final class RefreshRegression {
         truth(stock.ran.isEmpty(), "nothing was run");
         RestoreTv old = new RestoreTv(tvlHome, gtvHome, svc); // what 1.5.0 saw on the same TV
         old.pkgsOn.addAll(Arrays.asList(gtv, tvl, pkg));
-        old.screensOn.addAll(Arrays.asList(gtvHome, vesper));
+        old.screensOn.addAll(Arrays.asList(gtvHome, lumiere));
         old.adb = false;
         equal(Tr.s(R.string.restore_needs_adb), SettingsActivity.restoreGoogleHome(old, pkg, cls),
                 "(1.5.0, the stub as Google's home: asked for Network debugging the Chromecast doesn't have)");
 
-        // Go back / Uninstall with local ADB (adb tcpip 5555 from a computer) on a Google TV where Home opens Vesper
-        RestoreTv adb = new RestoreTv(home, vesper, other + ":" + svc);
+        // Go back / Uninstall with local ADB (adb tcpip 5555 from a computer) on a Google TV where Home opens Lumiere
+        RestoreTv adb = new RestoreTv(home, lumiere, other + ":" + svc);
         adb.pkgsOn.addAll(Arrays.asList(gtv, tvl, pkg));
-        adb.screensOn.addAll(Arrays.asList(gtvHome, vesper));
+        adb.screensOn.addAll(Arrays.asList(gtvHome, lumiere));
         adb.recs = true; // installed, as the stub
         equal(null, SettingsActivity.restoreGoogleHome(adb, pkg, cls), "Google TV with local ADB: its launcher is back");
         equal(Arrays.asList("pm enable " + gtv + "; cmd package set-home-activity " + gtvHome
@@ -250,24 +250,24 @@ public final class RefreshRegression {
                 "older Google TV (Android 10/12): no Wireless debugging menu promised, nor Android TV's path");
         truth(oldGtv.contains("Settings → System → Developer options") && oldGtv.contains("Network debugging if it's listed, otherwise USB debugging"),
                 "older Google TV: whichever debugging switch it has, under System");
-        truth(oldGtv.contains("adb tcpip 5555") && oldGtv.contains("use-vesper-home") && oldGtv.contains("use-original-home"),
+        truth(oldGtv.contains("adb tcpip 5555") && oldGtv.contains("use-lumiere-tv") && oldGtv.contains("use-original-home"),
                 "older Google TV: the computer and the scripts as the fallback");
         equal(oldGtv, SettingsActivity.networkDebuggingHelp(true, 29), "Android 10 too");
         truth(gtvHelp.contains("Settings → System → About") && gtvHelp.contains("Android TV OS build")
                 && !gtvHelp.contains("Device Preferences"), "Google TV: its own menu path");
-        truth(gtvHelp.contains("adb tcpip 5555") && gtvHelp.contains("use-vesper-home")
+        truth(gtvHelp.contains("adb tcpip 5555") && gtvHelp.contains("use-lumiere-tv")
                 && gtvHelp.contains("use-original-home"), "Google TV: a computer once (port 5555), or the scripts");
 
         // the release: 1.5.0 TVs are offered 1.5.1, it installs over 1.5.0, and a patch doesn't bring What's new back
-        Updater.Meta.Release patch = Updater.Meta.parseRelease("{\"tag_name\":\"latest\",\"name\":\"Vesper Home v1.5.1\","
-                + "\"assets\":[{\"name\":\"VesperHome.apk\",\"size\":635683,"
-                + "\"browser_download_url\":\"https://github.com/KC900/vesper-home/releases/download/latest/VesperHome.apk\"}]}");
+        Updater.Meta.Release patch = Updater.Meta.parseRelease("{\"tag_name\":\"latest\",\"name\":\"Lumiere TV v1.5.1\","
+                + "\"assets\":[{\"name\":\"LumiereTV.apk\",\"size\":635683,"
+                + "\"browser_download_url\":\"https://github.com/SA7ANI/Lumiere-TV/releases/download/latest/LumiereTV.apk\"}]}");
         equal("1.5.1", patch.version, "the latest release's title gives 1.5.1");
         truth(Updater.Meta.isNewerVersion("1.5.0", patch.version), "1.5.0 offers 1.5.1");
         truth(!Updater.Meta.isNewerVersion("1.5.1", "1.5.0"), "1.5.1 doesn't offer 1.5.0");
         truth(Updater.Meta.isNewerVersion("1.5.1", "1.6.0"), "1.5.1 can offer 1.6.0");
         Set<String> key = new HashSet<>(Arrays.asList("same-release-certificate"));
-        equal(null, Updater.Meta.installVerdict("com.vesper.home", 105000, key, "com.vesper.home", 105010, key),
+        equal(null, Updater.Meta.installVerdict("com.lumiere.tv", 105000, key, "com.lumiere.tv", 105010, key),
                 "same-signed 105010 may replace 105000");
         // 1.5.1 kept 1.5.0's notes (its WhatsNew.RELEASE was "1.5.0"); 1.6.0 has its own, which 1.5.x TVs see once
         equal(WhatsNew.NOTHING, WhatsNew.decide("1.5.0", "1.5.0", true), "1.5.0 → 1.5.1: no What's new card");
@@ -321,7 +321,7 @@ public final class RefreshRegression {
         equal(SettingsActivity.CW_ASKS_AGAIN, SettingsActivity.watchNextAnswer(false, true, false, true, false),
                 "you pressed Deny once: Android asks again next time, no extra dialog");
         equal(SettingsActivity.CW_APP_INFO, SettingsActivity.watchNextAnswer(false, false, false, true, false),
-                "Android won't ask (a second Deny, or a TV that never asks): offer Vesper's App info");
+                "Android won't ask (a second Deny, or a TV that never asks): offer Lumiere's App info");
         equal(SettingsActivity.CW_NOT_HERE, SettingsActivity.watchNextAnswer(false, false, true, true, false),
                 "Fire TV: says there's nothing to share instead of sending you to App info");
         equal(SettingsActivity.CW_NOT_HERE, SettingsActivity.watchNextAnswer(false, true, false, false, false),
@@ -376,7 +376,7 @@ public final class RefreshRegression {
                 {"cat_com.example.app", "s"}, {"guide_cat_be", "s"}, {"guide_lang_be", "s"},
                 {"svc_hide_example", "b"}, {"svc_pin_example", "b"}
         };
-        truth(Backup.Policy.isValidHeader("vesper-home-backup", 1), "1.4 backup header is still accepted");
+        truth(Backup.Policy.isValidHeader("lumiere-tv-backup", 1), "1.4 backup header is still accepted");
         for (String[] old : oldSettings) {
             truth(Backup.Policy.typeFits(old[0], old[1], null), "1.4 type accepted on a clean TV: " + old[0]);
             truth(!Backup.Policy.typeFits(old[0], "s".equals(old[1]) ? "i" : "s", null),
@@ -388,17 +388,17 @@ public final class RefreshRegression {
         truth(Backup.Policy.typeFits("future_unknown_key", "l", null), "unrecognised future settings stay compatible");
 
         String digest = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-        String release = "{\"tag_name\":\"latest\",\"name\":\"Vesper Home v1.5.0\",\"assets\":[{"
-                + "\"name\":\"VesperHome.apk\",\"size\":627491,\"digest\":\"sha256:" + digest + "\","
-                + "\"browser_download_url\":\"https://github.com/KC900/vesper-home/releases/download/latest/VesperHome.apk\"}]}";
+        String release = "{\"tag_name\":\"latest\",\"name\":\"Lumiere TV v1.5.0\",\"assets\":[{"
+                + "\"name\":\"LumiereTV.apk\",\"size\":627491,\"digest\":\"sha256:" + digest + "\","
+                + "\"browser_download_url\":\"https://github.com/SA7ANI/Lumiere-TV/releases/download/latest/LumiereTV.apk\"}]}";
         Updater.Meta.Release next = Updater.Meta.parseRelease(release);
         equal("1.5.0", next.version, "retitling permanent latest release is enough for the 1.4 updater");
         truth(Updater.Meta.isNewerVersion("1.4.0", next.version), "1.4 offers 1.5");
         equal(digest, next.sha256, "replacement asset's digest is parsed");
         equal(627491L, next.size, "replacement asset's size is parsed");
         Set<String> signer = new HashSet<>(Arrays.asList("same-release-certificate"));
-        equal(null, Updater.Meta.installVerdict("com.vesper.home", 104000, signer,
-                "com.vesper.home", 105000, signer), "same-signed 105000 may replace 104000");
+        equal(null, Updater.Meta.installVerdict("com.lumiere.tv", 104000, signer,
+                "com.lumiere.tv", 105000, signer), "same-signed 105000 may replace 104000");
         truth(Updater.Meta.isNewerVersion("1.5.0", "1.6.0"), "1.5 can offer the next minor release");
         equal(WhatsNew.SHOW, WhatsNew.decide(null, "1.5.0", true), "existing 1.4 installation sees new notes");
         equal(WhatsNew.NOTHING, WhatsNew.decide("1.5.0", "1.5.0", true), "acknowledged notes stay dismissed");
@@ -424,7 +424,7 @@ public final class RefreshRegression {
             V.artAccent = null;
             setForShipCheck(settings, "accent", 0xFF8FD3FF);
             equal(V.vivid(0xFF8FD3FF), fill.invoke(settings), "with the theme's colour the switches have it too (made clear)");
-            String look = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("launcher/src/com/vesper/home/SettingsActivity.java")), "UTF-8");
+            String look = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("launcher/src/com/lumiere/tv/SettingsActivity.java")), "UTF-8").replace("\r\n", "\n");
             truth(look.contains("if (\"art_colours\".equals(key)) takeAccent();"), "Colours from artwork recolours all of Settings at once");
             truth(look.contains("V.artAccent = null;\n        takeAccent();"), "so does another theme");
             truth(ordered(cut(look, "private void takeAccent() {", "\n    }\n"), "if (!prefs.getBoolean(\"art_colours\", true)) V.artAccent = null;", "accent = V.cinemaAccent();",
@@ -440,7 +440,7 @@ public final class RefreshRegression {
         PhoneSetup owner = (PhoneSetup) allocateForShipCheck(PhoneSetup.class);
         Set<java.net.Socket> active = new HashSet<>();
         setForShipCheck(owner, "activeSockets", active);
-        java.lang.reflect.Constructor<?> ctor = Class.forName("com.vesper.home.PhoneSetup$ConnTask")
+        java.lang.reflect.Constructor<?> ctor = Class.forName("com.lumiere.tv.PhoneSetup$ConnTask")
                 .getDeclaredConstructor(PhoneSetup.class, java.net.Socket.class);
         ctor.setAccessible(true);
         java.net.Socket rejected = new java.net.Socket();
@@ -594,7 +594,7 @@ public final class RefreshRegression {
      * off as a "restricted setting" until local ADB allows it.
      */
     private static void v150GoogleTvHomeChecks() {
-        String pkg = "com.vesper.home", tvl = "com.google.android.tvlauncher", gtv = SettingsActivity.LAUNCHERX;
+        String pkg = "com.lumiere.tv", tvl = "com.google.android.tvlauncher", gtv = SettingsActivity.LAUNCHERX;
         String rec = "com.google.android.tvrecommendations";
         String svc = pkg + "/" + pkg + ".HomeButtonService", other = "com.example.reader/.Service";
 
@@ -621,7 +621,7 @@ public final class RefreshRegression {
         equal("a.b/x.C", SettingsActivity.shortComponent("a.b/x.C"), "another package's class stays whole");
         equal("broken", SettingsActivity.shortComponent("broken"), "no slash: as it is");
 
-        // "Make Vesper your home screen"
+        // "Make Lumiere your home screen"
         String a11y = other + ":" + svc;
         equal("pm enable " + tvl + "; cmd package set-home-activity " + pkg + "/.HomeActivity"
                         + "; settings put secure enabled_accessibility_services '" + a11y + "'"
@@ -630,7 +630,7 @@ public final class RefreshRegression {
                 SettingsActivity.makeHomeCommand(pkg, tvl, false, a11y), "Android TV (Shield, Android 11): the same command as 1.4");
         String gtv14 = SettingsActivity.makeHomeCommand(pkg, gtv, true, a11y);
         truth(gtv14.startsWith("pm enable " + gtv + "; cmd package set-home-activity " + pkg + "/.HomeActivity"),
-                "Google TV keeps its own launcher switched on, then makes Vesper the home screen");
+                "Google TV keeps its own launcher switched on, then makes Lumiere the home screen");
         truth(!gtv14.contains(tvl) && !gtv14.contains(rec), "Google TV: no Android TV package for pm to call unknown");
         int allow = gtv14.indexOf("; appops set " + pkg + " ACCESS_RESTRICTED_SETTINGS allow;");
         int on = gtv14.indexOf("settings put secure enabled_accessibility_services '" + a11y + "'");
@@ -647,13 +647,13 @@ public final class RefreshRegression {
                 && SettingsActivity.shellQuote(injected).equals("'x'\\''; reboot; '\\'''"),
                 "the accessibility list stays one quoted argument");
 
-        // "Go back to the Google TV home screen" and "Uninstall Vesper" (which adds its own Home press / uninstall)
+        // "Go back to the Google TV home screen" and "Uninstall Lumiere" (which adds its own Home press / uninstall)
         equal("pm enable " + tvl + "; pm enable " + rec + "; cmd package set-home-activity " + tvl + "/.MainActivity"
                         + "; settings put secure enabled_accessibility_services '" + other + "'",
                 SettingsActivity.googleHomeCommand(tvl + "/.MainActivity", false, true, other), "Android TV (Shield): the same command as 1.4");
         equal("pm enable " + tvl + "; pm enable " + rec + "; cmd package set-home-activity " + tvl + "/.MainActivity"
                         + "; settings delete secure enabled_accessibility_services; settings put secure accessibility_enabled 0",
-                SettingsActivity.googleHomeCommand(tvl + "/.MainActivity", false, true, ""), "Android TV, Vesper's the only service: as 1.4");
+                SettingsActivity.googleHomeCommand(tvl + "/.MainActivity", false, true, ""), "Android TV, Lumiere's the only service: as 1.4");
         equal("pm enable " + gtv + "; cmd package set-home-activity " + gtv + "/.home.HomeActivity"
                         + "; settings delete secure enabled_accessibility_services; settings put secure accessibility_enabled 0",
                 SettingsActivity.googleHomeCommand(gtv + "/.home.HomeActivity", false, false, ""),
@@ -661,36 +661,36 @@ public final class RefreshRegression {
     }
 
     /**
-     * 1.5.0: "Uninstall Vesper" and "Go back to the Google TV home screen" only count Google's home screen as back
+     * 1.5.0: "Uninstall Lumiere" and "Go back to the Google TV home screen" only count Google's home screen as back
      * when Home really opens it. Runs the production restore (SettingsActivity.restoreGoogleHome) against a
      * controlled TV double; Android's own package manager and role handling can only be checked on a TV.
      */
     private static void v150HomeRestoreChecks() {
-        String pkg = "com.vesper.home", cls = pkg + ".HomeButtonService", svc = pkg + "/" + cls;
+        String pkg = "com.lumiere.tv", cls = pkg + ".HomeButtonService", svc = pkg + "/" + cls;
         String tvl = "com.google.android.tvlauncher", gtv = SettingsActivity.LAUNCHERX;
-        String tvlHome = tvl + "/.MainActivity", gtvHome = gtv + "/.home.HomeActivity", vesper = pkg + "/.HomeActivity";
+        String tvlHome = tvl + "/.MainActivity", gtvHome = gtv + "/.home.HomeActivity", lumiere = pkg + "/.HomeActivity";
         String other = "com.example.reader/.Service", chooser = "android/com.android.internal.app.ResolverActivity";
 
         // what counts as back
         truth(SettingsActivity.googleHomeRestored(gtvHome, gtvHome), "Home opens Google TV's home screen: back");
         truth(SettingsActivity.googleHomeRestored(gtv + "/.home.OtherHome", gtvHome), "another screen of the same Google home: back");
-        truth(!SettingsActivity.googleHomeRestored(vesper, gtvHome), "Vesper still Home: not back");
+        truth(!SettingsActivity.googleHomeRestored(lumiere, gtvHome), "Lumiere still Home: not back");
         truth(!SettingsActivity.googleHomeRestored(chooser, gtvHome), "Android's chooser: not back");
         truth(!SettingsActivity.googleHomeRestored("com.android.tv.settings/.system.FallbackHome", tvlHome),
                 "Settings' fallback screen: not back");
         truth(!SettingsActivity.googleHomeRestored(null, tvlHome), "no Home at all: not back");
         truth(!SettingsActivity.googleHomeRestored(tvlHome, null), "no Google home to compare with: not back");
         truth(!SettingsActivity.googleHomeRestored("com.example.launcher/.Main", tvlHome), "another launcher: not Google's");
-        truth(SettingsActivity.homeListed(gtvHome, Arrays.asList(vesper, gtv + "/" + gtv + ".home.HomeActivity")),
+        truth(SettingsActivity.homeListed(gtvHome, Arrays.asList(lumiere, gtv + "/" + gtv + ".home.HomeActivity")),
                 "a HOME screen Android lists in long form is found");
-        truth(!SettingsActivity.homeListed(gtvHome, Arrays.asList(vesper)), "a switched-off screen isn't listed");
+        truth(!SettingsActivity.homeListed(gtvHome, Arrays.asList(lumiere)), "a switched-off screen isn't listed");
         equal(gtv, SettingsActivity.pkgOf(gtvHome), "package of a component");
         equal(null, SettingsActivity.pkgOf("broken"), "no package without a slash");
 
         // Android TV (the Shield): everything on; the 1.4 command, Google's home back, other services kept
-        RestoreTv shield = new RestoreTv(tvlHome, vesper, other + ":" + svc);
+        RestoreTv shield = new RestoreTv(tvlHome, lumiere, other + ":" + svc);
         shield.pkgsOn.addAll(Arrays.asList(tvl, pkg));
-        shield.screensOn.addAll(Arrays.asList(tvlHome, vesper));
+        shield.screensOn.addAll(Arrays.asList(tvlHome, lumiere));
         shield.recs = true;
         equal(null, SettingsActivity.restoreGoogleHome(shield, pkg, cls), "Android TV: Google's home screen is back, uninstall may go on");
         equal(Arrays.asList("pm enable " + tvl + "; pm enable com.google.android.tvrecommendations; cmd package set-home-activity "
@@ -701,68 +701,68 @@ public final class RefreshRegression {
         equal("1", shield.a11yOn, "accessibility stays on for it");
 
         // Google TV with its package on but its HOME screen switched off: the screen is switched on too
-        RestoreTv off = new RestoreTv(gtvHome, vesper, svc);
+        RestoreTv off = new RestoreTv(gtvHome, lumiere, svc);
         off.pkgsOn.addAll(Arrays.asList(gtv, pkg));
-        off.screensOn.add(vesper);
+        off.screensOn.add(lumiere);
         truth(off.pkgsOn.contains(gtv) && !off.homeOn(gtvHome), "set-up: package on, its HOME screen off");
         equal(null, SettingsActivity.restoreGoogleHome(off, pkg, cls), "screen switched back on: Google TV's home screen is back");
         truth(off.ran.size() == 1 && off.ran.get(0).startsWith("pm enable " + gtv + "; pm enable " + gtvHome + "; cmd package set-home-activity "),
                 "the HOME screen is switched on before it's made the default");
         equal(gtvHome, off.defaultHome(), "Home opens Google TV's launcher");
-        equal(null, off.a11y, "Vesper's service was the only one: the list is cleared");
-        equal("0", off.a11yOn, "and accessibility is off again, as before Vesper");
+        equal(null, off.a11y, "Lumiere's service was the only one: the list is cleared");
+        equal("0", off.a11yOn, "and accessibility is off again, as before Lumiere");
 
-        // the screen can't be switched back on: the package alone is on, and that must not let Vesper go
-        RestoreTv stuck = new RestoreTv(gtvHome, vesper, other + ":" + svc);
+        // the screen can't be switched back on: the package alone is on, and that must not let Lumiere go
+        RestoreTv stuck = new RestoreTv(gtvHome, lumiere, other + ":" + svc);
         stuck.pkgsOn.addAll(Arrays.asList(gtv, pkg));
-        stuck.screensOn.add(vesper);
+        stuck.screensOn.add(lumiere);
         stuck.screenLocked = true;
         equal(Tr.s(R.string.restore_failed), SettingsActivity.restoreGoogleHome(stuck, pkg, cls),
-                "package on but its HOME screen still off: refused, Vesper stays installed");
-        truth(stuck.pkgsOn.contains(gtv) && vesper.equals(stuck.defaultHome()),
-                "(the package-only check 1.5's first fix used would have said yes here; Home still opens Vesper)");
+                "package on but its HOME screen still off: refused, Lumiere stays installed");
+        truth(stuck.pkgsOn.contains(gtv) && lumiere.equals(stuck.defaultHome()),
+                "(the package-only check 1.5's first fix used would have said yes here; Home still opens Lumiere)");
         equal(1, stuck.settles, "looked again once after a moment before refusing");
         equal(other, stuck.a11y, "other services are kept even when the restore fails");
 
-        // Android switches the default a moment after the command returns: the first look still sees Vesper, the
+        // Android switches the default a moment after the command returns: the first look still sees Lumiere, the
         // second (after the pause) sees Google's, and that's the one that counts
-        RestoreTv late = new RestoreTv(tvlHome, vesper, other + ":" + svc);
+        RestoreTv late = new RestoreTv(tvlHome, lumiere, other + ":" + svc);
         late.pkgsOn.addAll(Arrays.asList(tvl, pkg));
-        late.screensOn.addAll(Arrays.asList(tvlHome, vesper));
+        late.screensOn.addAll(Arrays.asList(tvlHome, lumiere));
         late.homeLate = true;
         equal(null, SettingsActivity.restoreGoogleHome(late, pkg, cls),
                 "Google's home screen arrives after a moment: the second look sees it, uninstall may go on");
-        equal(Arrays.asList(vesper, tvlHome), late.looks, "looked twice: Vesper right after the command, Google's after the pause");
+        equal(Arrays.asList(lumiere, tvlHome), late.looks, "looked twice: Lumiere right after the command, Google's after the pause");
         equal(1, late.settles, "paused once, between the two looks");
         equal(other, late.a11y, "the other accessibility service stays on");
 
         // the default can't be changed (Android refuses set-home-activity)
-        RestoreTv refused = new RestoreTv(tvlHome, vesper, svc);
+        RestoreTv refused = new RestoreTv(tvlHome, lumiere, svc);
         refused.pkgsOn.addAll(Arrays.asList(tvl, pkg));
-        refused.screensOn.addAll(Arrays.asList(tvlHome, vesper));
+        refused.screensOn.addAll(Arrays.asList(tvlHome, lumiere));
         refused.homeLocked = true;
         equal(Tr.s(R.string.restore_failed), SettingsActivity.restoreGoogleHome(refused, pkg, cls),
-                "everything on, but Home still opens Vesper: refused");
+                "everything on, but Home still opens Lumiere: refused");
 
         // Home falls to Android's chooser (no default): not a working Home for an uninstall
         RestoreTv chooserTv = new RestoreTv(gtvHome, null, svc);
         chooserTv.pkgsOn.addAll(Arrays.asList(gtv, pkg));
-        chooserTv.screensOn.addAll(Arrays.asList(gtvHome, vesper));
+        chooserTv.screensOn.addAll(Arrays.asList(gtvHome, lumiere));
         chooserTv.homeLocked = true;
         equal(chooser, chooserTv.defaultHome(), "set-up: Home opens Android's chooser");
         equal(Tr.s(R.string.restore_failed), SettingsActivity.restoreGoogleHome(chooserTv, pkg, cls), "the chooser doesn't count: refused");
 
         // neither Google home screen: nothing is run, nothing changes, and it says why
-        RestoreTv neither = new RestoreTv(null, vesper, other + ":" + svc);
+        RestoreTv neither = new RestoreTv(null, lumiere, other + ":" + svc);
         neither.pkgsOn.add(pkg);
-        neither.screensOn.add(vesper);
+        neither.screensOn.add(lumiere);
         equal(Tr.s(R.string.restore_no_google), SettingsActivity.restoreGoogleHome(neither, pkg, cls), "no Google home screen: refused, with why");
         truth(neither.ran.isEmpty() && (other + ":" + svc).equals(neither.a11y), "and no command was sent");
 
         // local ADB off: refused unless Google's home screen is already the Home
-        RestoreTv noAdb = new RestoreTv(tvlHome, vesper, svc);
+        RestoreTv noAdb = new RestoreTv(tvlHome, lumiere, svc);
         noAdb.pkgsOn.addAll(Arrays.asList(tvl, pkg));
-        noAdb.screensOn.addAll(Arrays.asList(tvlHome, vesper));
+        noAdb.screensOn.addAll(Arrays.asList(tvlHome, lumiere));
         noAdb.adb = false;
         equal(Tr.s(R.string.restore_needs_adb), SettingsActivity.restoreGoogleHome(noAdb, pkg, cls), "no local ADB: asks for Network debugging");
         equal(0, noAdb.settles, "nothing ran, so nothing to wait for");
@@ -844,43 +844,43 @@ public final class RefreshRegression {
     }
 
     /**
-     * 1.5.0: the Home screen row on a TV whose own launcher keeps priority for Home (the Shield, 11 Dec: Vesper held
-     * the HOME role, yet Android resolved Home to Google's launcher and Vesper's Home button caught the press). The
+     * 1.5.0: the Home screen row on a TV whose own launcher keeps priority for Home (the Shield, 11 Dec: Lumiere held
+     * the HOME role, yet Android resolved Home to Google's launcher and Lumiere's Home button caught the press). The
      * decisions are run here; what Android reports for the role and for Home can only be seen on a TV.
      */
     private static void v150HomeChoiceChecks() {
-        String tvlHome = "com.google.android.tvlauncher/.MainActivity", vesper = "com.vesper.home/.HomeActivity";
+        String tvlHome = "com.google.android.tvlauncher/.MainActivity", lumiere = "com.lumiere.tv/.HomeActivity";
 
         // what the row says and offers
-        equal("Vesper", SettingsActivity.homeScreenLabel(true, false), "Android opens Vesper for Home: Vesper");
-        equal("Vesper (Home button)", SettingsActivity.homeScreenLabel(false, true), "the Shield: Vesper, through its Home button");
+        equal("Lumiere", SettingsActivity.homeScreenLabel(true, false), "Android opens Lumiere for Home: Lumiere");
+        equal("Lumiere (Home button)", SettingsActivity.homeScreenLabel(false, true), "the Shield: Lumiere, through its Home button");
         equal("Google TV", SettingsActivity.homeScreenLabel(false, false), "neither: Google TV");
-        equal("Vesper", SettingsActivity.homeScreenLabel(true, true), "both: Vesper (Android opens it; the Home button is only a backup)");
+        equal("Lumiere", SettingsActivity.homeScreenLabel(true, true), "both: Lumiere (Android opens it; the Home button is only a backup)");
         truth(SettingsActivity.offersGoBack(false, true), "the Shield (Home button, Google's launcher still first): offers Go back");
-        truth(SettingsActivity.offersGoBack(true, false), "Android opens Vesper for Home: offers Go back");
-        truth(!SettingsActivity.offersGoBack(false, false), "Home brings up Google's: offers Make Vesper your home screen");
+        truth(SettingsActivity.offersGoBack(true, false), "Android opens Lumiere for Home: offers Go back");
+        truth(!SettingsActivity.offersGoBack(false, false), "Home brings up Google's: offers Make Lumiere your home screen");
         for (boolean opens : new boolean[] {false, true}) for (boolean button : new boolean[] {false, true}) {
             truth(SettingsActivity.offersGoBack(opens, button) == !"Google TV".equals(SettingsActivity.homeScreenLabel(opens, button)),
                     "the row offers to change what its label shows (" + opens + ", " + button + ")");
         }
 
-        // "Make Vesper your home screen"
-        truth(SettingsActivity.madeVesperHome(true, true),
-                "the Shield after Make: Vesper is the home app and its Home button is on, though Google's launcher still answers Home");
-        truth(!SettingsActivity.madeVesperHome(false, true), "the home app didn't change: not done");
-        truth(!SettingsActivity.madeVesperHome(true, false), "the Home button stayed off: not done");
-        equal("Android didn't make Vesper the home app on this device", SettingsActivity.madeHomeFailure(false),
+        // "Make Lumiere your home screen"
+        truth(SettingsActivity.madeLumiereTV(true, true),
+                "the Shield after Make: Lumiere is the home app and its Home button is on, though Google's launcher still answers Home");
+        truth(!SettingsActivity.madeLumiereTV(false, true), "the home app didn't change: not done");
+        truth(!SettingsActivity.madeLumiereTV(true, false), "the Home button stayed off: not done");
+        equal("Android didn't make Lumiere the home app on this device", SettingsActivity.madeHomeFailure(false),
                 "says the home app didn't change");
-        equal("Vesper is the home app now, but Android kept its Home button (Accessibility) off", SettingsActivity.madeHomeFailure(true),
+        equal("Lumiere is the home app now, but Android kept its Home button (Accessibility) off", SettingsActivity.madeHomeFailure(true),
                 "says the Home button is what didn't take");
 
         // "Go back to the Google TV home screen"
         truth(SettingsActivity.wentBackToGoogle(tvlHome, tvlHome, false, false),
-                "Home opens Google's, Google's is the home app again and Vesper's service is gone: done");
+                "Home opens Google's, Google's is the home app again and Lumiere's service is gone: done");
         truth(!SettingsActivity.wentBackToGoogle(tvlHome, tvlHome, true, false),
-                "the Shield with Vesper still the home app: not done, though Google's launcher answers Home there anyway");
-        truth(!SettingsActivity.wentBackToGoogle(tvlHome, tvlHome, false, true), "Vesper's Home button still listed: not done");
-        truth(!SettingsActivity.wentBackToGoogle(vesper, tvlHome, false, false), "Home still opens Vesper: not done");
+                "the Shield with Lumiere still the home app: not done, though Google's launcher answers Home there anyway");
+        truth(!SettingsActivity.wentBackToGoogle(tvlHome, tvlHome, false, true), "Lumiere's Home button still listed: not done");
+        truth(!SettingsActivity.wentBackToGoogle(lumiere, tvlHome, false, false), "Home still opens Lumiere: not done");
         truth(!SettingsActivity.wentBackToGoogle("android/com.android.internal.app.ResolverActivity", tvlHome, false, false),
                 "Android's chooser: not done");
     }
@@ -1054,16 +1054,16 @@ public final class RefreshRegression {
         truth(HomeActivity.Away.onTrim(hidden, false, 0, false) == HomeActivity.Away.CACHE, "out of sight on a 2 GB+ TV: the cache");
         truth(HomeActivity.Away.onTrim(background, false, 0, false) == HomeActivity.Away.ALL, "short of memory in the background: all of it");
         truth(HomeActivity.Away.onTrim(complete, false, 0, false) == HomeActivity.Away.ALL, "and at the last level");
-        // With it on, Android keeps Vesper in the foreground and says RUNNING_* instead
-        truth(HomeActivity.Away.onTrim(low, false, 0, false) == HomeActivity.Away.ALL, "running low with no Vesper screen on the TV: all of it");
+        // With it on, Android keeps Lumiere in the foreground and says RUNNING_* instead
+        truth(HomeActivity.Away.onTrim(low, false, 0, false) == HomeActivity.Away.ALL, "running low with no Lumiere screen on the TV: all of it");
         truth(HomeActivity.Away.onTrim(critical, false, 0, false) == HomeActivity.Away.ALL, "running critical, too");
         truth(HomeActivity.Away.onTrim(low, false, 1, true) == HomeActivity.Away.TRIM_HALF, "Settings or the guide on the TV: only the older half");
         truth(HomeActivity.Away.onTrim(low, true, 1, true) == HomeActivity.Away.TRIM_HALF, "Home on the TV: only the older half");
         truth(HomeActivity.Away.onTrim(moderate, false, 0, true) == HomeActivity.Away.KEEP, "a moderate level keeps everything");
-        truth(HomeActivity.Away.whenHidden(true) == HomeActivity.Away.ALL, "no Vesper screen for a moment on a low-RAM TV: all of it");
+        truth(HomeActivity.Away.whenHidden(true) == HomeActivity.Away.ALL, "no Lumiere screen for a moment on a low-RAM TV: all of it");
         truth(HomeActivity.Away.whenHidden(false) == HomeActivity.Away.CACHE, "on a 2 GB+ TV: the cache, as UI_HIDDEN did");
         truth(HomeActivity.Away.HIDDEN_MS >= 1000 && HomeActivity.Away.HIDDEN_MS <= 10_000, "a few seconds' wait");
-        // Counting Vesper's screens
+        // Counting Lumiere's screens
         Screens.Count n = new Screens.Count();
         n.started(); // Home
         n.started(); // Settings over it
@@ -1498,7 +1498,7 @@ public final class RefreshRegression {
         equal("Removes its link from this TV: its lists leave Home.", Addons.removeText(listsOnly), "a list add-on: no channels mentioned");
         Stremio.Manifest neither = new Stremio.Manifest();
         neither.catalogs.add(cat("anime", false, false));
-        equal("Removes its link from this TV.", Addons.removeText(neither), "nothing Vesper shows: just the link");
+        equal("Removes its link from this TV.", Addons.removeText(neither), "nothing Lumiere shows: just the link");
         equal(both, Addons.removeText(null), "not read yet: everything it might have");
     }
 
@@ -1623,7 +1623,7 @@ public final class RefreshRegression {
         }
         equal(0xFFFFA45C, V.switchOn(0xFFFFA45C, 0xFF8FD3FF), "a clear colour stays as it is (Ember's)");
         equal(0xFFFF6B6B, V.switchOn(0xFFFF6B6B, 0xFFB9BEC7), "a clear colour from the artwork: that one");
-        equal(0xFFFFA45C, V.switchOn(0xFFF2F2F2, 0xFFB9BEC7), "Mono with grey artwork: Vesper's orange, not white");
+        equal(0xFFFFA45C, V.switchOn(0xFFF2F2F2, 0xFFB9BEC7), "Mono with grey artwork: Lumiere's orange, not white");
         equal(V.vivid(0xFF8FD3FF), V.switchOn(0xFFEDEFF5, 0xFF8FD3FF), "a barely tinted white from the artwork: the theme's");
         int pale = V.switchOn(0xFFCBF0FF, 0xFFD9FF6B); // seen on the Shield: a pale blue artwork colour read as white
         truth(clearColour(pale) && sameHue(0xFFCBF0FF, pale), "a pale blue from the artwork becomes a clear blue (" + Integer.toHexString(pale) + ")");
@@ -2700,7 +2700,7 @@ public final class RefreshRegression {
         LiveVideo.releaseOffMain(second::countDown);
         truth(second.await(500, java.util.concurrent.TimeUnit.MILLISECONDS), "a second release doesn't wait for a stuck one");
         truth(done.await(5, java.util.concurrent.TimeUnit.SECONDS), "the slow release still finishes");
-        equal("vesper-player-release", ranOn[0], "players are released on their own thread");
+        equal("lumiere-player-release", ranOn[0], "players are released on their own thread");
     }
 
     private static String size(int[] s) {
@@ -2818,15 +2818,15 @@ public final class RefreshRegression {
         // "Ask who's watching on wake": only a TV start or a recent wake asks
         truth(Profiles.Wake.isBootStart(45_000L), "cold start 45 s after boot is the TV starting");
         truth(!Profiles.Wake.isBootStart(Profiles.Wake.BOOT_WINDOW_MS), "cold start 5 min after boot is not a TV start");
-        truth(!Profiles.Wake.isBootStart(6 * 3_600_000L), "Android restarting Vesper hours after boot doesn't ask");
+        truth(!Profiles.Wake.isBootStart(6 * 3_600_000L), "Android restarting Lumiere hours after boot doesn't ask");
         long woke = 10 * 3_600_000L;
         truth(!Profiles.Wake.isFresh(0L, woke), "no pending wake never asks");
         truth(Profiles.Wake.isFresh(woke, woke), "Home resumed as the TV wakes asks");
         truth(Profiles.Wake.isFresh(woke, woke + 90_000L), "first visit Home 90 s after waking asks");
         truth(!Profiles.Wake.isFresh(woke, woke + Profiles.Wake.WAKE_WINDOW_MS + 1), "first visit Home > 2 min after waking doesn't ask");
         truth(!Profiles.Wake.isFresh(woke, woke - 1), "a wake time in the future (clock reset) doesn't ask");
-        String vh = "com.vesper.home";
-        truth(Profiles.Wake.takeOverOnWake(vh, vh, vh), "woke on Vesper: ask right away");
+        String vh = "com.lumiere.tv";
+        truth(Profiles.Wake.takeOverOnWake(vh, vh, vh), "woke on Lumiere: ask right away");
         truth(Profiles.Wake.takeOverOnWake("com.netflix.ninja", "com.netflix.ninja", vh), "woke back into the app you slept in: ask right away");
         truth(Profiles.Wake.takeOverOnWake("com.netflix.ninja", null, vh), "nothing in front yet: ask right away");
         truth(!Profiles.Wake.takeOverOnWake(vh, "com.google.android.youtube.tv", vh), "a cast opened YouTube with the wake: don't cover it");
@@ -2914,8 +2914,8 @@ public final class RefreshRegression {
         truth(personalInts.contains(U.P_HERO_SECS) && personalInts.contains(U.P_SPOT_REFRESH),
                 "beta.11: Change title every / New titles every follow the profile, like the rest of Spotlight & For you");
         truth(Updater.Meta.isNewerVersion("1.4.0-beta.10", "1.4.0"), "a TV on beta.10 is offered the 1.4.0 release");
-        equal(null, Updater.Meta.installVerdict("com.vesper.home", 103999L, new java.util.HashSet<>(Arrays.asList("k")),
-                "com.vesper.home", 104000L, new java.util.HashSet<>(Arrays.asList("k"))), "1.4.0 (104000) installs over beta.10 (103999)");
+        equal(null, Updater.Meta.installVerdict("com.lumiere.tv", 103999L, new java.util.HashSet<>(Arrays.asList("k")),
+                "com.lumiere.tv", 104000L, new java.util.HashSet<>(Arrays.asList("k"))), "1.4.0 (104000) installs over beta.10 (103999)");
     }
 
     /** Just enough SharedPreferences for host checks (no listeners, no disk). */
@@ -3170,13 +3170,13 @@ public final class RefreshRegression {
         equal("[1 starts, 1 done, 2 starts]", turns.toString(), "then the second one takes over");
 
         // Updater.Meta parsing, version comparison, and download URL allowlist
-        String sampleRelease = "{\"tag_name\":\"latest\",\"name\":\"Vesper Home v1.3.3\",\"assets\":[{\"name\":\"VesperHome.apk\","
+        String sampleRelease = "{\"tag_name\":\"latest\",\"name\":\"Lumiere TV v1.3.3\",\"assets\":[{\"name\":\"LumiereTV.apk\","
                 + "\"size\":415000,\"digest\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\","
-                + "\"browser_download_url\":\"https://github.com/KC900/vesper-home/releases/download/latest/VesperHome.apk\"}]}";
+                + "\"browser_download_url\":\"https://github.com/SA7ANI/Lumiere-TV/releases/download/latest/LumiereTV.apk\"}]}";
         Updater.Meta.Release rel = Updater.Meta.parseRelease(sampleRelease);
         truth(rel != null, "parseRelease parses valid GitHub release JSON");
         equal("1.3.3", rel.version, "parseRelease extracts dotted version");
-        equal("https://github.com/KC900/vesper-home/releases/download/latest/VesperHome.apk", rel.apkUrl, "parseRelease extracts APK URL");
+        equal("https://github.com/SA7ANI/Lumiere-TV/releases/download/latest/LumiereTV.apk", rel.apkUrl, "parseRelease extracts APK URL");
         equal("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef", rel.sha256, "parseRelease extracts sha256 digest");
         equal(415000L, rel.size, "parseRelease extracts asset size");
         truth(Updater.Meta.isNewerVersion("1.3.2", "1.3.3"), "1.3.3 is newer than 1.3.2");
@@ -3187,42 +3187,42 @@ public final class RefreshRegression {
         truth(!Updater.Meta.isNewerVersion("1.4.0-beta.2", "1.3.3"), "a 1.4.0 test build is not offered 1.3.3");
         truth(Updater.Meta.isNewerVersion("1.4.0-beta.2", "1.4.1"), "a 1.4.0 test build is offered 1.4.1");
         truth(!Updater.Meta.isNewerVersion("1.4.0-beta.10", "1.4.0-beta.2"), "two test builds of a version don't offer each other");
-        truth(Updater.Meta.isAllowedDownloadUrl("https://github.com/KC900/vesper-home/releases/download/latest/VesperHome.apk"), "official release URL allowed");
+        truth(Updater.Meta.isAllowedDownloadUrl("https://github.com/SA7ANI/Lumiere-TV/releases/download/latest/LumiereTV.apk"), "official release URL allowed");
         truth(Updater.Meta.isAllowedDownloadUrl("https://objects.githubusercontent.com/github-production-release-asset/123"), "GitHub CDN redirect allowed");
-        truth(!Updater.Meta.isAllowedDownloadUrl("http://github.com/KC900/vesper-home/releases/download/latest/VesperHome.apk"), "plain HTTP download blocked");
-        truth(!Updater.Meta.isAllowedDownloadUrl("https://github.com/other/repo/releases/download/latest/VesperHome.apk"), "other GitHub repo blocked");
-        truth(!Updater.Meta.isAllowedDownloadUrl("https://evil.example.com/VesperHome.apk"), "arbitrary host blocked");
+        truth(!Updater.Meta.isAllowedDownloadUrl("http://github.com/SA7ANI/Lumiere-TV/releases/download/latest/LumiereTV.apk"), "plain HTTP download blocked");
+        truth(!Updater.Meta.isAllowedDownloadUrl("https://github.com/other/repo/releases/download/latest/LumiereTV.apk"), "other GitHub repo blocked");
+        truth(!Updater.Meta.isAllowedDownloadUrl("https://evil.example.com/LumiereTV.apk"), "arbitrary host blocked");
         truth(Updater.Meta.isZipMagic(new byte[] {'P', 'K', 3, 4}), "valid APK ZIP magic accepted");
         truth(!Updater.Meta.isZipMagic(new byte[] {'<', 'h', 't', 'm'}), "HTML error page rejected as APK");
 
-        // Preceding checksums.txt asset + nested uploader object must never hijack VesperHome.apk selection or version
-        String multiAssetRelease = "{\"author\":{\"name\":\"release-bot 9.9.9\"},\"tag_name\":\"latest\",\"name\":\"Vesper Home v1.3.3\","
+        // Preceding checksums.txt asset + nested uploader object must never hijack LumiereTV.apk selection or version
+        String multiAssetRelease = "{\"author\":{\"name\":\"release-bot 9.9.9\"},\"tag_name\":\"latest\",\"name\":\"Lumiere TV v1.3.3\","
                 + "\"assets\":["
-                + "{\"name\":\"checksums.txt\",\"size\":128,\"uploader\":{\"name\":\"VesperHome.apk\"},"
+                + "{\"name\":\"checksums.txt\",\"size\":128,\"uploader\":{\"name\":\"LumiereTV.apk\"},"
                 + "\"digest\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\","
-                + "\"browser_download_url\":\"https://github.com/KC900/vesper-home/releases/download/latest/checksums.txt\"},"
-                + "{\"uploader\":{\"name\":\"KC900\",\"id\":1},\"name\":\"VesperHome.apk\",\"size\":432100,"
+                + "\"browser_download_url\":\"https://github.com/SA7ANI/Lumiere-TV/releases/download/latest/checksums.txt\"},"
+                + "{\"uploader\":{\"name\":\"KC900\",\"id\":1},\"name\":\"LumiereTV.apk\",\"size\":432100,"
                 + "\"digest\":\"sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\","
-                + "\"browser_download_url\":\"https:\\/\\/github.com\\/KC900\\/vesper-home\\/releases\\/download\\/latest\\/VesperHome.apk\"}"
+                + "\"browser_download_url\":\"https:\\/\\/github.com\\/KC900\\/lumiere-tv\\/releases\\/download\\/latest\\/LumiereTV.apk\"}"
                 + "]}";
         Updater.Meta.Release multi = Updater.Meta.parseRelease(multiAssetRelease);
         truth(multi != null, "multi-asset release parses");
         equal("1.3.3", multi.version, "parseVersion reads top-level release name, ignoring nested author.name");
-        equal("https://github.com/KC900/vesper-home/releases/download/latest/VesperHome.apk", multi.apkUrl,
-                "parseRelease skips preceding checksums.txt and selects VesperHome.apk URL");
+        equal("https://github.com/SA7ANI/Lumiere-TV/releases/download/latest/LumiereTV.apk", multi.apkUrl,
+                "parseRelease skips preceding checksums.txt and selects LumiereTV.apk URL");
         equal("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", multi.sha256,
-                "parseRelease selects VesperHome.apk sha256 digest, not checksums.txt digest");
-        equal(432100L, multi.size, "parseRelease selects VesperHome.apk size, not checksums.txt size");
+                "parseRelease selects LumiereTV.apk sha256 digest, not checksums.txt digest");
+        equal(432100L, multi.size, "parseRelease selects LumiereTV.apk size, not checksums.txt size");
     }
 
-    /** 1-click update: only Vesper, signed with the installed app's key, at a higher version code, is handed to Android. */
+    /** 1-click update: only Lumiere, signed with the installed app's key, at a higher version code, is handed to Android. */
     private static void installCheckChecks() {
         java.util.Set<String> mine = new java.util.HashSet<>(Arrays.asList("aa11"));
         java.util.Set<String> same = new java.util.HashSet<>(Arrays.asList("aa11"));
         java.util.Set<String> other = new java.util.HashSet<>(Arrays.asList("bb22"));
         java.util.Set<String> rotated = new java.util.HashSet<>(Arrays.asList("aa11", "cc33"));
         java.util.Set<String> none = new java.util.HashSet<>();
-        String pkg = "com.vesper.home";
+        String pkg = "com.lumiere.tv";
         equal(null, Updater.Meta.installVerdict(pkg, 10303, mine, pkg, 10304, same), "same key, higher version code: install");
         truth(Updater.Meta.installVerdict(pkg, 10303, mine, pkg, 10304, other) != null, "different signing key: never installed");
         equal(null, Updater.Meta.installVerdict(pkg, 10303, mine, pkg, 10304, rotated), "rotated key whose history has ours: install");
@@ -3233,7 +3233,7 @@ public final class RefreshRegression {
         truth(Updater.Meta.installVerdict(pkg, 10303, mine, pkg, 10304, none) != null, "APK signers unreadable: fails closed");
         truth(Updater.Meta.installVerdict(pkg, 10303, none, pkg, 10304, same) != null, "installed signers unreadable: fails closed");
         truth(Updater.Meta.isAllowedDownloadUrl("https://release-assets.githubusercontent.com/github-production-release-asset/1/x"),
-                "GitHub's current release-asset host is allowed (where the latest/VesperHome.apk link redirects)");
+                "GitHub's current release-asset host is allowed (where the latest/LumiereTV.apk link redirects)");
     }
 
     /** Nuvio registers stremio:// for addon installs; it must never be misclassified as Stremio. */
@@ -3243,12 +3243,12 @@ public final class RefreshRegression {
         truth(!U.Forks.acceptStremioHandler("com.nuvio.app", nuvios), "Official Nuvio (com.nuvio.app) is never classified as Stremio");
         truth(!U.Forks.acceptStremioHandler("com.nuvio.tv", nuvios), "com.nuvio.tv is never classified as Stremio");
         truth(!U.Forks.acceptStremioHandler("org.example.customnuvio", nuvios), "custom nuvio:// fork is never classified as Stremio");
-        truth(!U.Forks.acceptStremioHandler("com.vesper.home", nuvios), "Vesper itself is excluded");
+        truth(!U.Forks.acceptStremioHandler("com.lumiere.tv", nuvios), "Lumiere itself is excluded");
         truth(U.Forks.acceptStremioHandler("com.stremio.one", nuvios), "Stremio is still accepted as Stremio");
         truth(U.Forks.acceptStremioHandler("org.example.stremiofork", nuvios), "non-Nuvio stremio:// fork is still accepted");
     }
 
-    /** Updating Vesper while Home is on screen used to leave the TV on the stock Android TV home. */
+    /** Updating Lumiere while Home is on screen used to leave the TV on the stock Android TV home. */
     /** Service logos: trimmed to their ink, flat covers keep their colour, pictures are left alone. */
     private static void logoFitChecks() {
         int w = 40, h = 20;
@@ -3392,8 +3392,8 @@ public final class RefreshRegression {
 
     /** Accessibility-list preservation and local-ADB command verification in Settings. */
     private static void settingsChecks() {
-        String pkg = "com.vesper.home";
-        String cls = "com.vesper.home.HomeButtonService";
+        String pkg = "com.lumiere.tv";
+        String cls = "com.lumiere.tv.HomeButtonService";
         String full = pkg + "/" + cls;
         String other = "flar2.homebutton/flar2.homebutton.a.i";
         String third = "dev.vodik7.tvquickactions/.MainService";
@@ -3406,7 +3406,7 @@ public final class RefreshRegression {
                 "add a11y deduplicates short form while keeping others");
         equal(other + ":" + third,
                 SettingsActivity.removeAccessibilityService(other + ":" + full + ":" + third, pkg, cls),
-                "remove a11y strips only Vesper");
+                "remove a11y strips only Lumiere");
         equal(other,
                 SettingsActivity.removeAccessibilityService(pkg + "/.HomeButtonService:" + other, pkg, cls),
                 "remove a11y strips short form and keeps other");
@@ -3418,9 +3418,9 @@ public final class RefreshRegression {
 
         truth(!SettingsActivity.commandSucceeded(null, null), "null adb output fails");
         truth(!SettingsActivity.commandSucceeded("SecurityException: Permission denial", null), "error text without marker fails");
-        truth(!SettingsActivity.commandSucceeded("Error: unknown package\n__VESPER_OK__", null), "error text even with marker fails");
-        truth(SettingsActivity.commandSucceeded("__VESPER_OK__\n", null), "clean marker succeeds when no state check");
-        truth(!SettingsActivity.commandSucceeded("__VESPER_OK__\n", Boolean.FALSE), "failed state check overrides marker");
+        truth(!SettingsActivity.commandSucceeded("Error: unknown package\n__LUMIERE_OK__", null), "error text even with marker fails");
+        truth(SettingsActivity.commandSucceeded("__LUMIERE_OK__\n", null), "clean marker succeeds when no state check");
+        truth(!SettingsActivity.commandSucceeded("__LUMIERE_OK__\n", Boolean.FALSE), "failed state check overrides marker");
         truth(SettingsActivity.commandSucceeded("Warning: benign\n", Boolean.TRUE), "verified state check confirms success");
     }
 
@@ -3474,7 +3474,7 @@ public final class RefreshRegression {
         truth(!PhoneSetup.isVpnInterface("wlan0"), "wlan0 allowed for LAN QR");
         truth(!PhoneSetup.isVpnInterface("eth0"), "eth0 allowed for LAN QR");
 
-        equal("1.2.0", SettingsActivity.parseReleaseVersion("{\"name\":\"Vesper Home 1.2.0\",\"tag_name\":\"latest\"}"), "parseReleaseVersion extracts version from name");
+        equal("1.2.0", SettingsActivity.parseReleaseVersion("{\"name\":\"Lumiere TV 1.2.0\",\"tag_name\":\"latest\"}"), "parseReleaseVersion extracts version from name");
         truth(SettingsActivity.isNewerVersion("1.1.1", "1.2.0"), "1.2.0 is newer than 1.1.1");
         truth(SettingsActivity.isNewerVersion("1.1.1", "1.1.2"), "1.1.2 is newer than 1.1.1");
         truth(!SettingsActivity.isNewerVersion("1.1.1", "1.1.1"), "same version is not newer");
@@ -4234,7 +4234,7 @@ public final class RefreshRegression {
     /**
      * Seen on a Fire TV Stick 4K (Fire OS 8, 13 Dec): its ADB debugging answers a computer but never the TV itself, so
      * every local ADB tweak ended in "Network debugging needed" with Android TV's steps, for a switch that was already
-     * on; and with Amazon's Ambient Experience there, Android's screensaver setting is ignored, Vesper's included.
+     * on; and with Amazon's Ambient Experience there, Android's screensaver setting is ignored, Lumiere's included.
      */
     private static void v170FireTvChecks() throws Exception {
         truth(SettingsActivity.isFireTv("Amazon", false) && SettingsActivity.isFireTv("AMAZON", false), "a Fire TV: Amazon as the maker, any case");
@@ -4249,32 +4249,32 @@ public final class RefreshRegression {
             }
         }
         equal(SettingsActivity.ADB_FIRE_TV, SettingsActivity.adbFailure("off", true, true),
-                "a Fire TV with ADB debugging on and still no answer: Vesper can't do it there, said plainly");
+                "a Fire TV with ADB debugging on and still no answer: Lumiere can't do it there, said plainly");
         equal(SettingsActivity.ADB_HOW_TO, SettingsActivity.adbFailure("off", true, false), "a Fire TV with it off: how to switch it on");
         equal(SettingsActivity.ADB_HOW_TO, SettingsActivity.adbFailure("off", false, true), "any other TV: the steps, as before");
-        equal(SettingsActivity.ADB_HOW_TO, SettingsActivity.adbFailure("denied", true, true), "a Fire TV that said no to Vesper's key: the steps (Always allow)");
+        equal(SettingsActivity.ADB_HOW_TO, SettingsActivity.adbFailure("denied", true, true), "a Fire TV that said no to Lumiere's key: the steps (Always allow)");
         equal(SettingsActivity.ADB_HOW_TO, SettingsActivity.adbFailure("idle", true, true), "never tried: the steps");
         equal(SettingsActivity.ADB_HOW_TO, SettingsActivity.adbFailure(null, true, true), "no state: the steps");
         equal(3, new HashSet<>(Arrays.asList(SettingsActivity.ADB_ALLOW, SettingsActivity.ADB_HOW_TO, SettingsActivity.ADB_FIRE_TV)).size(), "three different answers");
 
         // the TV screensaver row
         equal(SettingsActivity.SAVER_SET, SettingsActivity.screensaverRow(false, false), "the TV's own screensaver: Set");
-        equal(SettingsActivity.SAVER_OURS, SettingsActivity.screensaverRow(true, false), "Vesper's: Vesper");
+        equal(SettingsActivity.SAVER_OURS, SettingsActivity.screensaverRow(true, false), "Lumiere's: Lumiere");
         equal(SettingsActivity.SAVER_FIRE_TV, SettingsActivity.screensaverRow(false, true), "Amazon's Ambient Experience: Fire TV's own");
-        equal(SettingsActivity.SAVER_FIRE_TV, SettingsActivity.screensaverRow(true, true), "even with Vesper's set from a computer: Amazon's still shows");
+        equal(SettingsActivity.SAVER_FIRE_TV, SettingsActivity.screensaverRow(true, true), "even with Lumiere's set from a computer: Amazon's still shows");
         equal(3, new HashSet<>(Arrays.asList(SettingsActivity.SAVER_SET, SettingsActivity.SAVER_OURS, SettingsActivity.SAVER_FIRE_TV)).size(), "three different rows");
         equal("com.amazon.tv.ftvambient", SettingsActivity.FTV_AMBIENT, "Ambient Experience's package, as seen on the Fire TV");
 
         // the Home screen row
         equal("Fire TV", SettingsActivity.homeScreenLabel(false, false, true), "a Fire TV's Home goes to Amazon's home screen: Fire TV, not Google TV");
-        // Fire TV test, 14 Dec: Amazon opens its home before Vesper's Home button service ever sees the key
-        equal("Fire TV", SettingsActivity.homeScreenLabel(false, true, true), "Vesper's Home button service on (from a computer): still Fire TV, Amazon keeps Home");
-        equal("Vesper", SettingsActivity.homeScreenLabel(true, false, true), "Android opens Vesper: Vesper");
-        equal("Vesper", SettingsActivity.homeScreenLabel(true, true, true), "Android opens Vesper, service on too: Vesper");
+        // Fire TV test, 14 Dec: Amazon opens its home before Lumiere's Home button service ever sees the key
+        equal("Fire TV", SettingsActivity.homeScreenLabel(false, true, true), "Lumiere's Home button service on (from a computer): still Fire TV, Amazon keeps Home");
+        equal("Lumiere", SettingsActivity.homeScreenLabel(true, false, true), "Android opens Lumiere: Lumiere");
+        equal("Lumiere", SettingsActivity.homeScreenLabel(true, true, true), "Android opens Lumiere, service on too: Lumiere");
         for (boolean opens : new boolean[] {false, true}) {
             for (boolean button : new boolean[] {false, true}) {
                 equal(SettingsActivity.homeScreenLabel(opens, button), SettingsActivity.homeScreenLabel(opens, button, false), "other TVs read as before");
-                equal(opens ? "Vesper" : "Fire TV", SettingsActivity.homeScreenLabel(opens, button, true), "on a Fire TV only Android opening Vesper counts");
+                equal(opens ? "Lumiere" : "Fire TV", SettingsActivity.homeScreenLabel(opens, button, true), "on a Fire TV only Android opening Lumiere counts");
             }
         }
         // Remote buttons on a Fire TV: its Accessibility page doesn't list the service, so the row says so
@@ -4297,20 +4297,20 @@ public final class RefreshRegression {
                 "a Fire TV with debugging off gets Fire TV's own steps, not Android TV's");
         equal(1, count(settings, "\"Amazon\".equalsIgnoreCase("), "one Fire TV test (isFireTv)");
         truth(settings.contains("        boolean fireTv = fireTv();\n        boolean grantable;"), "Continue watching asks the same test");
-        truth(settings.contains("homeScreenLabel(vesperIsHome(), vesperA11yOn(), fireTv)"), "the Home screen row knows a Fire TV");
+        truth(settings.contains("homeScreenLabel(lumiereIsHome(), lumiereA11yOn(), fireTv)"), "the Home screen row knows a Fire TV");
         truth(settings.contains("say(fireTv() ? getString(R.string.homebtn_firetv_text)"), "and Go back there says Amazon keeps Home");
         String dev = cut(settings, "private void buildDevice() {", "\n    }\n");
         String hsMenu = cut(settings, "private void homeScreenMenu() {", "\n    }\n");
         truth(ordered(hsMenu, "final boolean fireTv = fireTv();", "getString(R.string.homebtn_firetv_value)",
                 "if (fireTv) fireTvHomeButton();", "else openGuidedAccessibility();"),
-                "a Fire TV's Home button option says Amazon keeps it; never into an Accessibility page that doesn't list Vesper");
+                "a Fire TV's Home button option says Amazon keeps it; never into an Accessibility page that doesn't list Lumiere");
         truth(dev.contains("action(SettingsIndex.REMOTE.title(), rowHelp(SettingsIndex.REMOTE), this::remoteButtonsValue, this::remoteButtons);"),
                 "Remote buttons' help line on a Fire TV says it's not there yet");
         truth(cut(settings, "private void fireTvHomeButton() {", "\n    }").contains(
                 "glassMenu.show(getString(R.string.homebtn_firetv_title), getString(R.string.homebtn_firetv_text),\n                new String[] {getString(R.string.ok)}, -1, pick -> { });"),
                 "pressed, it explains, with only an OK");
         truth(ordered(cut(settings, "private void remoteButtons() {", "final Map<Integer, String> jobs ="),
-                "if (remoteHelp(fireTv(), vesperA11yOn())) {", "glassMenu.show(getString(R.string.remote_firetv_title), getString(R.string.remote_firetv_text),",
+                "if (remoteHelp(fireTv(), lumiereA11yOn())) {", "glassMenu.show(getString(R.string.remote_firetv_title), getString(R.string.remote_firetv_text),",
                 "return;", "if (!shield && !a11yOn) {", "remoteNeedsService();"),
                 "Remote buttons on a Fire TV explains first; elsewhere it offers to turn the service on (and keeps Shield's Netflix toggle reachable)");
         HostText en17 = HostText.read("launcher/res/values/strings.xml");
@@ -4336,15 +4336,15 @@ public final class RefreshRegression {
         truth(en.strings.get("firetv_debugging_steps").contains("My Fire TV → Developer options") && !en.strings.get("firetv_debugging_steps").contains("Device Preferences"),
                 "Fire TV's menu path, not Android TV's");
         truth(en.strings.get("screensaver_firetv_text").contains("Ambient Experience") && en.strings.get("screensaver_firetv_text").contains("Ambient mode after"),
-                "what shows instead, and what still works on Vesper's Home");
+                "what shows instead, and what still works on Lumiere's Home");
         truth(!en.strings.get("screensaver_is_ours").contains("screensaver settings"), "no promise of a screensaver page the TV may not have (Chromecast, 13 Dec)");
 
-        // the two help lines that still spoke of what a Fire TV doesn't have, and Uninstall Vesper there
-        truth(en.strings.get("screensaver_firetv_help").contains("Amazon's Ambient Experience") && !en.strings.get("screensaver_firetv_help").contains("Use Vesper"),
+        // the two help lines that still spoke of what a Fire TV doesn't have, and Uninstall Lumiere there
+        truth(en.strings.get("screensaver_firetv_help").contains("Amazon's Ambient Experience") && !en.strings.get("screensaver_firetv_help").contains("Use Lumiere"),
                 "the screensaver row's help line says what shows there");
         truth(en.strings.get("uninstall_firetv_help").contains("Amazon's home screen stays") && !en.strings.get("uninstall_firetv_help").contains("Google"),
                 "Uninstall's help line: Amazon's home stays, nothing about Google's");
-        truth(SettingsIndex.UNINSTALL.help().contains("Google's home screen") && SettingsIndex.SCREENSAVER.help().startsWith("Use Vesper's Ambient"),
+        truth(SettingsIndex.UNINSTALL.help().contains("Google's home screen") && SettingsIndex.SCREENSAVER.help().startsWith("Use Lumiere's Ambient"),
                 "other TVs keep their help lines");
         String devRows = cut(settings, "private void buildDevice() {", "\n    }\n");
         equal(1, count(devRows, "final boolean fireTv = fireTv();"), "one look at the TV for all its rows");
@@ -4352,7 +4352,7 @@ public final class RefreshRegression {
                 "action(SettingsIndex.REMOTE.title(), rowHelp(SettingsIndex.REMOTE),",
                 "action(SettingsIndex.UNINSTALL.title(), rowHelp(SettingsIndex.UNINSTALL),"), "taken before the Home screen, Remote buttons and Uninstall rows");
         truth(settings.contains("action(SettingsIndex.UNINSTALL.title(), rowHelp(SettingsIndex.UNINSTALL),\n"
-                + "                () -> \"\\u203a\", fireTv ? this::uninstallOnFireTv : this::uninstallVesperSafely);"),
+                + "                () -> \"\\u203a\", fireTv ? this::uninstallOnFireTv : this::uninstallLumiereSafely);"),
                 "a Fire TV's Uninstall row: its own help line and its own way");
         String fireUninstall = settings.substring(settings.indexOf("private void uninstallOnFireTv() {"), settings.indexOf("private void openUninstall() {"));
         truth(fireUninstall.indexOf("if (!enabled(AMAZON_HOME)) {") > 0
@@ -4368,27 +4368,27 @@ public final class RefreshRegression {
                 "Amazon's home screen, as seen on the Fire TV, and the command that switches it back on");
         equal(1, count(settings, "new Intent(Intent.ACTION_DELETE"), "one place opens Android's uninstall screen");
         truth(settings.contains("        if (!Apps.start(SettingsActivity.this, del)) {\n            Apps.start(SettingsActivity.this, new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse(\"package:\" + pkg)));\n        }"),
-                "and Vesper's App info when it doesn't open, as before");
-        String safely = settings.substring(settings.indexOf("private void uninstallVesperSafely() {"), settings.indexOf("static final String AMAZON_HOME"));
+                "and Lumiere's App info when it doesn't open, as before");
+        String safely = settings.substring(settings.indexOf("private void uninstallLumiereSafely() {"), settings.indexOf("static final String AMAZON_HOME"));
         truth(safely.indexOf("openUninstall();") > safely.indexOf("if (why != null) {\n                                say(why, Toast.LENGTH_LONG);\n                                return;\n                            }"),
                 "elsewhere uninstalling still waits until Google's home screen is back");
 
         // the CHANGELOG says it, and lists both as fixed
         String log = new String(java.nio.file.Files.readAllBytes(new java.io.File("CHANGELOG.md").toPath()), java.nio.charset.StandardCharsets.UTF_8);
         String v170 = log.substring(log.indexOf("## v1.7.0"), log.indexOf("## v1.6.1"));
-        truth(v170.contains("Where they don't (Google TV), **Use Vesper's Ambient**") && !v170.contains("(Google TV, Fire TV)"),
-                "Use Vesper's Ambient isn't promised for a Fire TV");
+        truth(v170.contains("Where they don't (Google TV), **Use Lumiere's Ambient**") && !v170.contains("(Google TV, Fire TV)"),
+                "Use Lumiere's Ambient isn't promised for a Fire TV");
         truth(v170.contains("- **Fire TV:** with Amazon's Ambient Experience, a Fire TV shows Amazon's screensaver whatever is set, so the row reads **Fire TV's own** and says why."),
                 "what a Fire TV shows instead");
         int fixedAt = v170.indexOf("\n### Fixed in 1.7.0\n");
         truth(fixedAt > v170.indexOf("\n### Remote\n") && fixedAt > 0, "a Fixed list after the features");
         truth(v170.contains("- **A Settings change that can't work on a Fire TV now says so plainly,** instead of asking to turn on network debugging that's already on (Fire TV).")
                 && v170.contains("- **The Home screen row reads Fire TV,** not Google TV (Fire TV).")
-                && v170.contains("- **Uninstall Vesper opens Android's uninstall screen,** instead of stopping at a Google home screen the TV doesn't have (Fire TV)."),
+                && v170.contains("- **Uninstall Lumiere opens Android's uninstall screen,** instead of stopping at a Google home screen the TV doesn't have (Fire TV)."),
                 "the three Fire TV fixes, with the device");
     }
 
-    // ------------------------------------------------------------------ 1.7.0: Vesper in another language
+    // ------------------------------------------------------------------ 1.7.0: Lumiere in another language
 
     /**
      * The English text as the TV reads it, for the host checks: res/values/strings.xml by resource id (R.string,
@@ -4420,7 +4420,7 @@ public final class RefreshRegression {
                 }
             }
             for (String kind : new String[] {"string", "plurals"}) {
-                for (Field f : Class.forName("com.vesper.home.R$" + kind).getFields()) t.names.put(f.getInt(null), f.getName());
+                for (Field f : Class.forName("com.lumiere.tv.R$" + kind).getFields()) t.names.put(f.getInt(null), f.getName());
             }
             return t;
         }
@@ -4477,7 +4477,7 @@ public final class RefreshRegression {
     }
 
     private static String file(String path) throws Exception {
-        return new String(java.nio.file.Files.readAllBytes(new java.io.File(path).toPath()), java.nio.charset.StandardCharsets.UTF_8);
+        return new String(java.nio.file.Files.readAllBytes(new java.io.File(path).toPath()), java.nio.charset.StandardCharsets.UTF_8).replace("\r\n", "\n");
     }
 
     private static void v170LangChecks() throws Exception {
@@ -4503,7 +4503,7 @@ public final class RefreshRegression {
             v170HdmiTvSettingsChecks();
             v170FreeTestFixChecks();
             openWithoutPlayerChecks();
-        vesperTvChecks();
+        lumiereTvChecks();
         androidSettingsChecks();
         dockOrderBoxChecks();
             v171AmbientChecks();
@@ -4580,8 +4580,8 @@ public final class RefreshRegression {
                 "a page's subtitle follows the TV's language");
         truth(SettingsActivity.profilesCategory().label.startsWith("\u00ab")
                 && SettingsActivity.profilesCategory().subtitle.startsWith("\u00ab"), "Profiles follows the TV's language too");
-        equal("\u00abVesper (Home button)\u00bb", SettingsActivity.homeScreenLabel(false, true, false), "the Home screen row's value");
-        equal("Vesper", SettingsActivity.homeScreenLabel(true, true, false), "Vesper stays a name");
+        equal("\u00abLumiere (Home button)\u00bb", SettingsActivity.homeScreenLabel(false, true, false), "the Home screen row's value");
+        equal("Lumiere", SettingsActivity.homeScreenLabel(true, true, false), "Lumiere stays a name");
         truth(SettingsActivity.madeHomeFailure(false).startsWith("\u00ab") && SettingsActivity.madeHomeFailure(true).startsWith("\u00ab"),
                 "what didn't take, in the TV's language");
         truth(SettingsActivity.networkDebuggingHelp(true, 34).startsWith("\u00abGoogle TV on Android 13")
@@ -4602,8 +4602,8 @@ public final class RefreshRegression {
         equal("[]", left.toString(), "nothing on Settings' screens is still English in the code (only commands, keys and names are left)");
         for (String call : new String[] {"section(\"", "railSection(\"", "sectionWithValue(\"", "V.caps(this, \"", "toggle(\"", "action(\"",
                 "modalButton(\"", "glassMenu.show(\"", "glassMenu.confirm(\"", "confirmRun(\"", "say(\"", ".setTitle(\"", "Button(\""}) {
-            truth(!settings.replace("glassMenu.show(\"Vesper Home v\" + ver,", "").contains(call),
-                    "no heading, row, button or message written in English (the update menu's title is Vesper's name): " + call);
+            truth(!settings.replace("glassMenu.show(\"Lumiere TV v\" + ver,", "").contains(call),
+                    "no heading, row, button or message written in English (the update menu's title is Lumiere's name): " + call);
         }
         for (String[] opt : new String[][] {{"reload_now", "reloadPlaylist();"}, {"pl_change_link_phone", "showPhoneSetup();"}, {"pl_own_guide", "{"}}) {
             truth(settings.contains("opts.add(Tr.s(R.string." + opt[0] + "));") && settings.contains("o.equals(Tr.s(R.string." + opt[0] + "))) " + opt[1]),
@@ -4629,11 +4629,11 @@ public final class RefreshRegression {
             @Override public java.util.Locale locale() { return java.util.Locale.ENGLISH; }
         });
         equal("\u00abFor you\u00bb", HomeActivity.fyLabel(null), "a pick with no reason of its own");
-        equal("\u00abFor you\u00bb", HomeActivity.fyLabel("For you"), "a pick an older Vesper kept with the English For you");
+        equal("\u00abFor you\u00bb", HomeActivity.fyLabel("For you"), "a pick an older Lumiere kept with the English For you");
         equal("Because you liked Dune", HomeActivity.fyLabel("Because you liked Dune"), "a pick's own reason stays");
         equal("\u00abMoved to Sam\u2019s Continue watching\u00bb", Tr.s(R.string.hm_cw_moved, "Sam"), "a profile's name inside the sentence");
         Tr.use(en);
-        equal("EEEE, d MMMM", Tr.datePattern(java.util.Locale.ENGLISH, "EEEE, d MMMM", "EEEEdMMMM"), "English keeps Vesper's own day and month");
+        equal("EEEE, d MMMM", Tr.datePattern(java.util.Locale.ENGLISH, "EEEE, d MMMM", "EEEEdMMMM"), "English keeps Lumiere's own day and month");
         equal("d MMM", Tr.datePattern(java.util.Locale.UK, "d MMM", "dMMM"), "and its short one");
         equal("EEEE, d MMMM", Tr.datePattern(null, "EEEE, d MMMM", "EEEEdMMMM"), "no language: English");
         equal("2 of 5", Tr.s(R.string.hm_cw_position, 2, 5), "where a card is in Continue watching");
@@ -4807,7 +4807,7 @@ public final class RefreshRegression {
         } finally {
             Tr.use(en);
         }
-        equal("Belgium", Streaming.LocaleCfg.regionLabel("be"), "English texts: Vesper's own names");
+        equal("Belgium", Streaming.LocaleCfg.regionLabel("be"), "English texts: Lumiere's own names");
         equal("Tamil (தமிழ்)", Streaming.LocaleCfg.languageDisplayName("ta-IN"), "India's languages in English");
         for (int i = 1; i < Streaming.LocaleCfg.LANG_VALUES.length; i++) {
             equal(Streaming.LocaleCfg.LANG_LABELS[i], Streaming.LocaleCfg.languageLabel(i), "English keeps every Content language as it was");
@@ -4932,7 +4932,7 @@ public final class RefreshRegression {
                 while (m.find()) {
                     String t = (m.group(1) != null ? m.group(1) : m.group(2)).trim();
                     if (t.isEmpty() || t.startsWith("\u00ab") || t.startsWith("\u2713 \u00ab") || t.equals("\u00b7")) continue;
-                    if (Arrays.asList("Vesper Home", "API Key", "manifest.json", "Copy link", "my.nextdns.io",
+                    if (Arrays.asList("Lumiere TV", "API Key", "manifest.json", "Copy link", "my.nextdns.io",
                             "Settings \u2192 API \u2192 Create \u2192 Developer", "your-worker.workers.dev", "https://\u2026/manifest.json", "123456",
                             "x", "y", "z").contains(t)) continue;
                     english.add(t);
@@ -5180,7 +5180,7 @@ public final class RefreshRegression {
         truth(Remap.netflixJobAtPress(false, false, "app:com.example.tv") == null, "asleep: nothing of ours, the button does what it always did");
         truth(Remap.netflixJobAtPress(false, true, null) == null, "awake, no job: nothing of ours either");
         truth(Remap.afterNetflixButton(Remap.NETFLIX_APP, 1500, Remap.netflixJobAtPress(false, false, "app:com.example.tv"), false, 0, false) == Remap.AFTER_NONE,
-                "the Shield wakes into Netflix after a sleeping press: Vesper leaves it alone");
+                "the Shield wakes into Netflix after a sleeping press: Lumiere leaves it alone");
         truth(Remap.afterNetflixButton(Remap.NETFLIX_APP, 1500, Remap.netflixJobAtPress(false, true, "app:com.example.tv"), false, 0, false) == Remap.AFTER_JOB,
                 "awake, Netflix comes up anyway: the job, over it");
         truth(readSource("HomeButtonService.java").contains(
@@ -5203,19 +5203,19 @@ public final class RefreshRegression {
         String checklist = cut(settings, "private void buildSetupChecklist() {", "\n    }");
         truth(ordered(checklist, "final boolean fireTv = fireTv();",
                 "action(Tr.s(R.string.check_3), fireTv ? getString(R.string.homebtn_firetv_help) : Tr.s(R.string.check_3_help),",
-                "() -> fireTv ? getString(R.string.homebtn_firetv_value) : vesperA11yOn() ? Tr.s(R.string.check_on) : Tr.s(R.string.check_turn_on),",
+                "() -> fireTv ? getString(R.string.homebtn_firetv_value) : lumiereA11yOn() ? Tr.s(R.string.check_on) : Tr.s(R.string.check_turn_on),",
                 "this::openGuidedAccessibility);"), "the checklist's Home button step reads as on Device & storage on a Fire TV");
         truth(SettingsActivity.homeButtonStepDone(true, false) && SettingsActivity.homeButtonStepDone(false, true) && SettingsActivity.homeButtonStepDone(true, true),
                 "the step is done with the service on, and settled on a Fire TV");
         truth(!SettingsActivity.homeButtonStepDone(false, false), "elsewhere it waits for the service");
-        truth(cut(settings, "private int setupDoneCount() {", "\n    }").contains("if (homeButtonStepDone(vesperA11yOn(), fireTv())) n++;"),
+        truth(cut(settings, "private int setupDoneCount() {", "\n    }").contains("if (homeButtonStepDone(lumiereA11yOn(), fireTv())) n++;"),
                 "the count uses it, so a Fire TV doesn't open Settings on the checklist for a step it can't take");
         equal("setup", SettingsActivity.initialCategory(false, null, 2, "look"), "two steps left: the checklist, as before");
         equal("look", SettingsActivity.initialCategory(false, null, 3, "look"), "a Fire TV with its key and Continue watching: where it left off");
         String devHelp = cut(settings, "private String deviceHelp(SettingsIndex.Def d) {", "\n    }");
         truth(ordered(devHelp, "boolean fire = fireTv();",
                 "if (d == SettingsIndex.HOME_SCREEN && fire) return getString(R.string.homebtn_firetv_help);",
-                "if (d == SettingsIndex.REMOTE && remoteHelp(fire, vesperA11yOn())) return getString(R.string.remote_firetv_help);",
+                "if (d == SettingsIndex.REMOTE && remoteHelp(fire, lumiereA11yOn())) return getString(R.string.remote_firetv_help);",
                 "if (d == SettingsIndex.SCREENSAVER && amazonAmbientHere()) return getString(R.string.screensaver_firetv_help);",
                 "if (d == SettingsIndex.UNINSTALL && fire) return getString(R.string.uninstall_firetv_help);", "return null;"),
                 "one place knows a Fire TV's help lines");
@@ -5243,7 +5243,7 @@ public final class RefreshRegression {
                 "a page made while the language changed is shown once, never kept");
         truth(cut(st, "static void clearMemCache() {", "\n    }").contains("memLang.clear();"), "a cache clear forgets the languages too");
         truth(cut(st, "private static String textLanguage() {", "\n    }").contains("return Tr.locale().toLanguageTag();"),
-                "the language the texts are in (English on a TV Vesper doesn't speak)");
+                "the language the texts are in (English on a TV Lumiere doesn't speak)");
         // F3: as in 1.6.1, a Netflix press that wakes a Shield with Netflix off and quiet mode on bounces the store page
         truth(Remap.afterNetflixButton(Remap.PLAY_STORE, 1500, Remap.netflixJobAtPress(false, false, "app:com.example.tv"), false, 0, true) == Remap.AFTER_BACK,
                 "asleep, quiet mode: the store page goes back, as 1.6.1 did (the button does what it always did)");
@@ -5286,9 +5286,9 @@ public final class RefreshRegression {
         truth(release ? !section.contains("In progress") && !log.contains("| [v" + core + "](" + anchor + ") | In progress")
                 : section.contains("*In progress (" + version + "), not released yet*"), "the changelog's state matches " + version);
         for (String g : new String[] {features, help})
-            truth(g.contains("Vesper Home " + core), "each guide page names this version");
-        // the Fire TV command for advanced users names Vesper's real service
-        truth(manifest.contains("android:name=\".HomeButtonService\"") && manifest.contains("package=\"com.vesper.home\""), "the service it names exists");
+            truth(g.contains("Lumiere TV " + core), "each guide page names this version");
+        // the Fire TV command for advanced users names Lumiere's real service
+        truth(manifest.contains("android:name=\".HomeButtonService\"") && manifest.contains("package=\"com.lumiere.tv\""), "the service it names exists");
         // Copying a block must never switch off someone's screen reader (Codex's release review, R2): reading and writing
         // are two blocks, and what to do with a service that's already on comes before the block that writes
         String fire = cut(readme, "**Fire TV, for advanced users:**", "</details>");
@@ -5296,18 +5296,18 @@ public final class RefreshRegression {
         List<String> blocks = new ArrayList<>();
         while (fence.find()) blocks.add(fence.group(1));
         equal(Arrays.asList("adb shell settings get secure enabled_accessibility_services\nadb shell settings get secure accessibility_enabled",
-                "adb shell settings put secure enabled_accessibility_services com.vesper.home/com.vesper.home.HomeButtonService\nadb shell settings put secure accessibility_enabled 1").toString(),
-                blocks.toString(), "one block that only reads both settings, then one that writes them, naming Vesper's service");
+                "adb shell settings put secure enabled_accessibility_services com.lumiere.tv/com.lumiere.tv.HomeButtonService\nadb shell settings put secure accessibility_enabled 1").toString(),
+                blocks.toString(), "one block that only reads both settings, then one that writes them, naming Lumiere's service");
         truth(ordered(fire, "write both answers down", blocks.get(0), "**Does the first answer name a service,**", "Skip the next block: it would switch that service off.",
-                "FIRST_ANSWER:com.vesper.home/com.vesper.home.HomeButtonService`", "**Only if the first answer is `null` or empty:**", blocks.get(1),
+                "FIRST_ANSWER:com.lumiere.tv/com.lumiere.tv.HomeButtonService`", "**Only if the first answer is `null` or empty:**", blocks.get(1),
                 "**To undo,** put both answers back", "adb shell settings delete secure"), "the README keeps a service that's already on, and undoes both settings");
         truth(readme.contains("<a id=\"what-works-on-each-tv\"></a>") && features.contains("../README.md#what-works-on-each-tv")
                 && help.contains("../README.md#what-works-on-each-tv"), "the guide pages point at the README's per-TV table");
         String table = cut(readme, "| | Android TV and Shield | Google TV | Fire TV |", "\n\n");
-        String[][] fireTvCells = {{"Home, Search, Live TV, profiles, Settings", "Yes, opened as an app"}, {"Vesper’s menus in your language", "Yes"},
-                {"The Home button opens Vesper", "No: Amazon keeps the Home button"}, {"Remote buttons with a job", "Not from the TV’s settings (see below)"},
+        String[][] fireTvCells = {{"Home, Search, Live TV, profiles, Settings", "Yes, opened as an app"}, {"Lumiere’s menus in your language", "Yes"},
+                {"The Home button opens Lumiere", "No: Amazon keeps the Home button"}, {"Remote buttons with a job", "Not from the TV’s settings (see below)"},
                 {"Turn off, sleep timer and Bedtime", "Not from the TV’s settings (see below)"},
-                {"Ambient as the TV’s own screensaver", "No: Amazon’s Ambient Experience shows its own. Ambient still comes on over Vesper’s Home"}};
+                {"Ambient as the TV’s own screensaver", "No: Amazon’s Ambient Experience shows its own. Ambient still comes on over Lumiere’s Home"}};
         List<String> said = new ArrayList<>(), meant = new ArrayList<>();
         for (String row : table.split("\n")) if (row.startsWith("| ") && !row.startsWith("| |")) {
             String[] cell = row.split(" \\| |^\\| | \\|$");
@@ -5395,7 +5395,7 @@ public final class RefreshRegression {
                 && readSource("Addons.java").contains("Tr.s(R.string.series) : Tr.s(R.string.films)"), "lists of titles keep the plural");
         equal("Serie", HostText.read("launcher/translations/values-de/strings.xml").strings.get("one_series"), "de: Serie · 2014");
 
-        // The Settings header has two short lines beside the version: one long word ("VESPER-EINSTELLUNGEN") broke
+        // The Settings header has two short lines beside the version: one long word ("LUMIERE-EINSTELLUNGEN") broke
         // mid-word on the TV, so every word must fit a line (13 capitals do, 16 don't)
         for (String lang : new String[] {"", "nl", "fr", "de", "it", "es", "pt", "pl"}) {
             String brand = lang.isEmpty() ? HostText.read("launcher/res/values/strings.xml").strings.get("rail_brand")
@@ -5453,32 +5453,32 @@ public final class RefreshRegression {
     }
 
     private static void v170RedditAskChecks() throws Exception {
-        // Live TV opens: Vesper's guide, or a chosen app that's still on the TV
-        java.util.Set<String> onTv = new java.util.HashSet<>(Arrays.asList("com.iptv.player", "com.vesper.home"));
+        // Live TV opens: Lumiere's guide, or a chosen app that's still on the TV
+        java.util.Set<String> onTv = new java.util.HashSet<>(Arrays.asList("com.iptv.player", "com.lumiere.tv"));
         java.util.function.Predicate<String> has = onTv::contains;
-        equal(null, Apps.liveTvApp("", "com.vesper.home", has), "nothing chosen: Vesper's guide");
-        equal(null, Apps.liveTvApp(null, "com.vesper.home", has), "never set: Vesper's guide");
-        equal("com.iptv.player", Apps.liveTvApp("com.iptv.player", "com.vesper.home", has), "a chosen app on the TV opens");
-        equal("com.iptv.player", Apps.liveTvApp(" com.iptv.player ", "com.vesper.home", has), "spaces around it don't matter");
-        equal(null, Apps.liveTvApp("com.gone.app", "com.vesper.home", has), "an uninstalled app falls back to the guide");
-        equal(null, Apps.liveTvApp("com.vesper.home", "com.vesper.home", has), "Vesper itself is never the app");
-        equal(null, Apps.liveTvApp("not a package", "com.vesper.home", s -> true), "a broken value (a hand-made backup) too");
-        for (String pkg : new String[] {"com.a", "com.vesper.home", "a_b.c9"}) truth(Apps.packageName(pkg), "a package name: " + pkg);
+        equal(null, Apps.liveTvApp("", "com.lumiere.tv", has), "nothing chosen: Lumiere's guide");
+        equal(null, Apps.liveTvApp(null, "com.lumiere.tv", has), "never set: Lumiere's guide");
+        equal("com.iptv.player", Apps.liveTvApp("com.iptv.player", "com.lumiere.tv", has), "a chosen app on the TV opens");
+        equal("com.iptv.player", Apps.liveTvApp(" com.iptv.player ", "com.lumiere.tv", has), "spaces around it don't matter");
+        equal(null, Apps.liveTvApp("com.gone.app", "com.lumiere.tv", has), "an uninstalled app falls back to the guide");
+        equal(null, Apps.liveTvApp("com.lumiere.tv", "com.lumiere.tv", has), "Lumiere itself is never the app");
+        equal(null, Apps.liveTvApp("not a package", "com.lumiere.tv", s -> true), "a broken value (a hand-made backup) too");
+        for (String pkg : new String[] {"com.a", "com.lumiere.tv", "a_b.c9"}) truth(Apps.packageName(pkg), "a package name: " + pkg);
         for (String pkg : new String[] {"x", "1com.a", "com..a", "com.a.", "", " com.a", null}) truth(!Apps.packageName(pkg), "not one: " + pkg);
         String rule = "[a-zA-Z][a-zA-Z0-9_]*(\\\\.[a-zA-Z0-9_]+)+\"";
         truth(readSource("U.java").contains(rule) && readSource("Apps.java").contains(rule), "Apps' package rule is U's");
-        equal(null, Apps.liveTvApp("com.iptv.player", "com.vesper.home", null), "nothing known about the TV: the guide");
+        equal(null, Apps.liveTvApp("com.iptv.player", "com.lumiere.tv", null), "nothing known about the TV: the guide");
         String home = readSource("HomeActivity.java");
         String openLive = cut(home, "private void openLiveGuide() {", "\n    }");
         truth(ordered(openLive, "String app = Apps.liveTvApp(this);", "if (Apps.launchPackage(this, app)) return;",
                 "Intent i = new Intent(this, GuideActivity.class);"), "OK on Live TV opens the app first, the guide if it won't open");
         String liveHero = cut(home, "private void showLiveHero() {", "\n    }");
         truth(ordered(liveHero, "String app = Apps.liveTvApp(this);", "Apps.labelOf(this, app)", "return;",
-                "GuideActivity.LiveNow ln = liveNow;"), "the spotlight names the app, without Vesper's on now");
+                "GuideActivity.LiveNow ln = liveNow;"), "the spotlight names the app, without Lumiere's on now");
         truth(cut(home, "private void loadLiveNow(boolean force) {", "\n    }").contains("if (Apps.liveTvApp(this) != null) return;"),
-                "Vesper's guide isn't read for an app");
+                "Lumiere's guide isn't read for an app");
         truth(cut(home, "private void startLivePreview() {", "final int token = ++liveToken;").contains("if (Apps.liveTvApp(this) != null) return;"),
-                "no muted preview of Vesper's channels for an app");
+                "no muted preview of Lumiere's channels for an app");
         truth(ordered(home, "} else if (U.P_LIVE_OPENS.equals(key)) {", "liveOpensChanged();"), "Home follows the choice at once");
         String opensChanged = cut(home, "private void liveOpensChanged() {", "\n    }");
         truth(opensChanged.contains("stopLivePreview();") && opensChanged.contains("liveNow = null;")
@@ -5541,7 +5541,7 @@ public final class RefreshRegression {
                 "only Android's Continue watching list counts, not home-screen rows (Home never shows those)");
         truth(others.contains("Item it = read(cur, true);") && others.contains("it.engaged = getLong(cur, \"last_engagement_time_utc_millis\");")
                 && others.contains("return adding(rows);"), "rows read as Continue watching reads them, then Home's rules");
-        truth(others.contains("U.isNuvioPkg(it.pkg)") && others.contains("it.pkg.equals(c.getPackageName())"), "Nuvio builds and Vesper left out");
+        truth(others.contains("U.isNuvioPkg(it.pkg)") && others.contains("it.pkg.equals(c.getPackageName())"), "Nuvio builds and Lumiere left out");
         truth(cut(settings, "private void pickFillApps() {", "\n    }").contains("new java.util.LinkedHashSet<>(Nuvio.otherApps(app));"),
                 "the list starts from those apps");
         List<String> youtube = new ArrayList<>();
@@ -5556,48 +5556,48 @@ public final class RefreshRegression {
         }
     }
 
-    /** 1.8.0 (GitHub #9): VesperTV as a player, by the link its maker added for it. */
-    private static void vesperTvChecks() throws Exception {
-        equal("vespertv://title?type=movie&imdb=tt0133093&tmdb=603", Streaming.LocaleCfg.vesperTvUri("movie", "tt0133093", 603), "a film with both ids: both go along");
-        equal("vespertv://title?type=series&imdb=tt0944947&tmdb=1399", Streaming.LocaleCfg.vesperTvUri("series", "tt0944947", 1399), "a series");
-        equal("vespertv://title?type=movie&imdb=tt0133093", Streaming.LocaleCfg.vesperTvUri("movie", "tt0133093", 0), "an add-on title: its IMDb id alone");
-        equal("vespertv://title?type=series&imdb=tt0944947", Streaming.LocaleCfg.vesperTvUri("series", "tt0944947:2:4", 0), "an episode's id: the series' own");
-        equal("vespertv://title?type=movie&tmdb=603", Streaming.LocaleCfg.vesperTvUri("movie", "tmdb:603", 603), "Vesper's tmdb: id never goes out as an IMDb id");
-        equal("vespertv://title?type=movie&tmdb=603", Streaming.LocaleCfg.vesperTvUri("movie", "tmdb:603", 0), "and counts as the TMDB id when that's all there is");
-        equal("vespertv://title?type=movie&tmdb=603", Streaming.LocaleCfg.vesperTvUri(null, null, 603), "no type: a film, as for Stremio");
+    /** 1.8.0 (GitHub #9): LumiereTV as a player, by the link its maker added for it. */
+    private static void lumiereTvChecks() throws Exception {
+        equal("lumieretv://title?type=movie&imdb=tt0133093&tmdb=603", Streaming.LocaleCfg.lumiereTvUri("movie", "tt0133093", 603), "a film with both ids: both go along");
+        equal("lumieretv://title?type=series&imdb=tt0944947&tmdb=1399", Streaming.LocaleCfg.lumiereTvUri("series", "tt0944947", 1399), "a series");
+        equal("lumieretv://title?type=movie&imdb=tt0133093", Streaming.LocaleCfg.lumiereTvUri("movie", "tt0133093", 0), "an add-on title: its IMDb id alone");
+        equal("lumieretv://title?type=series&imdb=tt0944947", Streaming.LocaleCfg.lumiereTvUri("series", "tt0944947:2:4", 0), "an episode's id: the series' own");
+        equal("lumieretv://title?type=movie&tmdb=603", Streaming.LocaleCfg.lumiereTvUri("movie", "tmdb:603", 603), "Lumiere's tmdb: id never goes out as an IMDb id");
+        equal("lumieretv://title?type=movie&tmdb=603", Streaming.LocaleCfg.lumiereTvUri("movie", "tmdb:603", 0), "and counts as the TMDB id when that's all there is");
+        equal("lumieretv://title?type=movie&tmdb=603", Streaming.LocaleCfg.lumiereTvUri(null, null, 603), "no type: a film, as for Stremio");
         for (String bad : new String[] {null, "", "tt", "kitsu:12", "tt1&season=9", "null"}) {
-            equal(null, Streaming.LocaleCfg.vesperTvUri("movie", bad, 0), "no link without a real id: " + bad);
+            equal(null, Streaming.LocaleCfg.lumiereTvUri("movie", bad, 0), "no link without a real id: " + bad);
         }
-        equal("VesperTV", U.Forks.fallbackLabel("com.nox.nox_iptv"), "its name when it's gone from the TV, not Nuvio");
+        equal("LumiereTV", U.Forks.fallbackLabel("com.nox.nox_iptv"), "its name when it's gone from the TV, not Nuvio");
         truth(!U.Forks.matches("com.nox.nox_iptv") && !U.Forks.isStremio("com.nox.nox_iptv"), "neither a Nuvio app nor Stremio");
 
-        String u = file("launcher/src/com/vesper/home/U.java"), st = file("launcher/src/com/vesper/home/Streaming.java");
-        truth(u.contains("        all.addAll(installedNuvioPkgs(c));\n        all.addAll(installedStremioPkgs(c));\n        if (vesperTvTakesTitles(c)) all.add(VESPERTV);"),
-                "Auto stays Nuvio, then Stremio; VesperTV comes last, and only when it takes the link");
-        truth(u.contains("Uri.parse(\"vespertv://title?type=movie&tmdb=1\")).setPackage(VESPERTV);"), "asked of VesperTV itself, with the link it gets");
-        int in = st.indexOf("static boolean openIn("), other = st.indexOf("if (!U.isNuvioPkg(target) && !U.VESPERTV.equals(target)) {", in),
-                byName = st.indexOf("if (vesperTv ? LocaleCfg.missesAnId(it.imdbId, it.linkId()) : it.tmdbId <= 0 && TextUtils.isEmpty(it.imdbId)) {", in);
+        String u = file("launcher/src/com/lumiere/tv/U.java"), st = file("launcher/src/com/lumiere/tv/Streaming.java");
+        truth(u.contains("        all.addAll(installedNuvioPkgs(c));\n        all.addAll(installedStremioPkgs(c));\n        if (lumiereTvTakesTitles(c)) all.add(LUMIERETV);"),
+                "Auto stays Nuvio, then Stremio; LumiereTV comes last, and only when it takes the link");
+        truth(u.contains("Uri.parse(\"lumieretv://title?type=movie&tmdb=1\")).setPackage(LUMIERETV);"), "asked of LumiereTV itself, with the link it gets");
+        int in = st.indexOf("static boolean openIn("), other = st.indexOf("if (!U.isNuvioPkg(target) && !U.LUMIERETV.equals(target)) {", in),
+                byName = st.indexOf("if (lumiereTv ? LocaleCfg.missesAnId(it.imdbId, it.linkId()) : it.tmdbId <= 0 && TextUtils.isEmpty(it.imdbId)) {", in);
         truth(in > 0 && other > in && byName > other, "a title without an id is looked up by name first, as for Nuvio");
-        // VesperTV's add-ons know a title by its IMDb id only, its playlists by the TMDB id only
+        // LumiereTV's add-ons know a title by its IMDb id only, its playlists by the TMDB id only
         truth(Streaming.LocaleCfg.missesAnId("tmdb:603", 603) && Streaming.LocaleCfg.missesAnId(null, 603), "a title from a service's page: its IMDb id is looked up");
         truth(Streaming.LocaleCfg.missesAnId("tt0133093", 0) && Streaming.LocaleCfg.missesAnId(null, 0), "an add-on title: its TMDB id is looked up");
         truth(!Streaming.LocaleCfg.missesAnId("tt0133093", 603) && !Streaming.LocaleCfg.missesAnId("tt0944947:2:4", 1399), "both known: straight on");
         String look = st.substring(byName, st.indexOf("return launchTitle(c, it, target, null);", byName));
-        int own = look.indexOf("if (vesperTv && it.tmdbId <= 0) it.tmdbId = Addons.tmdbOf(it.imdbId);"), find = look.indexOf("resolveTmdb(app, it);"),
-                imdb = look.indexOf("if (vesperTv) imdb = resolveImdbId(app, it);");
+        int own = look.indexOf("if (lumiereTv && it.tmdbId <= 0) it.tmdbId = Addons.tmdbOf(it.imdbId);"), find = look.indexOf("resolveTmdb(app, it);"),
+                imdb = look.indexOf("if (lumiereTv) imdb = resolveImdbId(app, it);");
         truth(own > 0 && find > own && imdb > find, "its own tmdb: id before a search by name, then the IMDb id");
-        truth(look.contains("if (vesperTv || it.tmdbId > 0) launchTitle(app, it, target, found);"), "a lookup that finds nothing still sends the id there was");
+        truth(look.contains("if (lumiereTv || it.tmdbId > 0) launchTitle(app, it, target, found);"), "a lookup that finds nothing still sends the id there was");
         int lt = st.indexOf("private static boolean launchTitle(");
         String launch = st.substring(lt, st.indexOf("\n    }\n", lt));
-        truth(launch.contains("if (U.VESPERTV.equals(target)) {\n            String link = LocaleCfg.vesperTvUri(it.type, imdb != null ? imdb : it.imdbId, it.linkId());")
+        truth(launch.contains("if (U.LUMIERETV.equals(target)) {\n            String link = LocaleCfg.lumiereTvUri(it.type, imdb != null ? imdb : it.imdbId, it.linkId());")
                 && launch.contains(".setPackage(target)") && launch.contains("return openApp(c, target, it.title);"),
-                "its link goes to VesperTV only, and the app opens when the link doesn't");
-        truth(file("launcher/src/com/vesper/home/ServiceActivity.java").contains("scroll = new AnchoredScroll(this);\n        scroll.setFocusable(false);"),
+                "its link goes to LumiereTV only, and the app opens when the link doesn't");
+        truth(file("launcher/src/com/lumiere/tv/ServiceActivity.java").contains("scroll = new AnchoredScroll(this);\n        scroll.setFocusable(false);"),
                 "on a service's page Down stays in the hold menu, so Open with… can be reached");
-        truth(file("launcher/src/com/vesper/home/SettingsActivity.java").contains("if (chosen.isEmpty() || U.isNuvioPkg(chosen)) ed.putString(U.P_NUVIO_PKG, chosen);"),
-                "picking VesperTV leaves Continue watching's Nuvio app alone");
+        truth(file("launcher/src/com/lumiere/tv/SettingsActivity.java").contains("if (chosen.isEmpty() || U.isNuvioPkg(chosen)) ed.putString(U.P_NUVIO_PKG, chosen);"),
+                "picking LumiereTV leaves Continue watching's Nuvio app alone");
 
-        // What VesperTV shares with the TV's Continue watching (its LauncherChannels, 1.0.77-dev.1333): what you're
+        // What LumiereTV shares with the TV's Continue watching (its LauncherChannels, 1.0.77-dev.1333): what you're
         // watching, and up to ten titles of its own watch list (type 3), each with the time it was saved. Seen in the
         // emulator, 17 Dec: those ten pushed three shows out of the row, and Home said "Because you watched" of one.
         long now = System.currentTimeMillis();
@@ -5632,20 +5632,20 @@ public final class RefreshRegression {
         for (int other1 : new int[] {Nuvio.Resume.PROGRAM_MOVIE, -1, 4, 5}) {
             equal(null, Nuvio.Resume.kindOf(other1), "a film, a channel or nothing said: as before " + other1);
         }
-        String read = cut(file("launcher/src/com/vesper/home/Nuvio.java"), "private static Item read(Cursor c, boolean watchNext) {", "\n    }");
+        String read = cut(file("launcher/src/com/lumiere/tv/Nuvio.java"), "private static Item read(Cursor c, boolean watchNext) {", "\n    }");
         int skip = read.indexOf("if (watchNext && Resume.onlySaved(it.watchNextType, it.positionMs)) return null;");
         truth(skip > read.indexOf("it.watchNextType = getInt(c, \"watch_next_type\", -1);") && skip > read.indexOf("it.positionMs = getLong("),
                 "left out where every row is read, so Home, Settings, Apps that fill in and the screensaver agree");
         int kind = read.indexOf("it.type = Resume.kindOf(programType);");
         truth(kind > 0 && read.indexOf("Resume.exactIds(") > kind, "read from every app's row, and Nuvio's own link still has the last word");
-        truth(file("launcher/src/com/vesper/home/SettingsActivity.java").contains("choices.add(U.STREMIO);\n            choices.add(U.VESPERTV);"),
-                "no player on the TV yet: VesperTV can be picked too");
+        truth(file("launcher/src/com/lumiere/tv/SettingsActivity.java").contains("choices.add(U.STREMIO);\n            choices.add(U.LUMIERETV);"),
+                "no player on the TV yet: LumiereTV can be picked too");
         String help = file("launcher/res/values/strings.xml");
-        truth(help.contains("Stremio or VesperTV 1.0.77 or newer)</string>") && help.contains("in Nuvio, VesperTV, Jellyfin apps"),
-                "Settings and the setup checklist name VesperTV, with the version that takes titles");
+        truth(help.contains("Stremio or LumiereTV 1.0.77 or newer)</string>") && help.contains("in Nuvio, LumiereTV, Jellyfin apps"),
+                "Settings and the setup checklist name LumiereTV, with the version that takes titles");
     }
 
-    /** Found on the Chromecast, 16 Dec 2026: Back from Wi-Fi went to a settings page left open earlier, not to Vesper. */
+    /** Found on the Chromecast, 16 Dec 2026: Back from Wi-Fi went to a settings page left open earlier, not to Lumiere. */
     private static void androidSettingsChecks() throws Exception {
         for (String a : new String[] {"android.settings.SETTINGS", "android.settings.WIFI_SETTINGS", "android.settings.SOUND_SETTINGS",
                 "android.settings.APPLICATION_DETAILS_SETTINGS", "android.settings.ACCESSIBILITY_SETTINGS"}) {
@@ -5654,13 +5654,13 @@ public final class RefreshRegression {
         for (String a : new String[] {null, "", "android.intent.action.VIEW", "android.intent.action.MAIN", "android.intent.action.DELETE"}) {
             truth(!Apps.ownPage(a), "an app or a title comes back where it was: " + a);
         }
-        truth(file("launcher/src/com/vesper/home/Apps.java").contains("i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | (ownPage(i.getAction()) ? Intent.FLAG_ACTIVITY_CLEAR_TASK : 0));"),
-                "every page Vesper opens goes through this");
+        truth(file("launcher/src/com/lumiere/tv/Apps.java").contains("i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | (ownPage(i.getAction()) ? Intent.FLAG_ACTIVITY_CLEAR_TASK : 0));"),
+                "every page Lumiere opens goes through this");
     }
 
     /** With many apps in the dock, the Cinema Dock order box in All apps drew them past both its edges (#13). */
     private static void dockOrderBoxChecks() throws Exception {
-        String src = file("launcher/src/com/vesper/home/AllAppsActivity.java");
+        String src = file("launcher/src/com/lumiere/tv/AllAppsActivity.java");
         int from = src.indexOf("LinearLayout strip = U.col(this);"), to = src.indexOf("list.addView(strip, stp);");
         truth(from > 0 && to > from, "the dock order box is where this looks");
         String box = src.substring(from, to);
@@ -5680,17 +5680,17 @@ public final class RefreshRegression {
         equal("", Streaming.NotOpened.name(false, true, null, null), "nothing known: no crash");
 
         String say = Tr.s(R.string.st_no_player);
-        truth(say.contains("Nuvio") && say.contains("Stremio") && say.contains("VesperTV (1.0.77") && say.length() <= 80, "a short message that names the players");
+        truth(say.contains("Nuvio") && say.contains("Stremio") && say.contains("LumiereTV (1.0.77") && say.length() <= 80, "a short message that names the players");
         for (String lang : new String[] {"nl", "fr", "de", "it", "es", "pt", "pl"}) {
             String xml = file("launcher/translations/values-" + lang + "/strings.xml");
             int at = xml.indexOf("<string name=\"st_no_player\">");
             truth(at > 0, lang + " has the message");
             String text = xml.substring(at, xml.indexOf("</string>", at));
-            truth(text.contains("Nuvio") && text.contains("Stremio") && text.contains("VesperTV (") && text.contains("1.0.77") && !text.contains(say), lang + " names the players in its own words");
+            truth(text.contains("Nuvio") && text.contains("Stremio") && text.contains("LumiereTV (") && text.contains("1.0.77") && !text.contains(say), lang + " names the players in its own words");
         }
 
         // Every way a title opens ends in openApp, which says so when nothing opened
-        String st = file("launcher/src/com/vesper/home/Streaming.java"), nu = file("launcher/src/com/vesper/home/Nuvio.java");
+        String st = file("launcher/src/com/lumiere/tv/Streaming.java"), nu = file("launcher/src/com/lumiere/tv/Nuvio.java");
         equal(2, st.split("Apps\\.launchPackage\\(", -1).length, "Streaming starts an app in one place only");
         truth(st.contains("if (Apps.launchPackage(c, pkg)) return true;\n        sayNotOpened(c, pkg, title);\n        return false;"),
                 "and that place says so when it didn't open");
@@ -5698,7 +5698,7 @@ public final class RefreshRegression {
         int in = st.indexOf("static boolean openIn("), none = st.indexOf("U.installedPlayerPkgs(c).isEmpty()) {", in);
         truth(in > 0 && none > in && none < st.indexOf("Profiles.claimCwOnOpen(c, it);", in)
                 && none < st.indexOf("R.string.st_opening_in", in), "no player: said first, before 'Opening in…' and before the title is claimed");
-        String home = file("launcher/src/com/vesper/home/HomeActivity.java");
+        String home = file("launcher/src/com/lumiere/tv/HomeActivity.java");
         int tile = home.indexOf("if (!Apps.launchPackage(this, U.nuvioPkg(this))) {");
         truth(tile > 0 && home.indexOf("Tr.s(R.string.tmdb_needed), Toast", tile) < home.indexOf("return;", tile) && !home.contains("R.string.nuvio_missing"),
                 "a service tile without its titles names what's missing: the TMDB key, never Nuvio to someone with another player");
@@ -5728,8 +5728,8 @@ public final class RefreshRegression {
         r.reloaded("a");
         truth(!r.current("a1", "a") && !r.current("a2", "a"), "Reload: all of its lists are read again");
         truth(r.current("b1", "b"), "another add-on's aren't");
-        truth(before != r.count("a"), "the slow answer from before Reload comes in: Vesper knows it's late");
-        java.io.File dir = java.nio.file.Files.createTempDirectory("vesper-reloads").toFile();
+        truth(before != r.count("a"), "the slow answer from before Reload comes in: Lumiere knows it's late");
+        java.io.File dir = java.nio.file.Files.createTempDirectory("lumiere-reloads").toFile();
         java.io.File a1 = new java.io.File(dir, "a1");
         truth(r.save(answer(dir, "new"), a1, "a", r.count("a")) && "new".equals(text(a1)), "the answer asked for after it is kept");
         truth(r.current("a1", "a") && !r.current("a2", "a"), "and is the new one, for its own list only");
@@ -5845,7 +5845,7 @@ public final class RefreshRegression {
     }
 
     private static String text(java.io.File f) throws Exception {
-        return new String(java.nio.file.Files.readAllBytes(f.toPath()), java.nio.charset.StandardCharsets.UTF_8);
+        return new String(java.nio.file.Files.readAllBytes(f.toPath()), java.nio.charset.StandardCharsets.UTF_8).replace("\r\n", "\n");
     }
 
     /** The shelves' ring is still there when Home comes back (seen gone on the Shield, 1.7.1-beta.1; since 1.6.0). */
@@ -5904,7 +5904,7 @@ public final class RefreshRegression {
                 android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, android.view.KeyEvent.KEYCODE_VOLUME_UP, android.view.KeyEvent.KEYCODE_WAKEUP})
             truth(!Ambient.opens(down, other, 0), "any other button only brings Home back: key " + other);
 
-        // the screensaver: only when it started over Vesper's Home
+        // the screensaver: only when it started over Lumiere's Home
         truth(Ambient.overHome(true, 0, 100_000), "Home still counts as in front behind it");
         truth(Ambient.overHome(false, 100_000, 100_300) && Ambient.overHome(false, 100_300, 100_000), "Home paused as it started, just before or just after");
         truth(!Ambient.overHome(false, 100_000, 100_000 + Ambient.LEFT_MS + 1), "another app was in front: OK only wakes the TV");
@@ -5979,7 +5979,7 @@ public final class RefreshRegression {
         String dk = cut(dream, "@Override public boolean dispatchKeyEvent(KeyEvent e) {", "\n    }");
         truth(dk.trim().endsWith("return super.dispatchKeyEvent(e);") && count(dk, "return ") == 1, "Android still ends the screensaver on every button");
         truth(ordered(dk, "guarded(", "shown != null", "Ambient.opens(", "Ambient.overHome(HomeActivity.inFront, HomeActivity.leftFrontAt, startedAt)", "PICK.offer(shown,"),
-                "OK leaves word of the title on screen, only over Vesper's Home");
+                "OK leaves word of the title on screen, only over Lumiere's Home");
         truth(cut(dream, "private void start() {", "\n    }").contains("shown = null;") && cut(dream, "private void showArt(Bitmap bm, Nuvio.Item item) {", "\n    }").contains("shown = item;"),
                 "what's on screen starts empty and follows the pictures");
         truth(cut(home, "@Override protected void onPause() {", "\n    }").contains("inFront = false;\n        leftFrontAt = SystemClock.uptimeMillis();")
@@ -6091,7 +6091,7 @@ public final class RefreshRegression {
         truth(!home.contains("channel.startsWith(\"Because \")"), "the reason isn't known by its English");
         // No English word written straight into a view: one word in small letters slips past the texts finder.
         java.util.regex.Pattern literal = java.util.regex.Pattern.compile("\\.setText\\(\"[^\"]*[A-Za-z][^\"]*\"\\)");
-        for (java.io.File f : new java.io.File("launcher/src/com/vesper/home").listFiles()) {
+        for (java.io.File f : new java.io.File("launcher/src/com/lumiere/tv").listFiles()) {
             if (!f.getName().endsWith(".java")) continue;
             java.util.regex.Matcher m = literal.matcher(readSource(f.getName()));
             truth(!m.find(), f.getName() + ": a view gets its words from strings.xml" + (m.hitEnd() ? "" : " (" + m.group() + ")"));
@@ -6238,7 +6238,7 @@ public final class RefreshRegression {
         String stremio = readSource("Stremio.java"), updater = readSource("Updater.java");
         equal(0, count(stremio, "new Failure(\""), "every add-on failure comes from strings.xml");
         equal(0, count(updater, "new IOException(\""), "every update failure comes from strings.xml");
-        truth(stremio.contains("static final String UA = \"VesperHome (Android TV; Stremio add-on client)\";"),
+        truth(stremio.contains("static final String UA = \"LumiereTV (Android TV; Stremio add-on client)\";"),
                 "the add-on client's name for servers stays as it is (it's no text on screen)");
 
         Tr.use(new Tr.Source() {
@@ -6256,7 +6256,7 @@ public final class RefreshRegression {
             equal("headphones", AvatarArt.labelFor("headphones").replace("\u00ab", "").replace("\u00bb", "").toLowerCase(java.util.Locale.ROOT),
                     "a name still follows its key");
             equal("\u00abYou're on the latest version (v1.6.0)\u00bb", Updater.Meta.upToDate("1.6.0"), "up to date, in the TV's language");
-            truth(Updater.Meta.installVerdict("com.vesper.home", 10303, new HashSet<>(Arrays.asList("k")), "com.vesper.home", 10303,
+            truth(Updater.Meta.installVerdict("com.lumiere.tv", 10303, new HashSet<>(Arrays.asList("k")), "com.lumiere.tv", 10303,
                     new HashSet<>(Arrays.asList("k"))).startsWith("\u00abThis TV already has"), "an install refused, in the TV's language");
         } finally {
             Tr.use(en);
@@ -6408,12 +6408,12 @@ public final class RefreshRegression {
     }
 
     /**
-     * Names follow the texts (1.7.0): languages and countries are named in the language Vesper's texts are in, which
-     * is the TV's only when Vesper has it; a TV in a language Vesper doesn't have yet gets English texts and names.
+     * Names follow the texts (1.7.0): languages and countries are named in the language Lumiere's texts are in, which
+     * is the TV's only when Lumiere has it; a TV in a language Lumiere doesn't have yet gets English texts and names.
      */
     private static void v170TextLanguageChecks(final HostText en) throws Exception {
         equal(java.util.Locale.ENGLISH, Tr.locale(), "the English texts: English names");
-        equal("German", Tr.languageName("de", "German", Tr.locale()), "so a language keeps Vesper's English name");
+        equal("German", Tr.languageName("de", "German", Tr.locale()), "so a language keeps Lumiere's English name");
         equal("en", Tr.s(R.string.tr_language), "the English says it is English");
         final String[] mark = {"nl"};
         final java.util.Locale[] tv = {new java.util.Locale("nl", "BE")};
@@ -6430,7 +6430,7 @@ public final class RefreshRegression {
             equal(new java.util.Locale("nl", "BE"), Tr.locale(), "a Dutch TV with Dutch texts: the TV's own");
             equal("Duits", Tr.languageName("de", "German", Tr.locale()), "German named in Dutch");
             equal("Duitsland", Tr.countryName("DE", "Germany", Tr.locale()), "and Germany");
-            mark[0] = "en"; // Vesper has no Swedish: Android falls back to the English strings.xml
+            mark[0] = "en"; // Lumiere has no Swedish: Android falls back to the English strings.xml
             tv[0] = new java.util.Locale("sv", "SE");
             equal(java.util.Locale.ENGLISH, Tr.locale(), "a Swedish TV gets the English texts, so English names");
             equal("German", Tr.languageName("de", "German", Tr.locale()), "German, not the Swedish name");
@@ -6448,7 +6448,7 @@ public final class RefreshRegression {
         }
         // Every call of the name helpers asks Tr which language, never the TV's own setting.
         int calls = 0, asked = 0;
-        java.io.File[] files = new java.io.File("launcher/src/com/vesper/home").listFiles();
+        java.io.File[] files = new java.io.File("launcher/src/com/lumiere/tv").listFiles();
         truth(files != null && files.length > 20, "the sources are found");
         for (java.io.File f : files) {
             if (!f.getName().endsWith(".java")) continue;
@@ -6470,7 +6470,7 @@ public final class RefreshRegression {
         truth(remote.moved() && remote.titleId == R.string.remote_title && remote.helpId == R.string.set_device_remote_help
                 && remote.wordsId == R.string.set_device_remote_words, "Remote buttons takes its texts from strings.xml");
         equal("Remote buttons", remote.title(), "the English title");
-        equal("Give a spare button on the remote a job: an app, All apps, Live TV or Vesper's settings", remote.help(), "and help line");
+        equal("Give a spare button on the remote a job: an app, All apps, Live TV or Lumiere's settings", remote.help(), "and help line");
         equal("[Remote buttons]", remote.tags().toString(), "found on screen by the title it shows");
         equal("device.remote", firstHit("remote buttons", ""), "Search finds it in English");
         equal("device.remote", firstHit("remap", ""), "and by its other words");
@@ -6545,8 +6545,8 @@ public final class RefreshRegression {
         }
         equal("[]", comparedInEnglish.toString(), "Settings never matches a row by a setting's English title or tag (it asks the index)");
         List<String> prompts = new ArrayList<>();
-        for (java.io.File f : new java.io.File("launcher/src/com/vesper/home").listFiles()) {
-            if (f.getName().endsWith(".java") && file("launcher/src/com/vesper/home/" + f.getName()).contains("EXTRA_PROMPT, \"")) prompts.add(f.getName());
+        for (java.io.File f : new java.io.File("launcher/src/com/lumiere/tv").listFiles()) {
+            if (f.getName().endsWith(".java") && file("launcher/src/com/lumiere/tv/" + f.getName()).contains("EXTRA_PROMPT, \"")) prompts.add(f.getName());
         }
         equal("[]", prompts.toString(), "voice search's prompt comes from strings.xml (the text scan skips putExtra)");
         truth(file("launcher/res/values/strings.xml").contains("<string name=\"set_look_atmosphere_tag\" translatable=\"false\">Atmosphere:</string>")
@@ -6866,7 +6866,7 @@ public final class RefreshRegression {
                 /** An import isn't a use; an import of R's text types or their names hides which text a name is. */
                 @Override public Void visitImport(com.sun.source.tree.ImportTree t, Void v) {
                     String q = t.getQualifiedIdentifier().toString();
-                    if (q.matches("com\\.vesper\\.home\\.R\\.(\\*|(string|plurals)(\\..*)?)")) {
+                    if (q.matches("com\\.lumiere\\.home\\.R\\.(\\*|(string|plurals)(\\..*)?)")) {
                         use.faults.add(where(t) + ": import " + q + ": write R.string.<name> or R.plurals.<name> out in full");
                     }
                     return null;
@@ -6877,8 +6877,8 @@ public final class RefreshRegression {
                     javax.lang.model.element.Element el = trees.getElement(p);
                     if (el == null || el.getKind() != javax.lang.model.element.ElementKind.FIELD) return null;
                     String type = qualified(el.getEnclosingElement());
-                    return type.equals("com.vesper.home.R.string") ? "string/" + el.getSimpleName()
-                            : type.equals("com.vesper.home.R.plurals") ? "plurals/" + el.getSimpleName() : null;
+                    return type.equals("com.lumiere.tv.R.string") ? "string/" + el.getSimpleName()
+                            : type.equals("com.lumiere.tv.R.plurals") ? "plurals/" + el.getSimpleName() : null;
                 }
 
                 @Override public Void visitIdentifier(com.sun.source.tree.IdentifierTree t, Void v) {
@@ -6891,7 +6891,7 @@ public final class RefreshRegression {
                     String field = textField(getCurrentPath());
                     if (field != null) textUsed(t, field);
                     if (t.getIdentifier().contentEquals("class")
-                            && qualified(trees.getElement(new com.sun.source.util.TreePath(getCurrentPath(), t.getExpression()))).matches("com\\.vesper\\.home\\.R(\\.(string|plurals))?")) {
+                            && qualified(trees.getElement(new com.sun.source.util.TreePath(getCurrentPath(), t.getExpression()))).matches("com\\.lumiere\\.home\\.R(\\.(string|plurals))?")) {
                         use.faults.add(where(t) + ": no reflection on R's texts: name each text written out");
                     }
                     return super.visitMemberSelect(t, v);
@@ -6908,7 +6908,7 @@ public final class RefreshRegression {
                 }
 
                 boolean isTr(javax.lang.model.element.Element el, String name) {
-                    return el instanceof javax.lang.model.element.ExecutableElement && qualified(el.getEnclosingElement()).equals("com.vesper.home.Tr")
+                    return el instanceof javax.lang.model.element.ExecutableElement && qualified(el.getEnclosingElement()).equals("com.lumiere.tv.Tr")
                             && el.getSimpleName().contentEquals(name);
                 }
 
@@ -6960,7 +6960,7 @@ public final class RefreshRegression {
                             && qualified(el.getEnclosingElement()).equals("android.content.res.Resources")) {
                         com.sun.source.tree.ExpressionTree type = t.getArguments().size() > 1 ? t.getArguments().get(1) : null;
                         Object kind = type instanceof com.sun.source.tree.LiteralTree ? ((com.sun.source.tree.LiteralTree) type).getValue() : null;
-                        boolean tvMenu = TV_MENU.equals(member) && "string".equals(kind); // the TV's own words, never Vesper's
+                        boolean tvMenu = TV_MENU.equals(member) && "string".equals(kind); // the TV's own words, never Lumiere's
                         if (!tvMenu && (!LOOKUPS.contains(member) || !Arrays.asList("drawable", "mipmap", "xml").contains(kind))) {
                             use.faults.add(where(t) + ": getIdentifier looks up artwork only (drawable, mipmap, xml, written out), in a member listed in LOOKUPS; a text is named written out");
                         }
@@ -6973,7 +6973,7 @@ public final class RefreshRegression {
                     String kind = name.equals("s") ? "string" : "plurals";
                     com.sun.source.tree.ExpressionTree first = args.get(0);
                     String field = textField(new com.sun.source.util.TreePath(getCurrentPath(), first));
-                    if (field == null || !field.startsWith(kind + "/") || !first.toString().matches("(com\\.vesper\\.home\\.)?R\\." + kind + "\\.\\w+")) {
+                    if (field == null || !field.startsWith(kind + "/") || !first.toString().matches("(com\\.lumiere\\.home\\.)?R\\." + kind + "\\.\\w+")) {
                         use.faults.add(where(t) + ": Tr." + name + " takes R." + kind + ".<name>, written out");
                         return;
                     }
@@ -7025,18 +7025,18 @@ public final class RefreshRegression {
     private static final String TV_MENU = "HomeUnlock.menuName(Context,String,String)";
 
     /**
-     * What the members whose text has moved may still hold, member by member, in order: names (Vesper Home), signs
+     * What the members whose text has moved may still hold, member by member, in order: names (Lumiere TV), signs
      * (the arrow between a button and its job, the chevron after a value), Android's key-code prefix, a digits
      * pattern, an empty default. A new literal there fails until it's moved into strings.xml or added here on purpose.
      */
     private static java.util.Map<String, List<String>> literalsAllowed() {
         java.util.Map<String, List<String>> m = new java.util.TreeMap<>();
-        m.put("Remap.actionLabel(String,String)", Arrays.asList("Vesper Home"));
+        m.put("Remap.actionLabel(String,String)", Arrays.asList("Lumiere TV"));
         m.put("Remap.keyLabel(int,String)", Arrays.asList("", "KEYCODE_", "KEYCODE_", "\\d+"));
-        m.put("SettingsActivity.pickJob(int)", Arrays.asList("Vesper Home"));
+        m.put("SettingsActivity.pickJob(int)", Arrays.asList("Lumiere TV"));
         m.put("SettingsActivity.remoteButtons()", Arrays.asList("  →  "));
         m.put("SettingsActivity.tvScreensaver()", Arrays.asList(""));
-        m.put("SettingsActivity.screensaverValue()", Arrays.asList("Vesper", " \u203a"));
+        m.put("SettingsActivity.screensaverValue()", Arrays.asList("Lumiere", " \u203a"));
         return m;
     }
 
@@ -7046,7 +7046,7 @@ public final class RefreshRegression {
     /**
      * Every on-screen-looking English text still written in the code (looksShown, outside Tr and the moved members)
      * is listed in launcher/tests/texts-to-move.tsv as "status, member, text": "move" until it's in strings.xml, or
-     * why it stays ("name": a name that stays a name, like a service or Vesper; "data": matched against or sent out,
+     * why it stays ("name": a name that stays a name, like a service or Lumiere; "data": matched against or sent out,
      * never shown as is). A text that isn't listed fails, so no new English slips in while the rest moves; a listed
      * line the code no longer has fails too, so the list only shrinks. On a mismatch the build writes what it found
      * to launcher/build/texts-found.tsv, with the statuses it could keep.
@@ -7101,7 +7101,7 @@ public final class RefreshRegression {
     private static void v170LangFiles(HostText en) throws Exception {
         Tr.use(en);
         // 8. javac's own view of the calls: first on planted faults, then on the app
-        String probe = "package com.vesper.home;\n"
+        String probe = "package com.lumiere.tv;\n"
                 + "class TextProbe extends android.app.Activity {\n"
                 + "    void a(android.content.SharedPreferences p, String name, int n, long big, Integer boxed) {\n"
                 + "        Tr.s(R.string.remote_full, name);\n"
@@ -7145,19 +7145,19 @@ public final class RefreshRegression {
         truth(!planted.used.contains("string/screensaver_title") && planted.used.contains("string/remote_full"), "a name in a comment isn't a use");
 
         // javac says which field a name is, however it's written: an imported type, a static import, a Fragment, a lookup by name
-        String spelled = "package com.vesper.home;\n"
-                + "import com.vesper.home.R.string;\n"
-                + "import static com.vesper.home.R.plurals.*;\n"
-                + "import static com.vesper.home.R.string.screensaver_title;\n"
+        String spelled = "package com.lumiere.tv;\n"
+                + "import com.lumiere.tv.R.string;\n"
+                + "import static com.lumiere.tv.R.plurals.*;\n"
+                + "import static com.lumiere.tv.R.string.screensaver_title;\n"
                 + "class SpelledProbe extends android.app.Activity {\n"
                 + "    String a(int n, String name, android.app.Fragment fragment, android.content.res.Resources res) throws Exception {\n"
                 + "        String x = Tr.s(R.string.remote_given_back, String.format(getString(string.remote_full), name));\n"
                 + "        int c = remote_count;\n"
                 + "        fragment.getString(R.string.remote_title, n);\n"
                 + "        java.util.function.BiFunction<Integer, Object[], String> g = fragment::getString;\n"
-                + "        int id = res.getIdentifier(\"remote_full\", \"string\", \"com.vesper.home\");\n"
+                + "        int id = res.getIdentifier(\"remote_full\", \"string\", \"com.lumiere.tv\");\n"
                 + "        Object f = R.string.class.getField(\"remote_full\").get(null);\n"
-                + "        Class.forName(\"com.vesper.home.R$plurals\");\n"
+                + "        Class.forName(\"com.lumiere.tv.R$plurals\");\n"
                 + "        Tr.s(R.string.remote_given_back, null);\n"
                 + "        Tr.s(string.remote_given_back, name);\n"
                 + "        Tr.s(R.string.remote_title);\n"
@@ -7181,7 +7181,7 @@ public final class RefreshRegression {
         forms.put("one", "%1$d set on %2$s");
         forms.put("other", "%1$d set on %2$s");
         more.plurals.put("remote_count", forms);
-        TextUse plural = textUse(Arrays.asList(javaSource("PluralProbe", "package com.vesper.home;\nclass PluralProbe {\n    void a(int n, String name, Object[] all) {\n"
+        TextUse plural = textUse(Arrays.asList(javaSource("PluralProbe", "package com.lumiere.tv;\nclass PluralProbe {\n    void a(int n, String name, Object[] all) {\n"
                 + "        Tr.n(R.plurals.remote_count, n, name);\n"
                 + "        Tr.n(R.plurals.remote_count, n, all);\n"
                 + "        Tr.n(R.plurals.remote_count, n, null);\n"
@@ -7193,20 +7193,20 @@ public final class RefreshRegression {
                 + "PluralProbe.java:7: remote_count fills in 2 values, the call gives 1]", plural.faults.toString(), "Tr.n's values after the count: no array, no null, as many as the text has");
 
         // the first argument is the app's own field of the right kind, not just spelt like one
-        TextUse shadow = textUse(Arrays.asList(javaSource("ShadowProbe", "package com.vesper.home;\nclass ShadowProbe {\n"
+        TextUse shadow = textUse(Arrays.asList(javaSource("ShadowProbe", "package com.lumiere.tv;\nclass ShadowProbe {\n"
                 + "    static class R { static class string { static final int remote_title = 1; } }\n"
                 + "    void a(int n) {\n"
                 + "        Tr.s(R.string.remote_title);\n"
-                + "        Tr.s(com.vesper.home.R.plurals.remote_count);\n"
-                + "        Tr.n(com.vesper.home.R.string.remote_title, n);\n"
-                + "        Tr.s(com.vesper.home.R.string.remote_title);\n"
+                + "        Tr.s(com.lumiere.tv.R.plurals.remote_count);\n"
+                + "        Tr.n(com.lumiere.tv.R.string.remote_title, n);\n"
+                + "        Tr.s(com.lumiere.tv.R.string.remote_title);\n"
                 + "    }\n}\n")), en, new HashSet<String>());
         equal("[5, 6, 7]", faultLines(shadow, "ShadowProbe"), "a look-alike R, and a text of the wrong kind, are found; the full name is fine: " + shadow.faults);
         truth(shadow.faults.contains("ShadowProbe.java:7: Tr.n takes R.plurals.<name>, written out"), "Tr.n with a string: " + shadow.faults);
 
         // R7: a member's literals, also in the local and anonymous classes and lambdas written inside it; an overload
         // and a member class are members of their own
-        TextUse scoped = textUse(Arrays.asList(javaSource("LocalProbe", "package com.vesper.home;\nclass LocalProbe {\n"
+        TextUse scoped = textUse(Arrays.asList(javaSource("LocalProbe", "package com.lumiere.tv;\nclass LocalProbe {\n"
                 + "    String label(int k) {\n"
                 + "        class Name { String show() { return \"English only\"; } }\n"
                 + "        if (k == 305) return new Name().show();\n"
@@ -7228,7 +7228,7 @@ public final class RefreshRegression {
         HostText marked = HostText.read("launcher/res/values/strings.xml");
         marked.unformatted.add("remote_full");
         marked.unformatted.add("remote_count");
-        TextUse unformatted = textUse(Arrays.asList(javaSource("TextProbe", "package com.vesper.home;\nclass TextProbe {\n    void a(int n) {\n"
+        TextUse unformatted = textUse(Arrays.asList(javaSource("TextProbe", "package com.lumiere.tv;\nclass TextProbe {\n    void a(int n) {\n"
                 + "        Tr.s(R.string.remote_full, n);\n        Tr.s(R.string.remote_full);\n        Tr.n(R.plurals.remote_count, n);\n    }\n}\n")), marked, new HashSet<>());
         equal("[TextProbe.java:4: remote_full is formatted=\"false\": nothing may be filled in, TextProbe.java:6: remote_count is formatted=\"false\": nothing may be filled in]",
                 unformatted.faults.toString(), "formatted=\"false\" doesn't stop Android's formatter: nothing may be filled into such a text");
@@ -7272,8 +7272,8 @@ public final class RefreshRegression {
             truth(app.used.contains("plurals/" + name) && !xmlUses.contains("plurals/" + name), "a plural that's used, from Java only: " + name);
         }
         String remap = readSource("Remap.java");
-        truth(remap.contains("return Tr.s(R.string.remote_button_number, keyCode);") && remap.contains("case HOME: return \"Vesper Home\"; // a name"),
-                "Remap's names come from the resources too; Vesper Home is a name");
+        truth(remap.contains("return Tr.s(R.string.remote_button_number, keyCode);") && remap.contains("case HOME: return \"Lumiere TV\"; // a name"),
+                "Remap's names come from the resources too; Lumiere TV is a name");
         equal("Button 305 | Open Player | Nothing | All apps", Remap.keyLabel(305, null) + " | " + Remap.actionLabel("app:com.example.player", "Player")
                 + " | " + Remap.actionLabel(null, null) + " | " + Remap.actionLabel(Remap.ALL_APPS, null), "Remap reads the English resources");
         Tr.use(new Tr.Source() { // a Dutch TV, for this one text
@@ -7285,7 +7285,7 @@ public final class RefreshRegression {
                 "and reads a translation the same way, next to the English");
         Tr.use(en);
         equal("2 set", Tr.n(R.plurals.remote_count, 2), "a real plural, by its id");
-        equal("That's as many buttons as Vesper keeps (24). Give one back first.", Tr.s(R.string.remote_full, 24), "Android's \\' is a plain apostrophe");
+        equal("That's as many buttons as Lumiere keeps (24). Give one back first.", Tr.s(R.string.remote_full, 24), "Android's \\' is a plain apostrophe");
         truth(Tr.s(R.string.screensaver_explain).contains("with the clock.\n\nIf the TV's own"), "and \\n a line break");
 
         // 10. Java fills in every translation with the English's arguments (strings_check.py says the same; this is Java's own word)
@@ -7334,7 +7334,7 @@ public final class RefreshRegression {
         String oneCommand = file("launcher/check.sh"), ci = file(".github/workflows/build-apk.yml");
         truth(oneCommand.contains("\nset -euo pipefail\n") && oneCommand.indexOf("\n./build.sh\n") > 0
                 && oneCommand.indexOf("\n./build.sh\n") < oneCommand.indexOf("javac -nowarn -encoding UTF-8 ")
-                && oneCommand.contains("java -Dfile.encoding=UTF-8 -cp \"launcher/build/test-classes:launcher/build/classes:$JAR\" com.vesper.home.RefreshRegression\n"),
+                && oneCommand.contains("java -Dfile.encoding=UTF-8 -cp \"launcher/build/test-classes:launcher/build/classes:$JAR\" com.lumiere.tv.RefreshRegression\n"),
                 "one command builds (text checks first) and then runs these checks, in UTF-8, stopping at the first failure");
         truth(ci.contains("run: BUILD_TOOLS=34.0.0 launcher/check.sh\n") && ci.contains("actions/setup-python@v5\n        with: { python-version: \"3.12\" }")
                 && !ci.contains("RefreshRegression"), "CI runs that same command, on a Python it names");
@@ -7505,8 +7505,8 @@ public final class RefreshRegression {
         equal("An app that can't be opened", Remap.actionLabel("app:com.example.player", null), "an app that's gone or turned off");
         equal("All apps", Remap.actionLabel("apps", null), "All apps");
         equal("Live TV", Remap.actionLabel("guide", null), "Live TV");
-        equal("Vesper settings", Remap.actionLabel("settings", null), "Vesper settings");
-        equal("Vesper Home", Remap.actionLabel("home", null), "Vesper Home");
+        equal("Lumiere settings", Remap.actionLabel("settings", null), "Lumiere settings");
+        equal("Lumiere TV", Remap.actionLabel("home", null), "Lumiere TV");
         equal("Nothing", Remap.actionLabel("none", null), "Nothing");
         equal("Nothing", Remap.actionLabel(null, null), "no job");
 
@@ -7529,7 +7529,7 @@ public final class RefreshRegression {
                 && watch.contains("netflixJobDone = true;\n                if (Remap.NOTHING.equals(netflixJob)) bounceBack(appAtPress, clsAtPress);\n                else doJob(KeyEvent.KEYCODE_BUTTON_12, netflixJob);"),
                 "what NVIDIA opens after the press is answered before it counts as the app in front: the job once, or back where you were");
         truth(svc.contains("SettingsActivity.class.getName().equals(cls)") && svc.contains("Intent.FLAG_ACTIVITY_REORDER_TO_FRONT"),
-                "back to Vesper's Settings as it was, not to Home, when the press came from there");
+                "back to Lumiere's Settings as it was, not to Home, when the press came from there");
         String other = svc.substring(svc.indexOf("private boolean otherKey(KeyEvent e) {"), svc.indexOf("private void doJob(int code, String job) {"));
         truth(other.contains("gate.key(map, code, down, e.getRepeatCount(), a != null, this::screenOn)"),
                 "every key event goes through the gate, with Settings' question and whether the TV is awake");
@@ -7539,12 +7539,12 @@ public final class RefreshRegression {
         truth(!svc.contains("takenKey"), "what's taken is the gate's to remember, nowhere else");
         String job = svc.substring(svc.indexOf("private void doJob(int code, String job) {"));
         job = job.substring(0, job.indexOf("\n    }\n"));
-        truth(job.contains("Apps.launchPackage(this, pkg)") && job.contains("openVesper(true);") && job.contains("GuideActivity.class")
+        truth(job.contains("Apps.launchPackage(this, pkg)") && job.contains("openLumiere(true);") && job.contains("GuideActivity.class")
                 && job.contains("SettingsActivity.class") && job.contains("} catch (Throwable ignored) {"), "each job, and none can take the service down");
         truth(job.contains("if (!Apps.launchPackage(this, pkg)) {") && job.contains("Tr.s(R.string.remote_app_cant_open,")
                 && job.contains("Toast.LENGTH_LONG).show();"), "an app that's gone or turned off says so, so the button doesn't just seem broken");
         truth(job.contains("new Intent(this, SettingsActivity.class)\n                        .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP)"),
-                "'Vesper settings' pressed again brings back the open Settings, never a second one (F8)");
+                "'Lumiere settings' pressed again brings back the open Settings, never a second one (F8)");
         truth(svc.contains("loadRemap();\n        try {\n            U.prefs(this).registerOnSharedPreferenceChangeListener(remapChanged);")
                 && svc.contains("if (key == null || Remap.P_MAP.equals(key) || U.P_PROFILE_REV.equals(key)) loadRemap();"),
                 "the list is read when the service starts, when it changes, and after any restore: with or without a list in it (F1)");
@@ -7634,17 +7634,17 @@ public final class RefreshRegression {
 
     /** 1.7.0: Ambient as the TV's own screensaver. */
     private static void v170AmbientChecks() throws Exception {
-        final String pkg = "com.vesper.home";
+        final String pkg = "com.lumiere.tv";
 
-        // 1. Android's screensaver setting: is it Vesper's, and the commands that hand it over and back
-        equal("com.vesper.home/.AmbientDream", Ambient.component(pkg), "Vesper's screensaver as Android writes it");
-        truth(Ambient.isOurs("com.vesper.home/.AmbientDream", pkg), "written short");
-        truth(Ambient.isOurs("com.vesper.home/com.vesper.home.AmbientDream", pkg), "written in full");
-        truth(Ambient.isOurs(" com.vesper.home/.AmbientDream ,com.other/.Dream", pkg), "the first of a list is the one in use");
-        truth(!Ambient.isOurs("com.other/.Dream,com.vesper.home/.AmbientDream", pkg), "second in a list isn't in use");
-        truth(!Ambient.isOurs(null, pkg) && !Ambient.isOurs("", pkg) && !Ambient.isOurs(",", pkg), "unset: not Vesper's");
-        truth(!Ambient.isOurs("com.vesper.home/.AmbientDreamer", pkg) && !Ambient.isOurs("com.vesper.homex/.AmbientDream", pkg)
-                && !Ambient.isOurs("com.vesper.home/.HomeButtonService", pkg), "a look-alike isn't Vesper's");
+        // 1. Android's screensaver setting: is it Lumiere's, and the commands that hand it over and back
+        equal("com.lumiere.tv/.AmbientDream", Ambient.component(pkg), "Lumiere's screensaver as Android writes it");
+        truth(Ambient.isOurs("com.lumiere.tv/.AmbientDream", pkg), "written short");
+        truth(Ambient.isOurs("com.lumiere.tv/com.lumiere.tv.AmbientDream", pkg), "written in full");
+        truth(Ambient.isOurs(" com.lumiere.tv/.AmbientDream ,com.other/.Dream", pkg), "the first of a list is the one in use");
+        truth(!Ambient.isOurs("com.other/.Dream,com.lumiere.tv/.AmbientDream", pkg), "second in a list isn't in use");
+        truth(!Ambient.isOurs(null, pkg) && !Ambient.isOurs("", pkg) && !Ambient.isOurs(",", pkg), "unset: not Lumiere's");
+        truth(!Ambient.isOurs("com.lumiere.tv/.AmbientDreamer", pkg) && !Ambient.isOurs("com.lumiere.tvx/.AmbientDream", pkg)
+                && !Ambient.isOurs("com.lumiere.tv/.HomeButtonService", pkg), "a look-alike isn't Lumiere's");
         equal(null, Ambient.first("  "), "nothing in the setting");
         equal("a.b/.C", Ambient.first("a.b/.C,d.e/.F"), "the first component");
 
@@ -7659,12 +7659,12 @@ public final class RefreshRegression {
         truth(!Ambient.validSetting(huge.toString()), "an endless list is refused");
 
         equal("com.google.dream/.Aerial", Ambient.toRemember("com.google.dream/.Aerial", pkg), "the TV's own choice is remembered");
-        equal("", Ambient.toRemember("com.vesper.home/.AmbientDream", pkg), "Vesper's own isn't something to put back");
+        equal("", Ambient.toRemember("com.lumiere.tv/.AmbientDream", pkg), "Lumiere's own isn't something to put back");
         equal("", Ambient.toRemember(null, pkg), "unset: nothing to remember");
         equal("", Ambient.toRemember("a.b/.C; reboot", pkg), "anything odd isn't kept");
 
-        equal("settings put secure screensaver_components 'com.vesper.home/.AmbientDream' && settings put secure screensaver_enabled 1",
-                Ambient.useCommand(pkg), "taking over: Vesper's, then (only if that worked) a screensaver switched on at all");
+        equal("settings put secure screensaver_components 'com.lumiere.tv/.AmbientDream' && settings put secure screensaver_enabled 1",
+                Ambient.useCommand(pkg), "taking over: Lumiere's, then (only if that worked) a screensaver switched on at all");
         equal("settings put secure screensaver_components 'com.google.dream/.Aerial'", Ambient.giveBackCommand("com.google.dream/.Aerial", false, pkg),
                 "giving back: what the TV had");
         equal("settings put secure screensaver_components 'com.example/.Outer$Inner'", Ambient.giveBackCommand("com.example/.Outer$Inner", false, pkg),
@@ -7675,8 +7675,8 @@ public final class RefreshRegression {
                 "off before, nothing remembered: the TV's default, and off");
         equal("settings delete secure screensaver_components", Ambient.giveBackCommand("", false, pkg), "nothing remembered: the TV's default");
         equal("settings delete secure screensaver_components", Ambient.giveBackCommand(null, false, pkg), "nothing remembered (null)");
-        equal("settings delete secure screensaver_components", Ambient.giveBackCommand("com.vesper.home/.AmbientDream", false, pkg),
-                "never 'back' to Vesper's own");
+        equal("settings delete secure screensaver_components", Ambient.giveBackCommand("com.lumiere.tv/.AmbientDream", false, pkg),
+                "never 'back' to Lumiere's own");
         equal("settings delete secure screensaver_components", Ambient.giveBackCommand("a.b/.C; reboot", false, pkg),
                 "an odd remembered value never reaches the shell");
         for (String q : new String[] {"a.b/.C'", "a.b/.C' ; reboot '", "'a.b/.C'"}) {
@@ -7763,7 +7763,7 @@ public final class RefreshRegression {
 
         // 5. Wired in (source: Android's own classes)
         String manifest = new String(java.nio.file.Files.readAllBytes(new java.io.File("launcher/AndroidManifest.xml").toPath()),
-                java.nio.charset.StandardCharsets.UTF_8);
+                java.nio.charset.StandardCharsets.UTF_8).replace("\r\n", "\n");
         String entry = manifest.substring(manifest.indexOf("android:name=\".AmbientDream\""));
         entry = entry.substring(0, entry.indexOf("</service>"));
         truth(entry.contains("android:permission=\"android.permission.BIND_DREAM_SERVICE\""), "only Android can start the screensaver");
@@ -7771,14 +7771,14 @@ public final class RefreshRegression {
         truth(entry.contains("android:name=\"android.service.dream\"") && entry.contains("@xml/ambient_dream"), "with its settings link");
         String dreamXml = new String(java.nio.file.Files.readAllBytes(new java.io.File("launcher/res/xml/ambient_dream.xml").toPath()),
                 java.nio.charset.StandardCharsets.UTF_8);
-        truth(dreamXml.contains("android:settingsActivity=\"com.vesper.home/.SettingsActivity\""), "the link opens Vesper's settings");
+        truth(dreamXml.contains("android:settingsActivity=\"com.lumiere.tv/.SettingsActivity\""), "the link opens Lumiere's settings");
 
         String dream = readSource("AmbientDream.java");
         truth(dream.contains("setInteractive(false);"), "any button ends the screensaver");
         truth(dream.contains("@Override public void onDreamingStarted() {\n        super.onDreamingStarted();\n        guarded(this::start);")
                 && dream.contains("@Override public void onDreamingStopped() {\n        guarded(this::stop);")
                 && dream.contains("guarded(() -> {\n            stop();\n            if (wall != null) wall.release();"),
-                "start, stop and teardown can't stop Vesper");
+                "start, stop and teardown can't stop Lumiere");
         String build = dream.substring(dream.indexOf("@Override public void onAttachedToWindow() {"), dream.indexOf("private void build() {"));
         truth(build.contains("try {") && build.contains("build();") && build.contains("} catch (Throwable t) {") && build.contains("Color.BLACK"),
                 "a screensaver that can't be built is a black screen");
@@ -7800,7 +7800,7 @@ public final class RefreshRegression {
 
         String settings = readSource("SettingsActivity.java");
         truth(settings.contains("action(SettingsIndex.SCREENSAVER.title(), rowHelp(SettingsIndex.SCREENSAVER), this::screensaverValue, this::tvScreensaver);")
-                && settings.contains("case SAVER_OURS: return \"Vesper\";") && settings.contains("default: return getString(R.string.screensaver_set) + \" \\u203a\";"),
+                && settings.contains("case SAVER_OURS: return \"Lumiere\";") && settings.contains("default: return getString(R.string.screensaver_set) + \" \\u203a\";"),
                 "the row is on Device & remote");
         String row = settings.substring(settings.indexOf("private void tvScreensaver() {"), settings.indexOf("private void requestDefaultHomeRole() {"));
         truth(row.contains("Ambient.useCommand(pkg)") && row.contains("this::ambientIsScreensaver,"), "taking over is verified from the setting itself");
@@ -7814,7 +7814,7 @@ public final class RefreshRegression {
                 && row.contains("prefs.edit().remove(P_DREAM_BEFORE).remove(P_DREAM_WAS_OFF).apply();"),
                 "whether the TV's screensaver was off is remembered before taking over, and forgotten once given back");
         truth(settings.contains("boolean ambient = prefs.getInt(U.P_AMBIENT_MIN, 0) > 0 || ambientIsScreensaver();"),
-                "Ambient's two switches show while Vesper's Ambient is the TV's screensaver, also with Ambient mode after at Never (F7)");
+                "Ambient's two switches show while Lumiere's Ambient is the TV's screensaver, also with Ambient mode after at Never (F7)");
         truth(SettingsIndex.AMBIENT_ART.needs().contains("TV screensaver") && SettingsIndex.AMBIENT_CLOCK.needs().contains("TV screensaver"),
                 "and search says either one brings them");
         truth(row.contains("new Intent(Settings.ACTION_DREAM_SETTINGS)"), "the TV's own screensaver page is offered");
@@ -8187,11 +8187,11 @@ public final class RefreshRegression {
         // Changelog (Codex's wording)
         truth(log.contains("After a refresh, Up and Down wait briefly for the cards to settle.")
                 && !log.contains("then lands on the card above or below, not on the first one"), "no promise of a column");
-        truth(log.contains("an app installed while Home was away can now be pinned without restarting Vesper.")
+        truth(log.contains("an app installed while Home was away can now be pinned without restarting Lumiere.")
                 && !log.contains("Nuvio from the Play Store"), "plain, without a store named");
         truth(log.contains("All apps and a search that's open follow along too, also when you uninstall an app from its App info."),
                 "beta.8: App info's side panel named once, plainly");
-        truth(log.contains("With **Player app** on Auto, Vesper picks its player again when you're back. If a different Nuvio app takes priority, Open and Continue watching follow it.")
+        truth(log.contains("With **Player app** on Auto, Lumiere picks its player again when you're back. If a different Nuvio app takes priority, Open and Continue watching follow it.")
                 && !log.contains("can take over Open and Continue watching at once") && !log.contains("a Nuvio app installed this way is the one titles open in"),
                 "Auto picks again on return; another Nuvio app is followed only when Auto ranks it first (Arc stayed on the Shield), and not 'at once' (final review)");
         truth(log.contains("Volume and mute still work while it plays."), "the welcome line says volume still works");
@@ -8508,7 +8508,7 @@ public final class RefreshRegression {
         equal(4, count(classify, "cachedGet(c, ") + count(classify, "cachedObj(c, "), "no extra question to TMDB");
     }
 
-    /** 1.8.0, GitHub #4: the spotlight can show Continue watching, the Watchlist or an add-on list instead of Vesper's picks. */
+    /** 1.8.0, GitHub #4: the spotlight can show Continue watching, the Watchlist or an add-on list instead of Lumiere's picks. */
     private static void v180SpotSourceChecks() throws Exception {
         // the rule itself: a list's own order, each title once, none without a picture, and what the line above says
         Nuvio.Item going = item("series", 0, "Harbour Lights");
@@ -8530,7 +8530,7 @@ public final class RefreshRegression {
         saved.channel = "Popular \u00b7 Films";
         SpotSource.titles("0123|movie|top", Arrays.asList(saved));
         equal("Popular \u00b7 Films", saved.spot, "an add-on's title says its list");
-        truth(SpotSource.titles(SpotSource.WL, new ArrayList<>()).isEmpty(), "an empty list has none: Vesper's picks show");
+        truth(SpotSource.titles(SpotSource.WL, new ArrayList<>()).isEmpty(), "an empty list has none: Lumiere's picks show");
         truth(!SpotSource.isAddonList("") && !SpotSource.isAddonList("cw") && !SpotSource.isAddonList("wl") && SpotSource.isAddonList("0123|movie|top"), "which lists come from an add-on");
 
         Nuvio.Item tall = item("movie", 0, "Tall");
@@ -8548,7 +8548,7 @@ public final class RefreshRegression {
         going.positionMs = 600_000; going.episode = "S2 E4";
         truth(!was.equals(SpotSource.sig(cw)), "the next episode: it follows");
 
-        // in the spotlight a list of your own gets nothing of Vesper's in between
+        // in the spotlight a list of your own gets nothing of Lumiere's in between
         Nuvio.Item a = item("movie", 1, "A"), b = item("movie", 2, "B"), c = item("movie", 3, "C"), because = pick("movie", 4, "D");
         HomeActivity home = state(Arrays.asList(a, b, c), 1, because, false);
         set(home, "trendOwn", true);
@@ -8557,7 +8557,7 @@ public final class RefreshRegression {
         selected(home, b, "and the title on screen stays, also before the first button press");
         set(home, "trendOwn", false);
         invoke(home, "mergePick");
-        selected(home, because, "with Vesper's picks it leads, as before");
+        selected(home, because, "with Lumiere's picks it leads, as before");
 
         Method ownTitles = HomeActivity.class.getDeclaredMethod("ownTitles", String.class);
         ownTitles.setAccessible(true);
@@ -8565,7 +8565,7 @@ public final class RefreshRegression {
         set(home, "cwItems", new ArrayList<Nuvio.Item>()); // field initialisers don't run here
         equal(null, ownTitles.invoke(home, SpotSource.CW), "Continue watching isn't read yet: wait, don't show other titles first");
         set(home, "cwRead", true);
-        equal(new ArrayList<>(), ownTitles.invoke(home, SpotSource.CW), "read, and empty: Vesper's picks");
+        equal(new ArrayList<>(), ownTitles.invoke(home, SpotSource.CW), "read, and empty: Lumiere's picks");
         equal(null, ownTitles.invoke(home, "0123|movie|top"), "an add-on list that's still being read: wait");
         set(home, "spotList", new ArrayList<>(Arrays.asList(saved)));
         equal(Arrays.asList(saved), ownTitles.invoke(home, "0123|movie|top"), "and its titles once it's read");
@@ -8592,7 +8592,7 @@ public final class RefreshRegression {
         equal(null, found.tmdbPath(), "the guess stays a guess once Details has used it");
         truth(!found.doubtful() && found.linkId() == 42, "known by name only: the guess is all there is to open it by");
         found.imdbId = "tmdb:42";
-        equal(42L, found.linkId(), "also with Vesper's own note of that number");
+        equal(42L, found.linkId(), "also with Lumiere's own note of that number");
         found.imdbId = "tt0000001";
         truth(found.doubtful() && found.linkId() == 0, "next to its own IMDb id the guess goes nowhere: they could be two titles");
         truth(Watchlist.forSave(found).doubtful(), "and a Watchlist copy knows it too");
@@ -8619,7 +8619,7 @@ public final class RefreshRegression {
                 "if (natural > 0 && getParent() instanceof View) {") && !src.contains("fitHero.fit"),
                 "at every size and in both layouts: with a progress bar the text grows upwards, More info isn't squeezed and stays in its place");
 
-        // Settings: one row, and the four that only shape Vesper's picks leave while your own list is up
+        // Settings: one row, and the four that only shape Lumiere's picks leave while your own list is up
         for (SettingsIndex.Def d : new SettingsIndex.Def[] {SettingsIndex.SPOT_TYPE, SettingsIndex.SPOT_RATING, SettingsIndex.SPOT_REFRESH, SettingsIndex.MIX_FY}) {
             equal(SettingsIndex.SPOT_SOURCE.id, d.parent, "Search settings takes you to Titles from while it's hidden: " + d.id);
             truth(d.needs().contains(SettingsIndex.SPOT_SOURCE.title()) && d.needs().contains(Tr.s(R.string.spot_source_picks)), "and says what to pick");
@@ -8694,7 +8694,7 @@ public final class RefreshRegression {
         truth(settings.contains("Sleep.start(this, next);") && home.contains("Sleep.start(this, minutes[which]);")
                 && home.contains("final int[] minutes = {30, 60, 90};") && settings.contains("int[] order = {0, 30, 60, 90, -1};"),
                 "Settings and Home set the same timers");
-        truth(Tr.en(R.string.a11y_desc).endsWith("it never reads the screen. It also opens recent apps or puts the TV to sleep when you choose it or set a timer in Vesper."),
+        truth(Tr.en(R.string.a11y_desc).endsWith("it never reads the screen. It also opens recent apps or puts the TV to sleep when you choose it or set a timer in Lumiere."),
                 "Accessibility says what the service does, this too");
     }
 
@@ -8762,11 +8762,11 @@ public final class RefreshRegression {
         equal(HomeUnlock.NO_SCREEN, HomeUnlock.run(new PairTv().connects(3, 1)), "no pairing to be found");
         equal(HomeUnlock.NO_SCREEN, HomeUnlock.run(new PairTv().pairs(1, AdbPair.UNREACHABLE)), "only a leftover port: not either");
 
-        // paired, but it doesn't finish (Codex's second 1.8.0 review, F1): debugging goes off where Vesper can still reach it
+        // paired, but it doesn't finish (Codex's second 1.8.0 review, F1): debugging goes off where Lumiere can still reach it
         tv = new PairTv().pairs(1, AdbPair.OK).connects(3, 0);
         equal(HomeUnlock.FAILED, HomeUnlock.run(tv), "never reached: said so");
         equal("[pair 1, unlock 3, unlock 3, unlock 3, off 3]", tv.did.toString(), "no endless trying, and one last try to switch it off");
-        truth(tv.on, "out of reach: it's still on, and Vesper sees that");
+        truth(tv.on, "out of reach: it's still on, and Lumiere sees that");
         tv = new PairTv().pairs(1, AdbPair.OK).connects(3, 0);
         tv.reachable = true;
         equal(HomeUnlock.FAILED, HomeUnlock.run(tv), "the command never came through");
@@ -8795,11 +8795,11 @@ public final class RefreshRegression {
         truth(cut(readSource("SettingsActivity.java"), "protected void onStart() {", "\n    }\n").contains("phoneSetup.onTv = true;")
                 && cut(readSource("SettingsActivity.java"), "protected void onStop() {", "\n    }\n").contains("phoneSetup.onTv = false;"), "and knows it from Settings");
 
-        String svc = "com.vesper.home/com.vesper.home.HomeButtonService";
-        String cmd = HomeUnlock.command("com.vesper.home", "a.b/.C");
-        truth(cmd.contains("appops set com.vesper.home ACCESS_RESTRICTED_SETTINGS allow; settings put secure enabled_accessibility_services 'a.b/.C:" + svc + "'"),
+        String svc = "com.lumiere.tv/com.lumiere.tv.HomeButtonService";
+        String cmd = HomeUnlock.command("com.lumiere.tv", "a.b/.C");
+        truth(cmd.contains("appops set com.lumiere.tv ACCESS_RESTRICTED_SETTINGS allow; settings put secure enabled_accessibility_services 'a.b/.C:" + svc + "'"),
                 "the block lifted first, then the switch on, the other services kept");
-        truth(HomeUnlock.command("com.vesper.home", null).contains("enabled_accessibility_services '" + svc + "'"), "none on yet: only Vesper's");
+        truth(HomeUnlock.command("com.lumiere.tv", null).contains("enabled_accessibility_services '" + svc + "'"), "none on yet: only Lumiere's");
         truth(cmd.startsWith("appops set ") && !cmd.contains("set-home-activity"),
                 "the TV's default home app stays as it is: switching the service off is all it takes to go back (Codex, F2)");
         truth(cmd.endsWith("; settings put global adb_wifi_enabled 0"), "Wireless debugging off again, as the last thing: it ends this connection");
@@ -8817,7 +8817,7 @@ public final class RefreshRegression {
         byte[] r1 = new byte[64], r2 = new byte[64];
         for (int i = 0; i < 64; i++) { r1[i] = (byte) (i + 1); r2[i] = (byte) (200 - i); }
         AdbPair.Spake2 c = new AdbPair.Spake2(true, "123456".getBytes("US-ASCII"), r1), t = new AdbPair.Spake2(false, "123456".getBytes("US-ASCII"), r2);
-        equal("950ec4a2329addab36f0254719a24be86919b1cf68df68d910a3ea590ff599d4", hexText(c.message), "what Vesper sends, with fixed randomness");
+        equal("950ec4a2329addab36f0254719a24be86919b1cf68df68d910a3ea590ff599d4", hexText(c.message), "what Lumiere sends, with fixed randomness");
         equal("dc5bebcca60c23803087b11990c6fd6ab195d740a473924f318f62a2a88e6349", hexText(t.message), "what a TV sends, with fixed randomness");
         equal("bdf3a5f01ed341470736f480e4177f44275a3f7ee7b90b1adc4a42a013f26238c9ffcd873db2895698fbcc5930d77db28ce1db725531031adf2d61c9fb40a13c", hexText(c.finish(t.message)), "the key they get");
         boolean refused = false;
@@ -8849,8 +8849,8 @@ public final class RefreshRegression {
                 "a new TV gets the TMDB key first, one that has it the Home button");
         equal("1 1", count(fresh, "id=homecard") + " " + count(set, "id=homecard"), "once");
         truth(!PhoneSetup.page("t0k", "x", "", "", "", false, false, "", "", "").contains("id=homecard"), "no card where it isn't offered");
-        String setup = file("launcher/src/com/vesper/home/PhoneSetup.java"), unlock = file("launcher/src/com/vesper/home/HomeUnlock.java"),
-                settings = file("launcher/src/com/vesper/home/SettingsActivity.java");
+        String setup = file("launcher/src/com/lumiere/tv/PhoneSetup.java"), unlock = file("launcher/src/com/lumiere/tv/HomeUnlock.java"),
+                settings = file("launcher/src/com/lumiere/tv/SettingsActivity.java");
         truth(setup.contains("\"POST\".equals(method) && \"/home-button\".equals(sub)") && setup.contains("\"POST\".equals(method) && \"/developer-options\".equals(sub)"),
                 "both change something on the TV, so never with a plain link");
         equal(2, count(setup, "!HomeUnlock.offered(app)"), "and only where the card is offered");
@@ -8870,10 +8870,10 @@ public final class RefreshRegression {
                 "if (why == ADB_ALLOW) {", "} else if (why == ADB_FIRE_TV) {", "} else if (instead != null) {", "instead.run();", "} else {", "networkDebuggingHelp("),
                 "no debugging: the other way where there is one, after Android's own question and a Fire TV's answer");
         String toggle = cut(settings, "private void toggleAdbHomeScreen() {", "private void buildBackupUpdates() {");
-        truth(toggle.contains("HomeUnlock.offered(Build.VERSION.SDK_INT, fireTv(), vesperA11yOn()) ? this::openGuidedAccessibility : null);")
+        truth(toggle.contains("HomeUnlock.offered(Build.VERSION.SDK_INT, fireTv(), lumiereA11yOn()) ? this::openGuidedAccessibility : null);")
                 && toggle.contains("fireTv() || Build.VERSION.SDK_INT < 33 ? null : () -> glassMenu.confirm(Tr.s(R.string.home_go_back_title),"),
-                "Android 13+: making Vesper Home leads to the phone, going back to Accessibility, neither to a computer");
-        truth(guided.contains("HomeUnlock.offered(Build.VERSION.SDK_INT, false, vesperA11yOn())") && guided.contains("showPhoneSetup(Tr.s(R.string.phone_sub_home))"),
+                "Android 13+: making Lumiere TV leads to the phone, going back to Accessibility, neither to a computer");
+        truth(guided.contains("HomeUnlock.offered(Build.VERSION.SDK_INT, false, lumiereA11yOn())") && guided.contains("showPhoneSetup(Tr.s(R.string.phone_sub_home))"),
                 "the TV's Home button step leads to the phone");
     }
 
@@ -8969,7 +8969,7 @@ public final class RefreshRegression {
                 "if (its) cancel(c);", "arm(c);"), "another time, or off: tonight's timer follows, your own stays");
         truth(cut(home, "@Override protected void onStart() {", "\n    }\n").contains("Sleep.arm(this);")
                 && cut(service, "@Override protected void onServiceConnected() {", "\n    }\n").contains("Sleep.arm(this);"),
-                "after a restart: Home, or the Home button service where Vesper isn't the home app");
+                "after a restart: Home, or the Home button service where Lumiere isn't the home app");
         equal(0, count(home, "Sleep.cancel(") + count(settings, "Sleep.cancel("), "cancelled by hand, Bedtime knows");
         equal(1, count(home, "Sleep.stop(this);"), "in Home's timer menu");
         equal(1, count(settings, "Sleep.stop(this);"), "and at the bottom of Settings");
@@ -9201,7 +9201,7 @@ public final class RefreshRegression {
             equal(Arrays.toString(Finish.crystalFilm(fill)), Arrays.toString(Finish.Film.colours(Finish.CRYSTAL, fill)), "Crystal: and glass");
             for (int c : Finish.Film.colours(Finish.BASALT, fill)) equal(255, c >>> 24, "nothing shines through stone");
         }
-        for (int kind : new int[] {Finish.FROST, Finish.CRYSTAL, Finish.BASALT}) {
+        for (int kind : new int[] {Finish.FROST, Finish.CRYSTAL, Finish.BASALT, Finish.LIQUID_GLASS}) {
             equal(Arrays.toString(new int[] {0xFF0B1A4A, 0xFF0B1A4A}), Arrays.toString(Finish.Film.colours(kind, 0xFF0B1A4A)), "a service's own colour stays that colour");
         }
         truth(finish.contains("@Override public void setColor(int fill) { setColors(colours(kind, fill)); }"), "and a new fill goes through that");
@@ -9318,7 +9318,7 @@ public final class RefreshRegression {
             truth(!src.contains("V.dp(EDGE)") && !src.contains("V.dp(edge") && !src.contains("V.dpf(V.edge("), f + ": no margin that grows with the interface");
         }
         String v = readSource("V.java"), u = readSource("U.java"), settings = readSource("SettingsActivity.java"), screens = readSource("Screens.java");
-        truth(v.contains("scale = base * size(c) / 100f;") && u.contains("k = W / 1280f * V.size(c) / 100f;"), "both of Vesper's scales follow the setting");
+        truth(v.contains("scale = base * size(c) / 100f;") && u.contains("k = W / 1280f * V.size(c) / 100f;"), "both of Lumiere's scales follow the setting");
         truth(ordered(cut(home, "private void build(boolean restyle) {", "stopLivePreview();"), "U.initScreen(this);", "V.init(this);", "EDGE = V.edge(this);"),
                 "Home reads the size before it builds (a restore and a profile switch build it too)");
         truth(home.contains("if (\"edge\".equals(key) || V.P_SIZE.equals(key)"), "Home builds again when the size changes");
@@ -9823,7 +9823,7 @@ public final class RefreshRegression {
         equal(0x0A0C10, px[(h - 1) * w] & 0xFFFFFF, "in the shade's colour");
 
         String home = new String(java.nio.file.Files.readAllBytes(
-                new java.io.File("launcher/src/com/vesper/home/HomeActivity.java").toPath()), java.nio.charset.StandardCharsets.UTF_8);
+                new java.io.File("launcher/src/com/lumiere/tv/HomeActivity.java").toPath()), java.nio.charset.StandardCharsets.UTF_8);
         truth(home.contains("Tone.scrimPixels(") && !home.contains("Orientation.BL_TR"), "Home draws the baked shade, not the old gradient box");
         truth(home.contains("V.dp(Tone.SCRIM_W_DP), V.dp(Tone.SCRIM_H_DP)"), "in the taller box the fade needs");
         // Reduced motion: the shelves and the dock fade in place
@@ -9835,7 +9835,7 @@ public final class RefreshRegression {
 
         // More from <collection>: rows as wide as their posters, the heading in capitals like More Like This
         String det = new String(java.nio.file.Files.readAllBytes(
-                new java.io.File("launcher/src/com/vesper/home/DetailsSheet.java").toPath()), java.nio.charset.StandardCharsets.UTF_8);
+                new java.io.File("launcher/src/com/lumiere/tv/DetailsSheet.java").toPath()), java.nio.charset.StandardCharsets.UTF_8);
         truth(det.contains("franchiseCol.addView(franchiseRow, new LinearLayout.LayoutParams(U.WRAP, U.WRAP));"),
                 "the collection's row isn't squeezed to its heading's width");
         truth(det.contains("simGroup.addView(simRow, new LinearLayout.LayoutParams(U.WRAP, U.WRAP));"),
@@ -10089,7 +10089,7 @@ public final class RefreshRegression {
         truth(!updated.holds(v + 5) && !updated.holds(v), "the new version's first stop: the old hold is gone, no new one yet");
         truth(three.afterCrash(t0 + 5000, v + 5).holds(v + 5), "but three in a row are three in a row, across an update too");
 
-        // 3. "Try Vesper again" is one try
+        // 3. "Try Lumiere again" is one try
         CrashGuard.Tally trial = CrashGuard.Tally.onProbation(t0);
         truth(!trial.holds(v), "Try again: Home may start");
         truth(trial.afterCrash(t0 + 3000, v).holds(v), "it stops again at once: held again after one stop");
@@ -10111,37 +10111,37 @@ public final class RefreshRegression {
         equal(v, CrashGuard.Tally.parse(" 2 " + v + " 0 7 \n").heldVersion, "spaces and a line end don't matter");
 
         // 5. Whose fault: Home's when Home is up, or when it came out of Home's own code
-        String home = "com.vesper.home.HomeActivity";
+        String home = "com.lumiere.tv.HomeActivity";
         truth(CrashGuard.fromHome(faultIn("android.view.View", home, "android.app.Activity")), "through Home's code");
         truth(CrashGuard.fromHome(faultIn(home + "$1")) && CrashGuard.fromHome(faultIn(home + "$$ExternalSyntheticLambda3")),
                 "through one of Home's inner classes");
-        truth(!CrashGuard.fromHome(faultIn(home + "Helper", "com.vesper.home.SettingsActivity", "com.vesper.home.Img$Lane")),
+        truth(!CrashGuard.fromHome(faultIn(home + "Helper", "com.lumiere.tv.SettingsActivity", "com.lumiere.tv.Img$Lane")),
                 "another screen or class isn't Home");
-        Throwable wrapped = new RuntimeException("Unable to start activity", faultIn("com.vesper.home.V", home));
+        Throwable wrapped = new RuntimeException("Unable to start activity", faultIn("com.lumiere.tv.V", home));
         wrapped.setStackTrace(new StackTraceElement[] {new StackTraceElement("android.app.ActivityThread", "performLaunchActivity", "ActivityThread.java", 1)});
         truth(CrashGuard.fromHome(wrapped), "Android's wrapper around a fault in Home's onCreate");
         truth(!CrashGuard.fromHome(null) && !CrashGuard.fromHome(faultIn()), "nothing to read: not Home's");
-        truth(CrashGuard.counts(true, faultIn("com.vesper.home.Img")), "Home in front: any stop is Home's");
-        truth(!CrashGuard.counts(false, faultIn("com.vesper.home.SettingsActivity")), "Home not in front, Settings at fault: not Home's");
+        truth(CrashGuard.counts(true, faultIn("com.lumiere.tv.Img")), "Home in front: any stop is Home's");
+        truth(!CrashGuard.counts(false, faultIn("com.lumiere.tv.SettingsActivity")), "Home not in front, Settings at fault: not Home's");
         truth(CrashGuard.counts(false, faultIn(home)), "Home not in front yet, its own code at fault: Home's");
 
         // 5b. One line for a bug report: kind and place, never the message
         Throwable secret = new IllegalArgumentException("token=abc123 for Jane at https://example.invalid/x");
         secret.setStackTrace(new StackTraceElement[] {new StackTraceElement("org.json.JSONObject", "get", "JSONObject.java", 7),
-                new StackTraceElement("com.vesper.home.Streaming", "parse", "Streaming.java", 88)});
-        equal("IllegalArgumentException at Streaming.parse:88", CrashGuard.where(secret), "the first of Vesper's frames");
+                new StackTraceElement("com.lumiere.tv.Streaming", "parse", "Streaming.java", 88)});
+        equal("IllegalArgumentException at Streaming.parse:88", CrashGuard.where(secret), "the first of Lumiere's frames");
         truth(!CrashGuard.where(secret).contains("abc123") && !CrashGuard.where(secret).contains("Jane")
                 && !CrashGuard.where(secret).contains("example"), "nothing of the message is kept");
         equal("IllegalArgumentException at Streaming.parse:88", CrashGuard.where(new RuntimeException("Unable to start: token=abc123", secret)),
                 "under Android's wrapper: the cause, and still no message");
         equal("IllegalStateException at java.lang.Thread.m:1", CrashGuard.where(faultIn("java.lang.Thread", "android.os.Handler")),
-                "no frame of Vesper's: where it started");
+                "no frame of Lumiere's: where it started");
         equal("IllegalStateException", CrashGuard.where(faultIn()), "no frames at all: the kind");
         equal("", CrashGuard.where(null), "nothing to describe");
         Throwable odd = new IllegalStateException("x");
-        odd.setStackTrace(new StackTraceElement[] {new StackTraceElement("com.vesper.home.Wei\u00dfe\nZeile", "m\"<init>", null, -1)});
+        odd.setStackTrace(new StackTraceElement[] {new StackTraceElement("com.lumiere.tv.Wei\u00dfe\nZeile", "m\"<init>", null, -1)});
         equal("IllegalStateException at Wei?e?Zeile.m?<init>", CrashGuard.where(odd), "one plain line, no line number when there's none");
-        StringBuilder longName = new StringBuilder("com.vesper.home.");
+        StringBuilder longName = new StringBuilder("com.lumiere.tv.");
         for (int i = 0; i < 40; i++) longName.append("VeryLongName");
         truth(CrashGuard.where(faultIn(longName.toString())).length() == CrashGuard.NOTE_MAX, "never longer than the limit");
         equal("", CrashGuard.tidy(null), "no note");
@@ -10151,11 +10151,11 @@ public final class RefreshRegression {
         equal("a?b?c", CrashGuard.Tally.parse("2 0 0 5\na\u0007b\nc").note, "a note read from a file is tidied too: one plain line");
         equal("", CrashGuard.Tally.parse("2 0 0 5").note, "a file without a note has none");
         equal("", noted.afterCrash(t0 + 1, v).note, "a stop without a place clears the old one");
-        truth(CrashGuard.passedThrough(faultIn("com.vesper.home.SafeActivity$1"), "com.vesper.home.SafeActivity")
-                && !CrashGuard.passedThrough(faultIn(home), "com.vesper.home.SafeActivity"), "the plain screen's own code is told apart");
+        truth(CrashGuard.passedThrough(faultIn("com.lumiere.tv.SafeActivity$1"), "com.lumiere.tv.SafeActivity")
+                && !CrashGuard.passedThrough(faultIn(home), "com.lumiere.tv.SafeActivity"), "the plain screen's own code is told apart");
 
         // 6. The handler: notes the stop, always hands on to Android's own, never throws itself
-        java.io.File dir = java.nio.file.Files.createTempDirectory("vesper-guard").toFile();
+        java.io.File dir = java.nio.file.Files.createTempDirectory("lumiere-guard").toFile();
         java.io.File file = new java.io.File(dir, "crash_guard");
         final long[] clock = {t0};
         final java.util.List<Throwable> handedOn = new java.util.ArrayList<>();
@@ -10165,7 +10165,7 @@ public final class RefreshRegression {
         try {
             truth(CrashGuard.read(file).times.length == 0, "no file yet: an empty tally");
             CrashGuard.homeUp(HOME_COPY, false);
-            Throwable elsewhere = faultIn("com.vesper.home.SettingsActivity");
+            Throwable elsewhere = faultIn("com.lumiere.tv.SettingsActivity");
             process.get().uncaughtException(Thread.currentThread(), elsewhere);
             truth(!file.exists(), "a stop with Home not in front writes nothing");
             truth(handedOn.size() == 1 && handedOn.get(0) == elsewhere, "and still reaches Android's own handler");
@@ -10206,9 +10206,9 @@ public final class RefreshRegression {
 
             // a fault in the plain screen itself: never a trap, everything is forgotten
             truth(CrashGuard.read(file).holds(v), "test setup: held");
-            process.get().uncaughtException(Thread.currentThread(), faultIn("android.widget.TextView", "com.vesper.home.SafeActivity"));
+            process.get().uncaughtException(Thread.currentThread(), faultIn("android.widget.TextView", "com.lumiere.tv.SafeActivity"));
             truth(!file.exists(), "the plain screen stopped: the hold is dropped so Home gets its tries back");
-            process.get().uncaughtException(Thread.currentThread(), faultIn("com.vesper.home.SafeActivity$1", home));
+            process.get().uncaughtException(Thread.currentThread(), faultIn("com.lumiere.tv.SafeActivity$1", home));
             truth(!file.exists(), "and that stop isn't counted against Home either");
 
             // where it happened is kept with the stop, and replaced by the next one
@@ -10217,7 +10217,7 @@ public final class RefreshRegression {
                     new StackTraceElement(home, "buildUi", "HomeActivity.java", 1234)});
             process.get().uncaughtException(Thread.currentThread(), npe);
             equal("NullPointerException at HomeActivity.buildUi:1234", CrashGuard.read(file).note, "kind and place, read back from the file");
-            process.get().uncaughtException(Thread.currentThread(), faultIn("com.vesper.home.Img$Lane"));
+            process.get().uncaughtException(Thread.currentThread(), faultIn("com.lumiere.tv.Img$Lane"));
             equal("IllegalStateException at Img$Lane.m:1", CrashGuard.read(file).note, "the newest stop's place replaces it");
 
             // junk in the file
@@ -10236,14 +10236,14 @@ public final class RefreshRegression {
 
         // 7. Wired in (source: these are Android's own calls)
         String manifest = new String(java.nio.file.Files.readAllBytes(new java.io.File("launcher/AndroidManifest.xml").toPath()),
-                java.nio.charset.StandardCharsets.UTF_8);
+                java.nio.charset.StandardCharsets.UTF_8).replace("\r\n", "\n");
         truth(manifest.contains("<application\n        android:name=\".App\""), "the guard's Application class is the app's");
         String safeEntry = manifest.substring(manifest.indexOf("android:name=\".SafeActivity\""));
         safeEntry = safeEntry.substring(0, safeEntry.indexOf("/>"));
-        truth(safeEntry.contains("android:exported=\"false\""), "only Vesper can open the plain screen");
+        truth(safeEntry.contains("android:exported=\"false\""), "only Lumiere can open the plain screen");
         String app = readSource("App.java");
         truth(app.contains("try {\n            CrashGuard.install(this);\n        } catch (Throwable ignored) {"),
-                "putting the guard in place can't stop Vesper itself");
+                "putting the guard in place can't stop Lumiere itself");
         String guard = readSource("CrashGuard.java");
         String handler = guard.substring(guard.indexOf("static Thread.UncaughtExceptionHandler handler("), guard.indexOf("static synchronized void install("));
         truth(handler.indexOf("} catch (Throwable ignored) {") < handler.indexOf("next.uncaughtException(thread, error);"),
@@ -10279,12 +10279,12 @@ public final class RefreshRegression {
         String safeCode = safe.replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("//[^\n]*", "");
         java.util.regex.Matcher own = java.util.regex.Pattern.compile("\\b([A-Z][A-Za-z]*)\\.(?:[a-z]\\w*\\(|[A-Z_]{2,}\\b|class\\b)").matcher(safeCode);
         java.util.Set<String> used = new java.util.TreeSet<>();
-        java.util.Set<String> vesper = new java.util.HashSet<>();
-        for (java.io.File f : new java.io.File("launcher/src/com/vesper/home").listFiles()) {
-            if (f.getName().endsWith(".java")) vesper.add(f.getName().replace(".java", ""));
+        java.util.Set<String> lumiere = new java.util.HashSet<>();
+        for (java.io.File f : new java.io.File("launcher/src/com/lumiere/tv").listFiles()) {
+            if (f.getName().endsWith(".java")) lumiere.add(f.getName().replace(".java", ""));
         }
-        while (own.find()) if (vesper.contains(own.group(1))) used.add(own.group(1));
-        equal("[CrashGuard, SettingsActivity]", used.toString(), "the plain screen uses the guard and opens Settings, nothing else of Vesper");
+        while (own.find()) if (lumiere.contains(own.group(1))) used.add(own.group(1));
+        equal("[CrashGuard, SettingsActivity]", used.toString(), "the plain screen uses the guard and opens Settings, nothing else of Lumiere");
         truth(!safeCode.contains("Tr.") && !java.util.regex.Pattern.compile("getString\\(R\\.string\\.\\w+,").matcher(safeCode).find()
                 && count(safeCode, "getString(R.string.") >= 10, "its texts through Android's own getString, nothing filled in (a bad translation can't stop it)");
         truth(!safeCode.contains("getSharedPreferences") && !safeCode.contains("java.net") && !safeCode.contains("Bitmap")
@@ -10292,7 +10292,7 @@ public final class RefreshRegression {
         truth(safeCode.contains("new Intent(this, SettingsActivity.class)"), "Settings by class literal: that doesn't load it");
         truth(safe.contains("@Override protected void onResume() {\n        super.onResume();\n        if (!CrashGuard.holds(this)) goHome();"),
                 "no longer held (an update): the plain screen makes way for Home");
-        truth(safe.contains("CrashGuard.release(this);\n        goHome();"), "Try Vesper again: release, then Home");
+        truth(safe.contains("CrashGuard.release(this);\n        goHome();"), "Try Lumiere again: release, then Home");
         truth(safe.contains("@Override public void onBackPressed() {}"), "Back has nowhere to go from a home screen");
         truth(safe.contains("getString(R.string.safe_bug_report) + \" \" + reportLine()") && safe.contains("CrashGuard.lastNote(this)"),
                 "the plain screen shows the version and where Home stopped");
@@ -10306,11 +10306,11 @@ public final class RefreshRegression {
                 "and only the shell can send it");
     }
 
-    /** 1.6.0-beta.6: Vesper settings over the plain screen. Settings is see-through glass, so the plain screen steps aside. */
+    /** 1.6.0-beta.6: Lumiere settings over the plain screen. Settings is see-through glass, so the plain screen steps aside. */
     private static void v160Beta6Checks() throws Exception {
         String safe = readSource("SafeActivity.java");
         String code = safe.replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("//[^\n]*", "");
-        truth(code.contains("button(getString(R.string.hm_settings), v -> openSettings())"), "the Vesper settings button goes through openSettings");
+        truth(code.contains("button(getString(R.string.hm_settings), v -> openSettings())"), "the Lumiere settings button goes through openSettings");
         truth(code.contains("button(getString(R.string.safe_android_settings), v -> open(new Intent(android.provider.Settings.ACTION_SETTINGS)))"),
                 "Android settings is opaque: the plain screen stays as it is");
         int at = code.indexOf("private void openSettings() {");
@@ -10450,10 +10450,10 @@ public final class RefreshRegression {
         String intent = safeCode.substring(safeCode.indexOf("Intent homeIntent() {"));
         intent = intent.substring(0, intent.indexOf("\n    }"));
         truth(intent.contains("new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(getPackageName())")
-                && intent.contains(".addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);"), "Vesper's own Home, in a task of its own");
+                && intent.contains(".addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);"), "Lumiere's own Home, in a task of its own");
 
         // 5. Writing the tally when the spare file or the rename fails
-        java.io.File dir = java.nio.file.Files.createTempDirectory("vesper-guard9").toFile();
+        java.io.File dir = java.nio.file.Files.createTempDirectory("lumiere-guard9").toFile();
         java.io.File file = new java.io.File(dir, "crash_guard"), spare = new java.io.File(dir, "crash_guard.new");
         try {
             truth(file.mkdir(), "test setup: a folder where the tally goes");
@@ -10568,7 +10568,7 @@ public final class RefreshRegression {
         CrashGuard.Tally held = CrashGuard.Tally.parse(CrashGuard.Tally.held(5000, 7, b10).format());
         truth(held.holds(b10), "a hold for beta.10 reads back from the file");
         truth(!held.holds(b11), "beta.11 over it starts Home normally");
-        java.io.File dir = java.nio.file.Files.createTempDirectory("vesper-guard11").toFile();
+        java.io.File dir = java.nio.file.Files.createTempDirectory("lumiere-guard11").toFile();
         java.io.File file = new java.io.File(dir, "crash_guard");
         int big = CrashGuard.buildKey(Integer.MAX_VALUE, "zzzzzzzzzzzzzzzz");
         CrashGuard.write(file, CrashGuard.Tally.held(5000, 7, big));
@@ -10607,7 +10607,7 @@ public final class RefreshRegression {
                 "NVIDIA Shield", "Shield settings|Projector settings|System settings")); // shown only on a Shield
         int strings = 0;
         java.util.List<String> shield = new java.util.ArrayList<>(), named = new java.util.ArrayList<>(), addon = new java.util.ArrayList<>();
-        for (java.io.File f : new java.io.File("launcher/src/com/vesper/home").listFiles()) {
+        for (java.io.File f : new java.io.File("launcher/src/com/lumiere/tv").listFiles()) {
             if (!f.getName().endsWith(".java")) continue;
             String code = readSource(f.getName()).replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("(?m)^\\s*//[^\n]*", "");
             java.util.regex.Matcher m = literal.matcher(code);
@@ -10640,9 +10640,9 @@ public final class RefreshRegression {
         equal("[]", namedDocs.toString(), "the README, its guide pages, the changelog and the translation notes name no add-on either");
         // The check itself, on a made-up word and its test-only hash: no real name is spelled here (RC5-RC6 review, P3-7)
         java.util.Set<String> withProbe = new java.util.HashSet<>(addonNames);
-        withProbe.add("36fe88fdc31ef9e4"); // "zzvesperprobe"
-        truth(namedWords(sha, withProbe, "Lists from Zzvesperprobe, say").size() == 1
-                && namedWords(sha, addonNames, "Lists from Zzvesperprobe, say").isEmpty()
+        withProbe.add("748192a3dacdba46"); // "zzlumiereprobe"
+        truth(namedWords(sha, withProbe, "Lists from Zzlumiereprobe, say").size() == 1
+                && namedWords(sha, addonNames, "Lists from Zzlumiereprobe, say").isEmpty()
                 && namedWords(sha, addonNames, "Lists from your add-ons").isEmpty(), "the name check finds a name, and only a name");
         equal("[]", addon.toString(), "on-screen text spells it add-on");
         truth(strings > 3000, "the scan read the sources (" + strings + " strings)");
@@ -10684,10 +10684,10 @@ public final class RefreshRegression {
         truth(IntroSky.due(true, w1, w1 + 300, w1 + 299 - IntroSky.AGAIN_AFTER_MS), "a moment more: again");
         // RC5 (Codex, RC4): a first Home is the TV starting only right after the box started
         truth(IntroSky.bootStart(30_000) && IntroSky.bootStart(0) && IntroSky.bootStart(IntroSky.BOOT_START_MS), "a first Home soon after the box started: the TV starting");
-        truth(!IntroSky.bootStart(IntroSky.BOOT_START_MS + 1) && !IntroSky.bootStart(-1), "later: Android started Vesper again, or the box started into an app");
+        truth(!IntroSky.bootStart(IntroSky.BOOT_START_MS + 1) && !IntroSky.bootStart(-1), "later: Android started Lumiere again, or the box started into an app");
         truth(IntroSky.BOOT_START_MS < Profiles.Wake.BOOT_WINDOW_MS && IntroSky.BOOT_START_MS >= 60_000,
                 "shorter than who's watching's window, long enough for a slow box to show Home");
-        // the TV's own note of when it showed: kept when Android restarts Vesper, not across a new start of the box
+        // the TV's own note of when it showed: kept when Android restarts Lumiere, not across a new start of the box
         equal(5000L, IntroSky.lastShown(IntroSky.shownNote(12, 5000), 12, 9000), "this start of the box: its time");
         equal(0L, IntroSky.lastShown(IntroSky.shownNote(11, 5000), 12, 9000), "an earlier start of the box: doesn't count");
         equal(0L, IntroSky.lastShown(IntroSky.shownNote(12, 9500), 12, 9000), "a time still to come: from another start");
@@ -10697,7 +10697,7 @@ public final class RefreshRegression {
             equal(0L, IntroSky.lastShown(bad, 12, 9000), "a broken note counts as never: " + bad);
         }
         truth(!IntroSky.due(true, w0, w0 + 300, IntroSky.lastShown(IntroSky.shownNote(3, w0 - 1000), 3, w0 + 300)),
-                "Vesper restarted a moment after it showed: not again");
+                "Lumiere restarted a moment after it showed: not again");
 
         // ---- 2. The sky: the same on every TV, clear of the mark and the words, in the brain's colours
         equal(8, IntroSky.HUES.length, "the brain icon's eight colours");
@@ -10932,7 +10932,7 @@ public final class RefreshRegression {
                 "the TV sleeping or Home going away takes it away");
         truth(home.contains(".putString(K_INTRO_SHOWN, IntroSky.shownNote(CrashGuard.bootId(this), SystemClock.elapsedRealtime())).apply();")
                 && home.contains("IntroSky.lastShown(getSharedPreferences(INTRO_PREFS, MODE_PRIVATE).getString(K_INTRO_SHOWN, null),\n                CrashGuard.bootId(this), now)")
-                && !home.contains("introShownAt"), "once per start, also when Android restarts Vesper: a note in a file of this TV's own");
+                && !home.contains("introShownAt"), "once per start, also when Android restarts Lumiere: a note in a file of this TV's own");
         truth(!HomeActivity.INTRO_PREFS.equals("home") && !HomeActivity.INTRO_PREFS.equals("whats_new") && !readSource("Backup.java").contains("INTRO_PREFS"),
                 "not Home's settings (a backup replaces those), not in a backup");
         // Home rests under it (found on the Fire TV: the drift and the glass blur kept the graphics busy behind the sky)
@@ -11041,21 +11041,21 @@ public final class RefreshRegression {
                 "Install now asks GitHub again and downloads nothing that isn't newer");
         truth(upd.contains("                    if (fresh == null) {\n                        block = Meta.downloadBlock(currentVersion(app), \"\");\n"
                 + "                        forgetRelease(app); // and Home doesn't offer it again\n                    }"), "GitHub answered with nothing to install: nothing, and it isn't offered again");
-        equal("Couldn't read this Vesper's version. Try again in a moment", Updater.Meta.downloadBlock("", "1.7.0"), "its own version unread: says so (not \"latest version (v)\")");
-        equal("Couldn't read this Vesper's version. Try again in a moment", Updater.Meta.downloadBlock(null, "1.7.0"), "and when it's missing");
+        equal("Couldn't read this Lumiere's version. Try again in a moment", Updater.Meta.downloadBlock("", "1.7.0"), "its own version unread: says so (not \"latest version (v)\")");
+        equal("Couldn't read this Lumiere's version. Try again in a moment", Updater.Meta.downloadBlock(null, "1.7.0"), "and when it's missing");
         equal("You're on the latest version (v1.6.0)", Updater.Meta.downloadBlock("1.6.0", "1.6.0"), "the same version: nothing");
         equal("You're on the latest version (v1.7.0)", Updater.Meta.downloadBlock("1.7.0", "1.6.0"), "an older one: nothing");
         truth(Updater.Meta.downloadBlock("1.6.0", "") != null, "no version from GitHub: nothing");
         truth(Updater.Meta.downloadBlock("1.6.0", "1.7.0") == null && Updater.Meta.downloadBlock("1.6.0-beta.11", "1.6.0") == null, "newer: it downloads");
         // only a release, titled with a plain version (Codex, RC4)
-        String apk = ",\"assets\":[{\"name\":\"VesperHome.apk\",\"size\":700000,"
-                + "\"browser_download_url\":\"https://github.com/KC900/vesper-home/releases/download/latest/VesperHome.apk\"}]}";
-        for (String title : new String[] {"Vesper Home v1.7.0", "v1.7.0", "1.7.0", " v1.7.0 "}) {
+        String apk = ",\"assets\":[{\"name\":\"LumiereTV.apk\",\"size\":700000,"
+                + "\"browser_download_url\":\"https://github.com/SA7ANI/Lumiere-TV/releases/download/latest/LumiereTV.apk\"}]}";
+        for (String title : new String[] {"Lumiere TV v1.7.0", "v1.7.0", "1.7.0", " v1.7.0 "}) {
             Updater.Meta.Release r = Updater.Meta.parseRelease("{\"tag_name\":\"latest\",\"name\":\"" + title + "\"" + apk);
             equal("1.7.0", r == null ? null : r.version, "a release titled " + title);
         }
-        for (String title : new String[] {"Vesper Home v1.7.0-beta.1", "1.7.0-beta.1", "12.12.2026", "v1.7", "Vesper Home v1.7.0 (test)",
-                "Release 1.7.0", "vesper home v1.7.0", "1.7.0.1", "1234.1.1", ""}) {
+        for (String title : new String[] {"Lumiere TV v1.7.0-beta.1", "1.7.0-beta.1", "12.12.2026", "v1.7", "Lumiere TV v1.7.0 (test)",
+                "Release 1.7.0", "lumiere home v1.7.0", "1.7.0.1", "1234.1.1", ""}) {
             truth(Updater.Meta.parseRelease("{\"tag_name\":\"latest\",\"name\":\"" + title + "\"" + apk) == null, "not a plain version: " + title);
         }
         truth(Updater.Meta.parseRelease("{\"tag_name\":\"latest\",\"name\":\"v1.7.0\",\"prerelease\":true" + apk) == null, "a pre-release: never");
@@ -11154,11 +11154,11 @@ public final class RefreshRegression {
         truth(upd.contains("    static String offered(Context c) {\n        return offers(c).getString(K_OFFERED, \"\");\n    }"), "what was offered is read back from this TV's file");
 
         // ---- 5. Versions: never made up, never from a backup
-        equal("Couldn't read this Vesper's version. Try again in a moment", Updater.Meta.upToDate(""), "unread: says so");
-        equal("Couldn't read this Vesper's version. Try again in a moment", Updater.Meta.upToDate(null), "missing: says so");
+        equal("Couldn't read this Lumiere's version. Try again in a moment", Updater.Meta.upToDate(""), "unread: says so");
+        equal("Couldn't read this Lumiere's version. Try again in a moment", Updater.Meta.upToDate(null), "missing: says so");
         equal("You're on the latest version (v1.6.0)", Updater.Meta.upToDate("1.6.0"), "read: says which");
         equal("GitHub has no version to install right now. Try again later", Updater.Meta.downloadBlock("1.6.0", null), "no version from GitHub (null)");
-        equal("Couldn't read this Vesper's version. Try again in a moment", Updater.Meta.downloadBlock("", ""), "its own version unread comes first");
+        equal("Couldn't read this Lumiere's version. Try again in a moment", Updater.Meta.downloadBlock("", ""), "its own version unread comes first");
         truth(settings.contains("say(Updater.Meta.upToDate(Updater.currentVersion(this)), Toast.LENGTH_SHORT);")
                 && !settings.contains("return \"1.0\";") && !settings.contains("latest version (v\" + version()"),
                 "Settings' own check: the same words, never \"v1.0\" for a version it couldn't read (Codex, RC5)");
@@ -11189,7 +11189,7 @@ public final class RefreshRegression {
     /** Two copies of Home overlapping, found on the Shield with beta.7 (1.6.0-beta.8). */
     private static void v160Beta8Checks() throws Exception {
         final int v = 105998;
-        java.io.File dir = java.nio.file.Files.createTempDirectory("vesper-guard8").toFile();
+        java.io.File dir = java.nio.file.Files.createTempDirectory("lumiere-guard8").toFile();
         java.io.File file = new java.io.File(dir, "crash_guard");
         Throwable looper = faultIn("android.os.Handler", "android.os.Looper"); // no Home code in the trace
         final Object first = new Object(), second = new Object(), plain = new Object(), plain2 = new Object();
@@ -11223,7 +11223,7 @@ public final class RefreshRegression {
             truth(!file.exists(), "a newer plain screen up: its fault, the hold is dropped");
             CrashGuard.safeUp(plain2, false);
             CrashGuard.write(file, CrashGuard.Tally.held(1000L, 3, v));
-            CrashGuard.handler(file, v, 3, () -> 5000L, null).uncaughtException(Thread.currentThread(), faultIn("com.vesper.home.SettingsActivity"));
+            CrashGuard.handler(file, v, 3, () -> 5000L, null).uncaughtException(Thread.currentThread(), faultIn("com.lumiere.tv.SettingsActivity"));
             truth(CrashGuard.read(file).holds(v), "no plain screen up: a fault in Settings keeps the hold");
 
             java.util.concurrent.atomic.AtomicReference<Object> ref = new java.util.concurrent.atomic.AtomicReference<>();
@@ -11251,19 +11251,19 @@ public final class RefreshRegression {
         final int v = 105997;
         final long t0 = 600_000L, min = 60_000L;
         CrashGuard.Tally none = CrashGuard.Tally.EMPTY;
-        String home = "com.vesper.home.HomeActivity";
+        String home = "com.lumiere.tv.HomeActivity";
 
         // 1. The plain screen up: any fault is its own, even one only Android's drawing code shows (Codex's first P2)
         Throwable drawing = faultIn("android.view.View", "android.view.ViewRootImpl", "android.os.Looper");
         equal(CrashGuard.PLAIN_SCREENS, CrashGuard.whose(false, true, drawing), "plain screen up, a fault in Android's drawing: its own");
         equal(CrashGuard.PLAIN_SCREENS, CrashGuard.whose(true, true, faultIn(home)), "plain screen up: comes first, even with Home's marker left on");
-        equal(CrashGuard.PLAIN_SCREENS, CrashGuard.whose(true, false, faultIn("com.vesper.home.SafeActivity")), "its own code in the trace: its own");
-        equal(CrashGuard.NOBODYS, CrashGuard.whose(false, false, faultIn("com.vesper.home.SettingsActivity")),
-                "the plain screen paused under Vesper settings, Settings at fault: nobody's, the hold stays");
+        equal(CrashGuard.PLAIN_SCREENS, CrashGuard.whose(true, false, faultIn("com.lumiere.tv.SafeActivity")), "its own code in the trace: its own");
+        equal(CrashGuard.NOBODYS, CrashGuard.whose(false, false, faultIn("com.lumiere.tv.SettingsActivity")),
+                "the plain screen paused under Lumiere settings, Settings at fault: nobody's, the hold stays");
         equal(CrashGuard.HOMES, CrashGuard.whose(true, false, drawing), "Home up: Home's, as before");
         equal(CrashGuard.HOMES, CrashGuard.whose(false, false, faultIn(home)), "Home's own code: Home's, as before");
 
-        java.io.File dir = java.nio.file.Files.createTempDirectory("vesper-guard7").toFile();
+        java.io.File dir = java.nio.file.Files.createTempDirectory("lumiere-guard7").toFile();
         java.io.File file = new java.io.File(dir, "crash_guard");
         final long[] clock = {t0};
         final java.util.List<Throwable> handedOn = new java.util.ArrayList<>();
@@ -11276,7 +11276,7 @@ public final class RefreshRegression {
             CrashGuard.write(file, CrashGuard.Tally.held(t0, 7, v));
             CrashGuard.safeUp(SAFE_COPY, false);
             CrashGuard.handler(file, v, 7, () -> clock[0], android).uncaughtException(Thread.currentThread(), drawing);
-            truth(CrashGuard.read(file).holds(v), "paused under Vesper settings: a fault there keeps the hold");
+            truth(CrashGuard.read(file).holds(v), "paused under Lumiere settings: a fault there keeps the hold");
             equal(2, handedOn.size(), "both reached Android's own handler");
 
             // 2. One stop per process: a second failing thread isn't a second stop (side note: lost counts)
@@ -11423,8 +11423,8 @@ public final class RefreshRegression {
     }
 
     private static String readSource(String file) throws Exception {
-        return new String(java.nio.file.Files.readAllBytes(new java.io.File("launcher/src/com/vesper/home/" + file).toPath()),
-                java.nio.charset.StandardCharsets.UTF_8);
+        return new String(java.nio.file.Files.readAllBytes(new java.io.File("launcher/src/com/lumiere/tv/" + file).toPath()),
+                java.nio.charset.StandardCharsets.UTF_8).replace("\r\n", "\n");
     }
 
     /** Every part is there, in this order (a missing one fails: indexOf's -1 can't pass an ordering check). */
@@ -11525,7 +11525,7 @@ public final class RefreshRegression {
         truth(SettingsIndex.find(SettingsIndex.defs(), "zoom", "shield", 3).contains(rm), "and by what it does");
         // Home's focus animations all go through Reduced motion
         String home = new String(java.nio.file.Files.readAllBytes(
-                java.nio.file.Paths.get("launcher/src/com/vesper/home/HomeActivity.java")), "UTF-8");
+                java.nio.file.Paths.get("launcher/src/com/lumiere/tv/HomeActivity.java")), "UTF-8");
         truth(!home.contains("setDuration(V.FOCUS_MS)"), "every focus fade on Home follows Reduced motion");
         truth(!home.contains("? V.FOCUS_ZOOM : 1f"), "every zoom on Home follows cardZoom");
     }
@@ -11745,7 +11745,7 @@ public final class RefreshRegression {
         truth(problems.contains("Bad Id: id") && problems.contains("no page nowhere") && problems.contains("Bad Id: only"), "and the rest");
 
         // every setting Search can find is a row Settings builds from that same definition
-        java.io.File src = new java.io.File("launcher/src/com/vesper/home/SettingsActivity.java");
+        java.io.File src = new java.io.File("launcher/src/com/lumiere/tv/SettingsActivity.java");
         truth(src.exists(), "run from the repository root: " + src.getAbsolutePath());
         String code = new String(java.nio.file.Files.readAllBytes(src.toPath()), java.nio.charset.StandardCharsets.UTF_8);
         for (java.lang.reflect.Field f : SettingsIndex.class.getDeclaredFields()) {
@@ -11759,7 +11759,7 @@ public final class RefreshRegression {
                 "Search leaves out the recommendations row where Settings doesn't build it");
     }
 
-    /** 1.6.0: add-on health from the requests Vesper makes anyway; shown in Settings, never on Home. */
+    /** 1.6.0: add-on health from the requests Lumiere makes anyway; shown in Settings, never on Home. */
     private static void v160HealthChecks() {
         long now = 1_000_000_000L;
         Addons.Health h = new Addons.Health();
@@ -11885,8 +11885,8 @@ public final class RefreshRegression {
         truth(new Backup.Seal.WrongPassphrase().getMessage().contains("Nothing on the TV was changed"), "a wrong passphrase says nothing changed");
         truth(new Backup.Seal.NeedsPassphrase().getMessage().contains("passphrase"), "a locked backup asks for its passphrase");
 
-        truth(PhoneSetup.Restore.isWrapped("{\"vesperRestore\":1,\"passphrase\":\"p\",\"backup\":\"{}\"}"), "the page's wrapped restore");
-        truth(!PhoneSetup.Restore.isWrapped("{\n  \"format\": \"vesper-home-backup\""), "a backup file itself isn't wrapped");
+        truth(PhoneSetup.Restore.isWrapped("{\"lumiereRestore\":1,\"passphrase\":\"p\",\"backup\":\"{}\"}"), "the page's wrapped restore");
+        truth(!PhoneSetup.Restore.isWrapped("{\n  \"format\": \"lumiere-tv-backup\""), "a backup file itself isn't wrapped");
         truth(!PhoneSetup.Restore.isWrapped(null) && !PhoneSetup.Restore.isWrapped(""), "nothing isn't wrapped");
         for (String k : new String[] {"tmdb_key", "nextdns_id", "nextdns_key", Playlist.P_URL, Playlist.P_GUIDE, Addons.P_LIST}) {
             truth(Backup.Policy.isSecretKey(k), "sealed restore takes only secret keys: " + k);

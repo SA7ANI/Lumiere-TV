@@ -1,4 +1,4 @@
-// Renders Vesper's app icon and Android TV banner from code, with the Manrope font the app bundles.
+// Renders Lumiere's app icon and Android TV banner from code, with the Manrope font the app bundles.
 //
 //   swift branding/render-assets.swift            (from the repository root)
 //
@@ -6,7 +6,7 @@
 // 160 x 90 dp banner at xxhdpi), and branding/social-preview.png (1280 x 640, for GitHub link previews).
 // Set CHECK_OUT=/some/file.png to also write a check sheet: the icon in a circle and a rounded square, and the
 // banner at full and half size, as launchers show them.
-// The mark's geometry matches branding/vesper-mark.svg and Icon.VESPER_STAR in the app.
+// The mark's geometry matches branding/lumiere-mark.svg and Icon.LUMIERE_STAR in the app.
 
 import CoreGraphics
 import CoreText
@@ -115,7 +115,7 @@ func scene(_ root: URL, w: CGFloat, h: CGFloat, word: CGFloat, midYk: CGFloat, t
 
     let font = manrope(root, weight: 500, size: word)
     let kern = -0.03 * word
-    let text = NSAttributedString(string: "vesper", attributes: [
+    let text = NSAttributedString(string: "lumiere", attributes: [
         NSAttributedString.Key(kCTFontAttributeName as String): font,
         NSAttributedString.Key(kCTForegroundColorAttributeName as String): warmWhite,
         NSAttributedString.Key(kCTKernAttributeName as String): kern,

@@ -13,7 +13,7 @@ import sys
 import tempfile
 
 root = Path(__file__).resolve().parents[2]
-src = root / "launcher/src/com/vesper/home"
+src = root / "launcher/src/com/lumiere/tv"
 
 
 def block(text, start):
@@ -33,7 +33,7 @@ item = block((src / "Nuvio.java").read_text(encoding="utf-8"), "static final cla
 details = block(streaming, "static Details tmdbDetails(")
 own_ids = details[details.index('JSONObject ext = o.optJSONObject("external_ids");'):details.index("String date = ")]
 
-PROBE = """package com.vesper.home;
+PROBE = """package com.lumiere.tv;
 import java.util.*;
 
 class Context { Context getApplicationContext() { return this; } }
@@ -54,7 +54,7 @@ class JSONArray {
     int length() { return l.size(); }
     JSONObject optJSONObject(int i) { return i < l.size() ? l.get(i) : null; }
 }
-class U { static final String VESPERTV = "com.nox.nox_iptv"; }
+class U { static final String LUMIERETV = "com.nox.nox_iptv"; }
 class R { static class string { static final int nv_under_min = 0, nv_left = 1, nv_pct_watched = 2; } }
 class Tr { static String s(int id, Object... a) { return ""; } }
 class Apps { static boolean start(Context c, Intent i) { Probe.link = i.link; return true; } static void noteLaunch(Context c, String p) {} }
@@ -92,15 +92,15 @@ public class Probe {
         if (!Objects.equals(want, got)) throw new AssertionError(what + ": expected " + want + ", got " + got);
     }
     static Nuvio.Item item(String imdb, String title) { Nuvio.Item it = new Nuvio.Item(); it.imdbId = imdb; it.title = title; it.type = "movie"; return it; }
-    /** The links VesperTV and Nuvio get for it, after the lookups each of them starts (Streaming.openIn's order). */
-    static String vesperTv(Nuvio.Item it) {
+    /** The links LumiereTV and Nuvio get for it, after the lookups each of them starts (Streaming.openIn's order). */
+    static String lumiereTv(Nuvio.Item it) {
         String imdb = null;
         if (Streaming.LocaleCfg.missesAnId(it.imdbId, it.linkId())) {
             if (it.tmdbId <= 0) it.tmdbId = Addons.tmdbOf(it.imdbId);
             Streaming.resolveTmdb(c, it);
             imdb = Streaming.resolveImdbId(c, it);
         }
-        Streaming.launchTitle(c, it, U.VESPERTV, imdb);
+        Streaming.launchTitle(c, it, U.LUMIERETV, imdb);
         return link;
     }
     static String nuvio(Nuvio.Item it) {
@@ -117,16 +117,16 @@ public class Probe {
         t.put("movie/42/external_ids", new JSONObject("imdb_id", "tt42"));
         t.put("movie/7/external_ids", new JSONObject("imdb_id", "tt7"));
 
-        is("vespertv://title?type=movie&imdb=tt1&tmdb=1", vesperTv(item("tt1", "Same name")), "found by its IMDb id: both ids");
-        String only = "vespertv://title?type=movie&imdb=tt2", by = "nuvio://movie/tt2";
+        is("lumieretv://title?type=movie&imdb=tt1&tmdb=1", lumiereTv(item("tt1", "Same name")), "found by its IMDb id: both ids");
+        String only = "lumieretv://title?type=movie&imdb=tt2", by = "nuvio://movie/tt2";
 
         Nuvio.Item it = item("tt2", "Same name");
-        is(only, vesperTv(it), "TMDB doesn't know its IMDb id: that id alone, not a namesake's number next to it");
-        is(only, vesperTv(it), "nor the second time");
+        is(only, lumiereTv(it), "TMDB doesn't know its IMDb id: that id alone, not a namesake's number next to it");
+        is(only, lumiereTv(it), "nor the second time");
         is(by, nuvio(it), "Nuvio gets its own id too");
         is(null, it.poster, "and no namesake's picture");
         is(null, it.tmdbPath(), "or logo");
-        is("vespertv://title?type=movie&imdb=tt3", vesperTv(item("tt3", "Same name")), "TMDB out of reach for that question: the same");
+        is("lumieretv://title?type=movie&imdb=tt3", lumiereTv(item("tt3", "Same name")), "TMDB out of reach for that question: the same");
 
         // Continue watching guessed it by name; then Details opened, and back on Home
         it = item("tt2", "Same name");
@@ -137,30 +137,30 @@ public class Probe {
         Streaming.details(it, new JSONObject("external_ids", new JSONObject("imdb_id", "tt42")));
         is("tt2", it.imdbId, "but a namesake's IMDb id never replaces its own");
         is(null, it.tmdbPath(), "back on Home: no namesake's logo");
-        is(only, vesperTv(it), "opened after that: its own id");
+        is(only, lumiereTv(it), "opened after that: its own id");
         is(by, nuvio(it), "in Nuvio as well");
 
         // the guess came first, and TMDB knows the exact id by now
         it = item("tt1", "Same name");
         it.matched(42, false);
         it.guessed = true;
-        is("vespertv://title?type=movie&imdb=tt1&tmdb=1", vesperTv(it), "the exact answer wins over the guess");
+        is("lumieretv://title?type=movie&imdb=tt1&tmdb=1", lumiereTv(it), "the exact answer wins over the guess");
         is("movie/1", it.tmdbPath(), "and is sure from then on");
 
         // only a name: the best guess there is, one title all the way
         it = item(null, "Same name");
-        is("vespertv://title?type=movie&imdb=tt42&tmdb=42", vesperTv(it), "known by name only: both ids of the one that was found");
-        is("vespertv://title?type=movie&imdb=tt42&tmdb=42", vesperTv(it), "the second time too");
+        is("lumieretv://title?type=movie&imdb=tt42&tmdb=42", lumiereTv(it), "known by name only: both ids of the one that was found");
+        is("lumieretv://title?type=movie&imdb=tt42&tmdb=42", lumiereTv(it), "the second time too");
         is("nuvio://tmdb/movie/42", nuvio(it), "and the same one in Nuvio");
         is(null, it.tmdbPath(), "still a guess, so no logo");
 
         it = item("tmdb:7", "Same name");
-        is("vespertv://title?type=movie&imdb=tt7&tmdb=7", vesperTv(it), "a title from a service's page: its IMDb id is looked up");
+        is("lumieretv://title?type=movie&imdb=tt7&tmdb=7", lumiereTv(it), "a title from a service's page: its IMDb id is looked up");
         is("tt7", it.imdbId, "and kept, as it's sure");
         Streaming.asked = 0;
-        is("vespertv://title?type=movie&imdb=tt7&tmdb=7", vesperTv(it), "then both are known");
+        is("lumieretv://title?type=movie&imdb=tt7&tmdb=7", lumiereTv(it), "then both are known");
         is(0, Streaming.asked, "without asking again");
-        is("app", link = vesperTv(item(null, "Nobody knows it")), "nothing found: the app itself");
+        is("app", link = lumiereTv(item(null, "Nobody knows it")), "nothing found: the app itself");
         System.out.println("PASS: a title's own ids, up to the player's link (" + checks + " checks)");
     }
 }
@@ -168,14 +168,14 @@ public class Probe {
 
 members = ["static void resolveTmdb(", "private static void useMatch(", "static final class Art {", "private static boolean launchTitle(",
            "static String resolveImdbId("]
-locale = ["static String vesperTvUri(", "static boolean missesAnId("]
+locale = ["static String lumiereTvUri(", "static boolean missesAnId("]
 ids = re.findall(r"[^\n]*static final java\.util\.regex\.Pattern (?:IMDB_ID|TMDB_ID)[^;]*;|[^\n]*static final Pattern (?:IMDB_ID|TMDB_ID)[^;]*;", addons)
 
 
 def run():
     home = os.environ.get("JAVA_HOME")
     tool = lambda n: str(Path(home) / "bin" / n) if home else n
-    work = Path(tempfile.mkdtemp(prefix="vesper-ids-"))
+    work = Path(tempfile.mkdtemp(prefix="lumiere-ids-"))
     try:
         text = PROBE.replace("@ITEM@", item).replace("@OWN_IDS@", own_ids)
         text = text.replace("@ADDONS@", "\n".join(ids + [block(addons, "static String imdbOf("), block(addons, "static long tmdbOf(")]))
@@ -183,7 +183,7 @@ def run():
         text = text.replace("@LOCALE@", "\n".join(block(streaming, m) for m in locale)).replace("import java.util.*;", "import java.util.*;\nimport java.util.regex.Pattern;", 1)
         (work / "Probe.java").write_text(text, encoding="utf-8")
         subprocess.run([tool("javac"), "-nowarn", "-encoding", "UTF-8", "-d", str(work / "out"), str(work / "Probe.java")], check=True)
-        done = subprocess.run([tool("java"), "-cp", str(work / "out"), "com.vesper.home.Probe"])
+        done = subprocess.run([tool("java"), "-cp", str(work / "out"), "com.lumiere.tv.Probe"])
         sys.exit(done.returncode)
     finally:
         shutil.rmtree(work, ignore_errors=True)

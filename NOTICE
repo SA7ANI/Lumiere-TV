@@ -1,27 +1,27 @@
-Vesper Home
-Copyright (C) 2026 Vesper Home contributors
+Lumiere TV
+Copyright (C) 2026 Lumiere TV contributors
 
-Vesper Home is free software: you can redistribute it and/or modify it
+Lumiere TV is free software: you can redistribute it and/or modify it
 under the terms of the GNU General Public License, version 3 only
 (GPL-3.0-only), as published by the Free Software Foundation. The full
 text is in LICENSE.
 
-Vesper Home is distributed in the hope that it will be useful, but WITHOUT
+Lumiere TV is distributed in the hope that it will be useful, but WITHOUT
 ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
 FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
 more details.
 
 
-Parts of Vesper Home come from other projects, under their own licences.
+Parts of Lumiere TV come from other projects, under their own licences.
 
 * Veil (https://github.com/trbrnt/Veil), Copyright trbrnt, GPL-3.0.
   Based on Veil, by way of Horizon Home Kit: the themes and their colours,
   and the base text, ink and glass values in V.java; and the first versions
   of ArtColor.java (the colour taken from artwork) and HomeButtonService.java
-  (the Home button). All three are in launcher/src/com/vesper/home/.
+  (the Home button). All three are in launcher/src/com/lumiere/tv/.
 
 * Horizon Home Kit (https://github.com/jyotiprakash101/horizon-home-kit),
-  which Vesper Home started from, under the MIT licence:
+  which Lumiere TV started from, under the MIT licence:
 
 MIT License
 

@@ -1,8 +1,8 @@
 #!/bin/bash
 # Checks that everything the kit set up on the Shield is still in place. Reads only, changes nothing.
-# HK_IP set = the weekly copy in ~/Library/Application Support/VesperKit (no keys, no kit folder): device checks only.
+# HK_IP set = the weekly copy in ~/Library/Application Support/LumiereKit (no keys, no kit folder): device checks only.
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
-LOCAL_ENV="$HOME/.config/vesper-kit/config.env"
+LOCAL_ENV="$HOME/.config/lumiere-kit/config.env"
 if [ -n "$HK_IP" ]; then get() { :; }
 else
   ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -23,7 +23,7 @@ pass() { printf '  \033[32m✔\033[0m %s\n' "$1"; OK=$((OK + 1)); }
 fail() { printf '  \033[31m✘\033[0m %s\n' "$1"; [ -n "$2" ] && printf '      → %s\n' "$2"; BAD=$((BAD + 1)); }
 info() { printf '  · %s\n' "$1"; }
 
-echo "Vesper Home Kit health check · $(date '+%a %d %b %H:%M')"
+echo "Lumiere TV Kit health check · $(date '+%a %d %b %H:%M')"
 command -v adb >/dev/null || { echo "ADB is missing: brew install --cask android-platform-tools"; exit 1; }
 IP=${HK_IP:-$(get IP)}
 
@@ -40,7 +40,7 @@ fi
 A() { adb -s "$IP" "$@" | tr -d '\r'; }
 info "Up $(A shell uptime | sed -n 's/.*up \([^,]*\),.*/\1/p')"
 avail=$(A shell cat /proc/meminfo | awk '/MemAvailable/ {print int($2/1024)}')
-[ "${avail:-0}" -ge 400 ] && pass "Memory available: $avail MB" || fail "Memory available: ${avail:-?} MB (low)" "Restart Vesper or reboot the Shield (mac/restart-vesper.command, mac/reboot-shield.command)"
+[ "${avail:-0}" -ge 400 ] && pass "Memory available: $avail MB" || fail "Memory available: ${avail:-?} MB (low)" "Restart Lumiere or reboot the Shield (mac/restart-lumiere.command, mac/reboot-shield.command)"
 free=$(A shell df -k /data | awk 'NR==2 {printf "%.1f", $4/1024/1024}')
 if [ "$(echo "${free:-0} >= 2" | bc)" = 1 ]; then pass "Storage free: $free GB"
 else
@@ -58,33 +58,33 @@ print(f"{p} has {s / 1e9:.1f} GB of cache")' 2>/dev/null)
   fi
 fi
 
-echo; echo "Vesper Home"
-P=com.vesper.home
+echo; echo "Lumiere TV"
+P=com.lumiere.tv
 apk=$(A shell pm path $P | sed -n 's/^package://p' | head -1)
 if [ -z "$apk" ]; then
-  fail "Vesper Home is not installed" "Run mac/install-vesper.command (or mac/build-and-install.command)"
+  fail "Lumiere TV is not installed" "Run mac/install-lumiere.command (or mac/build-and-install.command)"
 else
   ver=$(A shell dumpsys package $P | sed -n 's/.*versionName=//p' | head -1)
   code=$(A shell dumpsys package $P | sed -n 's/.*versionCode=\([0-9]*\).*/\1/p' | head -1)
   build="v${ver:-?} (build ${code:-?})"
-  if [ -z "$HK_IP" ] && [ -f VesperHome.apk ]; then
+  if [ -z "$HK_IP" ] && [ -f LumiereTV.apk ]; then
     sum=$(A shell sha256sum "$apk" | cut -d' ' -f1)
-    if [ "$(shasum -a 256 VesperHome.apk | cut -d' ' -f1)" = "$sum" ]; then
-      build="$build — matches windows/VesperHome.apk"
+    if [ "$(shasum -a 256 LumiereTV.apk | cut -d' ' -f1)" = "$sum" ]; then
+      build="$build — matches windows/LumiereTV.apk"
     else
-      build="$build — differs from windows/VesperHome.apk (run mac/install-vesper.command to update)"
+      build="$build — differs from windows/LumiereTV.apk (run mac/install-lumiere.command to update)"
     fi
   fi
   pass "Installed: $build"
   home=$(A shell cmd package resolve-activity --brief -c android.intent.category.HOME -a android.intent.action.MAIN | tail -1)
-  [ "$home" = "$P/.HomeActivity" ] && pass "It's the home screen" || fail "The home screen is $home" "Double-click mac/use-vesper-home.command"
+  [ "$home" = "$P/.HomeActivity" ] && pass "It's the home screen" || fail "The home screen is $home" "Double-click mac/use-lumiere-tv.command"
   svc=$(A shell settings get secure enabled_accessibility_services)
   on=$(A shell settings get secure accessibility_enabled)
   case "$svc" in
     *HomeButtonService*)
-      if [ "$on" = 1 ] && A shell dumpsys accessibility | grep -q 'Bound services:{Service'; then pass "The Home button opens Vesper"
-      else fail "Home button service is switched on but not running" "Double-click mac/use-vesper-home.command"; fi;;
-    *) fail "Home button service is off" "Double-click mac/use-vesper-home.command";; esac
+      if [ "$on" = 1 ] && A shell dumpsys accessibility | grep -q 'Bound services:{Service'; then pass "The Home button opens Lumiere"
+      else fail "Home button service is switched on but not running" "Double-click mac/use-lumiere-tv.command"; fi;;
+    *) fail "Home button service is off" "Double-click mac/use-lumiere-tv.command";; esac
   case "$(A shell pm list packages -d)" in
     *package:com.netflix.ninja*) info "Netflix button does nothing: Netflix is switched off (mac/netflix-on.command turns it back on)";;
   esac
@@ -107,13 +107,13 @@ for cand in com.stremio.one com.stremio.android; do
 done
 if [ -n "$nuvio_pkg" ]; then
   case "$(A shell cmd package query-activities --brief -a android.intent.action.VIEW -d nuvio://tmdb/movie/1)" in
-    */*) pass "Titles from Vesper open in Nuvio";;
+    */*) pass "Titles from Lumiere open in Nuvio";;
     *) fail "Nuvio links don't open in Nuvio" "Open Nuvio once, then run this again";;
   esac
 elif [ -n "$stremio_pkg" ]; then
   pass "Stremio is available as your player app"
 else
-  info "No Nuvio or Stremio app installed (optional — Vesper still works without one)"
+  info "No Nuvio or Stremio app installed (optional — Lumiere still works without one)"
 fi
 
 echo; echo "Ad blocking (NextDNS)"
@@ -152,7 +152,7 @@ fi
 TMDB=$(get TMDB_KEY)
 if [ -n "$TMDB" ]; then
   code=$(curl -s -m 10 -o /dev/null -w '%{http_code}' "https://api.themoviedb.org/3/configuration?api_key=$TMDB")
-  [ "$code" = 200 ] && pass "TMDB key works (Vesper's streaming pages)" || fail "TMDB key didn't work (HTTP $code)" "Check TMDB_KEY in windows/config.bat"
+  [ "$code" = 200 ] && pass "TMDB key works (Lumiere's streaming pages)" || fail "TMDB key didn't work (HTTP $code)" "Check TMDB_KEY in windows/config.bat"
 fi
 
 echo; echo "Speed-up"

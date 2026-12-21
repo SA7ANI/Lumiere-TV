@@ -1,13 +1,13 @@
 #!/bin/bash
 # Weekly automatic health check, run by macOS every Sunday at 10:00. weekly-check-on.command copies
-# this file and health-check.command to ~/Library/Application Support/VesperKit (macOS doesn't let
+# this file and health-check.command to ~/Library/Application Support/LumiereKit (macOS doesn't let
 # background jobs read iCloud Drive) together with only the Shield's address, no keys.
 # It checks the Shield itself and only shows a notification when something needs attention.
-# Log: ~/Library/Logs/VesperKit/health-check.log
+# Log: ~/Library/Logs/LumiereKit/health-check.log
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 D="$(cd "$(dirname "$0")" && pwd)"
-LOG="$HOME/Library/Logs/VesperKit"; mkdir -p "$LOG"
-notify() { osascript -e "display notification \"${2//\"/}\" with title \"Vesper Home Kit\" subtitle \"${1//\"/}\" sound name \"default\"" >/dev/null 2>&1; }
+LOG="$HOME/Library/Logs/LumiereKit"; mkdir -p "$LOG"
+notify() { osascript -e "display notification \"${2//\"/}\" with title \"Lumiere TV Kit\" subtitle \"${1//\"/}\" sound name \"default\"" >/dev/null 2>&1; }
 
 if [ "$1" = "--test" ]; then notify "Weekly check is on" "Every Sunday at 10:00. You'll only hear from it when something needs attention."; exit 0; fi
 

@@ -2,7 +2,7 @@
 <!-- build.sh derives versionCode from versionName: 1.7.0 -> 107000, test build 1.7.0-beta.N -> 106990 + N (beta.9 and later: 106999).
      Test builds for the TV are 1.7.0-beta.N; the release is 1.7.0. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.vesper.home"
+    package="com.lumiere.tv"
     android:versionCode="108020"
     android:versionName="1.8.2">
 
@@ -23,10 +23,10 @@
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <!-- Uninstall Vesper: Android's uninstall screen closes at once for apps targeting Android 9+ without it -->
+    <!-- Uninstall Lumiere: Android's uninstall screen closes at once for apps targeting Android 9+ without it -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <!-- Bedtime and the sleep timer on time on Android 12 and 13 (GitHub #8): Alarms & reminders, which those give when
-         asked. Android 14 and newer keep it off unless you allow it by hand, so Vesper doesn't ask there (see Sleep.exact). -->
+         asked. Android 14 and newer keep it off unless you allow it by hand, so Lumiere doesn't ask there (see Sleep.exact). -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="33" />
 
     <queries>
@@ -64,7 +64,7 @@
 
     <application
         android:name=".App"
-        android:label="Vesper Home"
+        android:label="Lumiere TV"
         android:icon="@drawable/icon"
         android:banner="@drawable/banner"
         android:allowBackup="false"
@@ -134,7 +134,7 @@
         <service
             android:name=".AmbientDream"
             android:exported="true"
-            android:label="Vesper Ambient"
+            android:label="Lumiere Ambient"
             android:icon="@drawable/icon"
             android:permission="android.permission.BIND_DREAM_SERVICE">
             <intent-filter>
@@ -163,7 +163,7 @@
             android:name=".GuideActivity"
             android:exported="true"
             android:launchMode="singleTask"
-            android:taskAffinity="com.vesper.home.guide"
+            android:taskAffinity="com.lumiere.tv.guide"
             android:label="Live TV"
             android:screenOrientation="landscape"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode">
@@ -171,7 +171,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="vesper" android:host="guide" />
+                <data android:scheme="lumiere" android:host="guide" />
                 <!-- Live TV add-ons deployed before the rename still send horizon:// links -->
                 <data android:scheme="horizon" android:host="guide" />
             </intent-filter>
@@ -180,14 +180,14 @@
         <activity
             android:name=".SettingsActivity"
             android:exported="true"
-            android:label="Vesper Home settings"
+            android:label="Lumiere TV settings"
             android:theme="@style/Settings"
             android:excludeFromRecents="true"
             android:screenOrientation="landscape"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode" />
         <provider
             android:name=".ApkProvider"
-            android:authorities="com.vesper.home.apk"
+            android:authorities="com.lumiere.tv.apk"
             android:exported="false"
             android:grantUriPermissions="true" />
     </application>

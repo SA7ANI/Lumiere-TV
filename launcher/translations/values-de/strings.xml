@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Vesper Home in German (Deutsch).
+    Lumiere TV in German (Deutsch).
     Right above each text is the English it was translated from ("en: ..."). Change only the text between the tags.
     When the English changes, the checker says so: update the text, then copy the new English into its
     "en:" comment (launcher/strings_check.py can do that for you: see the top of that file).
     A note of your own goes in a comment above the "en:" ones. Nothing goes inside a <plurals>.
     Keep %s, %d and %1$s as they are: they are filled in on screen. Write ' as \' and a line break as \n.
-    This file is built into Vesper only once the language is listed in translations/OFFERED.
+    This file is built into Lumiere only once the language is listed in translations/OFFERED.
 -->
 <resources>
     <!-- en: en -->
     <string name="tr_language">de</string>
 
-    <!-- en: Vesper Home button -->
-    <string name="a11y_label">Home-Taste von Vesper</string>
+    <!-- en: Lumiere TV button -->
+    <string name="a11y_label">Home-Taste von Lumiere</string>
 
-    <!-- en: Lets the remote\'s Home button open Vesper Home. It only acts on the Home key, on buttons you gave a job in Vesper\'s settings, and on which app is in front; it never reads the screen. It also opens recent apps or puts the TV to sleep when you choose it or set a timer in Vesper. -->
-    <string name="a11y_desc">Lässt die Home-Taste der Fernbedienung Vesper Home öffnen. Der Dienst reagiert nur auf die Home-Taste, auf Tasten, denen du in den Vesper-Einstellungen eine Aufgabe gegeben hast, und darauf, welche App im Vordergrund ist; den Bildschirm liest er nie. Wenn du es in Vesper auswählst oder einen Timer stellst, öffnet er auch die letzten Apps oder schaltet den Fernseher in den Standby.</string>
+    <!-- en: Lets the remote\'s Home button open Lumiere TV. It only acts on the Home key, on buttons you gave a job in Lumiere\'s settings, and on which app is in front; it never reads the screen. It also opens recent apps or puts the TV to sleep when you choose it or set a timer in Lumiere. -->
+    <string name="a11y_desc">Lässt die Home-Taste der Fernbedienung Lumiere TV öffnen. Der Dienst reagiert nur auf die Home-Taste, auf Tasten, denen du in den Lumiere-Einstellungen eine Aufgabe gegeben hast, und darauf, welche App im Vordergrund ist; den Bildschirm liest er nie. Wenn du es in Lumiere auswählst oder einen Timer stellst, öffnet er auch die letzten Apps oder schaltet den Fernseher in den Standby.</string>
 
     <!-- en: Remote buttons -->
     <string name="remote_title">Tasten der Fernbedienung</string>
@@ -40,8 +40,8 @@
     <!-- en: Remote buttons need the Home button service -->
     <string name="remote_needs_service_title">Tasten der Fernbedienung brauchen den Home-Tasten-Dienst</string>
 
-    <!-- en: Vesper sees the remote\'s buttons through its Home button service. Turn that on first. -->
-    <string name="remote_needs_service_text">Vesper erkennt die Tasten der Fernbedienung über seinen Home-Tasten-Dienst. Schalte ihn zuerst ein.</string>
+    <!-- en: Lumiere sees the remote\'s buttons through its Home button service. Turn that on first. -->
+    <string name="remote_needs_service_text">Lumiere erkennt die Tasten der Fernbedienung über seinen Home-Tasten-Dienst. Schalte ihn zuerst ein.</string>
 
     <!-- en: Turn it on -->
     <string name="remote_needs_service_action">Einschalten</string>
@@ -55,17 +55,17 @@
     <!-- en: Fire TV keeps its Home button -->
     <string name="homebtn_firetv_title">Fire TV behält seine Home-Taste</string>
 
-    <!-- en: On a Fire TV, Amazon opens its own home screen before any app sees the Home button, so Vesper can\'t take it. Open Vesper from your apps on Amazon\'s home screen. -->
-    <string name="homebtn_firetv_text">Auf einem Fire TV öffnet Amazon seinen eigenen Startbildschirm, bevor eine App die Home-Taste sieht, daher kann Vesper sie nicht übernehmen. Öffne Vesper über deine Apps auf Amazons Startbildschirm.</string>
+    <!-- en: On a Fire TV, Amazon opens its own home screen before any app sees the Home button, so Lumiere can\'t take it. Open Lumiere from your apps on Amazon\'s home screen. -->
+    <string name="homebtn_firetv_text">Auf einem Fire TV öffnet Amazon seinen eigenen Startbildschirm, bevor eine App die Home-Taste sieht, daher kann Lumiere sie nicht übernehmen. Öffne Lumiere über deine Apps auf Amazons Startbildschirm.</string>
 
-    <!-- en: Not on Fire TV yet: it doesn\'t list Vesper\'s Home button service under Accessibility -->
-    <string name="remote_firetv_help">Noch nicht auf Fire TV: Es zeigt Vespers Home-Tasten-Dienst nicht unter Bedienungshilfen</string>
+    <!-- en: Not on Fire TV yet: it doesn\'t list Lumiere\'s Home button service under Accessibility -->
+    <string name="remote_firetv_help">Noch nicht auf Fire TV: Es zeigt Lumieres Home-Tasten-Dienst nicht unter Bedienungshilfen</string>
 
     <!-- en: Not on Fire TV yet -->
     <string name="remote_firetv_title">Noch nicht auf Fire TV</string>
 
-    <!-- en: Vesper sees the remote\'s buttons through its Home button service, and a Fire TV doesn\'t list that service in its Accessibility settings, so it can\'t be switched on there. -->
-    <string name="remote_firetv_text">Vesper erkennt die Tasten der Fernbedienung über seinen Home-Tasten-Dienst, und ein Fire TV zeigt diesen Dienst nicht in seinen Einstellungen unter Bedienungshilfen, daher lässt er sich dort nicht einschalten.</string>
+    <!-- en: Lumiere sees the remote\'s buttons through its Home button service, and a Fire TV doesn\'t list that service in its Accessibility settings, so it can\'t be switched on there. -->
+    <string name="remote_firetv_text">Lumiere erkennt die Tasten der Fernbedienung über seinen Home-Tasten-Dienst, und ein Fire TV zeigt diesen Dienst nicht in seinen Einstellungen unter Bedienungshilfen, daher lässt er sich dort nicht einschalten.</string>
 
     <!-- en: Press the button -->
     <string name="remote_press_title">Drück die Taste</string>
@@ -103,8 +103,8 @@
     <!-- en: %1$s: %2$s -->
     <string name="remote_set_to">%1$s: %2$s</string>
 
-    <!-- en: That\'s as many buttons as Vesper keeps (%d). Give one back first. -->
-    <string name="remote_full">Vesper merkt sich höchstens %d Tasten. Gib zuerst eine frei.</string>
+    <!-- en: That\'s as many buttons as Lumiere keeps (%d). Give one back first. -->
+    <string name="remote_full">Lumiere merkt sich höchstens %d Tasten. Gib zuerst eine frei.</string>
 
     <!-- en: Change what it does -->
     <string name="remote_change">Aufgabe ändern</string>
@@ -136,8 +136,8 @@
     <!-- en: Live TV -->
     <string name="remote_job_live_tv">Live-TV</string>
 
-    <!-- en: Vesper settings -->
-    <string name="remote_job_settings">Vesper-Einstellungen</string>
+    <!-- en: Lumiere settings -->
+    <string name="remote_job_settings">Lumiere-Einstellungen</string>
 
     <!-- en: Theme -->
     <string name="set_look_theme">Design</string>
@@ -196,17 +196,17 @@
     <!-- en: Titles from -->
     <string name="set_spotlight_source">Quelle der Titel</string>
 
-    <!-- en: Vesper’s picks or one list of your own. When that list is empty, Vesper’s picks show -->
-    <string name="set_spotlight_source_help">Auswahl von Vesper oder eine deiner Listen. Ist sie leer, erscheint die Auswahl von Vesper</string>
+    <!-- en: Lumiere’s picks or one list of your own. When that list is empty, Lumiere’s picks show -->
+    <string name="set_spotlight_source_help">Auswahl von Lumiere oder eine deiner Listen. Ist sie leer, erscheint die Auswahl von Lumiere</string>
 
     <!-- en: source catalog list watchlist continue watching add-on addon own personal backdrops recommendations -->
     <string name="set_spotlight_source_words">Quelle Katalog Liste Merkliste Weiterschauen Add-on eigene persönlich Hintergründe Empfehlungen</string>
 
-    <!-- en: Set Titles from to Vesper’s picks first -->
-    <string name="set_needs_spotlight_source">Erst „Quelle der Titel“ auf „Auswahl von Vesper“ stellen</string>
+    <!-- en: Set Titles from to Lumiere’s picks first -->
+    <string name="set_needs_spotlight_source">Erst „Quelle der Titel“ auf „Auswahl von Lumiere“ stellen</string>
 
-    <!-- en: Vesper’s picks -->
-    <string name="spot_source_picks">Auswahl von Vesper</string>
+    <!-- en: Lumiere’s picks -->
+    <string name="spot_source_picks">Auswahl von Lumiere</string>
 
     <!-- en: Spotlight shows -->
     <string name="set_spotlight_type">Spotlight zeigt</string>
@@ -382,8 +382,8 @@
     <!-- en: Welcome animation -->
     <string name="set_layout_intro">Willkommensanimation</string>
 
-    <!-- en: A short starry Vesper welcome when the TV turns on, then Home by itself. Any button skips it -->
-    <string name="set_layout_intro_help">Ein kurzer Sternenhimmel-Gruß von Vesper beim Einschalten, dann von selbst der Startbildschirm. Jede Taste überspringt ihn</string>
+    <!-- en: A short starry Lumiere welcome when the TV turns on, then Home by itself. Any button skips it -->
+    <string name="set_layout_intro_help">Ein kurzer Sternenhimmel-Gruß von Lumiere beim Einschalten, dann von selbst der Startbildschirm. Jede Taste überspringt ihn</string>
 
     <!-- en: intro startup start splash boot logo stars sky welcome turn on -->
     <string name="set_layout_intro_words">intro start begrüßung logo sterne himmel willkommen einschalten splash boot</string>
@@ -424,8 +424,8 @@
     <!-- en: stills idle -->
     <string name="set_layout_ambient_art_words">standbilder szenen ruhe leerlauf</string>
 
-    <!-- en: Set Ambient mode after, or make Vesper\'s Ambient the TV screensaver, first -->
-    <string name="set_needs_device_ambient">Erst „Ambient-Modus nach“ einstellen oder Ambient von Vesper zum Bildschirmschoner des Fernsehers machen</string>
+    <!-- en: Set Ambient mode after, or make Lumiere\'s Ambient the TV screensaver, first -->
+    <string name="set_needs_device_ambient">Erst „Ambient-Modus nach“ einstellen oder Ambient von Lumiere zum Bildschirmschoner des Fernsehers machen</string>
 
     <!-- en: Clock in Ambient mode -->
     <string name="set_layout_ambient_clock">Uhr im Ambient-Modus</string>
@@ -505,8 +505,8 @@
     <!-- en: Player app -->
     <string name="set_sources_player">Player-App</string>
 
-    <!-- en: Default app for opening titles (Auto, any installed Nuvio fork, Stremio or VesperTV 1.0.77 or newer) -->
-    <string name="set_sources_player_help">Standard-App zum Öffnen von Titeln (Auto, ein installierter Nuvio-Fork, Stremio oder VesperTV ab 1.0.77)</string>
+    <!-- en: Default app for opening titles (Auto, any installed Nuvio fork, Stremio or LumiereTV 1.0.77 or newer) -->
+    <string name="set_sources_player_help">Standard-App zum Öffnen von Titeln (Auto, ein installierter Nuvio-Fork, Stremio oder LumiereTV ab 1.0.77)</string>
 
     <!-- en: open with default play -->
     <string name="set_sources_player_words">öffnen mit standard abspielen player</string>
@@ -565,8 +565,8 @@
     <!-- en: Continue watching access -->
     <string name="set_sources_cw_access">Zugriff auf Weiterschauen</string>
 
-    <!-- en: Whether Vesper may read Continue watching from Nuvio and your other apps -->
-    <string name="set_sources_cw_access_help">Ob Vesper Weiterschauen aus Nuvio und deinen anderen Apps lesen darf</string>
+    <!-- en: Whether Lumiere may read Continue watching from Nuvio and your other apps -->
+    <string name="set_sources_cw_access_help">Ob Lumiere Weiterschauen aus Nuvio und deinen anderen Apps lesen darf</string>
 
     <!-- en: nuvio permission progress -->
     <string name="set_sources_cw_access_words">nuvio berechtigung fortschritt zugriff</string>
@@ -574,8 +574,8 @@
     <!-- en: Add-ons -->
     <string name="set_sources_addons">Add-ons</string>
 
-    <!-- en: Stremio-compatible add-ons: the links Stremio and Nuvio use, read by Vesper itself. TV add-ons add channels to Live TV, list add-ons fill the Watchlist shelf. Add them with Phone setup (QR) -->
-    <string name="set_sources_addons_help">Stremio-kompatible Add-ons: die Links, die Stremio und Nuvio nutzen, von Vesper selbst gelesen. TV-Add-ons bringen Sender in Live-TV, Listen-Add-ons füllen die Merklisten-Reihe. Hinzufügen über Einrichtung per Handy (QR)</string>
+    <!-- en: Stremio-compatible add-ons: the links Stremio and Nuvio use, read by Lumiere itself. TV add-ons add channels to Live TV, list add-ons fill the Watchlist shelf. Add them with Phone setup (QR) -->
+    <string name="set_sources_addons_help">Stremio-kompatible Add-ons: die Links, die Stremio und Nuvio nutzen, von Lumiere selbst gelesen. TV-Add-ons bringen Sender in Live-TV, Listen-Add-ons füllen die Merklisten-Reihe. Hinzufügen über Einrichtung per Handy (QR)</string>
 
     <!-- en: addons catalogs extensions -->
     <string name="set_sources_addons_words">addons kataloge erweiterungen</string>
@@ -601,8 +601,8 @@
     <!-- en: Live TV opens -->
     <string name="set_livetv_opens">Live-TV öffnet</string>
 
-    <!-- en: Vesper\'s TV guide, or another app with its own guide, such as Nuvio or an IPTV app -->
-    <string name="set_livetv_opens_help">Das TV-Programm von Vesper oder eine andere App mit eigenem TV-Programm, etwa Nuvio oder eine IPTV-App</string>
+    <!-- en: Lumiere\'s TV guide, or another app with its own guide, such as Nuvio or an IPTV app -->
+    <string name="set_livetv_opens_help">Das TV-Programm von Lumiere oder eine andere App mit eigenem TV-Programm, etwa Nuvio oder eine IPTV-App</string>
 
     <!-- en: iptv app guide channels -->
     <string name="set_livetv_opens_words">iptv app guide channels sender programm</string>
@@ -610,8 +610,8 @@
     <!-- en: Turn on Live TV on Home first -->
     <string name="set_needs_livetv_home">Schalte zuerst Live-TV auf dem Startbildschirm ein</string>
 
-    <!-- en: Vesper\'s TV guide -->
-    <string name="set_livetv_opens_vesper">TV-Programm von Vesper</string>
+    <!-- en: Lumiere\'s TV guide -->
+    <string name="set_livetv_opens_lumiere">TV-Programm von Lumiere</string>
 
     <!-- en: Another app… -->
     <string name="set_livetv_opens_other">Eine andere App…</string>
@@ -670,8 +670,8 @@
     <!-- en: launcher default google tv accessibility remote boot home button -->
     <string name="set_device_home_screen_words">launcher standard google tv bedienungshilfen fernbedienung start home taste</string>
 
-    <!-- en: Make Vesper your home screen (Network debugging) -->
-    <string name="home_menu_adb_make">Vesper als Startbildschirm festlegen (Netzwerk-Debugging)</string>
+    <!-- en: Make Lumiere your home screen (Network debugging) -->
+    <string name="home_menu_adb_make">Lumiere als Startbildschirm festlegen (Netzwerk-Debugging)</string>
 
     <!-- en: Go back to Google TV home screen (Network debugging) -->
     <string name="home_menu_adb_back">Zurück zum Google TV-Startbildschirm (Netzwerk-Debugging)</string>
@@ -730,8 +730,8 @@
     <!-- en: screensaver idle timeout -->
     <string name="set_device_ambient_words">bildschirmschoner leerlauf zeit timeout</string>
 
-    <!-- en: Use Vesper\'s Ambient as this TV\'s own screensaver, whatever app is open -->
-    <string name="set_device_screensaver_help">Ambient von Vesper als Bildschirmschoner des Fernsehers nutzen, egal welche App offen ist</string>
+    <!-- en: Use Lumiere\'s Ambient as this TV\'s own screensaver, whatever app is open -->
+    <string name="set_device_screensaver_help">Ambient von Lumiere als Bildschirmschoner des Fernsehers nutzen, egal welche App offen ist</string>
 
     <!-- en: daydream dream idle art frame -->
     <string name="set_device_screensaver_words">daydream bildschirmschoner leerlauf art frame</string>
@@ -763,8 +763,8 @@
     <!-- en: android tv picture sound display keystone projector -->
     <string name="set_device_system_words">android tv bild ton display trapez trapezkorrektur beamer projektor keystone</string>
 
-    <!-- en: Uninstall Vesper -->
-    <string name="set_device_uninstall">Vesper deinstallieren</string>
+    <!-- en: Uninstall Lumiere -->
+    <string name="set_device_uninstall">Lumiere deinstallieren</string>
 
     <!-- en: Safely restores Google\'s home screen and accessibility first, then opens Android\'s uninstall screen -->
     <string name="set_device_uninstall_help">Stellt zuerst Googles Startbildschirm und die Bedienungshilfen sicher wieder her, dann öffnet sich Androids Deinstallationsbildschirm</string>
@@ -784,8 +784,8 @@
     <!-- en: Check for updates -->
     <string name="set_backup_auto_update">Nach Updates suchen</string>
 
-    <!-- en: Quietly check GitHub once a day for new Vesper versions -->
-    <string name="set_backup_auto_update_help">Einmal täglich still auf GitHub nach neuen Vesper-Versionen suchen</string>
+    <!-- en: Quietly check GitHub once a day for new Lumiere versions -->
+    <string name="set_backup_auto_update_help">Einmal täglich still auf GitHub nach neuen Lumiere-Versionen suchen</string>
 
     <!-- en: update version daily -->
     <string name="set_backup_auto_update_words">update version täglich aktualisierung</string>
@@ -793,8 +793,8 @@
     <!-- en: What’s new -->
     <string name="set_backup_whats_new">Neuigkeiten</string>
 
-    <!-- en: The highlights of this Vesper version -->
-    <string name="set_backup_whats_new_help">Die Highlights dieser Vesper-Version</string>
+    <!-- en: The highlights of this Lumiere version -->
+    <string name="set_backup_whats_new_help">Die Highlights dieser Lumiere-Version</string>
 
     <!-- en: changelog release notes -->
     <string name="set_backup_whats_new_words">changelog versionshinweise neuerungen neu</string>
@@ -814,14 +814,14 @@
     <!-- en: off bedtime -->
     <string name="set_rail_sleep_words">aus ausschalten standby schlafen schlafenszeit timer</string>
 
-    <!-- en: Give a spare button on the remote a job: an app, All apps, Live TV or Vesper\'s settings -->
-    <string name="set_device_remote_help">Gib einer freien Taste der Fernbedienung eine Aufgabe: eine App, Alle Apps, Live-TV oder die Vesper-Einstellungen</string>
+    <!-- en: Give a spare button on the remote a job: an app, All apps, Live TV or Lumiere\'s settings -->
+    <string name="set_device_remote_help">Gib einer freien Taste der Fernbedienung eine Aufgabe: eine App, Alle Apps, Live-TV oder die Lumiere-Einstellungen</string>
 
     <!-- en: remap key shortcut map assign netflix -->
     <string name="set_device_remote_words">belegen tastenbelegung kurzbefehl zuweisen taste knopf netflix</string>
 
-    <!-- en: a an the to of for in on off my me i how do does can where what is are change set turn show find open settings setting please vesper and with it its you your -->
-    <string name="settings_search_filler">der die das ein eine einen den dem des zu von für in im auf aus mein meine ich wie kann wo was ist sind ändern stellen zeigen finden öffnen einstellungen einstellung bitte vesper und mit es du dein deine</string>
+    <!-- en: a an the to of for in on off my me i how do does can where what is are change set turn show find open settings setting please lumiere and with it its you your -->
+    <string name="settings_search_filler">der die das ein eine einen den dem des zu von für in im auf aus mein meine ich wie kann wo was ist sind ändern stellen zeigen finden öffnen einstellungen einstellung bitte lumiere und mit es du dein deine</string>
 
     <!-- en: Cancel -->
     <string name="common_cancel">Abbrechen</string>
@@ -832,14 +832,14 @@
     <!-- en: Set -->
     <string name="screensaver_set">Festlegen</string>
 
-    <!-- en: Android starts the screensaver when the TV has been idle, whatever app is open. Vesper\'s shows what Ambient shows: your wallpapers or the spotlight\'s titles, with the clock.\n\nIf the TV\'s own screensaver settings don\'t list Vesper Ambient, come back and choose the first option. -->
-    <string name="screensaver_explain">Android startet den Bildschirmschoner, wenn der Fernseher eine Weile nicht benutzt wurde, egal welche App offen ist. Der von Vesper zeigt, was Ambient zeigt: deine Hintergrundbilder oder die Spotlight-Titel, mit der Uhr.\n\nFehlt Vesper Ambient in den Bildschirmschoner-Einstellungen des Fernsehers, komm hierher zurück und wähle die erste Option.</string>
+    <!-- en: Android starts the screensaver when the TV has been idle, whatever app is open. Lumiere\'s shows what Ambient shows: your wallpapers or the spotlight\'s titles, with the clock.\n\nIf the TV\'s own screensaver settings don\'t list Lumiere Ambient, come back and choose the first option. -->
+    <string name="screensaver_explain">Android startet den Bildschirmschoner, wenn der Fernseher eine Weile nicht benutzt wurde, egal welche App offen ist. Der von Lumiere zeigt, was Ambient zeigt: deine Hintergrundbilder oder die Spotlight-Titel, mit der Uhr.\n\nFehlt Lumiere Ambient in den Bildschirmschoner-Einstellungen des Fernsehers, komm hierher zurück und wähle die erste Option.</string>
 
-    <!-- en: Vesper\'s Ambient is this TV\'s screensaver. The TV decides when it starts, in its own settings. -->
-    <string name="screensaver_is_ours">Ambient von Vesper ist der Bildschirmschoner dieses Fernsehers. Wann er startet, legt der Fernseher in seinen eigenen Einstellungen fest.</string>
+    <!-- en: Lumiere\'s Ambient is this TV\'s screensaver. The TV decides when it starts, in its own settings. -->
+    <string name="screensaver_is_ours">Ambient von Lumiere ist der Bildschirmschoner dieses Fernsehers. Wann er startet, legt der Fernseher in seinen eigenen Einstellungen fest.</string>
 
-    <!-- en: Use Vesper\'s Ambient -->
-    <string name="screensaver_use">Ambient von Vesper verwenden</string>
+    <!-- en: Use Lumiere\'s Ambient -->
+    <string name="screensaver_use">Ambient von Lumiere verwenden</string>
 
     <!-- en: Give it back to the TV\'s own -->
     <string name="screensaver_give_back">Dem Fernseher zurückgeben</string>
@@ -850,20 +850,20 @@
     <!-- en: This TV has no screensaver page of its own. Use the first option instead. -->
     <string name="screensaver_no_page">Dieser Fernseher hat keine eigene Bildschirmschoner-Seite. Nimm stattdessen die erste Option.</string>
 
-    <!-- en: Use Vesper\'s Ambient as the screensaver? -->
-    <string name="screensaver_use_title">Ambient von Vesper als Bildschirmschoner verwenden?</string>
+    <!-- en: Use Lumiere\'s Ambient as the screensaver? -->
+    <string name="screensaver_use_title">Ambient von Lumiere als Bildschirmschoner verwenden?</string>
 
     <!-- en: This changes Android\'s screensaver setting on this TV. You can give it back here at any time. -->
     <string name="screensaver_use_text">Das ändert die Bildschirmschoner-Einstellung von Android auf diesem Fernseher. Du kannst sie hier jederzeit zurückgeben.</string>
 
-    <!-- en: Vesper\'s Ambient is now this TV\'s screensaver -->
-    <string name="screensaver_now_ours">Ambient von Vesper ist jetzt der Bildschirmschoner dieses Fernsehers</string>
+    <!-- en: Lumiere\'s Ambient is now this TV\'s screensaver -->
+    <string name="screensaver_now_ours">Ambient von Lumiere ist jetzt der Bildschirmschoner dieses Fernsehers</string>
 
     <!-- en: Give the screensaver back? -->
     <string name="screensaver_give_back_title">Bildschirmschoner zurückgeben?</string>
 
-    <!-- en: The TV goes back to the screensaver it had before Vesper\'s. -->
-    <string name="screensaver_give_back_text">Der Fernseher bekommt den Bildschirmschoner zurück, den er vor dem von Vesper hatte.</string>
+    <!-- en: The TV goes back to the screensaver it had before Lumiere\'s. -->
+    <string name="screensaver_give_back_text">Der Fernseher bekommt den Bildschirmschoner zurück, den er vor dem von Lumiere hatte.</string>
 
     <!-- en: The TV has its own screensaver again -->
     <string name="screensaver_given_back">Der Fernseher hat wieder seinen eigenen Bildschirmschoner</string>
@@ -871,17 +871,17 @@
     <!-- en: Fire TV\'s own -->
     <string name="screensaver_firetv_value">Der von Fire TV</string>
 
-    <!-- en: This Fire TV shows Amazon\'s Ambient Experience as its screensaver, whatever screensaver is set, so Vesper\'s Ambient can\'t take its place. Over Vesper\'s Home, Vesper\'s Ambient still comes on by itself: set Ambient mode after. -->
-    <string name="screensaver_firetv_text">Dieser Fire TV zeigt Amazons Ambient Experience als Bildschirmschoner, egal welcher eingestellt ist, daher kann Ambient von Vesper ihn nicht ersetzen. Auf dem Startbildschirm von Vesper startet Ambient von Vesper trotzdem von selbst: Stell „Ambient-Modus nach“ ein.</string>
+    <!-- en: This Fire TV shows Amazon\'s Ambient Experience as its screensaver, whatever screensaver is set, so Lumiere\'s Ambient can\'t take its place. Over Lumiere\'s Home, Lumiere\'s Ambient still comes on by itself: set Ambient mode after. -->
+    <string name="screensaver_firetv_text">Dieser Fire TV zeigt Amazons Ambient Experience als Bildschirmschoner, egal welcher eingestellt ist, daher kann Ambient von Lumiere ihn nicht ersetzen. Auf dem Startbildschirm von Lumiere startet Ambient von Lumiere trotzdem von selbst: Stell „Ambient-Modus nach“ ein.</string>
 
     <!-- en: Fire TV doesn\'t allow this -->
     <string name="firetv_no_tweaks_title">Fire TV erlaubt das nicht</string>
 
-    <!-- en: This Fire TV\'s ADB debugging is on, but it only answers a computer, never an app on the TV itself, so Vesper can\'t make this change from here. -->
-    <string name="firetv_no_tweaks_text">ADB-Debugging ist auf diesem Fire TV eingeschaltet, antwortet aber nur einem Computer, nie einer App auf dem Fernseher selbst. Deshalb kann Vesper das nicht von hier aus ändern.</string>
+    <!-- en: This Fire TV\'s ADB debugging is on, but it only answers a computer, never an app on the TV itself, so Lumiere can\'t make this change from here. -->
+    <string name="firetv_no_tweaks_text">ADB-Debugging ist auf diesem Fire TV eingeschaltet, antwortet aber nur einem Computer, nie einer App auf dem Fernseher selbst. Deshalb kann Lumiere das nicht von hier aus ändern.</string>
 
-    <!-- en: This tweak uses ADB debugging on the TV itself:\n1. Settings → My Fire TV → Developer options (not there? About → press your Fire TV\'s name 7 times)\n2. Turn on ADB debugging\n3. Try again and pick \"Always allow\" if a prompt appears\n\nNewer Fire TVs only let a computer use it; Vesper then says so. -->
-    <string name="firetv_debugging_steps">Diese Änderung nutzt ADB-Debugging auf dem Fernseher selbst:\n1. Einstellungen → Mein Fire TV → Entwickleroptionen (nicht da? Info → 7-mal auf den Namen deines Fire TV drücken)\n2. ADB-Debugging einschalten\n3. Nochmal versuchen und „Immer zulassen“ wählen, wenn eine Frage erscheint\n\nNeuere Fire TVs lassen nur einen Computer zu; Vesper sagt dir das dann.</string>
+    <!-- en: This tweak uses ADB debugging on the TV itself:\n1. Settings → My Fire TV → Developer options (not there? About → press your Fire TV\'s name 7 times)\n2. Turn on ADB debugging\n3. Try again and pick \"Always allow\" if a prompt appears\n\nNewer Fire TVs only let a computer use it; Lumiere then says so. -->
+    <string name="firetv_debugging_steps">Diese Änderung nutzt ADB-Debugging auf dem Fernseher selbst:\n1. Einstellungen → Mein Fire TV → Entwickleroptionen (nicht da? Info → 7-mal auf den Namen deines Fire TV drücken)\n2. ADB-Debugging einschalten\n3. Nochmal versuchen und „Immer zulassen“ wählen, wenn eine Frage erscheint\n\nNeuere Fire TVs lassen nur einen Computer zu; Lumiere sagt dir das dann.</string>
 
     <!-- en: Fire TV shows Amazon\'s Ambient Experience as its screensaver -->
     <string name="screensaver_firetv_help">Fire TV zeigt Amazons Ambient Experience als Bildschirmschoner</string>
@@ -889,8 +889,8 @@
     <!-- en: Opens Android\'s uninstall screen. Amazon\'s home screen stays on a Fire TV -->
     <string name="uninstall_firetv_help">Öffnet Androids Deinstallationsbildschirm. Amazons Startbildschirm bleibt auf einem Fire TV</string>
 
-    <!-- en: Uninstall Vesper? -->
-    <string name="uninstall_firetv_title">Vesper deinstallieren?</string>
+    <!-- en: Uninstall Lumiere? -->
+    <string name="uninstall_firetv_title">Lumiere deinstallieren?</string>
 
     <!-- en: Amazon\'s home screen stays on a Fire TV, so nothing needs to be put back first. Android\'s uninstall screen opens next. -->
     <string name="uninstall_firetv_text">Amazons Startbildschirm bleibt auf einem Fire TV, daher muss vorher nichts zurückgestellt werden. Als Nächstes öffnet sich Androids Deinstallationsbildschirm.</string>
@@ -898,8 +898,8 @@
     <!-- en: Uninstall -->
     <string name="uninstall_firetv_yes">Deinstallieren</string>
 
-    <!-- en: Amazon\'s home screen is switched off on this Fire TV, so without Vesper it would have none. Switch it back on from a computer first: adb shell pm enable com.amazon.tv.launcher -->
-    <string name="uninstall_firetv_no_home">Amazons Startbildschirm ist auf diesem Fire TV ausgeschaltet, ohne Vesper hätte er also keinen. Schalte ihn zuerst von einem Computer aus wieder ein: adb shell pm enable com.amazon.tv.launcher</string>
+    <!-- en: Amazon\'s home screen is switched off on this Fire TV, so without Lumiere it would have none. Switch it back on from a computer first: adb shell pm enable com.amazon.tv.launcher -->
+    <string name="uninstall_firetv_no_home">Amazons Startbildschirm ist auf diesem Fire TV ausgeschaltet, ohne Lumiere hätte er also keinen. Schalte ihn zuerst von einem Computer aus wieder ein: adb shell pm enable com.amazon.tv.launcher</string>
 
     <!-- en: OK -->
     <string name="ok">OK</string>
@@ -1069,8 +1069,8 @@
     <!-- en: TV tweaks & system -->
     <string name="sec_tv_tweaks">TV-Anpassungen &amp; System</string>
 
-    <!-- en: Vesper settings -->
-    <string name="rail_brand">Einstellungen von Vesper</string>
+    <!-- en: Lumiere settings -->
+    <string name="rail_brand">Einstellungen von Lumiere</string>
 
     <!-- en: Checking Nuvio… -->
     <string name="rail_checking_nuvio">Nuvio wird geprüft…</string>
@@ -1403,32 +1403,32 @@
     <!-- en: Go back to the Google TV home screen? -->
     <string name="home_go_back_title">Zurück zum Startbildschirm von Google TV?</string>
 
-    <!-- en: Turns Google\'s home and its recommendations back on and makes it the home screen. Vesper stays installed: open it from your apps any time to switch back. -->
-    <string name="home_go_back_recs">Schaltet Googles Startbildschirm samt Empfehlungen wieder ein und macht ihn zum Startbildschirm. Vesper bleibt installiert: Öffne es jederzeit aus deinen Apps, um zurückzuwechseln.</string>
+    <!-- en: Turns Google\'s home and its recommendations back on and makes it the home screen. Lumiere stays installed: open it from your apps any time to switch back. -->
+    <string name="home_go_back_recs">Schaltet Googles Startbildschirm samt Empfehlungen wieder ein und macht ihn zum Startbildschirm. Lumiere bleibt installiert: Öffne es jederzeit aus deinen Apps, um zurückzuwechseln.</string>
 
-    <!-- en: Turns Google\'s home back on and makes it the home screen. Vesper stays installed: open it from your apps any time to switch back. -->
-    <string name="home_go_back_text">Schaltet Googles Startbildschirm wieder ein und macht ihn zum Startbildschirm. Vesper bleibt installiert: Öffne es jederzeit aus deinen Apps, um zurückzuwechseln.</string>
+    <!-- en: Turns Google\'s home back on and makes it the home screen. Lumiere stays installed: open it from your apps any time to switch back. -->
+    <string name="home_go_back_text">Schaltet Googles Startbildschirm wieder ein und macht ihn zum Startbildschirm. Lumiere bleibt installiert: Öffne es jederzeit aus deinen Apps, um zurückzuwechseln.</string>
 
-    <!-- en: Switch \"Vesper Home button\" off in Accessibility. If Home still opens Vesper, choose your TV\'s own home screen as the default home app in the TV\'s settings. -->
-    <string name="home_go_back_a11y">Schalte „Home-Taste von Vesper“ in den Bedienungshilfen aus. Öffnet Home weiterhin Vesper, wähle in den TV-Einstellungen den eigenen Startbildschirm des Fernsehers als Standard-Home-App.</string>
+    <!-- en: Switch \"Lumiere TV button\" off in Accessibility. If Home still opens Lumiere, choose your TV\'s own home screen as the default home app in the TV\'s settings. -->
+    <string name="home_go_back_a11y">Schalte „Home-Taste von Lumiere“ in den Bedienungshilfen aus. Öffnet Home weiterhin Lumiere, wähle in den TV-Einstellungen den eigenen Startbildschirm des Fernsehers als Standard-Home-App.</string>
 
-    <!-- en: Make Vesper your home screen? -->
-    <string name="home_make_title">Vesper als Startbildschirm verwenden?</string>
+    <!-- en: Make Lumiere your home screen? -->
+    <string name="home_make_title">Lumiere als Startbildschirm verwenden?</string>
 
-    <!-- en: Sets Vesper as your default home and enables the Home-button service. Google\'s launcher stays enabled in the background so uninstalling Vesper is always safe. -->
-    <string name="home_make_text">Macht Vesper zur Standard-Startbildschirm-App und schaltet den Home-Tasten-Dienst ein. Googles Launcher bleibt im Hintergrund aktiv, damit das Deinstallieren von Vesper immer sicher ist.</string>
+    <!-- en: Sets Lumiere as your default home and enables the Home-button service. Google\'s launcher stays enabled in the background so uninstalling Lumiere is always safe. -->
+    <string name="home_make_text">Macht Lumiere zur Standard-Startbildschirm-App und schaltet den Home-Tasten-Dienst ein. Googles Launcher bleibt im Hintergrund aktiv, damit das Deinstallieren von Lumiere immer sicher ist.</string>
 
-    <!-- en: Vesper (Home button) -->
-    <string name="home_label_button">Vesper (Home-Taste)</string>
+    <!-- en: Lumiere (Home button) -->
+    <string name="home_label_button">Lumiere (Home-Taste)</string>
 
-    <!-- en: Android didn\'t make Vesper the home app on this device -->
-    <string name="home_fail_choose">Android hat Vesper auf diesem Gerät nicht zur Startbildschirm-App gemacht</string>
+    <!-- en: Android didn\'t make Lumiere the home app on this device -->
+    <string name="home_fail_choose">Android hat Lumiere auf diesem Gerät nicht zur Startbildschirm-App gemacht</string>
 
-    <!-- en: Vesper is the home app now, but Android kept its Home button (Accessibility) off -->
-    <string name="home_fail_a11y">Vesper ist jetzt die Startbildschirm-App, aber Android hat die Home-Taste (Bedienungshilfen) ausgeschaltet gelassen</string>
+    <!-- en: Lumiere is the home app now, but Android kept its Home button (Accessibility) off -->
+    <string name="home_fail_a11y">Lumiere ist jetzt die Startbildschirm-App, aber Android hat die Home-Taste (Bedienungshilfen) ausgeschaltet gelassen</string>
 
-    <!-- en: Vesper is already the default home app -->
-    <string name="home_already">Vesper ist schon die Standard-Startbildschirm-App</string>
+    <!-- en: Lumiere is already the default home app -->
+    <string name="home_already">Lumiere ist schon die Standard-Startbildschirm-App</string>
 
     <!-- en: On · NextDNS -->
     <string name="dns_on">An · NextDNS</string>
@@ -1493,11 +1493,11 @@
     <!-- en: Picture, keystone, 3D, sound -->
     <string name="system_projector_help">Bild, Trapezkorrektur, 3D, Ton</string>
 
-    <!-- en: Uninstall Vesper safely? -->
-    <string name="uninst_title">Vesper sicher deinstallieren?</string>
+    <!-- en: Uninstall Lumiere safely? -->
+    <string name="uninst_title">Lumiere sicher deinstallieren?</string>
 
-    <!-- en: Re-enables Google\'s home screen and removes Vesper\'s Home-button service first (so your TV always keeps a working launcher), then opens Android\'s uninstall dialog. -->
-    <string name="uninst_text">Schaltet zuerst Googles Startbildschirm wieder ein und entfernt den Home-Tasten-Dienst von Vesper (damit dein Fernseher immer einen funktionierenden Launcher hat), dann öffnet sich Androids Deinstallationsdialog.</string>
+    <!-- en: Re-enables Google\'s home screen and removes Lumiere\'s Home-button service first (so your TV always keeps a working launcher), then opens Android\'s uninstall dialog. -->
+    <string name="uninst_text">Schaltet zuerst Googles Startbildschirm wieder ein und entfernt den Home-Tasten-Dienst von Lumiere (damit dein Fernseher immer einen funktionierenden Launcher hat), dann öffnet sich Androids Deinstallationsdialog.</string>
 
     <!-- en: Restore & uninstall -->
     <string name="uninst_yes">Wiederherstellen &amp; deinstallieren</string>
@@ -1505,14 +1505,14 @@
     <!-- en: Restoring Google TV home… -->
     <string name="uninst_restoring">Startbildschirm von Google TV wird wiederhergestellt…</string>
 
-    <!-- en: This TV has no Google home screen for Vesper to put back. Choose another home app in Android\'s settings first, then uninstall Vesper from its apps. -->
-    <string name="restore_no_google">Dieser Fernseher hat keinen Startbildschirm von Google, den Vesper zurückholen könnte. Wähl zuerst in den Android-Einstellungen eine andere Startbildschirm-App und deinstalliere Vesper dann über die Apps.</string>
+    <!-- en: This TV has no Google home screen for Lumiere to put back. Choose another home app in Android\'s settings first, then uninstall Lumiere from its apps. -->
+    <string name="restore_no_google">Dieser Fernseher hat keinen Startbildschirm von Google, den Lumiere zurückholen könnte. Wähl zuerst in den Android-Einstellungen eine andere Startbildschirm-App und deinstalliere Lumiere dann über die Apps.</string>
 
-    <!-- en: Turn on Network debugging (or run the uninstall-vesper script) first, so Google\'s home screen can be put back before Vesper is uninstalled. -->
-    <string name="restore_needs_adb">Schalte zuerst Netzwerk-Debugging ein (oder führ das Skript uninstall-vesper aus), damit Googles Startbildschirm zurückkommt, bevor Vesper deinstalliert wird.</string>
+    <!-- en: Turn on Network debugging (or run the uninstall-lumiere script) first, so Google\'s home screen can be put back before Lumiere is uninstalled. -->
+    <string name="restore_needs_adb">Schalte zuerst Netzwerk-Debugging ein (oder führ das Skript uninstall-lumiere aus), damit Googles Startbildschirm zurückkommt, bevor Lumiere deinstalliert wird.</string>
 
-    <!-- en: Google\'s home screen didn\'t come back, so Vesper stays installed: your TV needs a working home screen. Try again, or run the uninstall-vesper script from a computer. -->
-    <string name="restore_failed">Googles Startbildschirm ist nicht zurückgekommen, daher bleibt Vesper installiert: Dein Fernseher braucht einen funktionierenden Startbildschirm. Versuch es nochmal oder führ das Skript uninstall-vesper auf einem Computer aus.</string>
+    <!-- en: Google\'s home screen didn\'t come back, so Lumiere stays installed: your TV needs a working home screen. Try again, or run the uninstall-lumiere script from a computer. -->
+    <string name="restore_failed">Googles Startbildschirm ist nicht zurückgekommen, daher bleibt Lumiere installiert: Dein Fernseher braucht einen funktionierenden Startbildschirm. Versuch es nochmal oder führ das Skript uninstall-lumiere auf einem Computer aus.</string>
 
     <!-- en: Allow the network debugging prompt on screen (tick Always allow), then try again -->
     <string name="adb_allow_prompt">Bestätige die Netzwerk-Debugging-Abfrage auf dem Bildschirm („Immer zulassen“ anhaken) und versuch es dann nochmal</string>
@@ -1523,11 +1523,11 @@
     <!-- en: Couldn\'t apply that change on this device -->
     <string name="apply_failed">Diese Änderung ließ sich auf diesem Gerät nicht übernehmen</string>
 
-    <!-- en: Google TV on Android 13 and later has no Network debugging, only Wireless debugging, so this needs a computer once:\n1. Settings → System → About → press Android TV OS build 7 times\n2. Developer options → turn on Wireless debugging, connect the computer with adb\n3. Run adb tcpip 5555 there (until the TV restarts), try again, pick \"Always allow\"\n\nOr run the use-vesper-home or use-original-home script from that computer. -->
-    <string name="adb_help_gtv13">Google TV ab Android 13 hat kein Netzwerk-Debugging, nur „Debugging über WLAN“, daher braucht es einmal einen Computer:\n1. Einstellungen → System → Info → 7-mal auf „Android TV-Betriebssystem-Build“ drücken\n2. Entwickleroptionen → „Debugging über WLAN“ einschalten, den Computer per adb verbinden\n3. Dort adb tcpip 5555 ausführen (gilt bis zum Neustart des Fernsehers), nochmal versuchen, „Immer zulassen“ wählen\n\nOder führ auf diesem Computer das Skript use-vesper-home oder use-original-home aus.</string>
+    <!-- en: Google TV on Android 13 and later has no Network debugging, only Wireless debugging, so this needs a computer once:\n1. Settings → System → About → press Android TV OS build 7 times\n2. Developer options → turn on Wireless debugging, connect the computer with adb\n3. Run adb tcpip 5555 there (until the TV restarts), try again, pick \"Always allow\"\n\nOr run the use-lumiere-tv or use-original-home script from that computer. -->
+    <string name="adb_help_gtv13">Google TV ab Android 13 hat kein Netzwerk-Debugging, nur „Debugging über WLAN“, daher braucht es einmal einen Computer:\n1. Einstellungen → System → Info → 7-mal auf „Android TV-Betriebssystem-Build“ drücken\n2. Entwickleroptionen → „Debugging über WLAN“ einschalten, den Computer per adb verbinden\n3. Dort adb tcpip 5555 ausführen (gilt bis zum Neustart des Fernsehers), nochmal versuchen, „Immer zulassen“ wählen\n\nOder führ auf diesem Computer das Skript use-lumiere-tv oder use-original-home aus.</string>
 
-    <!-- en: This tweak uses debugging over the network:\n1. Settings → System → About → press Android TV OS build 7 times\n2. Settings → System → Developer options → turn on Network debugging if it\'s listed, otherwise USB debugging\n3. Try again and pick \"Always allow\" on the prompt\n\nIf Vesper still can\'t connect: connect a computer with adb, run adb tcpip 5555 there, and try again, or run the use-vesper-home or use-original-home script from that computer. -->
-    <string name="adb_help_gtv">Diese Anpassung nutzt Debugging über das Netzwerk:\n1. Einstellungen → System → Info → 7-mal auf „Android TV-Betriebssystem-Build“ drücken\n2. Einstellungen → System → Entwickleroptionen → Netzwerk-Debugging einschalten, falls vorhanden, sonst USB-Debugging\n3. Nochmal versuchen und bei der Abfrage „Immer zulassen“ wählen\n\nKann Vesper sich weiterhin nicht verbinden: Verbinde einen Computer per adb, führ dort adb tcpip 5555 aus und versuch es nochmal, oder führ auf diesem Computer das Skript use-vesper-home oder use-original-home aus.</string>
+    <!-- en: This tweak uses debugging over the network:\n1. Settings → System → About → press Android TV OS build 7 times\n2. Settings → System → Developer options → turn on Network debugging if it\'s listed, otherwise USB debugging\n3. Try again and pick \"Always allow\" on the prompt\n\nIf Lumiere still can\'t connect: connect a computer with adb, run adb tcpip 5555 there, and try again, or run the use-lumiere-tv or use-original-home script from that computer. -->
+    <string name="adb_help_gtv">Diese Anpassung nutzt Debugging über das Netzwerk:\n1. Einstellungen → System → Info → 7-mal auf „Android TV-Betriebssystem-Build“ drücken\n2. Einstellungen → System → Entwickleroptionen → Netzwerk-Debugging einschalten, falls vorhanden, sonst USB-Debugging\n3. Nochmal versuchen und bei der Abfrage „Immer zulassen“ wählen\n\nKann Lumiere sich weiterhin nicht verbinden: Verbinde einen Computer per adb, führ dort adb tcpip 5555 aus und versuch es nochmal, oder führ auf diesem Computer das Skript use-lumiere-tv oder use-original-home aus.</string>
 
     <!-- en: This tweak uses on-device Network debugging:\n1. System settings → Device Preferences → About → press Build 7 times\n2. Back → Developer options → turn on Network debugging\n3. Try again and pick \"Always allow\" on the prompt\n\n(Google TV boxes that only offer Wireless debugging don\'t support this tweak.) -->
     <string name="adb_help_atv">Diese Anpassung nutzt Netzwerk-Debugging auf dem Gerät:\n1. Systemeinstellungen → Geräteeinstellungen → Info → 7-mal auf „Build“ drücken\n2. Zurück → Entwickleroptionen → Netzwerk-Debugging einschalten\n3. Nochmal versuchen und bei der Abfrage „Immer zulassen“ wählen\n\n(Google-TV-Boxen, die nur „Debugging über WLAN“ anbieten, unterstützen diese Anpassung nicht.)</string>
@@ -1538,8 +1538,8 @@
     <!-- en: Export or restore a single backup file, upload profile photos & icons, or paste TMDB & Live TV links -->
     <string name="backup_card_desc">Eine Sicherungsdatei exportieren oder wiederherstellen, Profilfotos &amp; Icons hochladen oder TMDB- &amp; Live-TV-Links einfügen</string>
 
-    <!-- en: The highlights of Vesper %s, as Home shows them once after an update -->
-    <string name="whats_new_help">Die Highlights von Vesper %s, wie der Startbildschirm sie nach einem Update einmal zeigt</string>
+    <!-- en: The highlights of Lumiere %s, as Home shows them once after an update -->
+    <string name="whats_new_help">Die Highlights von Lumiere %s, wie der Startbildschirm sie nach einem Update einmal zeigt</string>
 
     <!-- en: Update v%s -->
     <string name="upd_value">Update v%s</string>
@@ -1574,8 +1574,8 @@
     <!-- en: Allow installing updates -->
     <string name="upd_perm_title">Installieren von Updates zulassen</string>
 
-    <!-- en: Android needs permission for Vesper Home to install updates. Allow \"Install unknown apps\" for Vesper Home, then press Back to install. -->
-    <string name="upd_perm_text">Android braucht eine Berechtigung, damit Vesper Home Updates installieren kann. Erlaube „Unbekannte Apps installieren“ für Vesper Home und drück dann Zurück, um zu installieren.</string>
+    <!-- en: Android needs permission for Lumiere TV to install updates. Allow \"Install unknown apps\" for Lumiere TV, then press Back to install. -->
+    <string name="upd_perm_text">Android braucht eine Berechtigung, damit Lumiere TV Updates installieren kann. Erlaube „Unbekannte Apps installieren“ für Lumiere TV und drück dann Zurück, um zu installieren.</string>
 
     <!-- en: Open permission -->
     <string name="upd_perm_open">Berechtigung öffnen</string>
@@ -1589,8 +1589,8 @@
     <!-- en: Update v%s available -->
     <string name="upd_available">Update v%s verfügbar</string>
 
-    <!-- en: Download and install Vesper Home v%s right here? Android will ask you to confirm the install. Your settings stay intact. -->
-    <string name="upd_install_here">Vesper Home v%s gleich hier herunterladen und installieren? Android fragt nach einer Bestätigung. Deine Einstellungen bleiben erhalten.</string>
+    <!-- en: Download and install Lumiere TV v%s right here? Android will ask you to confirm the install. Your settings stay intact. -->
+    <string name="upd_install_here">Lumiere TV v%s gleich hier herunterladen und installieren? Android fragt nach einer Bestätigung. Deine Einstellungen bleiben erhalten.</string>
 
     <!-- en: Install now -->
     <string name="upd_install_now_button">Jetzt installieren</string>
@@ -1610,20 +1610,20 @@
     <!-- en: 2. Default home app -->
     <string name="check_2">2. Standard-Startbildschirm</string>
 
-    <!-- en: Let Android boot straight into Vesper (no computer or debugging needed) -->
-    <string name="check_2_help">Android startet direkt in Vesper (ohne Computer oder Debugging)</string>
+    <!-- en: Let Android boot straight into Lumiere (no computer or debugging needed) -->
+    <string name="check_2_help">Android startet direkt in Lumiere (ohne Computer oder Debugging)</string>
 
     <!-- en: 3. Home button (Accessibility) -->
     <string name="check_3">3. Home-Taste (Bedienungshilfen)</string>
 
-    <!-- en: Makes the remote\'s Home button always open Vesper while keeping double-press and hold -->
-    <string name="check_3_help">Die Home-Taste der Fernbedienung öffnet immer Vesper; Doppeldruck und Gedrückthalten bleiben erhalten</string>
+    <!-- en: Makes the remote\'s Home button always open Lumiere while keeping double-press and hold -->
+    <string name="check_3_help">Die Home-Taste der Fernbedienung öffnet immer Lumiere; Doppeldruck und Gedrückthalten bleiben erhalten</string>
 
     <!-- en: 4. Continue watching access -->
     <string name="check_4">4. Zugriff auf Weiterschauen</string>
 
-    <!-- en: Lets Vesper show what you\'re watching in Nuvio, VesperTV, Jellyfin apps and other TV apps that share it -->
-    <string name="check_4_help">Damit Vesper zeigt, was du in Nuvio, VesperTV, Jellyfin-Apps und anderen TV-Apps schaust, die das teilen</string>
+    <!-- en: Lets Lumiere show what you\'re watching in Nuvio, LumiereTV, Jellyfin apps and other TV apps that share it -->
+    <string name="check_4_help">Damit Lumiere zeigt, was du in Nuvio, LumiereTV, Jellyfin-Apps und anderen TV-Apps schaust, die das teilen</string>
 
     <!-- en: ✓ Saved -->
     <string name="check_saved">✓ Gespeichert</string>
@@ -1662,8 +1662,8 @@
     <!-- en: Enable the Home button -->
     <string name="a11y_title">Home-Taste einschalten</string>
 
-    <!-- en: In the next screen, find \"Vesper Home button\" and switch it on. Android shows a standard warning about full control — Vesper only acts on the Home key (and on buttons you give a job under Remote buttons) and never reads your screen. -->
-    <string name="a11y_text">Such auf dem nächsten Bildschirm „Home-Taste von Vesper“ und schalte sie ein. Android zeigt die übliche Warnung zur vollständigen Kontrolle – Vesper reagiert nur auf die Home-Taste (und auf Tasten, denen du unter Tasten der Fernbedienung eine Aufgabe gibst) und liest nie deinen Bildschirm.</string>
+    <!-- en: In the next screen, find \"Lumiere TV button\" and switch it on. Android shows a standard warning about full control — Lumiere only acts on the Home key (and on buttons you give a job under Remote buttons) and never reads your screen. -->
+    <string name="a11y_text">Such auf dem nächsten Bildschirm „Home-Taste von Lumiere“ und schalte sie ein. Android zeigt die übliche Warnung zur vollständigen Kontrolle – Lumiere reagiert nur auf die Home-Taste (und auf Tasten, denen du unter Tasten der Fernbedienung eine Aufgabe gibst) und liest nie deinen Bildschirm.</string>
 
     <!-- en: Android blocks this switch for apps installed outside a store. Your phone unlocks it, without a computer: scan the code and follow the steps. -->
     <string name="a11y_restricted">Android sperrt diesen Schalter für Apps, die nicht aus einem Store kommen. Mit deinem Handy geht es, ohne Computer: Scanne den Code und folge den Schritten.</string>
@@ -1738,11 +1738,11 @@
     <!-- en: This TV doesn\'t let apps share what you\'re watching (Android TV\'s Continue watching list), so there\'s nothing to allow here. -->
     <string name="cw_not_here">Dieser Fernseher lässt Apps nicht teilen, was du schaust (die Weiterschauen-Liste von Android TV), daher gibt es hier nichts zuzulassen.</string>
 
-    <!-- en: This TV is managed, and its administrator doesn\'t allow apps to read TV listings, so Vesper can\'t show Continue watching here. -->
-    <string name="cw_policy">Dieser Fernseher wird verwaltet, und sein Administrator erlaubt Apps nicht, TV-Programmdaten zu lesen, daher kann Vesper hier kein Weiterschauen zeigen.</string>
+    <!-- en: This TV is managed, and its administrator doesn\'t allow apps to read TV listings, so Lumiere can\'t show Continue watching here. -->
+    <string name="cw_policy">Dieser Fernseher wird verwaltet, und sein Administrator erlaubt Apps nicht, TV-Programmdaten zu lesen, daher kann Lumiere hier kein Weiterschauen zeigen.</string>
 
-    <!-- en: Android won\'t ask again from here (or this TV never asks). Open Vesper\'s App info, then Permissions, and allow its TV listings permission. -->
-    <string name="cw_app_info">Android fragt von hier aus nicht nochmal (oder dieser Fernseher fragt nie). Öffne die App-Info von Vesper, dann Berechtigungen, und erlaube den Zugriff auf TV-Programmdaten.</string>
+    <!-- en: Android won\'t ask again from here (or this TV never asks). Open Lumiere\'s App info, then Permissions, and allow its TV listings permission. -->
+    <string name="cw_app_info">Android fragt von hier aus nicht nochmal (oder dieser Fernseher fragt nie). Öffne die App-Info von Lumiere, dann Berechtigungen, und erlaube den Zugriff auf TV-Programmdaten.</string>
 
     <!-- en: Allow Continue watching access -->
     <string name="cw_allow_title">Zugriff auf Weiterschauen zulassen</string>
@@ -1924,14 +1924,14 @@
     <!-- en: Deletes the temporary files apps keep. Your sign-ins, downloads and settings stay intact -->
     <string name="storage_card_help">Löscht die temporären Dateien der Apps. Anmeldungen, Downloads und Einstellungen bleiben erhalten</string>
 
-    <!-- en: Lets Vesper read how much space each app takes (Usage access) -->
-    <string name="biggest_help">Lässt Vesper lesen, wie viel Platz jede App belegt (Zugriff auf Nutzungsdaten)</string>
+    <!-- en: Lets Lumiere read how much space each app takes (Usage access) -->
+    <string name="biggest_help">Lässt Lumiere lesen, wie viel Platz jede App belegt (Zugriff auf Nutzungsdaten)</string>
 
-    <!-- en: Let Vesper see app sizes? -->
-    <string name="biggest_title">Darf Vesper die App-Größen sehen?</string>
+    <!-- en: Let Lumiere see app sizes? -->
+    <string name="biggest_title">Darf Lumiere die App-Größen sehen?</string>
 
-    <!-- en: Turns on Usage access for Vesper, so it can list the apps that take the most space. -->
-    <string name="biggest_text">Schaltet „Zugriff auf Nutzungsdaten“ für Vesper ein, damit es die Apps auflisten kann, die am meisten Platz belegen.</string>
+    <!-- en: Turns on Usage access for Lumiere, so it can list the apps that take the most space. -->
+    <string name="biggest_text">Schaltet „Zugriff auf Nutzungsdaten“ für Lumiere ein, damit es die Apps auflisten kann, die am meisten Platz belegen.</string>
 
     <!-- en: Measuring app sizes… -->
     <string name="biggest_measuring">App-Größen werden gemessen…</string>
@@ -2142,11 +2142,11 @@
     <!-- en: %1$s, %2$s -->
     <string name="hm_greeting_name">%1$s, %2$s</string>
 
-    <!-- en: Welcome to Vesper -->
-    <string name="hm_welcome">Willkommen bei Vesper</string>
+    <!-- en: Welcome to Lumiere -->
+    <string name="hm_welcome">Willkommen bei Lumiere</string>
 
-    <!-- en: Set up Vesper -->
-    <string name="hm_setup_title">Vesper einrichten</string>
+    <!-- en: Set up Lumiere -->
+    <string name="hm_setup_title">Lumiere einrichten</string>
 
     <!-- en: 4 steps: TMDB key (QR), default home, Home button & Continue watching -->
     <string name="hm_setup_line">4 Schritte: TMDB-Schlüssel (QR), Standard-Startbildschirm, Home-Taste &amp; Weiterschauen</string>
@@ -2157,8 +2157,8 @@
     <!-- en: More info (long-press for Details or Open) -->
     <string name="hm_more_info_desc">Mehr Infos (lange drücken für Details oder Öffnen)</string>
 
-    <!-- en: Vesper settings -->
-    <string name="hm_settings">Vesper-Einstellungen</string>
+    <!-- en: Lumiere settings -->
+    <string name="hm_settings">Lumiere-Einstellungen</string>
 
     <!-- en: Switch profile -->
     <string name="hm_switch_profile">Profil wechseln</string>
@@ -2187,8 +2187,8 @@
     <!-- en: Voice search isn\'t available — type in the search box -->
     <string name="hm_voice_missing">Sprachsuche ist nicht verfügbar – tipp ins Suchfeld</string>
 
-    <!-- en: Vesper Home %s is here -->
-    <string name="hm_update_title">Vesper Home %s ist da</string>
+    <!-- en: Lumiere TV %s is here -->
+    <string name="hm_update_title">Lumiere TV %s ist da</string>
 
     <!-- en: Install it now, or later from Settings › Backup & updates. Your settings stay as they are. -->
     <string name="hm_update_text">Installier es jetzt oder später unter Einstellungen › Sicherung &amp; Updates. Deine Einstellungen bleiben, wie sie sind.</string>
@@ -2431,8 +2431,8 @@
     <!-- en: Loading %s… -->
     <string name="gd_loading_country">%s wird geladen…</string>
 
-    <!-- en: the add-on sent a list Vesper can\'t read -->
-    <string name="gd_addon_unreadable">das Add-on hat eine Liste geschickt, die Vesper nicht lesen kann</string>
+    <!-- en: the add-on sent a list Lumiere can\'t read -->
+    <string name="gd_addon_unreadable">das Add-on hat eine Liste geschickt, die Lumiere nicht lesen kann</string>
 
     <!-- en: This add-on was removed -->
     <string name="gd_addon_removed">Dieses Add-on wurde entfernt</string>
@@ -2766,11 +2766,11 @@
     <!-- en: No app on this TV can play YouTube trailers -->
     <string name="st_no_trailer_app">Keine App auf diesem Fernseher kann YouTube-Trailer abspielen</string>
 
-    <!-- en: To play this, first install Nuvio, Stremio or VesperTV (1.0.77 or newer) -->
-    <string name="st_no_player">Installier zuerst Nuvio, Stremio oder VesperTV (ab 1.0.77), um das abzuspielen</string>
+    <!-- en: To play this, first install Nuvio, Stremio or LumiereTV (1.0.77 or newer) -->
+    <string name="st_no_player">Installier zuerst Nuvio, Stremio oder LumiereTV (ab 1.0.77), um das abzuspielen</string>
 
-    <!-- en: Vesper Home Setup -->
-    <string name="ps_page_title">Vesper Home einrichten</string>
+    <!-- en: Lumiere TV Setup -->
+    <string name="ps_page_title">Lumiere TV einrichten</string>
 
     <!-- en: Phone connected -->
     <string name="ps_phone_connected">Handy verbunden</string>
@@ -2963,8 +2963,8 @@
     <!-- en: Home button -->
     <string name="ps_home_title">Home-Taste</string>
 
-    <!-- en: Makes Home on your remote open Vesper, without a computer. Vesper\'s Home button service never reads your screen. -->
-    <string name="ps_home_intro">Lässt die Home-Taste deiner Fernbedienung Vesper öffnen, ohne Computer. Der Home-Tasten-Dienst von Vesper liest nie deinen Bildschirm.</string>
+    <!-- en: Makes Home on your remote open Lumiere, without a computer. Lumiere\'s Home button service never reads your screen. -->
+    <string name="ps_home_intro">Lässt die Home-Taste deiner Fernbedienung Lumiere öffnen, ohne Computer. Der Home-Tasten-Dienst von Lumiere liest nie deinen Bildschirm.</string>
 
     <!-- en: This TV isn\'t on Wi-Fi. If %s won\'t switch on, connect the TV to your Wi-Fi first. -->
     <string name="ps_home_wifi">Dieser Fernseher ist nicht im WLAN. Wenn sich %s nicht einschalten lässt, verbinde ihn zuerst mit deinem WLAN.</string>
@@ -2993,8 +2993,8 @@
     <!-- en: Look at your TV. -->
     <string name="ps_home_look">Schau auf deinen Fernseher.</string>
 
-    <!-- en: Vesper isn\'t on the TV screen any more. Open %s there and scan the QR code again. -->
-    <string name="ps_home_away">Vesper ist nicht mehr auf dem Fernseher zu sehen. Öffne dort %s und scanne den QR-Code noch einmal.</string>
+    <!-- en: Lumiere isn\'t on the TV screen any more. Open %s there and scan the QR code again. -->
+    <string name="ps_home_away">Lumiere ist nicht mehr auf dem Fernseher zu sehen. Öffne dort %s und scanne den QR-Code noch einmal.</string>
 
     <!-- en: Type the six digits your TV shows -->
     <string name="ps_home_digits">Tippe die sechs Ziffern ein, die dein Fernseher zeigt</string>
@@ -3002,8 +3002,8 @@
     <!-- en: Setting up the Home button… This takes a few seconds. -->
     <string name="ps_home_busy">Home-Taste wird eingerichtet… Das dauert ein paar Sekunden.</string>
 
-    <!-- en: Done. Press Home on your remote: Vesper opens. -->
-    <string name="ps_home_done">Fertig. Drück die Home-Taste deiner Fernbedienung: Vesper öffnet sich.</string>
+    <!-- en: Done. Press Home on your remote: Lumiere opens. -->
+    <string name="ps_home_done">Fertig. Drück die Home-Taste deiner Fernbedienung: Lumiere öffnet sich.</string>
 
     <!-- en: Pairing didn\'t finish. Check the six digits and keep them on the TV screen while you try again. -->
     <string name="ps_home_wrong">Die Kopplung wurde nicht abgeschlossen. Prüf die sechs Ziffern und lass sie beim nächsten Versuch auf dem Fernseher stehen.</string>
@@ -3017,8 +3017,8 @@
     <!-- en: \"%s\" is still on. Switch it off on the TV if you don\'t need it any more. -->
     <string name="ps_home_left_on">„%s“ ist noch an. Schalte es am Fernseher aus, wenn du es nicht mehr brauchst.</string>
 
-    <!-- en: The Home button now opens Vesper -->
-    <string name="ps_home_done_tv">Die Home-Taste öffnet jetzt Vesper</string>
+    <!-- en: The Home button now opens Lumiere -->
+    <string name="ps_home_done_tv">Die Home-Taste öffnet jetzt Lumiere</string>
 
     <!-- en: Wireless debugging -->
     <string name="tv_wireless_debugging">Debugging über WLAN</string>
@@ -3092,8 +3092,8 @@
     <!-- en: http://… or https://…/playlist.m3u -->
     <string name="ps_pl_example">http://… oder https://…/playlist.m3u</string>
 
-    <!-- en: Its channels show up in Live TV next to the free ones. The link stays on this TV and isn\'t shown again, as it often holds your login. Vesper comes with no lists. -->
-    <string name="ps_pl_hint">Ihre Sender erscheinen in Live-TV neben den kostenlosen. Der Link bleibt auf diesem Fernseher und wird nicht wieder angezeigt, da er oft deine Zugangsdaten enthält. Vesper bringt keine Listen mit.</string>
+    <!-- en: Its channels show up in Live TV next to the free ones. The link stays on this TV and isn\'t shown again, as it often holds your login. Lumiere comes with no lists. -->
+    <string name="ps_pl_hint">Ihre Sender erscheinen in Live-TV neben den kostenlosen. Der Link bleibt auf diesem Fernseher und wird nicht wieder angezeigt, da er oft deine Zugangsdaten enthält. Lumiere bringt keine Listen mit.</string>
 
     <!-- en: Guide (XMLTV) link -->
     <string name="ps_guide_label">TV-Programm-Link (XMLTV)</string>
@@ -3541,8 +3541,8 @@
         <item quantity="other">auf diesem Fernseher sind schon %d Add-ons; entferne zuerst eins</item>
     </plurals>
 
-    <!-- en: this add-on has no channel lists or film and series lists Vesper can show (add-ons that only give links, like torrent add-ons, are for Nuvio or Stremio) -->
-    <string name="ad_nothing_to_show">dieses Add-on hat keine Senderlisten oder Film- und Serienlisten, die Vesper zeigen kann (Add-ons, die nur Links liefern, etwa Torrent-Add-ons, sind für Nuvio oder Stremio)</string>
+    <!-- en: this add-on has no channel lists or film and series lists Lumiere can show (add-ons that only give links, like torrent add-ons, are for Nuvio or Stremio) -->
+    <string name="ad_nothing_to_show">dieses Add-on hat keine Senderlisten oder Film- und Serienlisten, die Lumiere zeigen kann (Add-ons, die nur Links liefern, etwa Torrent-Add-ons, sind für Nuvio oder Stremio)</string>
 
     <!-- en: the add-on was removed from this TV -->
     <string name="ad_gone">das Add-on wurde von diesem Fernseher entfernt</string>
@@ -3823,17 +3823,17 @@
     <!-- en: Crown -->
     <string name="av_crown">Krone</string>
 
-    <!-- en: the add-on sent a list Vesper can\'t read -->
-    <string name="sm_bad_list">das Add-on hat eine Liste geschickt, die Vesper nicht lesen kann</string>
+    <!-- en: the add-on sent a list Lumiere can\'t read -->
+    <string name="sm_bad_list">das Add-on hat eine Liste geschickt, die Lumiere nicht lesen kann</string>
 
-    <!-- en: the add-on sent a schedule Vesper can\'t read -->
-    <string name="sm_bad_schedule">das Add-on hat einen Sendeplan geschickt, den Vesper nicht lesen kann</string>
+    <!-- en: the add-on sent a schedule Lumiere can\'t read -->
+    <string name="sm_bad_schedule">das Add-on hat einen Sendeplan geschickt, den Lumiere nicht lesen kann</string>
 
-    <!-- en: the add-on sent links Vesper can\'t read -->
-    <string name="sm_bad_links">das Add-on hat Links geschickt, die Vesper nicht lesen kann</string>
+    <!-- en: the add-on sent links Lumiere can\'t read -->
+    <string name="sm_bad_links">das Add-on hat Links geschickt, die Lumiere nicht lesen kann</string>
 
-    <!-- en: the add-on sent Vesper somewhere it can\'t follow -->
-    <string name="sm_bad_redirect">das Add-on hat Vesper an eine Adresse weitergeleitet, der es nicht folgen kann</string>
+    <!-- en: the add-on sent Lumiere somewhere it can\'t follow -->
+    <string name="sm_bad_redirect">das Add-on hat Lumiere an eine Adresse weitergeleitet, der es nicht folgen kann</string>
 
     <!-- en: the add-on redirected too many times -->
     <string name="sm_redirects">das Add-on hat zu oft weitergeleitet</string>
@@ -3874,8 +3874,8 @@
     <!-- en: GitHub has no version to install right now. Try again later -->
     <string name="upd_none_on_github">GitHub hat gerade keine Version zum Installieren. Versuch es später nochmal</string>
 
-    <!-- en: Couldn\'t read this Vesper\'s version. Try again in a moment -->
-    <string name="upd_own_version_unread">Die eigene Version von Vesper ließ sich nicht lesen. Versuch es gleich nochmal</string>
+    <!-- en: Couldn\'t read this Lumiere\'s version. Try again in a moment -->
+    <string name="upd_own_version_unread">Die eigene Version von Lumiere ließ sich nicht lesen. Versuch es gleich nochmal</string>
 
     <!-- en: You\'re on the latest version (v%s) -->
     <string name="upd_latest">Du hast die neueste Version (v%s)</string>
@@ -3883,14 +3883,14 @@
     <!-- en: Download wasn\'t a valid APK -->
     <string name="upd_not_apk">Der Download war keine gültige APK</string>
 
-    <!-- en: That download isn\'t Vesper Home, so it wasn\'t installed -->
-    <string name="upd_not_vesper">Dieser Download ist nicht Vesper Home, daher wurde er nicht installiert</string>
+    <!-- en: That download isn\'t Lumiere TV, so it wasn\'t installed -->
+    <string name="upd_not_lumiere">Dieser Download ist nicht Lumiere TV, daher wurde er nicht installiert</string>
 
     <!-- en: Couldn\'t check who signed the update. Use Downloader code 4975548 -->
     <string name="upd_signer_unread">Es ließ sich nicht prüfen, wer das Update signiert hat. Nimm den Downloader-Code 4975548</string>
 
-    <!-- en: The update isn\'t signed like your Vesper Home, so it wasn\'t installed -->
-    <string name="upd_other_signer">Das Update ist nicht so signiert wie dein Vesper Home, daher wurde es nicht installiert</string>
+    <!-- en: The update isn\'t signed like your Lumiere TV, so it wasn\'t installed -->
+    <string name="upd_other_signer">Das Update ist nicht so signiert wie dein Lumiere TV, daher wurde es nicht installiert</string>
 
     <!-- en: This TV already has this version or newer -->
     <string name="upd_not_newer">Dieser Fernseher hat schon diese oder eine neuere Version</string>
@@ -4124,8 +4124,8 @@
     <!-- en: Empty backup file -->
     <string name="bk_empty">Leere Sicherungsdatei</string>
 
-    <!-- en: Not a Vesper Home backup file -->
-    <string name="bk_not_vesper">Keine Sicherungsdatei von Vesper Home</string>
+    <!-- en: Not a Lumiere TV backup file -->
+    <string name="bk_not_lumiere">Keine Sicherungsdatei von Lumiere TV</string>
 
     <!-- en: Backup is missing settings -->
     <string name="bk_no_settings">In der Sicherung fehlen die Einstellungen</string>
@@ -4133,8 +4133,8 @@
     <!-- en: This backup file is damaged or incomplete. Nothing on the TV was changed. -->
     <string name="bk_damaged">Diese Sicherungsdatei ist beschädigt oder unvollständig. Am Fernseher wurde nichts geändert.</string>
 
-    <!-- en: This backup was locked in a way this Vesper can\'t open. Nothing on the TV was changed. -->
-    <string name="bk_unknown_lock">Diese Sicherung ist auf eine Art verschlüsselt, die diese Vesper-Version nicht kennt. Am Fernseher wurde nichts geändert.</string>
+    <!-- en: This backup was locked in a way this Lumiere can\'t open. Nothing on the TV was changed. -->
+    <string name="bk_unknown_lock">Diese Sicherung ist auf eine Art verschlüsselt, die diese Lumiere-Version nicht kennt. Am Fernseher wurde nichts geändert.</string>
 
     <!-- en: Restored settings from backup -->
     <string name="bk_restored">Einstellungen aus der Sicherung wiederhergestellt</string>
@@ -4158,14 +4158,14 @@
     <!-- en: Pick a passphrase of %1$d to %2$d characters. -->
     <string name="bk_passphrase_length">Wähl eine Passphrase mit %1$d bis %2$d Zeichen.</string>
 
-    <!-- en: Vesper Home kept stopping -->
-    <string name="safe_title">Vesper Home wurde wiederholt beendet</string>
+    <!-- en: Lumiere TV kept stopping -->
+    <string name="safe_title">Lumiere TV wurde wiederholt beendet</string>
 
-    <!-- en: Home stopped several times in a row, so this plain screen is here instead. Your settings and profiles are untouched. Try again, or look for an update in Vesper settings: a new version brings Home back by itself. -->
-    <string name="safe_why">Der Startbildschirm wurde mehrmals hintereinander beendet, deshalb erscheint stattdessen dieser einfache Bildschirm. Deine Einstellungen und Profile sind unberührt. Versuch es nochmal oder such in den Vesper-Einstellungen nach einem Update: Eine neue Version bringt den Startbildschirm von selbst zurück.</string>
+    <!-- en: Home stopped several times in a row, so this plain screen is here instead. Your settings and profiles are untouched. Try again, or look for an update in Lumiere settings: a new version brings Home back by itself. -->
+    <string name="safe_why">Der Startbildschirm wurde mehrmals hintereinander beendet, deshalb erscheint stattdessen dieser einfache Bildschirm. Deine Einstellungen und Profile sind unberührt. Versuch es nochmal oder such in den Lumiere-Einstellungen nach einem Update: Eine neue Version bringt den Startbildschirm von selbst zurück.</string>
 
-    <!-- en: Try Vesper again -->
-    <string name="safe_try_again">Vesper nochmal versuchen</string>
+    <!-- en: Try Lumiere again -->
+    <string name="safe_try_again">Lumiere nochmal versuchen</string>
 
     <!-- en: Android settings -->
     <string name="safe_android_settings">Android-Einstellungen</string>
@@ -4176,8 +4176,8 @@
     <!-- en: For a bug report: -->
     <string name="safe_bug_report">Für einen Fehlerbericht:</string>
 
-    <!-- en: Couldn\'t open Vesper\'s Home -->
-    <string name="safe_home_failed">Startbildschirm von Vesper ließ sich nicht öffnen</string>
+    <!-- en: Couldn\'t open Lumiere\'s Home -->
+    <string name="safe_home_failed">Startbildschirm von Lumiere ließ sich nicht öffnen</string>
 
     <!-- en: Couldn\'t open it -->
     <string name="safe_open_failed">Ließ sich nicht öffnen</string>
@@ -4242,8 +4242,8 @@
     <!-- en: Sleep timer: going to sleep in 1 minute -->
     <string name="sl_one_minute">Sleep-Timer: Standby in 1 Minute</string>
 
-    <!-- en: To turn off the TV, switch on Vesper Home button (Android 9+) or Network debugging -->
-    <string name="sl_cant">Zum Ausschalten „Home-Taste von Vesper“ (ab Android 9) oder Netzwerk-Debugging einschalten</string>
+    <!-- en: To turn off the TV, switch on Lumiere TV button (Android 9+) or Network debugging -->
+    <string name="sl_cant">Zum Ausschalten „Home-Taste von Lumiere“ (ab Android 9) oder Netzwerk-Debugging einschalten</string>
 
     <!-- en: Automatic -->
     <string name="wx_automatic">Automatisch</string>
@@ -4253,4 +4253,82 @@
 
     <!-- en: Weather service unreachable -->
     <string name="wx_service_down">Wetterdienst nicht erreichbar</string>
+
+    <!-- en: Set PIN -->
+    <string name="prof_set_pin">PIN festlegen</string>
+
+    <!-- en: Change PIN -->
+    <string name="prof_change_pin">PIN ändern</string>
+
+    <!-- en: Remove PIN -->
+    <string name="prof_remove_pin">PIN entfernen</string>
+
+    <!-- en: Enter PIN for %s -->
+    <string name="prof_pin_for">PIN für %s eingeben</string>
+
+    <!-- en: New PIN (4+ digits) -->
+    <string name="prof_pin_new">Neue PIN (mind. 4 Ziffern)</string>
+
+    <!-- en: PIN -->
+    <string name="prof_pin_hint">PIN</string>
+
+    <!-- en: PIN saved -->
+    <string name="prof_pin_saved">PIN gespeichert</string>
+
+    <!-- en: PIN removed -->
+    <string name="prof_pin_removed">PIN entfernt</string>
+
+    <!-- en: Incorrect PIN -->
+    <string name="prof_pin_wrong">Falsche PIN</string>
+
+    <!-- en: Use at least 4 digits -->
+    <string name="prof_pin_short">Mindestens 4 Ziffern verwenden</string>
+
+    <!-- en: Diagnostics -->
+    <string name="set_backup_diag">Diagnose</string>
+
+    <!-- en: Check TMDB connection, player app, Live TV sources, profiles and cache size -->
+    <string name="set_backup_diag_help">TMDB-Verbindung, Player-App, Live-TV-Quellen, Profile und Cache-Größe prüfen</string>
+
+    <!-- en: diagnostics health status tmdb latency cache check -->
+    <string name="set_backup_diag_words">diagnose status tmdb latenz cache prüfung</string>
+
+    <!-- en: Check now -->
+    <string name="diag_run">Jetzt prüfen</string>
+
+    <!-- en: Checking… -->
+    <string name="diag_checking">Wird geprüft…</string>
+
+    <!-- en: OK (%d ms) -->
+    <string name="diag_ok_ms">OK (%d ms)</string>
+
+    <!-- en: Unreachable -->
+    <string name="diag_unreachable">Nicht erreichbar</string>
+
+    <!-- en: Auto -->
+    <string name="diag_auto">Automatisch</string>
+
+    <!-- en: M3U playlist -->
+    <string name="diag_playlist">M3U-Wiedergabeliste</string>
+
+    <!-- en: %d add-ons -->
+    <string name="diag_addons">%d Add-ons</string>
+
+    <!-- en: Built-in guide -->
+    <string name="diag_builtin">Integrierter TV-Guide</string>
+
+    <!-- en: App -->
+    <string name="diag_app">App</string>
+
+    <!-- en: Player -->
+    <string name="diag_player">Player</string>
+
+    <!-- en: Live TV -->
+    <string name="diag_livetv">Live-TV</string>
+
+    <!-- en: Profiles -->
+    <string name="diag_profiles">Profile</string>
+
+    <!-- en: Cache -->
+    <string name="diag_cache">Cache</string>
 </resources>

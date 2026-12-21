@@ -2,7 +2,7 @@
 
 Android's alarms, settings and messages are small stand-ins that keep to Android's rules: an alarm goes off at its time,
 a signal that's already on its way isn't taken back by a new timer, and Android 12 and later refuse exact alarms without
-Alarms & reminders. Vesper's manifest asks for that on Android 12 and 13, which give it unless you switch it off; switched
+Alarms & reminders. Lumiere's manifest asks for that on Android 12 and 13, which give it unless you switch it off; switched
 off, those also refuse the on-time listener that 14 lets through (GitHub #8, 1.8.0 crashed there).
 What it can't tell: how late a real TV is, and whether its screen goes off.
 """
@@ -15,7 +15,7 @@ import sys
 import tempfile
 
 root = Path(__file__).resolve().parents[2]
-src = root / "launcher/src/com/vesper/home"
+src = root / "launcher/src/com/lumiere/tv"
 
 FAKES = {
 "android/app/AlarmManager.java": """package android.app;
@@ -25,16 +25,16 @@ public class AlarmManager {
     public interface OnAlarmListener { void onAlarm(); }
     /** The Android version it acts as: 11 refuses nothing, 12 and 13 every exact alarm without Alarms & reminders, 14 all but a listener. */
     public static int android = 11;
-    /** The newest Android Vesper's manifest asks for Alarms & reminders on (0: none). */
+    /** The newest Android Lumiere's manifest asks for Alarms & reminders on (0: none). */
     public static final int ASKS_UP_TO = @@ASKS@@;
-    /** Alarms & reminders: Android 12 and 13 give it when Vesper asks, unless you switch it off; 14 keeps it off. */
+    /** Alarms & reminders: Android 12 and 13 give it when Lumiere asks, unless you switch it off; 14 keeps it off. */
     public static boolean alarmsAndReminders;
     /** How long after the start of its window an alarm within a window comes (Android may take up to its whole length). */
     public static long windowDelay;
     public static class One {
         long at; boolean uptime; public PendingIntent pi; public OnAlarmListener l;
         /** Its time on the TV's clock as it is now: one that counts uptime moves along when that clock is put right. */
-        public long at() { return uptime ? at + com.vesper.home.Now.ms - com.vesper.home.Now.up() : at; }
+        public long at() { return uptime ? at + com.lumiere.tv.Now.ms - com.lumiere.tv.Now.up() : at; }
     }
     public final List<One> all = new ArrayList<>();
     private void add(int t, long at, PendingIntent pi, OnAlarmListener l) { One o = new One(); o.uptime = t == ELAPSED_REALTIME_WAKEUP; o.at = at; o.pi = pi; o.l = l; all.add(o); }
@@ -104,7 +104,7 @@ public class Context {
 "android/os/Build.java": "package android.os; public class Build { public static final String MANUFACTURER = \"x\"; }",
 "android/os/Handler.java": "package android.os; public class Handler { public boolean post(Runnable r) { r.run(); return true; } }",
 "android/os/PowerManager.java": "package android.os; public class PowerManager { public static boolean on = true; public boolean isInteractive() { return on; } }",
-"android/os/SystemClock.java": "package android.os; public class SystemClock { public static long elapsedRealtime() { return com.vesper.home.Now.up(); } }",
+"android/os/SystemClock.java": "package android.os; public class SystemClock { public static long elapsedRealtime() { return com.lumiere.tv.Now.up(); } }",
 "android/provider/Settings.java": """package android.provider;
 public class Settings { public static class Global {
     public static final String BOOT_COUNT = "boot_count", ADB_ENABLED = "adb_enabled";
@@ -121,7 +121,7 @@ public class Toast { public static final int LENGTH_LONG = 1; public static int 
     public static Toast makeText(android.content.Context c, CharSequence s, int l) { return new Toast(); }
     public void show() { shown++; }
 }""",
-"com/vesper/home/Now.java": """package com.vesper.home;
+"com/lumiere/tv/Now.java": """package com.lumiere.tv;
 /** The TV's clock, and the time since it started: putting the clock right changes only the first. */
 public class Now {
     public static long ms, started;
@@ -129,15 +129,15 @@ public class Now {
     public static long up() { return ms - started; }
     static void putRight(long to) { started += to - ms; ms = to; }
 }""",
-"com/vesper/home/U.java": """package com.vesper.home;
+"com/lumiere/tv/U.java": """package com.lumiere.tv;
 class U { static final String P_CLOCK_24H = "c24"; static final android.os.Handler MAIN = new android.os.Handler();
     static final java.util.concurrent.Executor ADB = Runnable::run;
     static android.content.SharedPreferences prefs(android.content.Context c) { return c.prefs; } }""",
-"com/vesper/home/Tr.java": "package com.vesper.home; class Tr { static String s(int id, Object... a) { return id + java.util.Arrays.toString(a); } }",
-"com/vesper/home/HomeButtonService.java": "package com.vesper.home; class HomeButtonService { static boolean canTurnOff() { return true; } static boolean turnOff() { Probe.off(); return true; } }",
-"com/vesper/home/AdbLocal.java": "package com.vesper.home; class AdbLocal { static String state = \"\"; static String exec(android.content.Context c, String s, boolean ask) { return null; } }",
-"com/vesper/home/SettingsActivity.java": "package com.vesper.home; class SettingsActivity { static String dot(String a, String b) { return a + \" · \" + b; } static boolean isFireTv(String m, boolean f) { return false; } }",
-"com/vesper/home/Probe.java": """package com.vesper.home;
+"com/lumiere/tv/Tr.java": "package com.lumiere.tv; class Tr { static String s(int id, Object... a) { return id + java.util.Arrays.toString(a); } }",
+"com/lumiere/tv/HomeButtonService.java": "package com.lumiere.tv; class HomeButtonService { static boolean canTurnOff() { return true; } static boolean turnOff() { Probe.off(); return true; } }",
+"com/lumiere/tv/AdbLocal.java": "package com.lumiere.tv; class AdbLocal { static String state = \"\"; static String exec(android.content.Context c, String s, boolean ask) { return null; } }",
+"com/lumiere/tv/SettingsActivity.java": "package com.lumiere.tv; class SettingsActivity { static String dot(String a, String b) { return a + \" · \" + b; } static boolean isFireTv(String m, boolean f) { return false; } }",
+"com/lumiere/tv/Probe.java": """package com.lumiere.tv;
 import android.app.AlarmManager;
 import android.content.Context;
 import android.content.Intent;
@@ -193,10 +193,10 @@ public class Probe {
     }
     static void run(long until) { run(until, false); }
     static void broadcast(String action) { c.sent.add(action); arrive(); }
-    /** Android stops Vesper (behind another app, short of memory): its listeners go with it, its other alarms stay. */
-    static void vesperStops() { c.alarms.all.removeIf(o -> o.l != null); }
+    /** Android stops Lumiere (behind another app, short of memory): its listeners go with it, its other alarms stay. */
+    static void lumiereStops() { c.alarms.all.removeIf(o -> o.l != null); }
 
-    /** As Vesper comes, or with Alarms & reminders switched off in the TV's settings. */
+    /** As Lumiere comes, or with Alarms & reminders switched off in the TV's settings. */
     static boolean shipped;
     static void android(int v, boolean asShipped) {
         AlarmManager.android = v;
@@ -327,7 +327,7 @@ public class Probe {
         run(at(16, 23, 0));
         is("[16 22:00]", offs.toString(), "on the new clock");
 
-        // set by an older version of Vesper, which didn't note the uptime
+        // set by an older version of Lumiere, which didn't note the uptime
         evening(16, 20, 0);
         Sleep.start(c, 30);
         c.prefs.edit().remove(Sleep.P_END).putString(Sleep.P_LABEL, "30 min \u00b7 20:30").apply();
@@ -358,7 +358,7 @@ public class Probe {
     }
 
     /**
-     * Android 12 and 13 as Vesper comes (GitHub #8, 1.8.2): with Alarms & reminders the TV goes off on the minute, also
+     * Android 12 and 13 as Lumiere comes (GitHub #8, 1.8.2): with Alarms & reminders the TV goes off on the minute, also
      * where Android brings an alarm within ten minutes at their end (the Hisense TV in #8 was ten minutes late each time).
      */
     static void onTime() {
@@ -372,9 +372,9 @@ public class Probe {
         AlarmManager.windowDelay = 10 * MIN;
         Sleep.setBedtime(c, 20 * 60 + 30);
         run(at(16, 20, 0)); // the timer is set
-        vesperStops();
+        lumiereStops();
         run(at(16, 23, 0));
-        is("[16 20:30]", offs.toString(), "also when Android has stopped Vesper before then");
+        is("[16 20:30]", offs.toString(), "also when Android has stopped Lumiere before then");
 
         evening(16, 20, 0);
         AlarmManager.windowDelay = 10 * MIN;
@@ -423,7 +423,7 @@ public class Probe {
 
         evening(16, 20, 0);
         Sleep.start(c, 30);
-        c.alarms.all.clear(); // an alarm that never comes (Vesper was stopped)
+        c.alarms.all.clear(); // an alarm that never comes (Lumiere was stopped)
         Now.ms = at(16, 20, 44);
         is(true, Sleep.active(c), "a timer whose alarm is gone shows for the quarter of an hour it could still come");
         Now.ms = at(16, 20, 46);
@@ -440,30 +440,30 @@ def asks_up_to():
     if not asks:
         return 0
     if asks[0][1] != "33":
-        sys.exit("FAIL: Vesper asks for Alarms & reminders up to Android 13 only (maxSdkVersion 33), not " + (asks[0][1] or "on every version"))
+        sys.exit("FAIL: Lumiere asks for Alarms & reminders up to Android 13 only (maxSdkVersion 33), not " + (asks[0][1] or "on every version"))
     return 13
 
 
 def run():
     home = os.environ.get("JAVA_HOME")
     tool = lambda n: str(Path(home) / "bin" / n) if home else n
-    work = Path(tempfile.mkdtemp(prefix="vesper-sleep-"))
+    work = Path(tempfile.mkdtemp(prefix="lumiere-sleep-"))
     try:
         for name, text in FAKES.items():
             f = work / "src" / name
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_text(text.replace("@@ASKS@@", str(asks_up_to())), encoding="utf-8")
-        pkg = work / "src/com/vesper/home"
+        pkg = work / "src/com/lumiere/tv"
         ids = set()
         for name in ("Sleep.java", "SleepReceiver.java"):
             text = (src / name).read_text(encoding="utf-8")
             ids |= set(re.findall(r"R\.string\.(\w+)", text))
             (pkg / name).write_text(text.replace("System.currentTimeMillis()", "Now.get()"), encoding="utf-8")
-        (pkg / "R.java").write_text("package com.vesper.home; class R { static class string { static final int "
+        (pkg / "R.java").write_text("package com.lumiere.tv; class R { static class string { static final int "
                                     + ", ".join(f"{n} = {i}" for i, n in enumerate(sorted(ids))) + "; } }", encoding="utf-8")
         files = [str(p) for p in (work / "src").rglob("*.java")]
         subprocess.run([tool("javac"), "-nowarn", "-encoding", "UTF-8", "-d", str(work / "out"), *files], check=True)
-        done = subprocess.run([tool("java"), "-cp", str(work / "out"), "com.vesper.home.Probe"])
+        done = subprocess.run([tool("java"), "-cp", str(work / "out"), "com.lumiere.tv.Probe"])
         sys.exit(done.returncode)
     finally:
         shutil.rmtree(work, ignore_errors=True)

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Makes the remote's Netflix button do nothing, by switching off the Netflix app (its data is kept).
-# NVIDIA's system starts Netflix straight from the button, before any app (Vesper included) sees the
-# key, so it can't be caught; with Netflix switched off there's nothing to start. Vesper's Netflix page
+# NVIDIA's system starts Netflix straight from the button, before any app (Lumiere included) sees the
+# key, so it can't be caught; with Netflix switched off there's nothing to start. Lumiere's Netflix page
 # runs on Nuvio and keeps working. Undo: netflix-on.command
 . "$(dirname "$0")/_common.sh"
 N=com.netflix.ninja
