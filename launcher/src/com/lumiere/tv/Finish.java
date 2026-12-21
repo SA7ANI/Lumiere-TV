@@ -448,7 +448,7 @@ final class Finish {
             this.look = look;
             line.setStyle(Paint.Style.STROKE);
             mesh.setColor(0xFFFFFFFF);
-            if (isGlass() && look != CARD && look != CAP) Glass.registerOnce(host); // redrawn as the picture moves
+            if (isGlass() && look != CAP && (look != CARD || kind == LIQUID_GLASS)) Glass.registerOnce(host); // redrawn as the picture moves
         }
 
         @Override public void draw(Canvas c) {
@@ -562,7 +562,7 @@ final class Finish {
         private void glass(Canvas c) {
             boolean hw = c.isHardwareAccelerated();
             host.getLocationInWindow(loc);
-            if (kind == LIQUID_GLASS && hw && look != CAP && look != CARD && drawLiquidShader(c)) {
+            if (kind == LIQUID_GLASS && hw && look != CAP && drawLiquidShader(c)) {
                 return;
             }
             if (look == PANEL || look == RIM) {
@@ -712,8 +712,8 @@ final class Finish {
                 liquidShader.setFloatUniform("dispersion", 0.28f);
                 float t = clampTint(glassTint) / 100f;
                 liquidShader.setFloatUniform("blurMix", look == PANEL ? 0.55f + 0.45f * t : t * 0.88f);
-                float clearDim = look == PANEL ? 0.24f : look == DOCK ? 0.02f : 0.05f;
-                float tintedDim = look == PANEL ? 0.72f : look == DOCK ? 0.52f : 0.58f;
+                float clearDim = look == PANEL ? 0.24f : (look == DOCK || look == CARD) ? 0.02f : 0.05f;
+                float tintedDim = look == PANEL ? 0.72f : (look == DOCK || look == CARD) ? 0.52f : 0.58f;
                 liquidShader.setFloatUniform("dimAmount", clearDim + (tintedDim - clearDim) * t);
                 fill.setShader(liquidShader);
                 c.drawRoundRect(box, r, r, fill);

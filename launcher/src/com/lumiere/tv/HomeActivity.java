@@ -4781,20 +4781,19 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (!prefs.getBoolean("svc_hide_" + sv.key, false) && !prefs.getBoolean("svc_pin_" + sv.key, false)) ordered.add(sv);
         }
         for (final Streaming.Service sv : ordered) {
-            final int pad = V.dp(3);
             final FrameLayout wrap = new FrameLayout(this);
             wrap.setFocusable(true);
             wrap.setFocusableInTouchMode(true);
             wrap.setClipChildren(false);
             wrap.setClipToPadding(false);
-            wrap.setLayoutParams(new LinearLayout.LayoutParams(tw + pad * 2, th + pad * 2));
+            wrap.setLayoutParams(new LinearLayout.LayoutParams(tw, th));
 
             final FrameLayout t = new FrameLayout(this);
-            V.round(t, 11);
-            // Clear glass (or the flat colour of the service's own cover) and the brand logo, with a neutral rim.
+            V.round(t, 14);
+            // Clear glass and the brand logo, with a single outer focus edge (no double border).
             final int[] tileFill = {SVC_FILL, SVC_FILL_FOCUS};
-            final GradientDrawable tileBg = V.shape(tileFill[0], 11, V.HAIRLINE);
-            t.setBackground(Finish.card(t, V.dpf(11), false, tileBg));
+            final GradientDrawable tileBg = V.shape(tileFill[0], 14, V.LINE);
+            t.setBackground(Finish.card(t, V.dpf(14), false, tileBg));
             final TextView name = V.text(this, sv.name, 12, 800, V.TEXT);
             name.setGravity(Gravity.CENTER);
             name.setMaxLines(2);
@@ -4821,20 +4820,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             FrameLayout.LayoutParams innerLp = new FrameLayout.LayoutParams(tw, th, Gravity.CENTER);
             wrap.addView(t, innerLp);
 
-            final View ring = new View(this);
-            GradientDrawable rg = V.shape(0, 14, 0);
-            rg.setStroke(V.dp(1.5f), V.FOCUS);
-            ring.setBackground(rg);
-            ring.setAlpha(0f);
-            wrap.addView(ring, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
-
             wrap.setContentDescription(sv.name);
-            // Focus keeps the logo as it is (no brand animation): a lighter tile and the ring, like the other cards.
+            // Focus keeps the logo as it is (no brand animation): a lighter tile and the single focus ring, like Continue Watching.
             wrap.setOnFocusChangeListener((v, has) -> {
                 wrap.animate().scaleX(cardZoom(wrap, has)).scaleY(cardZoom(wrap, has))
                         .setDuration(focusMs()).setInterpolator(new DecelerateInterpolator()).start();
-                if (!glideFocus(wrap, has)) ring.animate().alpha(has ? 1f : 0f).setDuration(focusMs()).start();
+                boolean ownEdge = has && (focusRing == null || !glideRow(wrap));
+                glideFocus(wrap, has);
                 tileBg.setColor(tileFill[has ? 1 : 0]);
+                tileBg.setStroke(Math.max(1, V.dp(ownEdge ? 1.5f : 1f)), ownEdge ? V.FOCUS : V.LINE);
+                t.setBackground(Finish.card(t, V.dpf(14), ownEdge, tileBg));
                 if (has) {
                     setHero("svc:" + sv.key, Tr.s(R.string.sv_streaming_on, U.playerLabel(this, U.playerPkg(this))), sv.name, sv.logo,
                             Tr.s(R.string.hm_svc_line), 0, null, sv.hero);

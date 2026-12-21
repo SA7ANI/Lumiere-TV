@@ -55,6 +55,17 @@ public class RecentsActivity extends Activity {
         View bg = Ui.gradient(this, GradientDrawable.Orientation.TL_BR, 0xFF090D16, 0xFF141D30);
         root.addView(bg, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
 
+        android.graphics.Bitmap art = Glass.soft();
+        if (art != null && !art.isRecycled()) {
+            ImageView wall = V.image(this, ImageView.ScaleType.CENTER_CROP);
+            wall.setImageBitmap(art);
+            wall.setAlpha(0.75f);
+            root.addView(wall, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+            View scrim = new View(this);
+            scrim.setBackgroundColor(0x66090D16);
+            root.addView(scrim, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        }
+
         // Subtle ambient top glow so Liquid Glass cards refract cleanly
         GradientDrawable glow = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[] {U.alpha(V.cinemaAccent(), 0.18f), 0x00000000});
