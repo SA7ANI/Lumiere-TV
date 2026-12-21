@@ -664,13 +664,14 @@ final class Finish {
                 + "    float facing = dot(n, -lightDir);\n"
                 + "    float lobeF = pow(max(facing, 0.0), 3.2);\n"
                 + "    float lobeB = pow(max(-facing, 0.0), 3.6);\n"
-                + "    float bandW = clamp(bevel * 0.35, 3.0, 8.0);\n"
-                + "    float glowIn = clamp((-d - 1.0) / 1.5, 0.0, 1.0);\n"
-                + "    float glow = glowIn * pow(clamp(1.0 - (-d - 2.0) / bandW, 0.0, 1.0), 1.5) * cov;\n"
-                + "    float hair = clamp(1.0 - abs(d + 0.8) / 1.05, 0.0, 1.0) * cov;\n"
-                + "    float rimBase = 0.42 + 0.58 * max(lobeF, lobeB);\n"
-                + "    float spec = hair * 0.96 * rimBase + glow * (0.10 + 0.24 * lobeF);\n"
-                + "    col = clamp(col + float3(spec), float3(0.0), float3(1.0));\n"
+                + "    float bandW = clamp(bevel * 0.42, 4.0, 10.0);\n"
+                + "    float glowIn = clamp((-d - 1.2) / 2.0, 0.0, 1.0);\n"
+                + "    float glow = glowIn * pow(clamp(1.0 - (-d - 2.2) / bandW, 0.0, 1.0), 1.5) * cov;\n"
+                + "    float hair = clamp(1.0 - abs(d + 0.9) / 1.2, 0.0, 1.0) * cov;\n"
+                + "    float rimStrength = 0.55 + 0.45 * max(lobeF, lobeB);\n"
+                + "    col += float3(glow * (0.10 + 0.24 * lobeF + 0.10 * lobeB));\n"
+                + "    col = mix(col, float3(1.0), hair * rimStrength);\n"
+                + "    col = clamp(col, float3(0.0), float3(1.0));\n"
                 + "    return half4(half3(col * cov), half(cov));\n"
                 + "}\n";
 
@@ -688,8 +689,8 @@ final class Finish {
                 liquidShader.setFloatUniform("radius", r);
                 float bevel = Math.min(Math.min(w, h) * 0.42f, V.dpf(look == PANEL ? 28f : 22f));
                 liquidShader.setFloatUniform("bevel", Math.max(6f, bevel));
-                liquidShader.setFloatUniform("refractPx", V.dpf(look == PANEL ? 28f : 24f));
-                liquidShader.setFloatUniform("dispersion", 0.85f);
+                liquidShader.setFloatUniform("refractPx", V.dpf(look == PANEL ? 26f : 22f));
+                liquidShader.setFloatUniform("dispersion", 0.28f);
                 liquidShader.setFloatUniform("dimAmount", look == PANEL ? 0.44f : look == DOCK ? 0.10f : 0.22f);
                 fill.setShader(liquidShader);
                 c.drawRoundRect(box, r, r, fill);
