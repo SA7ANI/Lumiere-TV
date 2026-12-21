@@ -29,7 +29,6 @@ public class TrailerActivity extends Activity {
 
     private WebView webView;
     private String youtubeKey;
-    private View hintBar;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -58,36 +57,6 @@ public class TrailerActivity extends Activity {
         webView.setWebViewClient(new WebViewClient());
         webView.addJavascriptInterface(new Bridge(), "LumiereTrailer");
         root.addView(webView, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
-
-        // Subtle top-right Liquid Glass controls pill (Back · Open in YouTube)
-        LinearLayout topBar = U.row(this);
-        topBar.setGravity(Gravity.CENTER_VERTICAL);
-        topBar.setPadding(V.dp(14), V.dp(7), V.dp(14), V.dp(7));
-        topBar.setBackground(Finish.dock(topBar, V.dpf(18), V.shape(0x8810141E, 18, 0x33FFFFFF)));
-
-        TextView ytBtn = V.text(this, "YouTube  \u2197", 11.5f, 600, V.TEXT);
-        ytBtn.setFocusable(true);
-        ytBtn.setFocusableInTouchMode(true);
-        ytBtn.setPadding(V.dp(8), V.dp(4), V.dp(8), V.dp(4));
-        ytBtn.setOnFocusChangeListener((v, has) -> ytBtn.setBackground(has ? V.shape(0x30FFFFFF, 10, 0x66FFFFFF) : null));
-        ytBtn.setOnClickListener(v -> fallbackExternal());
-        topBar.addView(ytBtn);
-
-        TextView sep = V.text(this, "  \u00b7  ", 11.5f, 500, U.alpha(V.TEXT, 0.5f));
-        topBar.addView(sep);
-
-        TextView closeBtn = V.text(this, Tr.s(R.string.close), 11.5f, 600, V.TEXT);
-        closeBtn.setFocusable(true);
-        closeBtn.setFocusableInTouchMode(true);
-        closeBtn.setPadding(V.dp(8), V.dp(4), V.dp(8), V.dp(4));
-        closeBtn.setOnFocusChangeListener((v, has) -> closeBtn.setBackground(has ? V.shape(0x30FFFFFF, 10, 0x66FFFFFF) : null));
-        closeBtn.setOnClickListener(v -> finish());
-        topBar.addView(closeBtn);
-
-        hintBar = topBar;
-        FrameLayout.LayoutParams tbP = new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.TOP | Gravity.END);
-        tbP.setMargins(0, V.dp(18), V.dp(24), 0);
-        root.addView(topBar, tbP);
 
         setContentView(root);
 
@@ -156,21 +125,17 @@ public class TrailerActivity extends Activity {
                 if (webView != null) webView.evaluateJavascript("togglePlay()", null);
                 return true;
             }
-            View f = getCurrentFocus();
-            boolean onTopBtn = f != null && f.getParent() == hintBar;
-            if (!onTopBtn) {
-                if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER) {
-                    if (webView != null) webView.evaluateJavascript("togglePlay()", null);
-                    return true;
-                }
-                if (code == KeyEvent.KEYCODE_DPAD_LEFT) {
-                    if (webView != null) webView.evaluateJavascript("seekBy(-10)", null);
-                    return true;
-                }
-                if (code == KeyEvent.KEYCODE_DPAD_RIGHT) {
-                    if (webView != null) webView.evaluateJavascript("seekBy(10)", null);
-                    return true;
-                }
+            if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER) {
+                if (webView != null) webView.evaluateJavascript("togglePlay()", null);
+                return true;
+            }
+            if (code == KeyEvent.KEYCODE_DPAD_LEFT) {
+                if (webView != null) webView.evaluateJavascript("seekBy(-10)", null);
+                return true;
+            }
+            if (code == KeyEvent.KEYCODE_DPAD_RIGHT) {
+                if (webView != null) webView.evaluateJavascript("seekBy(10)", null);
+                return true;
             }
         }
         return super.dispatchKeyEvent(e);

@@ -40,7 +40,7 @@ final class WhatsNew {
     }
 
     /** The release these notes are for: Home shows them once per TV for this name. */
-    static final String RELEASE = "1.0.0";
+    static final String RELEASE = "1.1.0";
 
     /**
      * At most {@link #MAX_ITEMS}, so the card fits a TV screen as it is (it scrolls on a smaller one). The badges
