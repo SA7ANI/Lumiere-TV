@@ -4559,4 +4559,58 @@
 
     <!-- en: All -->
     <string name="aa_filter_all">Tout</string>
+
+    <!-- en: Recent apps & RAM -->
+    <string name="set_device_recents_ram">Apps récentes et RAM</string>
+
+    <!-- en: See running and recent apps, live RAM usage, and clear background apps -->
+    <string name="set_device_recents_ram_help">Voir les apps récentes, l’utilisation RAM et fermer les apps en arrière-plan</string>
+
+    <!-- en: recent apps ram memory clear all kill close -->
+    <string name="set_device_recents_ram_words">apps récentes ram mémoire tout effacer fermer</string>
+
+    <!-- en: Open Lumiere on TV restart -->
+    <string name="set_device_launch_boot">Ouvrir Lumiere au redémarrage</string>
+
+    <!-- en: Automatically launch Lumiere TV when your TV or box boots up -->
+    <string name="set_device_launch_boot_help">Lance automatiquement Lumiere TV au démarrage de la TV</string>
+
+    <!-- en: boot restart startup auto launch open lumiere -->
+    <string name="set_device_launch_boot_words">redémarrage démarrage automatique ouvrir</string>
+
+    <!-- en: Recent apps & RAM -->
+    <string name="rec_title">Apps récentes et RAM</string>
+
+    <!-- en: Open › -->
+    <string name="rec_open_value">Ouvrir ›</string>
+
+    <!-- en: Clear all -->
+    <string name="rec_clear_all">Tout effacer</string>
+
+    <!-- en: Clearing… -->
+    <string name="rec_clearing">Nettoyage…</string>
+
+    <!-- en: Background apps cleared -->
+    <string name="rec_cleared">Apps en arrière-plan fermées</string>
+
+    <!-- en: Freed %s of RAM -->
+    <string name="rec_freed">%s de RAM libérés</string>
+
+    <!-- en: RAM: %1$s used / %2$s total -->
+    <string name="rec_ram_line">RAM : %1$s utilisés / %2$s total</string>
+
+    <!-- en: %1$s free · %2$d%% used -->
+    <string name="rec_ram_free">%1$s libres · %2$d%% utilisés</string>
+
+    <!-- en: Recent -->
+    <string name="rec_recent_tag">Récent</string>
+
+    <!-- en: No recent apps found -->
+    <string name="rec_empty">Aucune app récente</string>
+
+    <!-- en: Open -->
+    <string name="rec_open">Ouvrir</string>
+
+    <!-- en: Close app -->
+    <string name="rec_close_app">Fermer l’app</string>
 </resources>

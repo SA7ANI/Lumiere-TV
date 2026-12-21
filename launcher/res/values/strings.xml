@@ -1835,4 +1835,22 @@
     <string name="set_dock_shelf_svc_help">Show or hide the Streaming services shelf below Home</string>
     <string name="set_dock_shelf_svc_words">shelf streaming services hide show</string>
     <string name="aa_filter_all">All</string>
+    <string name="set_device_recents_ram">Recent apps &amp; RAM</string>
+    <string name="set_device_recents_ram_help">See running and recent apps, live RAM usage, and clear background apps</string>
+    <string name="set_device_recents_ram_words">recent apps ram memory clear all kill close</string>
+    <string name="set_device_launch_boot">Open Lumiere on TV restart</string>
+    <string name="set_device_launch_boot_help">Automatically launch Lumiere TV when your TV or box boots up</string>
+    <string name="set_device_launch_boot_words">boot restart startup auto launch open lumiere</string>
+    <string name="rec_title">Recent apps &amp; RAM</string>
+    <string name="rec_open_value">Open ›</string>
+    <string name="rec_clear_all">Clear all</string>
+    <string name="rec_clearing">Clearing…</string>
+    <string name="rec_cleared">Background apps cleared</string>
+    <string name="rec_freed">Freed %s of RAM</string>
+    <string name="rec_ram_line">RAM: %1$s used / %2$s total</string>
+    <string name="rec_ram_free">%1$s free · %2$d%% used</string>
+    <string name="rec_recent_tag">Recent</string>
+    <string name="rec_empty">No recent apps found</string>
+    <string name="rec_open">Open</string>
+    <string name="rec_close_app">Close app</string>
 </resources>

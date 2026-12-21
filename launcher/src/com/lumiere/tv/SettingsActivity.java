@@ -1825,7 +1825,7 @@ public class SettingsActivity extends Activity {
         final View dockSize = choice(SettingsIndex.DOCK_SIZE, U.P_DOCK_SIZE, 38, new int[] {34, 38, 44},
                 new String[] {Tr.s(R.string.size_compact), Tr.s(R.string.size_normal), Tr.s(R.string.size_large)});
         final View dockDiv = toggle(SettingsIndex.DOCK_DIVIDER, U.P_DOCK_DIVIDER, true);
-        final View dockLimit = choice(SettingsIndex.DOCK_LIMIT, U.P_DOCK_LIMIT, Apps.DOCK_MAX, new int[] {4, 5, 6, 8, 10},
+        final View dockLimit = choice(SettingsIndex.DOCK_LIMIT, U.P_DOCK_LIMIT, Apps.DOCK_DEFAULT, new int[] {4, 5, 6, 8, 10},
                 new String[] {"4", "5", "6", "8", "10"});
         final View oneShelf = toggle(SettingsIndex.ONE_SHELF, U.P_ONE_SHELF, true);
         final View dockAutoHide = toggle(SettingsIndex.DOCK_AUTOHIDE, U.P_DOCK_AUTOHIDE, false);
@@ -2190,6 +2190,8 @@ public class SettingsActivity extends Activity {
         action(SettingsIndex.HOME_SCREEN.title(), rowHelp(SettingsIndex.HOME_SCREEN),
                 () -> homeScreenLabel(lumiereIsHome(), lumiereA11yOn(), fireTv) + " \u203a", this::homeScreenMenu);
         action(SettingsIndex.REMOTE.title(), rowHelp(SettingsIndex.REMOTE), this::remoteButtonsValue, this::remoteButtons);
+        action(SettingsIndex.RECENTS_RAM, () -> Tr.s(R.string.rec_open_value), () -> startActivity(new Intent(this, RecentsActivity.class)));
+        toggle(SettingsIndex.LAUNCH_ON_BOOT, U.P_LAUNCH_ON_BOOT, true);
 
         buildStorageSection();
 

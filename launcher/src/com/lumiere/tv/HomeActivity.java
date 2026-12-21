@@ -2947,9 +2947,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private static int tileH() { return Math.round(tileW() * 9f / 16f); }
 
-    /** Continue watching card width in px: four whole cards between the margins, three at Large (their titles need the room). */
+    /** Continue watching card width in px: three whole cards between the margins so episode titles have room. */
     static int cwW() {
-        int n = Math.min(4, V.across(4));
+        int n = Math.min(3, V.across(3));
         return (shelfW() - (n - 1) * V.dp(SHELF_GAP)) / n;
     }
 
@@ -3784,8 +3784,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             p.setTag(it.key());
             styleCw(p, false);
             FrameLayout thumb = new FrameLayout(this);
-            thumb.setBackground(V.shape(0x1AFFFFFF, 10, 0));
-            V.round(thumb, 10);
+            thumb.setBackground(V.shape(0x1AFFFFFF, 8, 0));
+            V.round(thumb, 8);
             ImageView iv = V.image(this, ImageView.ScaleType.CENTER_CROP);
             thumb.addView(iv, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
             loadArt(iv, Img.sized(it.cardArt(), "w500"), V.dp(80));
@@ -3793,13 +3793,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 View shadeV = Ui.gradient(this, GradientDrawable.Orientation.TOP_BOTTOM, 0x00000000, 0x8C000000);
                 thumb.addView(shadeV, U.flp(U.MATCH, V.dp(14), Gravity.BOTTOM));
                 FrameLayout bar = new FrameLayout(this);
-                bar.setBackground(V.shape(0x40FFFFFF, 0, 0));
+                bar.setBackground(V.shape(0x40FFFFFF, 1.5f, 0));
+                V.round(bar, 1.5f);
                 View fill = new View(this);
-                fill.setBackground(V.shape(V.cinemaAccent(), 0, 0));
+                fill.setBackground(V.shape(V.cinemaAccent(), 1.5f, 0));
                 fill.setPivotX(0);
                 fill.setScaleX(it.progress());
                 bar.addView(fill, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
-                thumb.addView(bar, U.flp(U.MATCH, V.dp(2.5f), Gravity.BOTTOM));
+                thumb.addView(bar, U.flp(U.MATCH, V.dp(3), Gravity.BOTTOM, 4, 0, 4, 3));
             }
             p.addView(thumb, new LinearLayout.LayoutParams(V.dp(66), V.dp(42)));
             LinearLayout tx = U.col(this);
@@ -5234,6 +5235,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             opts.add(Tr.s(R.string.hm_quick_sound));
             acts.add(() -> openSetting(Settings.ACTION_SOUND_SETTINGS));
         }
+        opts.add(Tr.s(R.string.rec_title));
+        acts.add(() -> startActivity(new Intent(this, RecentsActivity.class)));
         if (HomeButtonService.hasRecents(this)) {
             opts.add(Tr.s(R.string.hm_quick_recents));
             acts.add(HomeButtonService::recents);
@@ -5400,7 +5403,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         int keepIndex = keepFocus ? dockRow.indexOfChild(had) : -1;
         dockRow.removeAllViews();
         List<Apps.App> pins = pinned();
-        int maxPins = prefs == null ? Apps.DOCK_MAX : Math.max(1, Math.min(Apps.DOCK_MAX, prefs.getInt(U.P_DOCK_LIMIT, Apps.DOCK_MAX)));
+        int maxPins = prefs == null ? Apps.DOCK_DEFAULT : Math.max(1, Math.min(Apps.DOCK_MAX, prefs.getInt(U.P_DOCK_LIMIT, Apps.DOCK_DEFAULT)));
         int totalTiles = Math.min(pins.size(), maxPins) + (liveOnHome() ? 1 : 0) + 1;
         if (dockBanners() && totalTiles > 0) {
             int base = dockTileSizeDp();

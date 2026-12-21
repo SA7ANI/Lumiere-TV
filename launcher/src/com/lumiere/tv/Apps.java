@@ -251,8 +251,10 @@ final class Apps {
      * Classic layout the apps row scrolls.
      */
     static final int DOCK_MAX = 10;
-    /** How many most-used apps a dock you never changed starts with (as before 1.5.0). */
-    static final int DOCK_SEED = 6;
+    /** Default number of pinned apps shown in the Cinema Dock on a fresh start. */
+    static final int DOCK_DEFAULT = 5;
+    /** How many most-used apps a dock you never changed starts with. */
+    static final int DOCK_SEED = DOCK_DEFAULT;
 
     /**
      * Which packages the dock shows, in order. Pure list logic, so it can be tested off the device.

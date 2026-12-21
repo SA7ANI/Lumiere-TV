@@ -30,7 +30,7 @@ final class FocusRing extends View implements ViewTreeObserver.OnPreDrawListener
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         setWillNotDraw(false);
         stroke = V.dpf(1.5f);
-        radius = V.dpf(14f);
+        radius = V.dpf(14.75f);
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(stroke);
         paint.setColor(V.FOCUS);
@@ -161,7 +161,7 @@ final class FocusRing extends View implements ViewTreeObserver.OnPreDrawListener
         float px = l + card.getPivotX(), py = t + card.getPivotY();
         out.set(px - (px - l) * sx, py - (py - t) * sy,
                 px + (l + card.getWidth() - px) * sx, py + (t + card.getHeight() - py) * sy);
-        out.inset(stroke / 2f, stroke / 2f);
+        out.inset(-stroke / 2f, -stroke / 2f);
         return true;
     }
 
