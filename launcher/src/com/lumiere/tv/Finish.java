@@ -139,10 +139,16 @@ final class Finish {
         return new int[] {grey(34 + a * 0.62f), grey(26 + a * 0.40f)};
     }
 
-    /** A pale hairline in this finish; a focus ring or a coloured line stays as it is. Pure. */
+    /** A pale hairline in this finish; Liquid Glass softens focus rings to match the dock's luminous rim. Pure. */
     static int edge(int kind, int stroke) {
+        if (kind == FROST || (stroke & 0xFFFFFF) != 0xFFFFFF) return stroke;
         int a = stroke >>> 24;
-        if (kind == FROST || (stroke & 0xFFFFFF) != 0xFFFFFF || a == 0 || a > 0x66) return stroke;
+        if (a == 0) return stroke;
+        if (kind == LIQUID_GLASS) {
+            if (a > 0x66) return 0x78FFFFFF;
+            return Math.min(0x66, Math.round(a * 1.15f)) << 24 | 0xFFFFFF;
+        }
+        if (a > 0x66) return stroke;
         return Math.min(0x8C, Math.round(a * (kind == CRYSTAL ? 1.75f : 0.55f))) << 24 | 0xFFFFFF;
     }
 
@@ -709,14 +715,14 @@ final class Finish {
                 liquidShader.setInputShader("blurred", bs);
                 liquidShader.setFloatUniform("size", (float) w, (float) h);
                 liquidShader.setFloatUniform("radius", r);
-                float bevel = Math.min(Math.min(w, h) * 0.42f, V.dpf(look == PANEL ? 28f : 22f));
+                float bevel = Math.min(Math.min(w, h) * 0.42f, V.dpf(look == PANEL ? 24f : 22f));
                 liquidShader.setFloatUniform("bevel", Math.max(6f, bevel));
-                liquidShader.setFloatUniform("refractPx", V.dpf(look == PANEL ? 26f : 22f));
+                liquidShader.setFloatUniform("refractPx", V.dpf(22f));
                 liquidShader.setFloatUniform("dispersion", 0.28f);
                 float t = clampTint(glassTint) / 100f;
-                liquidShader.setFloatUniform("blurMix", look == PANEL ? 0.55f + 0.45f * t : t * 0.88f);
-                float clearDim = look == PANEL ? 0.24f : (look == DOCK || look == CARD) ? 0.02f : 0.05f;
-                float tintedDim = look == PANEL ? 0.72f : (look == DOCK || look == CARD) ? 0.52f : 0.58f;
+                liquidShader.setFloatUniform("blurMix", look == PANEL ? Math.max(0.28f, t * 0.92f) : t * 0.88f);
+                float clearDim = look == PANEL ? 0.08f : 0.02f;
+                float tintedDim = look == PANEL ? 0.58f : 0.52f;
                 liquidShader.setFloatUniform("dimAmount", clearDim + (tintedDim - clearDim) * t);
                 fill.setShader(liquidShader);
                 c.drawRoundRect(box, r, r, fill);
