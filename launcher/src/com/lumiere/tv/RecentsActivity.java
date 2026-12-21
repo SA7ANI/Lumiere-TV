@@ -136,6 +136,7 @@ public class RecentsActivity extends Activity {
         clearBtn.setPadding(V.dp(20), V.dp(13), V.dp(20), V.dp(13));
         clearLabel = V.text(this, Tr.s(R.string.rec_clear_all), 13, 700, V.TEXT);
         clearBtn.addView(clearLabel);
+        clearBtn.setBackground(Finish.dock(clearBtn, V.dpf(18), V.shape(0x22FFFFFF, 18, 0x30FFFFFF)));
         styleClearBtn(false);
         clearBtn.setOnFocusChangeListener((v, has) -> {
             styleClearBtn(has);
@@ -190,13 +191,8 @@ public class RecentsActivity extends Activity {
 
     private void styleClearBtn(boolean focused) {
         if (clearBtn == null) return;
-        android.graphics.drawable.Drawable cur = clearBtn.getBackground();
-        if (!Finish.setCardRing(cur, focused)) {
-            GradientDrawable gd = V.shape(focused ? U.alpha(V.cinemaAccent(), 0.34f) : 0x22FFFFFF, 18,
-                    focused ? 0x78FFFFFF : 0x30FFFFFF);
-            clearBtn.setBackground(Finish.card(clearBtn, V.dpf(18), focused, gd));
-        }
-        clearBtn.setElevation(V.dpf(focused ? 10 : 2));
+        clearBtn.setElevation(V.dpf(focused ? 12 : 2));
+        clearBtn.setAlpha(focused ? 1f : 0.88f);
     }
 
     private static String fmtMb(long mb) {
@@ -267,17 +263,21 @@ public class RecentsActivity extends Activity {
                     if (ma.self || ma.system || closedPkgs.contains(ma.pkg)) continue;
                     Apps.App app = byPkg.get(ma.pkg);
                     Drawable icon = app != null ? app.icon : null;
+                    Drawable banner = app != null ? app.banner : null;
                     if (icon == null) {
                         try { icon = pm.getApplicationIcon(ma.pkg); } catch (Throwable ignored) {}
                     }
-                    rows.add(new RowItem(ma.pkg, app != null ? app.label : ma.label, icon, MemStats.mb(ma.kb), app));
+                    if (banner == null) {
+                        try { banner = pm.getApplicationBanner(ma.pkg); } catch (Throwable ignored) {}
+                    }
+                    rows.add(new RowItem(ma.pkg, app != null ? app.label : ma.label, icon, banner, MemStats.mb(ma.kb), app));
                     seen.add(ma.pkg);
                 }
             }
             if (!clearedAll) {
                 for (Apps.App a : Apps.favourites(getApplicationContext(), installed, 12)) {
                     if (!closedPkgs.contains(a.pkg) && seen.add(a.pkg)) {
-                        rows.add(new RowItem(a.pkg, a.label, a.icon, Tr.s(R.string.rec_recent_tag), a));
+                        rows.add(new RowItem(a.pkg, a.label, a.icon, a.banner, Tr.s(R.string.rec_recent_tag), a));
                     }
                 }
             }
@@ -290,10 +290,10 @@ public class RecentsActivity extends Activity {
 
     private static final class RowItem {
         final String pkg, label, badge;
-        final Drawable icon;
+        final Drawable icon, banner;
         final Apps.App app;
-        RowItem(String pkg, String label, Drawable icon, String badge, Apps.App app) {
-            this.pkg = pkg; this.label = label; this.icon = icon; this.badge = badge; this.app = app;
+        RowItem(String pkg, String label, Drawable icon, Drawable banner, String badge, Apps.App app) {
+            this.pkg = pkg; this.label = label; this.icon = icon; this.banner = banner; this.badge = badge; this.app = app;
         }
     }
 
@@ -347,41 +347,57 @@ public class RecentsActivity extends Activity {
             hdr.addView(badge, bp);
             slot.addView(hdr, new LinearLayout.LayoutParams(V.dp(286), U.WRAP));
 
-            // 16:9 widescreen Liquid Glass preview window
+            // 16:9 widescreen Liquid Glass preview window (shows app's 16:9 banner/preview or rich icon backdrop)
             final FrameLayout card = new FrameLayout(this);
             card.setFocusable(true);
             card.setFocusableInTouchMode(true);
             card.setLongClickable(true);
-            card.setBackground(Finish.card(card, V.dpf(24), false, V.shape(0x16FFFFFF, 24, 0x2EFFFFFF)));
+            card.setBackground(Finish.dock(card, V.dpf(24), V.shape(0x16FFFFFF, 24, 0x30FFFFFF)));
             card.setElevation(V.dpf(4));
             card.setAlpha(0.88f);
             card.setScaleX(0.96f);
             card.setScaleY(0.96f);
 
-            // Soft glass inner emblem
-            FrameLayout iconWell = new FrameLayout(this);
-            iconWell.setBackground(V.shape(0x18FFFFFF, 22, 0x26FFFFFF));
-            ImageView iv = V.image(this, ImageView.ScaleType.CENTER_CROP);
-            if (r.icon != null) iv.setImageDrawable(r.icon);
-            V.round(iv, 16);
-            FrameLayout.LayoutParams ivP = new FrameLayout.LayoutParams(V.dp(72), V.dp(72));
-            ivP.gravity = Gravity.CENTER;
-            iconWell.addView(iv, ivP);
-            FrameLayout.LayoutParams iwP = new FrameLayout.LayoutParams(V.dp(96), V.dp(96));
-            iwP.gravity = Gravity.CENTER;
-            card.addView(iconWell, iwP);
+            if (r.banner != null) {
+                ImageView pv = V.image(this, ImageView.ScaleType.CENTER_CROP);
+                pv.setImageDrawable(r.banner);
+                V.round(pv, 24);
+                card.addView(pv, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+            } else {
+                // Fallback for apps without a 16:9 TV banner: soft glass well + centered icon
+                FrameLayout iconWell = new FrameLayout(this);
+                iconWell.setBackground(V.shape(0x18FFFFFF, 22, 0x26FFFFFF));
+                ImageView iv = V.image(this, ImageView.ScaleType.CENTER_CROP);
+                if (r.icon != null) iv.setImageDrawable(r.icon);
+                V.round(iv, 16);
+                FrameLayout.LayoutParams ivP = new FrameLayout.LayoutParams(V.dp(72), V.dp(72));
+                ivP.gravity = Gravity.CENTER;
+                iconWell.addView(iv, ivP);
+                FrameLayout.LayoutParams iwP = new FrameLayout.LayoutParams(V.dp(96), V.dp(96));
+                iwP.gravity = Gravity.CENTER;
+                card.addView(iconWell, iwP);
+            }
+
+            // Specular Liquid Glass rim overlay (matches dock's glass bezel)
+            final View glassRim = new View(this);
+            glassRim.setBackground(Finish.rim(glassRim, V.dpf(24), V.shape(0, 24, 0x36FFFFFF)));
+            card.addView(glassRim, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+
+            // Subtle focus halo when selected
+            final View focusHalo = new View(this);
+            GradientDrawable haloGd = V.shape(0, 24, 0);
+            haloGd.setStroke(V.dp(1.2f), 0x88FFFFFF);
+            focusHalo.setBackground(haloGd);
+            focusHalo.setAlpha(0f);
+            card.addView(focusHalo, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
 
             LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(V.dp(286), V.dp(174));
             cardLp.topMargin = V.dp(10);
             slot.addView(card, cardLp);
 
             card.setOnFocusChangeListener((v, has) -> {
-                android.graphics.drawable.Drawable cur = card.getBackground();
-                if (!Finish.setCardRing(cur, has)) {
-                    card.setBackground(Finish.card(card, V.dpf(24), has,
-                            V.shape(has ? 0x28FFFFFF : 0x16FFFFFF, 24, has ? 0x78FFFFFF : 0x2EFFFFFF)));
-                }
                 card.setElevation(V.dpf(has ? 18 : 4));
+                focusHalo.animate().alpha(has ? 1f : 0f).setDuration(V.FOCUS_MS).start();
                 hdr.animate().alpha(has ? 1f : 0.72f).translationY(has ? -V.dpf(8) : 0f).setDuration(V.FOCUS_MS).start();
                 card.animate().alpha(has ? 1f : 0.88f)
                         .scaleX(has ? 1.06f : 0.96f).scaleY(has ? 1.06f : 0.96f)
