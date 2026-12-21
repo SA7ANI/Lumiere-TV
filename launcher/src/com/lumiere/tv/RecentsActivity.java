@@ -96,8 +96,8 @@ public class RecentsActivity extends Activity {
 
         // Compact Liquid Glass RAM Meter pill
         LinearLayout ramCard = U.col(this);
-        ramCard.setPadding(V.dp(16), V.dp(10), V.dp(16), V.dp(10));
-        ramCard.setBackground(Finish.dock(ramCard, V.dpf(18), V.shape(0x22161E30, 18, 0x30FFFFFF)));
+        ramCard.setPadding(V.dp(18), V.dp(11), V.dp(18), V.dp(11));
+        ramCard.setBackground(Finish.dock(ramCard, V.dpf(22), V.shape(0x18FFFFFF, 22, 0x30FFFFFF)));
         ramCard.setClipChildren(false);
 
         LinearLayout ramTop = U.row(this);
@@ -136,7 +136,7 @@ public class RecentsActivity extends Activity {
         clearBtn.setPadding(V.dp(20), V.dp(13), V.dp(20), V.dp(13));
         clearLabel = V.text(this, Tr.s(R.string.rec_clear_all), 13, 700, V.TEXT);
         clearBtn.addView(clearLabel);
-        clearBtn.setBackground(Finish.dock(clearBtn, V.dpf(18), V.shape(0x22FFFFFF, 18, 0x30FFFFFF)));
+        clearBtn.setBackground(Finish.dock(clearBtn, V.dpf(22), V.shape(0x18FFFFFF, 22, 0x30FFFFFF)));
         styleClearBtn(false);
         clearBtn.setOnFocusChangeListener((v, has) -> {
             styleClearBtn(has);
@@ -209,11 +209,11 @@ public class RecentsActivity extends Activity {
             long usedMb = Math.max(0L, totalMb - availMb);
             float frac = Math.max(0.02f, Math.min(1f, usedMb / (float) totalMb));
             int pct = Math.round(frac * 100f);
-            int barColor = pct >= 85 ? 0xFFFF5A5F : (pct >= 65 ? 0xFFF5A623 : V.cinemaAccent());
+            int barColor = pct >= 85 ? 0xFFFF5A5F : (pct >= 65 ? 0xFFF5A623 : 0xFF34D399);
             ramTitle.setText(usedMb > 0 ? fmtMb(usedMb) + " / " + fmtMb(totalMb) : fmtMb(totalMb));
             ramPct.setText(pct + "%");
             ramPct.setTextColor(barColor);
-            ramSub.setText(Tr.s(R.string.rec_ram_free, fmtMb(availMb), pct));
+            ramSub.setText(fmtMb(availMb) + " free");
             ramFill.setBackground(V.shape(barColor, 3, 0));
             ramFill.setScaleX(frac);
         }
