@@ -381,6 +381,7 @@ final class Finish {
         Picture(Bitmap b) {
             of = b;
             shader = new BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+            if (Build.VERSION.SDK_INT >= 33) shader.setFilterMode(BitmapShader.FILTER_MODE_LINEAR);
         }
     }
 
