@@ -64,8 +64,8 @@ try {
     python strip_mp.py build\classes
     if ($LASTEXITCODE -ne 0) { throw "strip_mp.py failed" }
 
-    $classFiles = @(Get-ChildItem -Recurse -Filter *.class build\classes | ForEach-Object { $_.FullName })
-    java -cp "$BT\lib\d8.jar" com.android.tools.r8.D8 --release --min-api 26 --lib $Jar --output build\dex @classFiles
+    jar cf build\classes.jar -C build\classes .
+    java -cp "$BT\lib\d8.jar" com.android.tools.r8.D8 --release --min-api 26 --lib $Jar --output build\dex build\classes.jar
     if ($LASTEXITCODE -ne 0) { throw "d8 failed" }
 
     Copy-Item -Force build\base.apk build\unsigned.apk

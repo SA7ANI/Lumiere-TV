@@ -3934,6 +3934,18 @@
     <!-- en: Find this again under %s -->
     <string name="wn_find_again">Retrouvez ceci dans %s</string>
 
+    <!-- en: Liquid Glass -->
+    <string name="wn_glass_title">Liquid Glass</string>
+
+    <!-- en: Choose Liquid Glass with a Clear to Tinted slider under Settings › Look & feel. -->
+    <string name="wn_glass">Choisissez Liquid Glass avec le curseur Clair à Teinté dans Paramètres › Apparence.</string>
+
+    <!-- en: Cinema Dock -->
+    <string name="wn_dock_title">Cinema Dock</string>
+
+    <!-- en: Switch between Icons or Banners, pick dock shapes, auto-hide when idle, and tune your app grid. -->
+    <string name="wn_dock">Passez des icônes aux bannières, choisissez la forme, le masquage auto et la grille d’apps.</string>
+
     <!-- en: All shelves together -->
     <string name="wn_shelves_title">Toutes les rangées ensemble</string>
 
@@ -4296,14 +4308,14 @@
     <!-- en: diagnostics health status tmdb latency cache check -->
     <string name="set_backup_diag_words">diagnostic etat sante tmdb latence cache verifier</string>
 
-    <!-- en: Performance HUD -->
-    <string name="set_backup_perf_hud">HUD de performances</string>
+    <!-- en: RAM details -->
+    <string name="set_backup_perf_hud">Détails RAM</string>
 
-    <!-- en: Show a live FPS and free memory pill in the top bar on Home -->
-    <string name="set_backup_perf_hud_help">Affiche les FPS et la mémoire libre en direct dans la barre supérieure de l’accueil</string>
+    <!-- en: Show live used, total, and free RAM in the top bar on Home -->
+    <string name="set_backup_perf_hud_help">Affiche la RAM utilisée, totale et libre en direct dans la barre supérieure de l’accueil</string>
 
-    <!-- en: performance hud fps ram memory overlay -->
-    <string name="set_backup_perf_hud_words">performances hud fps ram mémoire</string>
+    <!-- en: ram memory details usage free overlay -->
+    <string name="set_backup_perf_hud_words">ram mémoire détails utilisation libre</string>
 
     <!-- en: Check now -->
     <string name="diag_run">Vérifier</string>
@@ -4437,7 +4449,7 @@
     <!-- en: Show the focused app name and shelf hint below the Cinema Dock -->
     <string name="set_dock_caption_help">Affiche le nom de l’application sélectionnée et l’indication sous le Cinema Dock</string>
 
-    <!-- en: dock caption hint label subtitle -->
+    <!-- en: dock caption hint label -->
     <string name="set_dock_caption_words">dock légende texte indication</string>
 
     <!-- en: Cinema Dock order -->
@@ -4460,4 +4472,52 @@
 
     <!-- en: spotlight minimal clean hide rating genre metadata -->
     <string name="set_spotlight_minimal_words">spotlight minimaliste epure masquer note genre</string>
+
+    <!-- en: Second country -->
+    <string name="set_layout_region2">Deuxième pays</string>
+
+    <!-- en: Films and series made there join those of your content region, in the spotlight and service pages (needs a TMDB key) -->
+    <string name="set_layout_region2_help">Les films et séries produits là-bas s\'ajoutent à ceux de votre région, à la une et dans les pages des services (clé TMDB requise)</string>
+
+    <!-- en: country another second made local more -->
+    <string name="set_layout_region2_words">pays deuxième autre produit local plus région</string>
+
+    <!-- en: Song at the top -->
+    <string name="set_layout_now_playing">Morceau en haut</string>
+
+    <!-- en: While music plays, the song shows at the top of Home and over Ambient’s clock -->
+    <string name="set_layout_now_playing_help">Pendant la musique, le morceau s\'affiche en haut de l\'accueil et au-dessus de l\'horloge d\'Ambient</string>
+
+    <!-- en: music song artist now playing track cover album art -->
+    <string name="set_layout_now_playing_words">musique chanson morceau artiste lecture en cours pochette album</string>
+
+    <!-- en: Song and artist -->
+    <string name="song_top_words">Morceau et artiste</string>
+
+    <!-- en: With the cover -->
+    <string name="song_top_cover">Avec la pochette</string>
+
+    <!-- en: Only the cover -->
+    <string name="song_top_cover_only">Pochette seule</string>
+
+    <!-- en: This device uses another private DNS now (%1$s). Turning this on replaces it with your NextDNS profile. -->
+    <string name="dns_replace_text">Cet appareil utilise actuellement un autre DNS privé (%1$s). L\'activer le remplace par votre profil NextDNS.</string>
+
+    <!-- en: Show the song that’s playing? -->
+    <string name="now_playing_allow_title">Afficher le morceau en cours ?</string>
+
+    <!-- en: Turns on Android’s Notification access for Lumiere. It also covers notifications, which Lumiere ignores: it reads only the song, the artist and the cover to show them, saves no playback details and sends nothing. Turning the song off leaves the access on; take it back on the TV’s Notification access page. -->
+    <string name="now_playing_allow">Active « Accès aux notifications » d\'Android pour Lumiere. Cet accès couvre aussi les notifications, que Lumiere ignore : il ne lit que le morceau, l\'artiste et la pochette pour les afficher, n\'enregistre aucune donnée de lecture et n\'envoie rien. Désactiver le morceau laisse l\'accès actif ; retirez-le sur la page « Accès aux notifications » du téléviseur.</string>
+
+    <!-- en: A Fire TV doesn’t let Lumiere switch on Notification access from the TV itself, so Lumiere can’t turn the song on here. -->
+    <string name="now_playing_fire_tv">Un Fire TV ne laisse pas Lumiere activer « Accès aux notifications » depuis le téléviseur lui-même, donc Lumiere ne peut pas activer le morceau ici.</string>
+
+    <!-- en: Allow it in the TV’s settings -->
+    <string name="now_playing_page_title">Autorisez-le dans les paramètres du téléviseur</string>
+
+    <!-- en: Lumiere can’t switch it on from here. The TV’s Notification access page opens next: choose Lumiere TV, allow it, then press Back. Until it’s allowed, the song stays off. If the TV calls it a restricted setting, setting up the Home button (with Phone setup or the computer script) may unlock it. -->
+    <string name="now_playing_page">Lumiere ne peut pas l\'activer d\'ici. La page « Accès aux notifications » du téléviseur s\'ouvre ensuite : choisissez Lumiere TV, autorisez-le, puis appuyez sur Retour. Tant que ce n\'est pas autorisé, le morceau reste désactivé. Si le téléviseur parle d\'un paramètre restreint, configurer le bouton Accueil (avec Configuration par téléphone ou le script pour ordinateur) peut le débloquer.</string>
+
+    <!-- en: Open Notification access -->
+    <string name="now_playing_page_open">Ouvrir « Accès aux notifications »</string>
 </resources>

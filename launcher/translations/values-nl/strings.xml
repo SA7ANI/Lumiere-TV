@@ -3934,6 +3934,18 @@
     <!-- en: Find this again under %s -->
     <string name="wn_find_again">Je vindt dit terug onder %s</string>
 
+    <!-- en: Liquid Glass -->
+    <string name="wn_glass_title">Liquid Glass</string>
+
+    <!-- en: Choose Liquid Glass with a Clear to Tinted slider under Settings › Look & feel. -->
+    <string name="wn_glass">Kies Liquid Glass met de schuifregelaar van Helder naar Getint onder Instellingen › Uiterlijk.</string>
+
+    <!-- en: Cinema Dock -->
+    <string name="wn_dock_title">Cinema Dock</string>
+
+    <!-- en: Switch between Icons or Banners, pick dock shapes, auto-hide when idle, and tune your app grid. -->
+    <string name="wn_dock">Kies pictogrammen of banners, dock-vormen, automatisch verbergen en het app-raster.</string>
+
     <!-- en: All shelves together -->
     <string name="wn_shelves_title">Alle rijen samen</string>
 
@@ -4296,14 +4308,14 @@
     <!-- en: diagnostics health status tmdb latency cache check -->
     <string name="set_backup_diag_words">diagnostiek status tmdb latentie cache controleren</string>
 
-    <!-- en: Performance HUD -->
-    <string name="set_backup_perf_hud">Prestatie-HUD</string>
+    <!-- en: RAM details -->
+    <string name="set_backup_perf_hud">RAM-details</string>
 
-    <!-- en: Show a live FPS and free memory pill in the top bar on Home -->
-    <string name="set_backup_perf_hud_help">Toont live FPS en vrij geheugen in de bovenbalk op het startscherm</string>
+    <!-- en: Show live used, total, and free RAM in the top bar on Home -->
+    <string name="set_backup_perf_hud_help">Toont live gebruikt, totaal en vrij RAM in de bovenbalk op het startscherm</string>
 
-    <!-- en: performance hud fps ram memory overlay -->
-    <string name="set_backup_perf_hud_words">prestaties hud fps ram geheugen</string>
+    <!-- en: ram memory details usage free overlay -->
+    <string name="set_backup_perf_hud_words">ram geheugen details gebruik vrij</string>
 
     <!-- en: Check now -->
     <string name="diag_run">Nu controleren</string>
@@ -4437,7 +4449,7 @@
     <!-- en: Show the focused app name and shelf hint below the Cinema Dock -->
     <string name="set_dock_caption_help">Toont de geselecteerde app-naam en rij-hint onder het Cinema Dock</string>
 
-    <!-- en: dock caption hint label subtitle -->
+    <!-- en: dock caption hint label -->
     <string name="set_dock_caption_words">dock hint tekst label</string>
 
     <!-- en: Cinema Dock order -->
@@ -4460,4 +4472,52 @@
 
     <!-- en: spotlight minimal clean hide rating genre metadata -->
     <string name="set_spotlight_minimal_words">spotlight minimaal schoon verberg score genre</string>
+
+    <!-- en: Second country -->
+    <string name="set_layout_region2">Tweede land</string>
+
+    <!-- en: Films and series made there join those of your content region, in the spotlight and service pages (needs a TMDB key) -->
+    <string name="set_layout_region2_help">Films en series die daar gemaakt zijn, komen bij die van je regio, in de spotlight en bij diensten (TMDB-sleutel nodig)</string>
+
+    <!-- en: country another second made local more -->
+    <string name="set_layout_region2_words">land tweede ander gemaakt lokaal meer regio</string>
+
+    <!-- en: Song at the top -->
+    <string name="set_layout_now_playing">Nummer bovenaan</string>
+
+    <!-- en: While music plays, the song shows at the top of Home and over Ambient’s clock -->
+    <string name="set_layout_now_playing_help">Terwijl er muziek speelt, staat het nummer bovenaan het startscherm en boven de klok van Ambient</string>
+
+    <!-- en: music song artist now playing track cover album art -->
+    <string name="set_layout_now_playing_words">muziek nummer liedje artiest speelt nu track hoes albumhoes</string>
+
+    <!-- en: Song and artist -->
+    <string name="song_top_words">Nummer en artiest</string>
+
+    <!-- en: With the cover -->
+    <string name="song_top_cover">Met de hoes</string>
+
+    <!-- en: Only the cover -->
+    <string name="song_top_cover_only">Alleen de hoes</string>
+
+    <!-- en: This device uses another private DNS now (%1$s). Turning this on replaces it with your NextDNS profile. -->
+    <string name="dns_replace_text">Dit apparaat gebruikt nu een andere privé-DNS (%1$s). Aanzetten vervangt die door je NextDNS-profiel.</string>
+
+    <!-- en: Show the song that’s playing? -->
+    <string name="now_playing_allow_title">Laten zien welk nummer speelt?</string>
+
+    <!-- en: Turns on Android’s Notification access for Lumiere. It also covers notifications, which Lumiere ignores: it reads only the song, the artist and the cover to show them, saves no playback details and sends nothing. Turning the song off leaves the access on; take it back on the TV’s Notification access page. -->
+    <string name="now_playing_allow">Zet Toegang tot meldingen van Android aan voor Lumiere. Die geldt ook voor meldingen, maar die negeert Lumiere: het leest alleen het nummer, de artiest en de hoes om ze te tonen, bewaart geen afspeelgegevens en stuurt niets door. Zet je het nummer uit, dan blijft de toegang aan; trek die in op de pagina Toegang tot meldingen van de tv.</string>
+
+    <!-- en: A Fire TV doesn’t let Lumiere switch on Notification access from the TV itself, so Lumiere can’t turn the song on here. -->
+    <string name="now_playing_fire_tv">Een Fire TV laat Lumiere Toegang tot meldingen niet vanaf de tv zelf aanzetten, dus Lumiere kan het nummer hier niet aanzetten.</string>
+
+    <!-- en: Allow it in the TV’s settings -->
+    <string name="now_playing_page_title">Sta het toe in de instellingen van de tv</string>
+
+    <!-- en: Lumiere can’t switch it on from here. The TV’s Notification access page opens next: choose Lumiere TV, allow it, then press Back. Until it’s allowed, the song stays off. If the TV calls it a restricted setting, setting up the Home button (with Phone setup or the computer script) may unlock it. -->
+    <string name="now_playing_page">Lumiere kan het hier niet zelf aanzetten. Zo meteen opent de pagina Toegang tot meldingen van de tv: kies Lumiere TV, sta het toe en druk dan op Terug. Tot het is toegestaan, blijft het nummer uit. Noemt de tv het een beperkte instelling, dan kan het instellen van de Home-knop (met Instellen met je telefoon of het computerscript) het vrijgeven.</string>
+
+    <!-- en: Open Notification access -->
+    <string name="now_playing_page_open">Toegang tot meldingen openen</string>
 </resources>

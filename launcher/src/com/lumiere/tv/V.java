@@ -379,4 +379,12 @@ final class V {
         iv.setScaleType(st);
         return iv;
     }
+
+    /** A person's initials for a missing photo: first and last name, or a single name's first two letters. */
+    static String initials(String name) {
+        if (android.text.TextUtils.isEmpty(name) || name.trim().isEmpty()) return "?";
+        String[] parts = name.trim().split("\\s+");
+        if (parts.length == 1) return parts[0].substring(0, Math.min(2, parts[0].length())).toUpperCase(java.util.Locale.ROOT);
+        return ("" + parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase(java.util.Locale.ROOT);
+    }
 }

@@ -40,16 +40,16 @@ final class WhatsNew {
     }
 
     /** The release these notes are for: Home shows them once per TV for this name. */
-    static final String RELEASE = "1.8.2";
+    static final String RELEASE = "1.0.0";
 
     /**
      * At most {@link #MAX_ITEMS}, so the card fits a TV screen as it is (it scrolls on a smaller one). The badges
      * take the profile colours ({@link Profiles#PALETTE}).
      */
     static final Item[] ITEMS = {
-            // 1.8.2: a small update with one thing people should know (Kristof): the shelves can be all together again.
-            // 1.8.0's six highlights (one shelf, size, Bedtime, own lists, finish, app order) are in git, at v1.8.0.
-            new Item(Icon.LIST, Profiles.PALETTE[0], R.string.wn_shelves_title, R.string.wn_shelves),
+            new Item(Icon.WALL, Profiles.PALETTE[0], R.string.wn_glass_title, R.string.wn_glass),
+            new Item(Icon.APPS, Profiles.PALETTE[1], R.string.wn_dock_title, R.string.wn_dock),
+            new Item(Icon.LIST, Profiles.PALETTE[2], R.string.wn_shelves_title, R.string.wn_shelves),
     };
 
     static final int MAX_ITEMS = 6, MAX_TITLE = 30, MAX_TEXT = 120;

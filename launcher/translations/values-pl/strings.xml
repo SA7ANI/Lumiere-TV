@@ -3996,6 +3996,18 @@
     <!-- en: Find this again under %s -->
     <string name="wn_find_again">Znajdziesz to ponownie tutaj: %s</string>
 
+    <!-- en: Liquid Glass -->
+    <string name="wn_glass_title">Liquid Glass</string>
+
+    <!-- en: Choose Liquid Glass with a Clear to Tinted slider under Settings › Look & feel. -->
+    <string name="wn_glass">Wybierz Liquid Glass z suwakiem od Przezroczystego do Przyciemnionego w Ustawienia › Wygląd.</string>
+
+    <!-- en: Cinema Dock -->
+    <string name="wn_dock_title">Cinema Dock</string>
+
+    <!-- en: Switch between Icons or Banners, pick dock shapes, auto-hide when idle, and tune your app grid. -->
+    <string name="wn_dock">Przełączaj ikony lub banery, kształty docka, autoukrywanie i siatkę aplikacji.</string>
+
     <!-- en: All shelves together -->
     <string name="wn_shelves_title">Wszystkie rzędy razem</string>
 
@@ -4362,14 +4374,14 @@
     <!-- en: diagnostics health status tmdb latency cache check -->
     <string name="set_backup_diag_words">diagnostyka stan tmdb opoznienie pamiec podreczna sprawdz</string>
 
-    <!-- en: Performance HUD -->
-    <string name="set_backup_perf_hud">HUD wydajności</string>
+    <!-- en: RAM details -->
+    <string name="set_backup_perf_hud">Szczegóły RAM</string>
 
-    <!-- en: Show a live FPS and free memory pill in the top bar on Home -->
-    <string name="set_backup_perf_hud_help">Wyświetla na żywo FPS i wolną pamięć na górnym pasku ekranu głównego</string>
+    <!-- en: Show live used, total, and free RAM in the top bar on Home -->
+    <string name="set_backup_perf_hud_help">Wyświetla na żywo użyty, całkowity i wolny RAM na górnym pasku ekranu głównego</string>
 
-    <!-- en: performance hud fps ram memory overlay -->
-    <string name="set_backup_perf_hud_words">wydajność hud fps ram pamięć</string>
+    <!-- en: ram memory details usage free overlay -->
+    <string name="set_backup_perf_hud_words">ram pamięć szczegóły użycie wolne</string>
 
     <!-- en: Check now -->
     <string name="diag_run">Sprawdź teraz</string>
@@ -4503,7 +4515,7 @@
     <!-- en: Show the focused app name and shelf hint below the Cinema Dock -->
     <string name="set_dock_caption_help">Pokazuje nazwę wybranej aplikacji i podpowiedź półek pod Cinema Dock</string>
 
-    <!-- en: dock caption hint label subtitle -->
+    <!-- en: dock caption hint label -->
     <string name="set_dock_caption_words">dock podpis podpowiedź etykieta</string>
 
     <!-- en: Cinema Dock order -->
@@ -4526,4 +4538,52 @@
 
     <!-- en: spotlight minimal clean hide rating genre metadata -->
     <string name="set_spotlight_minimal_words">spotlight minimalny ukryj ocena gatunek</string>
+
+    <!-- en: Second country -->
+    <string name="set_layout_region2">Drugi kraj</string>
+
+    <!-- en: Films and series made there join those of your content region, in the spotlight and service pages (needs a TMDB key) -->
+    <string name="set_layout_region2_help">Filmy i seriale z tego kraju dołączają do tych z twojego regionu, w Wyróżnionych i na stronach serwisów (wymaga klucza TMDB)</string>
+
+    <!-- en: country another second made local more -->
+    <string name="set_layout_region2_words">kraj drugi inny produkcja lokalny region</string>
+
+    <!-- en: Song at the top -->
+    <string name="set_layout_now_playing">Utwór u góry</string>
+
+    <!-- en: While music plays, the song shows at the top of Home and over Ambient’s clock -->
+    <string name="set_layout_now_playing_help">Gdy gra muzyka, utwór widać u góry ekranu głównego i nad zegarem Ambient</string>
+
+    <!-- en: music song artist now playing track cover album art -->
+    <string name="set_layout_now_playing_words">muzyka piosenka utwór wykonawca artysta teraz gra okładka album</string>
+
+    <!-- en: Song and artist -->
+    <string name="song_top_words">Utwór i wykonawca</string>
+
+    <!-- en: With the cover -->
+    <string name="song_top_cover">Z okładką</string>
+
+    <!-- en: Only the cover -->
+    <string name="song_top_cover_only">Tylko okładka</string>
+
+    <!-- en: This device uses another private DNS now (%1$s). Turning this on replaces it with your NextDNS profile. -->
+    <string name="dns_replace_text">To urządzenie używa teraz innego prywatnego DNS (%1$s). Włączenie zastąpi go twoim profilem NextDNS.</string>
+
+    <!-- en: Show the song that’s playing? -->
+    <string name="now_playing_allow_title">Pokazywać grany utwór?</string>
+
+    <!-- en: Turns on Android’s Notification access for Lumiere. It also covers notifications, which Lumiere ignores: it reads only the song, the artist and the cover to show them, saves no playback details and sends nothing. Turning the song off leaves the access on; take it back on the TV’s Notification access page. -->
+    <string name="now_playing_allow">Włącza dla Lumierea „Dostęp do powiadomień” Androida. Obejmuje on też powiadomienia, które Lumiere pomija: czyta tylko tytuł, wykonawcę i okładkę, by je pokazać, nie zapisuje danych odtwarzania i niczego nie wysyła. Wyłączenie utworu zostawia dostęp włączony; cofniesz go na stronie „Dostęp do powiadomień” telewizora.</string>
+
+    <!-- en: A Fire TV doesn’t let Lumiere switch on Notification access from the TV itself, so Lumiere can’t turn the song on here. -->
+    <string name="now_playing_fire_tv">Fire TV nie pozwala Lumiereowi włączyć „Dostępu do powiadomień” z poziomu samego telewizora, więc Lumiere nie włączy tu utworu.</string>
+
+    <!-- en: Allow it in the TV’s settings -->
+    <string name="now_playing_page_title">Zezwól w ustawieniach telewizora</string>
+
+    <!-- en: Lumiere can’t switch it on from here. The TV’s Notification access page opens next: choose Lumiere TV, allow it, then press Back. Until it’s allowed, the song stays off. If the TV calls it a restricted setting, setting up the Home button (with Phone setup or the computer script) may unlock it. -->
+    <string name="now_playing_page">Lumiere nie może tego włączyć stąd. Zaraz otworzy się strona „Dostęp do powiadomień” telewizora: wybierz Lumiere TV, zezwól, a potem naciśnij Wstecz. Dopóki nie zezwolisz, utwór pozostaje wyłączony. Jeśli telewizor nazwie to ustawieniem z ograniczeniami, konfiguracja przycisku ekranu głównego („Konfiguracja przez telefon” lub skrypt na komputerze) może to odblokować.</string>
+
+    <!-- en: Open Notification access -->
+    <string name="now_playing_page_open">Otwórz „Dostęp do powiadomień”</string>
 </resources>

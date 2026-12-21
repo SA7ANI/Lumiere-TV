@@ -3934,6 +3934,18 @@
     <!-- en: Find this again under %s -->
     <string name="wn_find_again">Du findest das wieder unter %s</string>
 
+    <!-- en: Liquid Glass -->
+    <string name="wn_glass_title">Liquid Glass</string>
+
+    <!-- en: Choose Liquid Glass with a Clear to Tinted slider under Settings › Look & feel. -->
+    <string name="wn_glass">Wähle Liquid Glass mit dem Regler von Klar bis Getönt unter Einstellungen › Aussehen &amp; Gefühl.</string>
+
+    <!-- en: Cinema Dock -->
+    <string name="wn_dock_title">Cinema Dock</string>
+
+    <!-- en: Switch between Icons or Banners, pick dock shapes, auto-hide when idle, and tune your app grid. -->
+    <string name="wn_dock">Wechsle zwischen Symbolen und Bannern, wähle Dock-Formen, Auto-Ausblenden und das App-Raster.</string>
+
     <!-- en: All shelves together -->
     <string name="wn_shelves_title">Alle Reihen zusammen</string>
 
@@ -4296,14 +4308,14 @@
     <!-- en: diagnostics health status tmdb latency cache check -->
     <string name="set_backup_diag_words">diagnose status tmdb latenz cache prüfung</string>
 
-    <!-- en: Performance HUD -->
-    <string name="set_backup_perf_hud">Leistungs-HUD</string>
+    <!-- en: RAM details -->
+    <string name="set_backup_perf_hud">RAM-Details</string>
 
-    <!-- en: Show a live FPS and free memory pill in the top bar on Home -->
-    <string name="set_backup_perf_hud_help">Zeigt eine Live-Anzeige für FPS und freien Speicher in der oberen Leiste auf dem Startbildschirm</string>
+    <!-- en: Show live used, total, and free RAM in the top bar on Home -->
+    <string name="set_backup_perf_hud_help">Zeigt belegten, gesamten und freien RAM live in der oberen Leiste auf dem Startbildschirm</string>
 
-    <!-- en: performance hud fps ram memory overlay -->
-    <string name="set_backup_perf_hud_words">leistung hud fps ram speicher overlay</string>
+    <!-- en: ram memory details usage free overlay -->
+    <string name="set_backup_perf_hud_words">ram speicher details auslastung frei overlay</string>
 
     <!-- en: Check now -->
     <string name="diag_run">Jetzt prüfen</string>
@@ -4437,7 +4449,7 @@
     <!-- en: Show the focused app name and shelf hint below the Cinema Dock -->
     <string name="set_dock_caption_help">Zeigt den Namen der fokussierten App und den Regalhinweis unter dem Cinema-Dock</string>
 
-    <!-- en: dock caption hint label subtitle -->
+    <!-- en: dock caption hint label -->
     <string name="set_dock_caption_words">dock hinweis text beschriftung</string>
 
     <!-- en: Cinema Dock order -->
@@ -4460,4 +4472,52 @@
 
     <!-- en: spotlight minimal clean hide rating genre metadata -->
     <string name="set_spotlight_minimal_words">spotlight minimal sauber ausblenden bewertung genre</string>
+
+    <!-- en: Second country -->
+    <string name="set_layout_region2">Zweites Land</string>
+
+    <!-- en: Films and series made there join those of your content region, in the spotlight and service pages (needs a TMDB key) -->
+    <string name="set_layout_region2_help">Filme und Serien von dort kommen zu denen deiner Inhaltsregion hinzu, im Spotlight und auf den Dienstseiten (braucht einen TMDB-Schlüssel)</string>
+
+    <!-- en: country another second made local more -->
+    <string name="set_layout_region2_words">land zweites anderes produziert lokal mehr region</string>
+
+    <!-- en: Song at the top -->
+    <string name="set_layout_now_playing">Musiktitel oben</string>
+
+    <!-- en: While music plays, the song shows at the top of Home and over Ambient’s clock -->
+    <string name="set_layout_now_playing_help">Während Musik läuft, steht der Titel oben auf dem Startbildschirm und über der Uhr von Ambient</string>
+
+    <!-- en: music song artist now playing track cover album art -->
+    <string name="set_layout_now_playing_words">Musik Song Lied Interpret Künstler läuft gerade Track Cover Albumcover</string>
+
+    <!-- en: Song and artist -->
+    <string name="song_top_words">Titel und Interpret</string>
+
+    <!-- en: With the cover -->
+    <string name="song_top_cover">Mit Cover</string>
+
+    <!-- en: Only the cover -->
+    <string name="song_top_cover_only">Nur das Cover</string>
+
+    <!-- en: This device uses another private DNS now (%1$s). Turning this on replaces it with your NextDNS profile. -->
+    <string name="dns_replace_text">Dieses Gerät nutzt gerade ein anderes privates DNS (%1$s). Einschalten ersetzt es durch dein NextDNS-Profil.</string>
+
+    <!-- en: Show the song that’s playing? -->
+    <string name="now_playing_allow_title">Laufenden Musiktitel zeigen?</string>
+
+    <!-- en: Turns on Android’s Notification access for Lumiere. It also covers notifications, which Lumiere ignores: it reads only the song, the artist and the cover to show them, saves no playback details and sends nothing. Turning the song off leaves the access on; take it back on the TV’s Notification access page. -->
+    <string name="now_playing_allow">Schaltet „Zugriff auf Benachrichtigungen“ von Android für Lumiere ein. Er gilt auch für Benachrichtigungen, die Lumiere nicht beachtet: Es liest nur Titel, Interpret und Cover, um sie zu zeigen, speichert keine Wiedergabedaten und sendet nichts. Schaltest du den Titel aus, bleibt der Zugriff an; nimm ihn auf der Seite „Zugriff auf Benachrichtigungen“ des Fernsehers zurück.</string>
+
+    <!-- en: A Fire TV doesn’t let Lumiere switch on Notification access from the TV itself, so Lumiere can’t turn the song on here. -->
+    <string name="now_playing_fire_tv">Ein Fire TV lässt Lumiere „Zugriff auf Benachrichtigungen“ nicht vom Fernseher selbst aus einschalten, daher kann Lumiere den Titel hier nicht einschalten.</string>
+
+    <!-- en: Allow it in the TV’s settings -->
+    <string name="now_playing_page_title">In den Einstellungen des Fernsehers erlauben</string>
+
+    <!-- en: Lumiere can’t switch it on from here. The TV’s Notification access page opens next: choose Lumiere TV, allow it, then press Back. Until it’s allowed, the song stays off. If the TV calls it a restricted setting, setting up the Home button (with Phone setup or the computer script) may unlock it. -->
+    <string name="now_playing_page">Lumiere kann ihn hier nicht selbst einschalten. Gleich öffnet sich die Seite „Zugriff auf Benachrichtigungen“ des Fernsehers: Wähle Lumiere TV, erlaube den Zugriff und drücke dann Zurück. Bis er erlaubt ist, bleibt der Titel aus. Nennt der Fernseher es eine eingeschränkte Einstellung, kann die Einrichtung der Home-Taste (mit „Einrichtung per Handy“ oder dem Computerskript) sie freigeben.</string>
+
+    <!-- en: Open Notification access -->
+    <string name="now_playing_page_open">„Zugriff auf Benachrichtigungen“ öffnen</string>
 </resources>

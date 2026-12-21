@@ -221,6 +221,9 @@ final class SettingsIndex {
     static final Def WEATHER_PLACE = add(new Def("layout.weather_place", "layout", R.string.set_layout_weather_place,
             new int[] {R.string.set_layout_weather_place},
             R.string.set_layout_weather_place_help, R.string.set_layout_weather_place_words, "layout.weather", R.string.set_needs_layout_weather, null));
+    /** 1.9.0 (asked on Reddit): the song that's playing, at the top of Home and in Ambient; needs notification access. */
+    static final Def NOW_PLAYING = def("layout.now_playing", "layout", R.string.set_layout_now_playing,
+            R.string.set_layout_now_playing_help, R.string.set_layout_now_playing_words);
     static final Def AMBIENT = def("device.ambient", "layout", R.string.set_device_ambient,
             R.string.set_device_ambient_help, R.string.set_device_ambient_words);
     static final Def SCREENSAVER = def("device.screensaver", "layout", R.string.screensaver_title,
@@ -253,6 +256,8 @@ final class SettingsIndex {
             R.string.set_spotlight_language_help, R.string.set_spotlight_language_words);
     static final Def REGION = def("layout.region", "spotlight", R.string.set_layout_region,
             R.string.set_layout_region_help, R.string.set_layout_region_words);
+    static final Def REGION2 = def("layout.region2", "spotlight", R.string.set_layout_region2,
+            R.string.set_layout_region2_help, R.string.set_layout_region2_words);
     static final Def ADDONS = def("sources.addons", "spotlight", R.string.set_sources_addons,
             R.string.set_sources_addons_help, R.string.set_sources_addons_words);
     static final Def SHELF_LISTS = def("spotlight.shelf_lists", "spotlight", R.string.set_spotlight_shelf_lists,

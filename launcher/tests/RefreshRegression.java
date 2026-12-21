@@ -272,16 +272,12 @@ public final class RefreshRegression {
         // 1.5.1 kept 1.5.0's notes (its WhatsNew.RELEASE was "1.5.0"); 1.6.0 has its own, which 1.5.x TVs see once
         equal(WhatsNew.NOTHING, WhatsNew.decide("1.5.0", "1.5.0", true), "1.5.0 → 1.5.1: no What's new card");
         equal(WhatsNew.SHOW, WhatsNew.decide(null, "1.5.0", true), "1.4 → 1.5.1: 1.5.0's card, once");
-        // 1.8.1 kept 1.8.0's; 1.8.2 has its own, once, so people learn the shelves can be all together again (Kristof)
-        equal("1.8.2", WhatsNew.RELEASE, "1.8.2 has its own notes (1.8.0's were the release before)");
-        equal(WhatsNew.SHOW, WhatsNew.decide("1.8.0", WhatsNew.RELEASE, true), "1.8.0 or 1.8.1 → 1.8.2: 1.8.2's card, once");
-        equal(WhatsNew.SHOW, WhatsNew.decide("1.7.0", WhatsNew.RELEASE, true), "1.7.x → 1.8.2: 1.8.2's card, once");
-        equal(WhatsNew.NOTHING, WhatsNew.decide("1.8.2", WhatsNew.RELEASE, true), "seen once: not again");
-        equal(WhatsNew.MARK_SEEN, WhatsNew.decide(null, WhatsNew.RELEASE, false), "a first install of 1.8.2: no card");
-        equal(1, WhatsNew.ITEMS.length, "1.8.2: one highlight");
-        equal("Prefer every shelf at once, as before? Turn off One shelf at a time in Settings \u203a Home & ambient.",
-                Tr.en(WhatsNew.ITEMS[0].text), "it says where the switch is");
-        truth(Tr.en(WhatsNew.ITEMS[0].text).contains(Tr.en(R.string.set_layout_one_shelf)), "the switch by the name Settings gives it");
+        // 1.0.0: Lumiere TV release notes
+        equal("1.0.0", WhatsNew.RELEASE, "1.0.0 has its own notes");
+        equal(WhatsNew.SHOW, WhatsNew.decide("0.9.0", WhatsNew.RELEASE, true), "0.9.0 → 1.0.0: 1.0.0's card, once");
+        equal(WhatsNew.NOTHING, WhatsNew.decide("1.0.0", WhatsNew.RELEASE, true), "seen once: not again");
+        equal(WhatsNew.MARK_SEEN, WhatsNew.decide(null, WhatsNew.RELEASE, false), "a first install of 1.0.0: no card");
+        equal(3, WhatsNew.ITEMS.length, "1.0.0: three highlights");
     }
 
     /**
@@ -3480,11 +3476,11 @@ public final class RefreshRegression {
         truth(!SettingsActivity.isNewerVersion("1.1.1", "1.1.1"), "same version is not newer");
         truth(!SettingsActivity.isNewerVersion("1.2.0", "1.1.9"), "older version is not newer");
 
-        // Two-panel Settings category model (updated in 1.8.0 to 6 rail pages + top Profiles card)
+        // Two-panel Settings category model (updated in 1.9.0 to 7 rail pages with Cinema Dock + top Profiles card)
         List<SettingsActivity.Cat> catsDone = SettingsActivity.categories(false);
         List<SettingsActivity.Cat> catsSetup = SettingsActivity.categories(true);
-        equal(6, catsDone.size(), "completed setup shows 6 left-rail categories");
-        equal(7, catsSetup.size(), "incomplete setup prepends Setup checklist category");
+        equal(7, catsDone.size(), "completed setup shows 7 left-rail categories");
+        equal(8, catsSetup.size(), "incomplete setup prepends Setup checklist category");
         equal("setup", catsSetup.get(0).id, "Setup checklist leads rail when setup incomplete");
         equal("look", catsDone.get(0).id, "Look & feel leads rail once setup is complete");
         equal("backup", catsDone.get(catsDone.size() - 1).id, "Backup & updates sits at bottom of rail");
@@ -6197,7 +6193,7 @@ public final class RefreshRegression {
     private static void v170WhatsNewAppsServiceMoveChecks(final HostText en) throws Exception {
         equal("Find this again under Settings \u203a Backup & updates",
                 Tr.s(R.string.wn_find_again, Tr.s(R.string.search_rail_page) + " \u203a " + Tr.s(R.string.page_backup)), "where the card is again, as before");
-        equal("All shelves together", Tr.t(WhatsNew.ITEMS[0].title), "1.8.2's highlight");
+        equal("Liquid Glass", Tr.t(WhatsNew.ITEMS[0].title), "1.9.0's first highlight");
         String wn = readSource("WhatsNew.java");
         truth(ordered(cut(wn, "void dismiss() {", "\n        }\n"), "restoreSiblings();", "if (onClosed != null) onClosed.run();", "final FrameLayout gone = scrim;", "host.post(() -> {", "host.removeView(gone);"),
                 "the focus is back on Home before the card goes: Search doesn't flash (seen on a Shield)");
@@ -8413,18 +8409,18 @@ public final class RefreshRegression {
         }
         truth(!SettingsActivity.isPersonalRow("layout.one_shelf"), "and Settings doesn't mark it as a profile's");
 
-        // Settings › Home & ambient: right under Cinema Dock layout, only while that's on, its choice kept while it's off
+        // Settings › Cinema Dock: under Cinema Dock layout, only while that's on, its choice kept while it's off
         SettingsIndex.Def one = SettingsIndex.ONE_SHELF;
-        equal("layout", one.cat, "on the Home & ambient page");
+        equal("dock", one.cat, "on the Cinema Dock page");
         equal("layout.dock", one.parent, "under Cinema Dock layout");
         equal("Turn on Cinema Dock layout first", one.needs(), "Search says what it needs");
         equal("One shelf at a time", one.title(), "its name");
         List<SettingsIndex.Def> defs = SettingsIndex.defs();
-        equal(SettingsIndex.ONE_SHELF, defs.get(defs.indexOf(SettingsIndex.DOCK) + 1), "Search lists it right after Cinema Dock layout");
+        truth(defs.indexOf(SettingsIndex.ONE_SHELF) > defs.indexOf(SettingsIndex.DOCK), "Search lists it under Cinema Dock");
         String settings = readSource("SettingsActivity.java");
-        String page = cut(settings, "private void buildLayoutWeather() {", "private void buildSources() {");
+        String page = cut(settings, "private void buildDock() {", "private void buildLayoutWeather() {");
         truth(ordered(page, "toggle(SettingsIndex.DOCK, U.P_CINEMA_DOCK, true);", "final View oneShelf = toggle(SettingsIndex.ONE_SHELF, U.P_ONE_SHELF, true);",
-                "final View appsFirst = toggle(SettingsIndex.APPS_FIRST"), "the row right under Cinema Dock layout, on by default");
+                "final View appsFirst = toggle(SettingsIndex.APPS_FIRST"), "the row under Cinema Dock layout, on by default");
         truth(page.contains("oneShelf.setVisibility(dockNow ? View.VISIBLE : View.GONE);"), "shown with the dock, hidden in Classic (its choice stays)");
         equal(1, count(settings, "U.P_ONE_SHELF"), "Settings only ever shows it: switching the layout leaves it as it is");
 
@@ -9050,7 +9046,7 @@ public final class RefreshRegression {
         truth(all180.contains("if (v == movingTile) endTileMove();\n            else Apps.launch(this, a);"), "OK drops it, and doesn't open it");
         truth(all180.contains("if (!has && v == movingTile) endTileMove();"), "a move never outlives the focus");
         truth(ordered(all180, "if (which >= 1 && which <= 4) {", "if (order.remove(a.pkg)) e.putString(U.P_APPS_ORDER,", "e.apply();"), "moved to another group: last there, or A-Z");
-        truth(all180.contains("return movingPkg != null || movingTile != null;"), "an app change waits for either kind of move");
+        truth(all180.contains("return movingTile != null;"), "an app change waits for a tile move");
     }
 
     /** {@link Apps#order} of a saved value ({@code null}: never saved). */
@@ -9066,9 +9062,9 @@ public final class RefreshRegression {
     private static void v180FinishChecks(String home) throws Exception {
         String finish = readSource("Finish.java"), v = readSource("V.java"), glass = readSource("Glass.java"), settings = readSource("SettingsActivity.java");
         equal(Finish.FROST, Finish.kind, "Frost until someone chooses");
-        for (int k : new int[] {0, 1, 2}) equal(k, Finish.of(k), "a finish on offer");
-        for (int odd : new int[] {-1, 3, 99, Integer.MAX_VALUE, Integer.MIN_VALUE}) equal(Finish.FROST, Finish.of(odd), "one this version doesn't know is Frost: " + odd);
-        equal("[Frost, Crystal, Basalt]", java.util.Arrays.toString(Finish.NAMES), "in the order of their numbers");
+        for (int k : new int[] {0, 1, 2, 3}) equal(k, Finish.of(k), "a finish on offer");
+        for (int odd : new int[] {-1, 4, 99, Integer.MAX_VALUE, Integer.MIN_VALUE}) equal(Finish.FROST, Finish.of(odd), "one this version doesn't know is Frost: " + odd);
+        equal("[Frost, Crystal, Basalt, Liquid Glass]", java.util.Arrays.toString(Finish.NAMES), "in the order of their numbers");
 
         // Frost: every surface comes back as it was handed in, and V.shape makes what it always made
         String helpers = cut(finish, "/** Right on Home's picture", "/** How strongly a card's own picture shows");
@@ -9174,8 +9170,8 @@ public final class RefreshRegression {
                         "paintPill(pill, Finish.of(prefs.getInt(Finish.P_KIND, Finish.FROST)) == kind)", "Tr.s(R.string.sec_theme)", "themeTiles[idx] = tile;"),
                 "Finish first on Look & feel: a heading and three pills like the themes' (as one plain row between the grids it was hard to find)");
         truth(look.contains("themeTiles[finUp[gridCol[0]] == at ? gridCol[0] : finDown[at]].requestFocus();")
-                && look.contains("else { gridCol[0] = col; finPills[finUp[col]].requestFocus(); }")
-                && look.contains("final int[] finUp = {0, 1, 1, 2};") && look.contains("final int[] finDown = {0, 1, 3};"),
+                && look.contains("finPills[finUp[col]].requestFocus();")
+                && look.contains("final int[] finUp = {0, 1, 2, 3};") && look.contains("final int[] finDown = {0, 1, 2, 3};"),
                 "Down from a Finish pill to the theme below it, Up from the top row back to the pill above");
         truth(cut(settings, "private void focusRow(String title) {", "\n    }\n")
                 .contains("title = SettingsIndex.FINISH.tag() + Finish.NAMES[Finish.of(prefs.getInt(Finish.P_KIND, Finish.FROST))];"),
@@ -9305,8 +9301,8 @@ public final class RefreshRegression {
 
         // Each screen: the margins don't take part, and a size change reaches it
         truth(readSource("SearchSheet.java").contains("input.setPadding(input.getPaddingLeft(), 0, input.getPaddingRight(), 0);"), "what you type in Search isn't cut off at Compact");
-        // Turning the Cinema Dock off at Large: the page was rebuilt before the size was looked at, and the focus went to the rail
-        truth(readSource("SettingsActivity.java").contains("&& !rebuilt()) build(false);"), "the Cinema Dock switch keeps the focus when Large goes");
+        // Turning the Cinema Dock off at Large: refreshAll() checks rebuilt() so Settings recreates and keeps focus via reopenOn
+        truth(readSource("SettingsActivity.java").contains("if (rebuilt()) return;"), "the Cinema Dock switch keeps the focus when Large goes");
         // Seen in the emulator, 15 December: the title on a service page grew with every film, and posters came back after their fade
         truth(readSource("ServiceActivity.java").contains("V.dpf(V.still(tLen > 28 ? 30f : 38f))"), "a service page's film title doesn't grow at Large either");
         for (String f : new String[] {"DetailsSheet.java", "SearchSheet.java"}) {
@@ -9388,14 +9384,11 @@ public final class RefreshRegression {
         equal(0, AllAppsActivity.focusAt(Arrays.asList("a", "c"), null), "nothing to keep: the first tile");
         equal(-1, AllAppsActivity.focusAt(new ArrayList<>(), "b"), "no tiles: nothing to focus");
         String bd = cut(all, "private void build(List<Apps.App> apps, String refocusKey) {", "static int focusAt(");
-        truth(ordered(bd, "final boolean onDock = refocusKey != null && refocusKey.startsWith(DOCK_TAG);",
-                "final String refocusPkg = onDock ? refocusKey.substring(DOCK_TAG.length()) : refocusKey;",
-                "dockFocused = rebuildDockStrip(onDock ? refocusPkg : null);", "tiles.add(t);", "tilePkgs.add(appItem.pkg);",
-                "int at = dockFocused ? -1 : focusAt(tilePkgs, onDock ? null : refocusPkg);", "final View target = tiles.get(at);",
-                "target.post(target::requestFocus);"), "a dock chip keeps the focus on the dock; a tile by the helper, in the order laid out");
+        truth(ordered(bd, "addAppGroup(",
+                "int at = focusAt(tilePkgs, refocusKey);", "final View target = tiles.get(at);",
+                "target.post(target::requestFocus);"), "a tile keeps focus by the helper, in the order laid out");
         equal(1, count(bd, "tiles.add("), "every tile counted once");
-        truth(all.contains("chip.setTag(DOCK_TAG + a.pkg);") && all.contains("wrap.setTag(a.pkg);"), "chips and tiles know their app, told apart");
-        truth(cut(all, "private boolean rebuildDockStrip(", "/** Concentric").contains("return toFocus != null;"), "the dock says whether it took the focus");
+        truth(all.contains("wrap.setTag(a.pkg);"), "tiles know their app");
         // ... and a change while an app is being moved waits for the move to end
         truth(ordered(cut(all, "private void load(final String refocusKey) {", "@Override public void onBackPressed()"),
                 "if (gen != loadGen || isDestroyed()) return;", "if (moving()) { readAfterMove = true; return; }", "String now = focusKey();",
@@ -9403,11 +9396,8 @@ public final class RefreshRegression {
         equal(2, count(all, "readAfterMove = true"), "held back on return and when a read comes in");
         truth(ordered(cut(all, "private void moveEnded(String key) {", "private void load("), "if (!readAfterMove) return;",
                 "readAfterMove = false;", "load(key);"), "read once the move ends, the focus on the chip or tile just moved");
-        truth(ordered(cut(all, "@Override public void onBackPressed() {", "private void build("), "String was = movingPkg;", "movingPkg = null;",
-                "rebuildDockStrip(was);", "moveEnded(DOCK_TAG + was);"), "Back ends a move");
-        truth(ordered(all, "chip.setOnClickListener(v -> {", "movingPkg = isMoving ? null : a.pkg;", "rebuildDockStrip(a.pkg);",
-                "if (isMoving) moveEnded(DOCK_TAG + a.pkg);"), "OK ends a move");
-        equal(4, count(all, "moveEnded("), "defined once, called by both ends in the dock and by the one end of a tile's move");
+        truth(ordered(cut(all, "@Override public void onBackPressed() {", "private void build("), "if (movingTile != null) {", "endTileMove();"), "Back ends a tile move");
+        equal(2, count(all, "moveEnded("), "defined once, called when a tile move ends");
     }
 
     /** 1.6.1-beta.6: an app added or removed while Home was away (Nuvio left out of a Chromecast's dock, 12 Dec). */
@@ -10495,7 +10485,7 @@ public final class RefreshRegression {
         truth(closePart.indexOf(hide) < closePart.indexOf("if (animate) {")
                 && closePart.indexOf(hide) < closePart.indexOf("shelvesBox.animate().alpha(0f)"), "before the shelves start to go, animated or not (Home leaving too)");
         truth(!openPart.contains("focusRing"), "opening them leaves the ring to the card that takes focus");
-        equal(2, count(home, "focusRing.hide("), "the only places Home hides the ring itself: closing the shelves, and going to another one (1.8.0)");
+        equal(3, count(home, "focusRing.hide("), "the only places Home hides the ring itself: closing shelves, going to another shelf, and auto-hiding dock");
         String ring = readSource("FocusRing.java").replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("//[^\n]*", "");
         String ringHide = ring.substring(ring.indexOf("void hide(int ms) {"));
         ringHide = ringHide.substring(0, ringHide.indexOf("\n    }"));

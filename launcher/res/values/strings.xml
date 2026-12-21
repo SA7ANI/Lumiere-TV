@@ -1579,6 +1579,10 @@
     <string name="wn_continue">Continue</string>
     <string name="wn_find_again">Find this again under %s</string>
     <!-- 1.8.2's highlight: One shelf at a time can be switched off. The switch and the page as in your Settings -->
+    <string name="wn_glass_title">Liquid Glass</string>
+    <string name="wn_glass">Choose Liquid Glass with a Clear to Tinted slider under Settings › Look &amp; feel.</string>
+    <string name="wn_dock_title">Cinema Dock</string>
+    <string name="wn_dock">Switch between Icons or Banners, pick dock shapes, auto-hide when idle, and tune your app grid.</string>
     <string name="wn_shelves_title">All shelves together</string>
     <string name="wn_shelves">Prefer every shelf at once, as before? Turn off One shelf at a time in Settings › Home &amp; ambient.</string>
     <!-- All apps (AllAppsActivity), 1.7.0 -->
@@ -1745,9 +1749,9 @@
     <string name="set_backup_diag">Diagnostics</string>
     <string name="set_backup_diag_help">Check TMDB connection, player app, Live TV sources, profiles and cache size</string>
     <string name="set_backup_diag_words">diagnostics health status tmdb latency cache check</string>
-    <string name="set_backup_perf_hud">Performance HUD</string>
-    <string name="set_backup_perf_hud_help">Show a live FPS and free memory pill in the top bar on Home</string>
-    <string name="set_backup_perf_hud_words">performance hud fps ram memory overlay</string>
+    <string name="set_backup_perf_hud">RAM details</string>
+    <string name="set_backup_perf_hud_help">Show live used, total, and free RAM in the top bar on Home</string>
+    <string name="set_backup_perf_hud_words">ram memory details usage free overlay</string>
     <string name="diag_run">Check now</string>
     <string name="diag_checking">Checking…</string>
     <string name="diag_ok_ms">OK (%d ms)</string>
@@ -1794,7 +1798,7 @@
     <string name="set_dock_autohide_words">dock autohide idle fade hide spotlight</string>
     <string name="set_dock_caption">Dock hint caption</string>
     <string name="set_dock_caption_help">Show the focused app name and shelf hint below the Cinema Dock</string>
-    <string name="set_dock_caption_words">dock caption hint label subtitle</string>
+    <string name="set_dock_caption_words">dock caption hint label</string>
     <string name="set_dock_order">Cinema Dock order</string>
     <string name="set_dock_order_help">Open the dock reorder bar in All apps to move pinned apps left or right</string>
     <string name="set_dock_order_words">cinema dock order arrange move pinned apps</string>
@@ -1802,4 +1806,20 @@
     <string name="set_spotlight_minimal">Minimal spotlight</string>
     <string name="set_spotlight_minimal_help">Hide the year, rating and genre line on Spotlight so only the artwork and title show</string>
     <string name="set_spotlight_minimal_words">spotlight minimal clean hide rating genre metadata</string>
+    <string name="set_layout_region2">Second country</string>
+    <string name="set_layout_region2_help">Films and series made there join those of your content region, in the spotlight and service pages (needs a TMDB key)</string>
+    <string name="set_layout_region2_words">country another second made local more</string>
+    <string name="set_layout_now_playing">Song at the top</string>
+    <string name="set_layout_now_playing_help">While music plays, the song shows at the top of Home and over Ambient’s clock</string>
+    <string name="set_layout_now_playing_words">music song artist now playing track cover album art</string>
+    <string name="song_top_words">Song and artist</string>
+    <string name="song_top_cover">With the cover</string>
+    <string name="song_top_cover_only">Only the cover</string>
+    <string name="dns_replace_text">This device uses another private DNS now (%1$s). Turning this on replaces it with your NextDNS profile.</string>
+    <string name="now_playing_allow_title">Show the song that’s playing?</string>
+    <string name="now_playing_allow">Turns on Android’s Notification access for Lumiere. It also covers notifications, which Lumiere ignores: it reads only the song, the artist and the cover to show them, saves no playback details and sends nothing. Turning the song off leaves the access on; take it back on the TV’s Notification access page.</string>
+    <string name="now_playing_fire_tv">A Fire TV doesn’t let Lumiere switch on Notification access from the TV itself, so Lumiere can’t turn the song on here.</string>
+    <string name="now_playing_page_title">Allow it in the TV’s settings</string>
+    <string name="now_playing_page">Lumiere can’t switch it on from here. The TV’s Notification access page opens next: choose Lumiere TV, allow it, then press Back. Until it’s allowed, the song stays off. If the TV calls it a restricted setting, setting up the Home button (with Phone setup or the computer script) may unlock it.</string>
+    <string name="now_playing_page_open">Open Notification access</string>
 </resources>

@@ -114,7 +114,10 @@ final class Profiles {
             if (raw == null) return Tr.s(R.string.pr_profile);
             String s = raw.replace('\n', ' ').replace('\r', ' ').replace('\t', ' ').trim();
             while (s.contains("  ")) s = s.replace("  ", " ");
-            if (s.length() > 24) s = s.substring(0, 24).trim();
+            if (s.length() > 24) {
+                int end = Character.isLowSurrogate(s.charAt(24)) ? 23 : 24;
+                s = s.substring(0, end).trim();
+            }
             return s.isEmpty() ? Tr.s(R.string.pr_profile) : s;
         }
 
