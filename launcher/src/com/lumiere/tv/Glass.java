@@ -31,7 +31,7 @@ final class Glass {
         boolean capture(Bitmap dst, Canvas canvas);
     }
 
-    static final int BW = 288, BH = 162;
+    static final int BW = 192, BH = 108;
 
     private static Source source;
     private static Bitmap work, blurred, spare;
@@ -43,8 +43,15 @@ final class Glass {
     private static boolean enabled = true;
     private static boolean inFlight;
     private static boolean dirty = true;
+    private static boolean fastPending;
+    private static long lastCaptureAt;
     private static final List<WeakReference<View>> hosts = new ArrayList<>();
     private static int periodMs = 250;
+
+    private static final Runnable fastTick = () -> {
+        fastPending = false;
+        if (running && dirty) update();
+    };
 
     private static final Runnable loop = new Runnable() {
         @Override public void run() {
@@ -55,9 +62,16 @@ final class Glass {
         }
     };
 
-    static void setSource(Source s) { source = s; dirty = true; }
+    static void setSource(Source s) { source = s; markDirty(); }
 
-    static void markDirty() { dirty = true; }
+    static void markDirty() {
+        dirty = true;
+        if (!running || !enabled || inFlight || fastPending) return;
+        long elapsed = android.os.SystemClock.uptimeMillis() - lastCaptureAt;
+        fastPending = true;
+        if (elapsed >= 32L) U.MAIN.post(fastTick);
+        else U.MAIN.postDelayed(fastTick, 32L - elapsed);
+    }
 
     static Bitmap latestBlurred() { return blurred; }
 
@@ -105,6 +119,7 @@ final class Glass {
         if (!ok) return;
         dirty = false;
         inFlight = true;
+        lastCaptureAt = android.os.SystemClock.uptimeMillis();
         work.getPixels(px, 0, BW, 0, 0, BW, BH);
         final int[] p = px, t = tmp;
         final int[] clear = Finish.isGlass() ? px.clone() : null;
@@ -112,9 +127,8 @@ final class Glass {
             if (clear != null) {
                 boxBlur(clear, t, BW, BH, 1);
             }
-            boxBlur(p, t, BW, BH, 8);
-            boxBlur(p, t, BW, BH, 8);
-            boxBlur(p, t, BW, BH, 7);
+            boxBlur(p, t, BW, BH, 6);
+            boxBlur(p, t, BW, BH, 5);
             U.MAIN.post(() -> {
                 inFlight = false;
                 if (!enabled) return;
