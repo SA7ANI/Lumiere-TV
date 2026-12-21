@@ -110,8 +110,7 @@ final class Glass {
         final int[] clear = Finish.isGlass() ? px.clone() : null;
         U.BLUR.execute(() -> {
             if (clear != null) {
-                boxBlur(clear, t, BW, BH, 2);
-                boxBlur(clear, t, BW, BH, 2);
+                boxBlur(clear, t, BW, BH, 1);
             }
             boxBlur(p, t, BW, BH, 14);
             boxBlur(p, t, BW, BH, 14);
