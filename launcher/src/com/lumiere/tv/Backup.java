@@ -120,7 +120,7 @@ final class Backup {
                 case "weather": case "wl_fy": case "wx_day": case "wx_manual": return "b";
                 case "addons_rev": case "ambient_min": case "atmosphere": case "bedtime": case "edge": case "ui_size":
                 case "hero_secs": case "icon_rev": case "pl_count": case "pl_guide_n":
-                case "poster_labels": case "profile_rev": case "sleep_boots": case "sleep_mode": case "song_top":
+                case "poster_labels": case "perf_hud_mode": case "profile_rev": case "sleep_boots": case "sleep_mode": case "song_top":
                 case "spot_batch_min": case "spot_min_rating": case "spot_refresh_min": case "spot_type":
                 case "sun_rise_min": case "sun_set_min": case "wp_rev": case "wx_code":
                 case "wx_rev": case "wx_temp": return "i";

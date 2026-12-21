@@ -1145,7 +1145,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             build(true);
             if (started) startBackground();
             fillRows();
-        } else if (U.P_PERF_HUD.equals(key) || U.P_PERF_TINY.equals(key)) {
+        } else if (U.P_PERF_MODE.equals(key) || U.P_PERF_HUD.equals(key) || U.P_PERF_TINY.equals(key)) {
             refreshPerfHud();
         } else if (U.P_SONG_TOP.equals(key)) {
             songWatch(); // chosen in Settings, over Home (1.9.0)
@@ -2187,8 +2187,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
     }
 
+    private int perfHudMode() {
+        if (prefs == null) return 0;
+        if (prefs.contains(U.P_PERF_MODE)) return prefs.getInt(U.P_PERF_MODE, 0);
+        return prefs.getBoolean(U.P_PERF_HUD, false) ? (prefs.getBoolean(U.P_PERF_TINY, false) ? 1 : 2) : 0;
+    }
+
     private void refreshPerfHud() {
-        boolean on = prefs != null && prefs.getBoolean(U.P_PERF_HUD, false);
+        boolean on = perfHudMode() != 0;
         if (perfChip != null) perfChip.setVisibility(on ? View.VISIBLE : View.GONE);
         if (on) updatePerfHudText();
         if (on && resumed) startPerfHud();
@@ -2222,8 +2228,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             long totalMb = Math.max(1L, mi.totalMem >> 20);
             long availMb = Math.max(0L, mi.availMem >> 20);
             long usedMb = Math.max(0L, totalMb - availMb);
-            boolean tiny = prefs != null && prefs.getBoolean(U.P_PERF_TINY, false);
-            if (tiny) {
+            int mode = perfHudMode();
+            if (mode == 1) {
                 int pct = Math.round(usedMb * 100f / totalMb);
                 perfText.setText("RAM " + pct + "%");
             } else {

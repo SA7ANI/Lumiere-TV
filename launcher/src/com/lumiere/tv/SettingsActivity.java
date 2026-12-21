@@ -1867,19 +1867,12 @@ public class SettingsActivity extends Activity {
         final View tempUnit = boolChoice(SettingsIndex.TEMP_UNIT, U.P_TEMP_F, false, "\u00b0C", "\u00b0F");
         final View weatherLoc = action(SettingsIndex.WEATHER_PLACE, () -> Weather.locationValue(prefs), this::chooseWeatherLocation);
         songTopRow(SettingsIndex.NOW_PLAYING); // 1.9.0
-        action(SettingsIndex.PERF_HUD, () -> {
-            if (!prefs.getBoolean(U.P_PERF_HUD, false)) return Tr.s(R.string.off);
-            return Tr.s(prefs.getBoolean(U.P_PERF_TINY, false) ? R.string.ram_hud_tiny : R.string.ram_hud_full);
-        }, () -> {
-            int cur = !prefs.getBoolean(U.P_PERF_HUD, false) ? 0 : (prefs.getBoolean(U.P_PERF_TINY, false) ? 1 : 2);
-            glassMenu.show(SettingsIndex.PERF_HUD.title(), SettingsIndex.PERF_HUD.help(),
-                    new String[] {Tr.s(R.string.off), Tr.s(R.string.ram_hud_tiny), Tr.s(R.string.ram_hud_full)}, cur, pick -> {
-                        if (pick == 0) prefs.edit().putBoolean(U.P_PERF_HUD, false).apply();
-                        else if (pick == 1) prefs.edit().putBoolean(U.P_PERF_HUD, true).putBoolean(U.P_PERF_TINY, true).apply();
-                        else prefs.edit().putBoolean(U.P_PERF_HUD, true).putBoolean(U.P_PERF_TINY, false).apply();
-                        for (Runnable r : refreshers) r.run();
-                    });
-        });
+        if (!prefs.contains(U.P_PERF_MODE) && prefs.getBoolean(U.P_PERF_HUD, false)) {
+            prefs.edit().putInt(U.P_PERF_MODE, prefs.getBoolean(U.P_PERF_TINY, false) ? 1 : 2).apply();
+        }
+        choice(SettingsIndex.PERF_HUD, U.P_PERF_MODE, 0,
+                new int[] {0, 1, 2},
+                new String[] {Tr.s(R.string.off), Tr.s(R.string.ram_hud_tiny), Tr.s(R.string.ram_hud_full)});
         section(Tr.s(R.string.sec_ambient_saver));
         choice(SettingsIndex.AMBIENT, U.P_AMBIENT_MIN, 0,
                 new int[] {0, 5, 10, 20, 30}, new String[] {Tr.s(R.string.never), Tr.s(R.string.unit_minutes, 5), Tr.s(R.string.unit_minutes, 10),

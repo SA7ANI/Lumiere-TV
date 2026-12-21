@@ -118,6 +118,7 @@ final class U {
     static final String P_SPOT_MINIMAL = "spot_minimal";
     static final String P_PERF_HUD = "perf_hud";
     static final String P_PERF_TINY = "perf_hud_tiny";
+    static final String P_PERF_MODE = "perf_hud_mode";
     static final String P_SHELF_CW = "shelf_cw";
     static final String P_SHELF_WL = "shelf_wl";
     static final String P_SHELF_SVC = "shelf_svc";
