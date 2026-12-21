@@ -117,7 +117,35 @@ final class LogoFit {
         if (region == null) region = Bitmap.createBitmap(small, f.x, f.y, f.w, f.h);
         Bitmap out = Bitmap.createScaledBitmap(region, outW, outH, true);
         if (out != region && region != small) region.recycle();
+        if ((f.bg >>> 24) >= MIN_ALPHA) out = stripBg(out, f.bg);
         return out;
+    }
+
+    /** Keys out a solid flat background colour (including letter counters) with smooth anti-aliased edges. */
+    private static Bitmap stripBg(Bitmap b, int bg) {
+        if (!b.isMutable()) {
+            Bitmap copy = b.copy(Bitmap.Config.ARGB_8888, true);
+            b.recycle();
+            b = copy;
+        }
+        int w = b.getWidth(), h = b.getHeight();
+        int[] px = new int[w * h];
+        b.getPixels(px, 0, w, 0, 0, w, h);
+        int soft = MIN_DIFF * 2;
+        for (int i = 0; i < px.length; i++) {
+            int p = px[i];
+            int a = p >>> 24;
+            if (a < MIN_ALPHA) continue;
+            int d = diff(p | 0xFF000000, bg);
+            if (d <= MIN_DIFF) {
+                px[i] = 0;
+            } else if (d < soft) {
+                int na = Math.round(a * (d - MIN_DIFF) / (float) (soft - MIN_DIFF));
+                px[i] = (na << 24) | (p & 0x00FFFFFF);
+            }
+        }
+        b.setPixels(px, 0, w, 0, 0, w, h);
+        return b;
     }
 
     static Fit measure(Bitmap b) {
