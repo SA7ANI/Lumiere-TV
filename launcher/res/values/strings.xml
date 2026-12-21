@@ -67,6 +67,7 @@
     <string name="set_look_theme_words">colour color accent palette tint glass</string>
     <string name="set_look_finish">Finish</string>
     <string name="set_look_finish_help">Buttons and panels in dark glass (Frost), clear glass (Crystal) or dark stone (Basalt)</string>
+    <string name="set_look_finish_liquid_help">Liquid Glass uses GPU shaders and extra memory for live refraction. On low-end TVs, use Frost or Basalt for smoother performance.</string>
     <string name="set_look_finish_tag" translatable="false">Finish:</string>
     <string name="set_look_finish_words">glass clear transparent liquid stone obsidian dark matte material texture surface style</string>
     <string name="set_look_atmosphere">Atmosphere</string>
@@ -1757,4 +1758,39 @@
     <string name="diag_livetv">Live TV</string>
     <string name="diag_profiles">Profiles</string>
     <string name="diag_cache">Cache</string>
+    <!-- Liquid Glass Clear/Tinted slider -->
+    <string name="glass_clear">Clear</string>
+    <string name="glass_tinted">Tinted</string>
+    <string name="glass_tint_help">Clear is more transparent and tinted increases opacity, adding contrast to content and controls</string>
+    <!-- Dock customization -->
+    <string name="set_layout_dock_shape">Dock shape</string>
+    <string name="set_layout_dock_shape_help">Corner style of the Cinema Dock: Pill, Rounded or Square</string>
+    <string name="set_layout_dock_shape_words">dock shape pill rounded square corner radius</string>
+    <string name="set_layout_dock_size">Dock icon size</string>
+    <string name="set_layout_dock_size_help">Size of app icons inside the Cinema Dock</string>
+    <string name="set_layout_dock_size_words">dock icon size compact normal large</string>
+    <string name="set_layout_dock_divider">Dock divider</string>
+    <string name="set_layout_dock_divider_help">Show a thin divider between your pinned apps and Live TV</string>
+    <string name="set_layout_dock_divider_words">dock divider separator line live tv</string>
+    <string name="dock_shape_pill">Pill</string>
+    <string name="dock_shape_rounded">Rounded</string>
+    <string name="dock_shape_square">Square</string>
+    <string name="page_dock">Cinema Dock</string>
+    <string name="page_dock_about">Dock style, size, order and pinned app limit</string>
+    <string name="sec_dock">Cinema Dock</string>
+    <string name="set_dock_cards">Dock style</string>
+    <string name="set_dock_cards_help">Show compact square app icons or wide 16:9 TV banner cards in the Cinema Dock</string>
+    <string name="set_dock_cards_words">dock cards icons banners wide tv style</string>
+    <string name="dock_cards_icons">Icons</string>
+    <string name="dock_cards_banners">Banners</string>
+    <string name="set_dock_limit">Pinned apps in dock</string>
+    <string name="set_dock_limit_help">Maximum number of pinned apps shown in the Cinema Dock (4 to 10)</string>
+    <string name="set_dock_limit_words">dock limit apps count numbers 4 5 6 8 10</string>
+    <string name="set_dock_order">Cinema Dock order</string>
+    <string name="set_dock_order_help">Open the dock reorder bar in All apps to move pinned apps left or right</string>
+    <string name="set_dock_order_words">cinema dock order arrange move pinned apps</string>
+    <string name="dock_order_open">Reorder</string>
+    <string name="set_spotlight_minimal">Minimal spotlight</string>
+    <string name="set_spotlight_minimal_help">Hide the year, rating and genre line on Spotlight so only the artwork and title show</string>
+    <string name="set_spotlight_minimal_words">spotlight minimal clean hide rating genre metadata</string>
 </resources>

@@ -182,13 +182,27 @@ final class SettingsIndex {
     static final Def INTRO = def("layout.intro", "look", R.string.set_layout_intro,
             R.string.set_layout_intro_help, R.string.set_layout_intro_words);
 
-    // ---- Home & ambient (dock, size, clock, weather and all four Ambient & screensaver settings)
-    static final Def DOCK = def("layout.dock", "layout", R.string.set_layout_dock, R.string.set_layout_dock_help, R.string.set_layout_dock_words);
+    // ---- Dock & App drawer
+    static final Def DOCK = def("layout.dock", "dock", R.string.set_layout_dock, R.string.set_layout_dock_help, R.string.set_layout_dock_words);
+    static final Def DOCK_CARDS = add(new Def("dock.cards", "dock", R.string.set_dock_cards, new int[] {R.string.set_dock_cards},
+            R.string.set_dock_cards_help, R.string.set_dock_cards_words, "layout.dock", R.string.set_needs_layout_dock_on, null));
+    static final Def DOCK_SHAPE = add(new Def("layout.dock_shape", "dock", R.string.set_layout_dock_shape, new int[] {R.string.set_layout_dock_shape},
+            R.string.set_layout_dock_shape_help, R.string.set_layout_dock_shape_words, "layout.dock", R.string.set_needs_layout_dock_on, null));
+    static final Def DOCK_SIZE = add(new Def("layout.dock_size", "dock", R.string.set_layout_dock_size, new int[] {R.string.set_layout_dock_size},
+            R.string.set_layout_dock_size_help, R.string.set_layout_dock_size_words, "layout.dock", R.string.set_needs_layout_dock_on, null));
+    static final Def DOCK_DIVIDER = add(new Def("layout.dock_divider", "dock", R.string.set_layout_dock_divider, new int[] {R.string.set_layout_dock_divider},
+            R.string.set_layout_dock_divider_help, R.string.set_layout_dock_divider_words, "layout.dock", R.string.set_needs_layout_dock_on, null));
+    static final Def DOCK_ORDER = add(new Def("dock.order", "dock", R.string.set_dock_order, new int[] {R.string.set_dock_order},
+            R.string.set_dock_order_help, R.string.set_dock_order_words, "layout.dock", R.string.set_needs_layout_dock_on, null));
     /** Only with the Cinema Dock (1.8.2): off, Down shows all the shelves together, as in 1.7.2. */
-    static final Def ONE_SHELF = add(new Def("layout.one_shelf", "layout", R.string.set_layout_one_shelf, new int[] {R.string.set_layout_one_shelf},
+    static final Def ONE_SHELF = add(new Def("layout.one_shelf", "dock", R.string.set_layout_one_shelf, new int[] {R.string.set_layout_one_shelf},
             R.string.set_layout_one_shelf_help, R.string.set_layout_one_shelf_words, "layout.dock", R.string.set_needs_layout_dock_on, null));
-    static final Def APPS_FIRST = add(new Def("layout.apps_first", "layout", R.string.set_layout_apps_first, new int[] {R.string.set_layout_apps_first},
+    static final Def APPS_FIRST = add(new Def("layout.apps_first", "dock", R.string.set_layout_apps_first, new int[] {R.string.set_layout_apps_first},
             R.string.set_layout_apps_first_help, R.string.set_layout_apps_first_words, "layout.dock", R.string.set_needs_layout_dock, null));
+    static final Def DOCK_LIMIT = add(new Def("dock.limit", "dock", R.string.set_dock_limit, new int[] {R.string.set_dock_limit},
+            R.string.set_dock_limit_help, R.string.set_dock_limit_words, "layout.dock", R.string.set_needs_layout_dock_on, null));
+
+    // ---- Home & ambient (size, clock, weather and all four Ambient & screensaver settings)
     static final Def UI_SIZE = def("layout.ui_size", "layout", R.string.set_layout_ui_size,
             R.string.set_layout_ui_size_help, R.string.set_layout_ui_size_words);
     static final Def POSTER_LABELS = def("layout.poster_labels", "layout", R.string.set_layout_poster_labels,
@@ -231,6 +245,8 @@ final class SettingsIndex {
             R.string.set_spotlight_mix_fy_help, R.string.set_spotlight_mix_fy_words);
     static final Def FOR_YOU = def("spotlight.for_you", "spotlight", R.string.set_spotlight_for_you,
             R.string.set_spotlight_for_you_help, R.string.set_spotlight_for_you_words);
+    static final Def SPOT_MINIMAL = def("spotlight.minimal", "spotlight", R.string.set_spotlight_minimal,
+            R.string.set_spotlight_minimal_help, R.string.set_spotlight_minimal_words);
     static final Def LANGUAGE = def("spotlight.language", "spotlight", R.string.set_spotlight_language,
             R.string.set_spotlight_language_help, R.string.set_spotlight_language_words);
     static final Def REGION = def("layout.region", "spotlight", R.string.set_layout_region,

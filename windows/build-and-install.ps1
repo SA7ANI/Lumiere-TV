@@ -60,10 +60,13 @@ try {
 
     $javaFiles = @(Get-ChildItem -Recurse -Filter *.java src, build\gen | ForEach-Object { $_.FullName })
     javac -nowarn "-Xlint:-options" -source 8 -target 8 -encoding UTF-8 -bootclasspath $Jar -classpath "$Jar;$Lambda" -d build\classes @javaFiles
+    if ($LASTEXITCODE -ne 0) { throw "javac failed" }
     python strip_mp.py build\classes
+    if ($LASTEXITCODE -ne 0) { throw "strip_mp.py failed" }
 
     $classFiles = @(Get-ChildItem -Recurse -Filter *.class build\classes | ForEach-Object { $_.FullName })
     java -cp "$BT\lib\d8.jar" com.android.tools.r8.D8 --release --min-api 26 --lib $Jar --output build\dex @classFiles
+    if ($LASTEXITCODE -ne 0) { throw "d8 failed" }
 
     Copy-Item -Force build\base.apk build\unsigned.apk
     python -c "import zipfile; z=zipfile.ZipFile('build/unsigned.apk','a'); z.write('build/dex/classes.dex','classes.dex'); z.close()"

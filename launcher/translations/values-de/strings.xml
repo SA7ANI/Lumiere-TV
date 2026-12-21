@@ -4331,4 +4331,106 @@
 
     <!-- en: Cache -->
     <string name="diag_cache">Cache</string>
+
+    <!-- en: Clear -->
+    <string name="glass_clear">Klar</string>
+
+    <!-- en: Tinted -->
+    <string name="glass_tinted">Getönt</string>
+
+    <!-- en: Clear is more transparent and tinted increases opacity, adding contrast to content and controls -->
+    <string name="glass_tint_help">Klar ist transparenter; Getönt erhöht die Deckkraft und verbessert den Kontrast</string>
+
+    <!-- en: Dock shape -->
+    <string name="set_layout_dock_shape">Dock-Form</string>
+
+    <!-- en: Corner style of the Cinema Dock: Pill, Rounded or Square -->
+    <string name="set_layout_dock_shape_help">Eckenform des Cinema-Docks: Pille, Abgerundet oder Eckig</string>
+
+    <!-- en: dock shape pill rounded square corner radius -->
+    <string name="set_layout_dock_shape_words">dock form pille abgerundet eckig radius</string>
+
+    <!-- en: Dock icon size -->
+    <string name="set_layout_dock_size">Dock-Symbolgröße</string>
+
+    <!-- en: Size of app icons inside the Cinema Dock -->
+    <string name="set_layout_dock_size_help">Größe der App-Symbole im Cinema-Dock</string>
+
+    <!-- en: dock icon size compact normal large -->
+    <string name="set_layout_dock_size_words">dock symbol größe kompakt normal groß</string>
+
+    <!-- en: Dock divider -->
+    <string name="set_layout_dock_divider">Dock-Trennlinie</string>
+
+    <!-- en: Show a thin divider between your pinned apps and Live TV -->
+    <string name="set_layout_dock_divider_help">Dünne Trennlinie zwischen angehefteten Apps und Live-TV anzeigen</string>
+
+    <!-- en: dock divider separator line live tv -->
+    <string name="set_layout_dock_divider_words">dock trennlinie linie live tv</string>
+
+    <!-- en: Pill -->
+    <string name="dock_shape_pill">Pille</string>
+
+    <!-- en: Rounded -->
+    <string name="dock_shape_rounded">Abgerundet</string>
+
+    <!-- en: Square -->
+    <string name="dock_shape_square">Eckig</string>
+
+    <!-- en: Liquid Glass uses GPU shaders and extra memory for live refraction. On low-end TVs, use Frost or Basalt for smoother performance. -->
+    <string name="set_look_finish_liquid_help">Liquid Glass nutzt GPU-Shader und mehr Speicher für Live-Brechung. Auf schwächeren TVs laufen Frost oder Basalt flüssiger.</string>
+
+    <!-- en: Cinema Dock -->
+    <string name="page_dock">Cinema Dock</string>
+
+    <!-- en: Dock style, size, order and pinned app limit -->
+    <string name="page_dock_about">Dock-Stil, Größe, Reihenfolge und App-Limit</string>
+
+    <!-- en: Cinema Dock -->
+    <string name="sec_dock">Cinema Dock</string>
+
+    <!-- en: Dock style -->
+    <string name="set_dock_cards">Dock-Stil</string>
+
+    <!-- en: Show compact square app icons or wide 16:9 TV banner cards in the Cinema Dock -->
+    <string name="set_dock_cards_help">Kompakte quadratische Symbole oder breite 16:9-TV-Banner im Cinema Dock anzeigen</string>
+
+    <!-- en: dock cards icons banners wide tv style -->
+    <string name="set_dock_cards_words">dock karten symbole banner breit tv stil</string>
+
+    <!-- en: Icons -->
+    <string name="dock_cards_icons">Symbole</string>
+
+    <!-- en: Banners -->
+    <string name="dock_cards_banners">Banner</string>
+
+    <!-- en: Cinema Dock order -->
+    <string name="set_dock_order">Cinema-Dock-Reihenfolge</string>
+
+    <!-- en: Open the dock reorder bar in All apps to move pinned apps left or right -->
+    <string name="set_dock_order_help">Dock-Leiste in Alle Apps öffnen, um angeheftete Apps nach links oder rechts zu verschieben</string>
+
+    <!-- en: cinema dock order arrange move pinned apps -->
+    <string name="set_dock_order_words">cinema dock reihenfolge ordnen verschieben</string>
+
+    <!-- en: Reorder -->
+    <string name="dock_order_open">Neu ordnen</string>
+
+    <!-- en: Pinned apps in dock -->
+    <string name="set_dock_limit">Angeheftete Apps im Dock</string>
+
+    <!-- en: Maximum number of pinned apps shown in the Cinema Dock (4 to 10) -->
+    <string name="set_dock_limit_help">Maximale Anzahl angehefteter Apps im Cinema Dock (4 bis 10)</string>
+
+    <!-- en: dock limit apps count numbers 4 5 6 8 10 -->
+    <string name="set_dock_limit_words">dock limit apps anzahl 4 5 6 8 10</string>
+
+    <!-- en: Minimal spotlight -->
+    <string name="set_spotlight_minimal">Minimaler Spotlight</string>
+
+    <!-- en: Hide the year, rating and genre line on Spotlight so only the artwork and title show -->
+    <string name="set_spotlight_minimal_help">Jahr, Bewertung und Genre im Spotlight ausblenden, sodass nur Bild und Titel sichtbar sind</string>
+
+    <!-- en: spotlight minimal clean hide rating genre metadata -->
+    <string name="set_spotlight_minimal_words">spotlight minimal sauber ausblenden bewertung genre</string>
 </resources>

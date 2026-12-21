@@ -1096,7 +1096,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             loadNuvio();
             return;
         }
-        if ("edge".equals(key) || V.P_SIZE.equals(key) || Finish.P_KIND.equals(key) || "theme".equals(key) || "art_colours".equals(key)
+        if ("edge".equals(key) || V.P_SIZE.equals(key) || Finish.P_KIND.equals(key) || Finish.P_GLASS_TINT.equals(key)
+                || U.P_DOCK_SHAPE.equals(key) || U.P_DOCK_SIZE.equals(key) || U.P_DOCK_DIVIDER.equals(key)
+                || U.P_DOCK_CARDS.equals(key) || U.P_DOCK_LIMIT.equals(key) || U.P_SPOT_MINIMAL.equals(key)
+                || "theme".equals(key) || "art_colours".equals(key)
                 || U.P_ONE_SHELF.equals(key)
                 || U.P_APPS_FIRST.equals(key) || U.P_CINEMA_DOCK.equals(key) || U.P_HDMI_BUTTON.equals(key)) {
             V.loadTheme(this);
@@ -2263,10 +2266,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             heroLogo.setVisibility(View.GONE);
             heroLogo.setImageDrawable(null);
             heroLogoUrl = null;
+            boolean minimalSpot = prefs != null && prefs.getBoolean(U.P_SPOT_MINIMAL, false);
             heroLine.setText(line == null ? "" : line);
-            U.gone(heroLine, TextUtils.isEmpty(line));
+            U.gone(heroLine, minimalSpot || TextUtils.isEmpty(line));
             fillHeroChips("svc:live".equals(key) ? liveChips : null);
-            U.gone(heroLineRow, TextUtils.isEmpty(line) && heroChips.getVisibility() != View.VISIBLE);
+            U.gone(heroLineRow, minimalSpot || (TextUtils.isEmpty(line) && heroChips.getVisibility() != View.VISIBLE));
             heroProgRow.setVisibility(progress > 0 || !TextUtils.isEmpty(remaining) ? View.VISIBLE : View.GONE);
             heroProgFill.setScaleX(Math.max(0.01f, progress));
             heroProgFill.setVisibility(progress > 0 ? View.VISIBLE : View.INVISIBLE);
@@ -2816,10 +2820,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         dockWrap.setClipChildren(false);
         dockWrap.setClipToPadding(false);
 
+        final float dockRDp = dockRadiusDp();
         LinearLayout dockPill = U.row(this);
         dockPill.setGravity(Gravity.CENTER_VERTICAL);
-        dockPill.setPadding(V.dp(11), V.dp(7), V.dp(11), V.dp(7));
-        dockPill.setBackground(Finish.dock(dockPill, V.dpf(20), new Glass.Panel(dockPill, V.dp(20) / U.k, 0x0A0C121A, 34)));
+        dockPill.setPadding(V.dp(12), V.dp(10), V.dp(12), V.dp(10));
+        dockPill.setBackground(Finish.dock(dockPill, V.dpf(dockRDp), new Glass.Panel(dockPill, V.dp(dockRDp) / U.k, 0x0A0C121A, 34)));
         dockPill.setElevation(0f);
         dockPill.setClipChildren(false);
         dockPill.setClipToPadding(false);
@@ -2832,8 +2837,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         dockWrap.addView(dockPill, new FrameLayout.LayoutParams(U.WRAP, U.WRAP));
 
         // Soft frosted ice-white top glow drawn over the dock's full rounded geometry (inset inside the hairline rim)
-        // so the top-left and top-right curves match Glass.Panel's exact 20dp radius pixel-for-pixel.
-        final float dockR = V.dp(20);
+        // so the top-left and top-right curves match Glass.Panel's exact radius pixel-for-pixel.
+        final float dockR = V.dp(dockRDp);
         final float frostH = V.dpf(18);
         final float rimInset = Math.max(1f, U.f(0.95f));
         final android.graphics.drawable.Drawable snow = new android.graphics.drawable.Drawable() {
@@ -3418,7 +3423,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         for (int i = 0; i < cwItems.size(); i++) {
             final Nuvio.Item it = cwItems.get(i);
             final int idx = i;
-            LinearLayout p = V.pill(this, 54, 6, 12);
+            LinearLayout p = V.pill(this, 54, 6, 14);
             p.setLayoutParams(new LinearLayout.LayoutParams(cardWidth, V.dp(54)));
             p.setTag(it.key());
             styleCw(p, false);
@@ -3449,16 +3454,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             TextView s = V.dim(V.text(this, sub == null ? Tr.s(R.string.hm_movie) : sub, 9.5f, 500, V.TEXT), 0.85f);
             s.setShadowLayer(V.dpf(4), 0, V.dpf(1), 0xB3000000);
             V.ellipsize(s);
-            // Equal-width cards keep the shelf calm: a cut-off title ends in "…" and scrolls while focused.
-            int tw = cardWidth - V.dp(6 + 66 + 10 + 12); // padding, thumbnail, gap, padding
-            tx.addView(t, new LinearLayout.LayoutParams(tw, U.WRAP));
-            tx.addView(s, lp(tw, U.WRAP, 0, 3, 0, 0));
-            p.addView(tx, lp(U.WRAP, U.WRAP, 10, 0, 0, 0));
+            tx.addView(t, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
+            tx.addView(s, lp(U.MATCH, U.WRAP, 0, 3, 0, 0));
+            LinearLayout.LayoutParams txp = new LinearLayout.LayoutParams(0, U.WRAP, 1f);
+            txp.leftMargin = V.dp(10);
+            p.addView(tx, txp);
             p.setOnFocusChangeListener((v, has) -> {
                 styleCw(p, has);
                 glideFocus(p, has);
-                V.marquee(t, has);
-                V.marquee(s, has);
                 if (has) {
                     cwCount.setText(cwItems.size() > 1 ? Tr.s(R.string.hm_cw_position, idx + 1, cwItems.size()) : "");
                     showItem(it, Nuvio.Resume.heroLabel(it.watchNextType));
@@ -5030,6 +5033,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private static final String DOCK_TAG = "dock:";
     private static final String RING_TAG = "dock-ring";
 
+    private int dockBannerW;
+
     private void fillDock() {
         if (dockRow == null) return;
         // A redraw (an app reordered, installed or updated) must not throw focus out of the dock.
@@ -5038,29 +5043,44 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         Object keepTag = keepFocus ? had.getTag() : null;
         int keepIndex = keepFocus ? dockRow.indexOfChild(had) : -1;
         dockRow.removeAllViews();
+        List<Apps.App> pins = pinned();
+        int maxPins = prefs == null ? Apps.DOCK_MAX : Math.max(1, Math.min(Apps.DOCK_MAX, prefs.getInt(U.P_DOCK_LIMIT, Apps.DOCK_MAX)));
+        int totalTiles = Math.min(pins.size(), maxPins) + (liveOnHome() ? 1 : 0) + 1;
+        if (dockBanners() && totalTiles > 0) {
+            int base = dockTileSizeDp();
+            int wantSw = V.dp(base >= 44 ? 104 : base <= 34 ? 72 : 86);
+            int divW = prefs == null || prefs.getBoolean(U.P_DOCK_DIVIDER, true) ? V.dp(12) : 0;
+            int avail = U.W - V.px(V.edge(this) * 2) - V.dp(40) - Math.max(0, totalTiles - 1) * V.dp(5) - divW;
+            dockBannerW = Math.max(V.dp(58), Math.min(wantSw, avail / totalTiles - V.dp(6)));
+        } else {
+            dockBannerW = 0;
+        }
         int count = 0;
         boolean movingFound = false;
-        for (final Apps.App a : pinned()) {
-            if (count >= Apps.DOCK_MAX) break;
+        for (final Apps.App a : pins) {
+            if (count >= maxPins) break;
             count++;
             ImageView ic = V.image(this, ImageView.ScaleType.CENTER_CROP);
-            ic.setImageDrawable(a.icon);
-            ic.setBackground(V.shape(0x22FFFFFF, 10, 0));
+            ic.setImageDrawable(dockBanners() && a.banner != null ? a.banner : a.icon);
+            ic.setBackground(V.shape(0x22FFFFFF, dockBanners() ? 12 : 10, 0));
             FrameLayout item = dockIconWrap(ic, a.label, this::restoreSpotlightIfNeeded);
             item.setTag(DOCK_TAG + a.pkg);
             if (a.pkg.equals(movingPkg)) { markMoving(item); movingFound = true; }
             item.setOnClickListener(v -> Apps.launch(this, a));
             item.setOnLongClickListener(v -> { appMenu(a); return true; });
-            dockRow.addView(item, lp(item.getLayoutParams().width, item.getLayoutParams().height, count == 1 ? 0 : 4, 0, 0, 0));
+            dockRow.addView(item, lp(item.getLayoutParams().width, item.getLayoutParams().height, count == 1 ? 0 : 5, 0, 0, 0));
         }
         if (!movingFound) movingPkg = null;
-        if (count > 0) {
-            // A thin divider sets Live TV and All apps apart from your apps; the gaps on both sides match the
-            // gaps between apps (10 dp from art to art).
+        if (count > 0 && (prefs == null || prefs.getBoolean(U.P_DOCK_DIVIDER, true))) {
             View div = new View(this);
             div.setBackground(V.shape(0x33FFFFFF, 0.5f, 0));
             div.setFocusable(false);
-            dockRow.addView(div, lp(Math.max(1, V.dp(1)), V.dp(22), 7, 0, 7, 0));
+            dockRow.addView(div, lp(Math.max(1, V.dp(1)), V.dp(24), 8, 0, 8, 0));
+        } else if (count > 0) {
+            // Keep consistent spacing when divider is hidden
+            View spacer = new View(this);
+            spacer.setFocusable(false);
+            dockRow.addView(spacer, lp(V.dp(5), V.dp(1), 0, 0, 0, 0));
         }
 
         liveFocusView = null;
@@ -5132,7 +5152,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         liveItem.setOnClickListener(v -> openLiveGuide());
         liveItem.setOnLongClickListener(v -> { liveTileMenu(); return true; });
         liveItem.setTag(DOCK_TAG + "live");
-        dockRow.addView(liveItem, lp(liveItem.getLayoutParams().width, liveItem.getLayoutParams().height, 0, 0, 4, 0));
+        dockRow.addView(liveItem, lp(liveItem.getLayoutParams().width, liveItem.getLayoutParams().height, 0, 0, 5, 0));
     }
 
     /** Whether Live TV has a tile on Home (Settings › Live TV, or long-press Live TV › Hide from Home). */
@@ -5326,8 +5346,27 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return dockIconWrap(inner, label, extraOnFocus, null);
     }
 
+    private boolean dockBanners() {
+        return prefs != null && prefs.getInt(U.P_DOCK_CARDS, 0) == 1;
+    }
+
+    private float dockRadiusDp() {
+        int shape = prefs == null ? 0 : prefs.getInt(U.P_DOCK_SHAPE, 0);
+        return shape == 1 ? 18f : shape == 2 ? 8f : 30f;
+    }
+
+    private int dockTileSizeDp() {
+        int s = prefs == null ? 38 : prefs.getInt(U.P_DOCK_SIZE, 38);
+        return Math.max(32, Math.min(48, s));
+    }
+
     private FrameLayout dockIconWrap(final View inner, final String label, final Runnable extraOnFocus, final Runnable onBlur) {
-        final int sz = V.dp(38), pad = V.dp(3);
+        final boolean banner = dockBanners();
+        final int base = dockTileSizeDp();
+        final int sw = banner ? (dockBannerW > 0 ? dockBannerW : V.dp(base >= 44 ? 128 : base <= 34 ? 92 : 110)) : V.dp(base);
+        final int sh = banner ? Math.round(sw * 9f / 16f) : sw;
+        final int pad = V.dp(3);
+        final int radDp = banner ? 12 : 10;
         final FrameLayout wrap = new FrameLayout(this);
         wrap.setId(View.generateViewId());
         wrap.setFocusable(true);
@@ -5335,24 +5374,24 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         wrap.setClipChildren(false);
         wrap.setClipToPadding(false);
         wrap.setContentDescription(label);
-        wrap.setLayoutParams(new LinearLayout.LayoutParams(sz + pad * 2, sz + pad * 2));
+        wrap.setLayoutParams(new LinearLayout.LayoutParams(sw + pad * 2, sh + pad * 2));
 
-        V.round(inner, 10);
-        inner.setAlpha(0.82f);
-        wrap.addView(inner, new FrameLayout.LayoutParams(sz, sz, Gravity.CENTER));
+        V.round(inner, radDp);
+        inner.setAlpha(0.86f);
+        wrap.addView(inner, new FrameLayout.LayoutParams(sw, sh, Gravity.CENTER));
 
         // Subtle glass sheen + hairline rim on each tile so unfocused icons look like translucent glass
         final View glassCap = new View(this);
         GradientDrawable gd = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[] {0x26FFFFFF, 0x05FFFFFF, 0x00FFFFFF, 0x10FFFFFF});
-        gd.setCornerRadius(V.dpf(10));
+        gd.setCornerRadius(V.dpf(radDp));
         gd.setStroke(Math.max(1, V.dp(0.75f)), V.EDGE_LIGHT);
-        glassCap.setBackground(Finish.cap(glassCap, V.dpf(10), gd));
-        wrap.addView(glassCap, new FrameLayout.LayoutParams(sz, sz, Gravity.CENTER));
+        glassCap.setBackground(Finish.cap(glassCap, V.dpf(radDp), gd));
+        wrap.addView(glassCap, new FrameLayout.LayoutParams(sw, sh, Gravity.CENTER));
 
         final View ring = new View(this);
         ring.setTag(RING_TAG);
-        GradientDrawable rg = V.shape(0, 13, 0);
+        GradientDrawable rg = V.shape(0, radDp + 3, 0);
         rg.setStroke(V.dp(1.5f), V.FOCUS);
         ring.setBackground(rg);
         ring.setAlpha(0f);
@@ -5360,7 +5399,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
         wrap.setOnFocusChangeListener((v, has) -> {
             wrap.animate().scaleX(cardZoom(wrap, has)).scaleY(cardZoom(wrap, has))
-                    .translationY(has ? -V.dpf(2) : 0f)
+                    .translationY(has ? -V.dpf(1) : 0f)
                     .setDuration(focusMs()).setInterpolator(new DecelerateInterpolator()).start();
             inner.animate().alpha(has ? 1f : 0.82f).setDuration(focusMs()).start();
             glassCap.animate().alpha(has ? 0.40f : 1f).setDuration(focusMs()).start();

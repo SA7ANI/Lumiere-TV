@@ -51,6 +51,7 @@ final class Profiles {
     static final String[] PERSONAL_INTS = {
             U.P_ATMOSPHERE,
             Finish.P_KIND,     // 1.8.0
+            Finish.P_GLASS_TINT,
             U.P_SPOT_TYPE,
             U.P_SPOT_MIN_RATING,
             U.P_HERO_SECS,     // Change title every (1.4.0-beta.11: all spotlight settings follow the profile)

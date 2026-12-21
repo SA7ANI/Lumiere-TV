@@ -31,7 +31,7 @@ final class Glass {
         boolean capture(Bitmap dst, Canvas canvas);
     }
 
-    static final int BW = 480, BH = 270;
+    static final int BW = 288, BH = 162;
 
     private static Source source;
     private static Bitmap work, blurred, spare;
@@ -112,9 +112,9 @@ final class Glass {
             if (clear != null) {
                 boxBlur(clear, t, BW, BH, 1);
             }
-            boxBlur(p, t, BW, BH, 14);
-            boxBlur(p, t, BW, BH, 14);
-            boxBlur(p, t, BW, BH, 12);
+            boxBlur(p, t, BW, BH, 8);
+            boxBlur(p, t, BW, BH, 8);
+            boxBlur(p, t, BW, BH, 7);
             U.MAIN.post(() -> {
                 inFlight = false;
                 if (!enabled) return;

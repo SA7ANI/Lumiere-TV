@@ -33,19 +33,17 @@ import java.util.Map;
  * glass cards, concentric outer white focus rings, and an inline Cinema Dock reorder strip.
  */
 public class AllAppsActivity extends Activity {
-    private LinearLayout list, dockOrderRow;
+    private LinearLayout list;
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         if (U.isNetflixButton(e)) return true;
         return super.dispatchKeyEvent(e);
     }
     private ScrollView scroll;
-    private TextView dockOrderHint;
     private GlassMenu glassMenu;
     private SharedPreferences prefs;
     private List<Apps.App> allApps = new ArrayList<>();
     private List<Apps.App> dockApps = new ArrayList<>();
-    private String movingPkg;
     /** The tile being moved within its group (Change order, 1.8.0), and the line at the bottom that says how. */
     private View movingTile;
     private TextView moveHint;
@@ -136,7 +134,7 @@ public class AllAppsActivity extends Activity {
 
     /** Whether an app is being moved, in the dock or in its group. */
     private boolean moving() {
-        return movingPkg != null || movingTile != null;
+        return movingTile != null;
     }
 
     /** A move ended (OK or Back), the focus on {@code key} ({@link #focusKey}): a change held back meanwhile is read now. */
@@ -168,13 +166,6 @@ public class AllAppsActivity extends Activity {
 
     @Override public void onBackPressed() {
         if (glassMenu != null && glassMenu.handleBack()) return;
-        if (movingPkg != null) {
-            String was = movingPkg;
-            movingPkg = null;
-            rebuildDockStrip(was); // the focus stays on the app just moved
-            moveEnded(DOCK_TAG + was);
-            return;
-        }
         if (movingTile != null) {
             endTileMove();
             return;
@@ -184,113 +175,65 @@ public class AllAppsActivity extends Activity {
 
     private void build(List<Apps.App> apps, String refocusKey) {
         list.removeAllViews();
-        final boolean onDock = refocusKey != null && refocusKey.startsWith(DOCK_TAG);
-        final String refocusPkg = onDock ? refocusKey.substring(DOCK_TAG.length()) : refocusKey;
-        boolean dockFocused = false;
+        dockApps = Apps.dock(this, apps);
 
         // Header
         LinearLayout hdr = U.row(this);
-        hdr.setGravity(Gravity.BOTTOM);
-        TextView title = V.text(this, Tr.s(R.string.hm_all_apps), 24, 800, V.TEXT);
+        hdr.setGravity(Gravity.CENTER_VERTICAL);
+        TextView title = V.text(this, Tr.s(R.string.hm_all_apps) + " (" + apps.size() + ")", 24, 800, V.TEXT);
         title.setShadowLayer(V.dpf(10), 0, V.dpf(2), 0xB3000000);
         hdr.addView(title);
         TextView sub = V.text(this, Tr.s(R.string.aa_ok_open) + "  \u00b7  " + Tr.s(R.string.aa_long_press), 10.5f, 500, U.alpha(V.TEXT, 0.58f));
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
         sp.leftMargin = V.dp(14);
-        sp.bottomMargin = V.dp(3);
         hdr.addView(sub, sp);
-        list.addView(hdr);
+        list.addView(hdr, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
 
-        // Cinema Dock Reorder Glass Strip
-        dockApps = resolveDockApps(apps);
-        if (!dockApps.isEmpty()) {
-            LinearLayout strip = U.col(this);
-            strip.setPadding(V.dp(14), V.dp(10), V.dp(14), V.dp(10));
-            strip.setClipChildren(false);
-            strip.setClipToPadding(false);
-            GradientDrawable stripBg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[] {0x1AFFFFFF, 0x0EFFFFFF});
-            stripBg.setCornerRadius(V.dpf(16));
-            stripBg.setStroke(Math.max(1, V.dp(0.9f)), 0x38FFFFFF);
-            strip.setBackground(Finish.panel(strip, V.dpf(16), stripBg));
-            V.round(strip, 16); // its apps slide under the box's own edge, and one in focus still has room to grow
-
-            LinearLayout sh = U.row(this);
-            sh.setGravity(Gravity.CENTER_VERTICAL);
-            sh.addView(V.caps(this, Tr.s(R.string.aa_dock_order), 8.5f, V.accent()));
-            dockOrderHint = V.text(this, Tr.s(R.string.aa_move_hint), 9.5f, 500, U.alpha(V.TEXT, 0.62f));
-            LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
-            hp.leftMargin = V.dp(12);
-            sh.addView(dockOrderHint, hp);
-            strip.addView(sh);
-
-            HorizontalScrollView hs = new HorizontalScrollView(this) {
-                @Override protected int computeScrollDeltaToGetChildRectOnScreen(android.graphics.Rect r) {
-                    if (getChildCount() == 0) return 0;
-                    int max = Math.max(0, getChildAt(0).getWidth() - getWidth());
-                    int target = Math.max(0, Math.min(max, r.left - V.dp(12)));
-                    return target - getScrollX();
-                }
-            };
-            hs.setSmoothScrollingEnabled(true);
-            hs.setHorizontalScrollBarEnabled(false);
-            hs.setClipChildren(false);
-            hs.setClipToPadding(false);
-            dockOrderRow = U.row(this);
-            dockOrderRow.setPadding(V.dp(2), V.dp(8), V.dp(16), V.dp(2));
-            dockOrderRow.setClipChildren(false);
-            hs.addView(dockOrderRow);
-            strip.addView(hs, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
-
-            LinearLayout.LayoutParams stp = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
-            stp.topMargin = V.dp(14);
-            list.addView(strip, stp);
-            dockFocused = rebuildDockStrip(onDock ? refocusPkg : null);
-        }
-
-        // Categorized Liquid Glass App Grid
-        String[] cats = {Apps.WATCH, Apps.PLAY, Apps.LISTEN, Apps.TOOLS, Apps.OTHER};
-        String[] names = {Tr.s(R.string.aa_watch), Tr.s(R.string.aa_play), Tr.s(R.string.aa_listen), Tr.s(R.string.aa_tools), Tr.s(R.string.aa_other)};
+        // Liquid Glass App Grid (unified N-column grid by default, or grouped by category)
         List<View> tiles = new ArrayList<>();
         List<String> tilePkgs = new ArrayList<>();
         int pad = V.dp(3);
         int edge = V.edge(this);
         List<String> order = Apps.order(prefs);
-        for (int c = 0; c < cats.length; c++) {
-            List<Apps.App> in = Apps.inCategory(apps, cats[c], order);
-            if (in.isEmpty()) continue;
-            TextView h = V.caps(this, names[c], 9.5f, V.accent());
-            LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
-            hp.setMargins(0, V.dp(20), 0, V.dp(8));
-            list.addView(h, hp);
-            int per = V.across(5), gap = V.dp(10);
-            int cellW = (U.W - V.px(edge * 2) - gap * (per - 1)) / per;
-            int w = cellW - pad * 2;
-            int ht = Math.round(w * 9f / 16f);
-            final Group group = new Group(this, per, w + pad * 2, ht + pad * 2, gap);
-            LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
-            gp.bottomMargin = gap;
-            list.addView(group, gp);
-            for (int i = 0; i < in.size(); i++) {
-                Apps.App appItem = in.get(i);
-                View t = tile(appItem, w, ht, pad);
-                t.setOnKeyListener((v, code, ev) -> {
-                    int at = group.tiles.indexOf(v);
-                    if (v == movingTile) return moveKey(group, at, code, ev);
-                    // Left/Right stop at the ends of a row instead of jumping to a tile in another section.
-                    return (code == KeyEvent.KEYCODE_DPAD_LEFT && at % per == 0)
-                            || (code == KeyEvent.KEYCODE_DPAD_RIGHT && (at % per == per - 1 || at == group.tiles.size() - 1));
-                });
-                group.add(t);
-                tiles.add(t);
-                tilePkgs.add(appItem.pkg);
-            }
+        int per = V.across(5), gap = V.dp(10);
+        int cellW = (U.W - V.px(edge * 2) - gap * (per - 1)) / per;
+        int w = cellW - pad * 2;
+        int ht = Math.round(w * 9f / 16f);
+
+        List<Apps.App> ordered = new ArrayList<>();
+        String[] cats = {Apps.WATCH, Apps.PLAY, Apps.LISTEN, Apps.TOOLS, Apps.OTHER};
+        for (String cat : cats) ordered.addAll(Apps.inCategory(apps, cat, order));
+        if (!ordered.isEmpty()) {
+            LinearLayout.LayoutParams spTop = new LinearLayout.LayoutParams(U.MATCH, V.dp(16));
+            list.addView(new View(this), spTop);
+            addAppGroup(ordered, per, w, ht, pad, gap, tiles, tilePkgs);
         }
+        list.setPadding(list.getPaddingLeft(), list.getPaddingTop(), list.getPaddingRight(), V.dp(32));
         V.unclip(list);
-        int at = dockFocused ? -1 : focusAt(tilePkgs, onDock ? null : refocusPkg);
+        int at = focusAt(tilePkgs, refocusKey);
         if (at >= 0) {
             final View target = tiles.get(at);
             target.post(target::requestFocus);
+        }
+    }
+
+    private void addAppGroup(List<Apps.App> in, int per, int w, int ht, int pad, int gap, List<View> tiles, List<String> tilePkgs) {
+        final Group group = new Group(this, per, w + pad * 2, ht + pad * 2, gap);
+        LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
+        gp.bottomMargin = gap;
+        list.addView(group, gp);
+        for (int i = 0; i < in.size(); i++) {
+            Apps.App appItem = in.get(i);
+            View t = tile(appItem, w, ht, pad);
+            t.setOnKeyListener((v, code, ev) -> {
+                int at = group.tiles.indexOf(v);
+                if (v == movingTile) return moveKey(group, at, code, ev);
+                return (code == KeyEvent.KEYCODE_DPAD_LEFT && at % per == 0)
+                        || (code == KeyEvent.KEYCODE_DPAD_RIGHT && (at % per == per - 1 || at == group.tiles.size() - 1));
+            });
+            group.add(t);
+            tiles.add(t);
+            tilePkgs.add(appItem.pkg);
         }
     }
 
@@ -402,106 +345,6 @@ public class AllAppsActivity extends Activity {
         t.setActivated(false);
         moveHint.setVisibility(View.GONE);
         moveEnded((String) t.getTag());
-    }
-
-    private List<Apps.App> resolveDockApps(List<Apps.App> apps) {
-        return Apps.dock(this, apps); // same rules as Home: exactly your apps, no stand-ins
-    }
-
-    private void saveDockOrder() {
-        List<String> pkgs = new ArrayList<>();
-        for (Apps.App d : dockApps) pkgs.add(d.pkg);
-        Apps.saveDock(this, pkgs);
-    }
-
-    /** Builds the dock's chips, the focus on {@code refocusPkg}'s chip: whether it was there to take it. */
-    private boolean rebuildDockStrip(final String refocusPkg) {
-        if (dockOrderRow == null) return false;
-        dockOrderRow.removeAllViews();
-        if (dockOrderHint != null) {
-            dockOrderHint.setText(movingPkg != null
-                    ? "\u25c0  " + Tr.s(R.string.aa_reorder) + "  \u25b6  \u00b7  " + Tr.s(R.string.aa_ok_drop)
-                    : Tr.s(R.string.aa_move_hint));
-            dockOrderHint.setTextColor(movingPkg != null ? V.accent() : U.alpha(V.TEXT, 0.62f));
-        }
-        View toFocus = null;
-        for (int i = 0; i < dockApps.size(); i++) {
-            final int idx = i;
-            final Apps.App a = dockApps.get(i);
-            final boolean isMoving = a.pkg.equals(movingPkg);
-
-            final LinearLayout chip = U.row(this);
-            chip.setGravity(Gravity.CENTER_VERTICAL);
-            chip.setFocusable(true);
-            chip.setFocusableInTouchMode(true);
-            chip.setPadding(V.dp(8), V.dp(6), V.dp(11), V.dp(6));
-            final GradientDrawable idleBg = V.shape(isMoving ? U.alpha(V.accent(), 0.28f) : 0x16FFFFFF, 11, 0);
-            idleBg.setStroke(Math.max(1, V.dp(isMoving ? 1.8f : 0.8f)), isMoving ? V.accent() : 0x33FFFFFF);
-            chip.setBackground(idleBg);
-
-            ImageView ic = V.image(this, ImageView.ScaleType.CENTER_CROP);
-            ic.setImageDrawable(a.icon);
-            V.round(ic, 6);
-            chip.addView(ic, new LinearLayout.LayoutParams(V.dp(22), V.dp(22)));
-
-            TextView nm = V.text(this, (isMoving ? "\u25c0 " : "") + a.label + (isMoving ? " \u25b6" : ""),
-                    10.5f, 600, V.TEXT);
-            LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
-            np.leftMargin = V.dp(7);
-            chip.addView(nm, np);
-
-            chip.setOnFocusChangeListener((v, has) -> {
-                if (has) {
-                    GradientDrawable fg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                            new int[] {isMoving ? U.alpha(V.accent(), 0.36f) : 0x26FFFFFF, 0x6E0C1018});
-                    fg.setCornerRadius(V.dpf(11));
-                    fg.setStroke(Math.max(1, V.dp(1.5f)), isMoving ? V.accent() : V.FOCUS);
-                    chip.setBackground(fg);
-                } else {
-                    chip.setBackground(idleBg);
-                }
-                chip.animate().scaleX(has ? 1.05f : 1f).scaleY(has ? 1.05f : 1f).setDuration(V.FOCUS_MS).start();
-                // The strip sits under the page title: show both whole, not just the chip row.
-                if (has && scroll != null) scroll.post(() -> scroll.smoothScrollTo(0, 0));
-            });
-
-            chip.setTag(DOCK_TAG + a.pkg); // keeps the focus on this chip when the list is read again
-            chip.setOnClickListener(v -> {
-                movingPkg = isMoving ? null : a.pkg;
-                rebuildDockStrip(a.pkg);
-                if (isMoving) moveEnded(DOCK_TAG + a.pkg);
-            });
-
-            chip.setOnKeyListener((v, code, ev) -> {
-                if (ev.getAction() != KeyEvent.ACTION_DOWN || !a.pkg.equals(movingPkg)) return false;
-                if (code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN) return true;
-                if (code == KeyEvent.KEYCODE_DPAD_LEFT && idx > 0) {
-                    dockApps.set(idx, dockApps.get(idx - 1));
-                    dockApps.set(idx - 1, a);
-                    saveDockOrder();
-                    rebuildDockStrip(a.pkg);
-                    return true;
-                }
-                if (code == KeyEvent.KEYCODE_DPAD_RIGHT && idx < dockApps.size() - 1) {
-                    dockApps.set(idx, dockApps.get(idx + 1));
-                    dockApps.set(idx + 1, a);
-                    saveDockOrder();
-                    rebuildDockStrip(a.pkg);
-                    return true;
-                }
-                return false;
-            });
-
-            LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
-            if (i > 0) cp.leftMargin = V.dp(8);
-            dockOrderRow.addView(chip, cp);
-            if (a.pkg.equals(refocusPkg)) toFocus = chip;
-        }
-        if (toFocus != null) {
-            final View f = toFocus;
-            f.post(f::requestFocus);
-        }
-        return toFocus != null;
     }
 
     /** Concentric outer-ring translucent Liquid Glass app card. */
