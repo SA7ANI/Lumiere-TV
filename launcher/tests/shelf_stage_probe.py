@@ -199,7 +199,8 @@ public class HomeActivity {
     LinearLayout cwBlock, cwRow, wlBlock, wlRow, svcBlock, svcRow, appsRow, dockRow, dockArea, shelvesBox, spotRow;
     View focusPark, searchBtn, spotBtn, shelvesScrim;
     TextView shelfCue;
-    boolean cinemaDock = true, shelvesOpen, cwHas, wlHas, ambient, reducedMotion, allShelves, classicFull;
+    boolean cinemaDock = true, shelvesOpen, cwHas, wlHas, ambient, reducedMotion, allShelves, classicFull, dockAutoHidden;
+    void wakeDock() {}
     int heroSyncs; // syncDockHero needs real sizes: here it only counts
     int defaultFocusId, inputVersion, menuTurn, focusAsk;
     String wlSide = "wl", movingPkg;

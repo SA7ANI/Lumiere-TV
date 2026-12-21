@@ -1825,126 +1825,9 @@ public class SettingsActivity extends Activity {
         final View dockLimit = choice(SettingsIndex.DOCK_LIMIT, U.P_DOCK_LIMIT, Apps.DOCK_MAX, new int[] {4, 5, 6, 8, 10},
                 new String[] {"4", "5", "6", "8", "10"});
         final View oneShelf = toggle(SettingsIndex.ONE_SHELF, U.P_ONE_SHELF, true);
+        final View dockAutoHide = toggle(SettingsIndex.DOCK_AUTOHIDE, U.P_DOCK_AUTOHIDE, false);
+        final View dockCap = toggle(SettingsIndex.DOCK_CAPTION, U.P_DOCK_CAPTION, true);
         final View appsFirst = toggle(SettingsIndex.APPS_FIRST, U.P_APPS_FIRST, true);
-
-        final LinearLayout dockStrip = U.col(this);
-        dockStrip.setPadding(V.dp(14), V.dp(10), V.dp(14), V.dp(10));
-        dockStrip.setClipChildren(false);
-        dockStrip.setClipToPadding(false);
-        dockStrip.setBackground(V.shape(0x14FFFFFF, 14, 0x26FFFFFF));
-        LinearLayout sh = U.row(this);
-        sh.setGravity(Gravity.CENTER_VERTICAL);
-        sh.addView(V.caps(this, Tr.s(R.string.aa_dock_order), 8.5f, accent));
-        final TextView dockHint = V.text(this, Tr.s(R.string.aa_move_hint), 9.5f, 500, U.alpha(V.TEXT, 0.65f));
-        LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
-        hp.leftMargin = V.dp(10);
-        sh.addView(dockHint, hp);
-        dockStrip.addView(sh);
-        final android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(this);
-        hs.setHorizontalScrollBarEnabled(false);
-        hs.setClipChildren(false);
-        hs.setClipToPadding(false);
-        final LinearLayout dockRow = U.row(this);
-        dockRow.setPadding(V.dp(2), V.dp(8), V.dp(8), V.dp(2));
-        dockRow.setClipChildren(false);
-        hs.addView(dockRow);
-        dockStrip.addView(hs, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
-        list.addView(dockStrip, U.llp(U.MATCH, U.WRAP, 0, 8, 0, 4));
-
-        final List<Apps.App> dockApps = new ArrayList<>();
-        final String[] movingDock = {null};
-        final Runnable[] rebuildStrip = new Runnable[1];
-        rebuildStrip[0] = () -> {
-            dockRow.removeAllViews();
-            dockHint.setText(movingDock[0] != null
-                    ? "\u25c0  " + Tr.s(R.string.aa_reorder) + "  \u25b6  \u00b7  " + Tr.s(R.string.aa_ok_drop)
-                    : Tr.s(R.string.aa_move_hint));
-            dockHint.setTextColor(movingDock[0] != null ? accent : U.alpha(V.TEXT, 0.65f));
-            for (int i = 0; i < dockApps.size(); i++) {
-                final int idx = i;
-                final Apps.App a = dockApps.get(i);
-                final boolean isMoving = a.pkg.equals(movingDock[0]);
-                final LinearLayout chip = U.row(this);
-                chip.setGravity(Gravity.CENTER_VERTICAL);
-                chip.setFocusable(true);
-                chip.setFocusableInTouchMode(true);
-                chip.setPadding(V.dp(8), V.dp(6), V.dp(11), V.dp(6));
-                final GradientDrawable idleBg = V.shape(isMoving ? U.alpha(accent, 0.28f) : 0x16FFFFFF, 11, 0);
-                idleBg.setStroke(Math.max(1, V.dp(isMoving ? 1.8f : 0.8f)), isMoving ? accent : 0x33FFFFFF);
-                chip.setBackground(idleBg);
-                ImageView ic = V.image(this, ImageView.ScaleType.CENTER_CROP);
-                ic.setImageDrawable(a.icon);
-                V.round(ic, 6);
-                chip.addView(ic, new LinearLayout.LayoutParams(V.dp(20), V.dp(20)));
-                TextView nm = V.text(this, (isMoving ? "\u25c0 " : "") + a.label + (isMoving ? " \u25b6" : ""), 10f, 600, V.TEXT);
-                LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
-                np.leftMargin = V.dp(6);
-                chip.addView(nm, np);
-                chip.setOnFocusChangeListener((v, has) -> {
-                    chip.setBackground(has ? V.cinemaSurface(true, 11) : idleBg);
-                    chip.animate().scaleX(has ? 1.04f : 1f).scaleY(has ? 1.04f : 1f).setDuration(V.FOCUS_MS).start();
-                    if (has) {
-                        helpText.setText(Tr.s(R.string.set_dock_order_help));
-                        paneHint.setText(dot(Tr.s(R.string.hint_ok_select), idx == 0 ? Tr.s(R.string.hint_left_categories) : Tr.s(R.string.hint_back_categories)));
-                    }
-                });
-                chip.setOnClickListener(v -> {
-                    movingDock[0] = isMoving ? null : a.pkg;
-                    rebuildStrip[0].run();
-                    if (dockRow.getChildAt(idx) != null) dockRow.getChildAt(idx).requestFocus();
-                });
-                chip.setOnKeyListener((v, code, ev) -> {
-                    if (ev.getAction() != KeyEvent.ACTION_DOWN) return false;
-                    if (!a.pkg.equals(movingDock[0])) {
-                        if (code == KeyEvent.KEYCODE_DPAD_LEFT && idx == 0) {
-                            focusRailCategory(page);
-                            return true;
-                        }
-                        return false;
-                    }
-                    if (code == KeyEvent.KEYCODE_BACK) {
-                        movingDock[0] = null;
-                        rebuildStrip[0].run();
-                        if (dockRow.getChildAt(idx) != null) dockRow.getChildAt(idx).requestFocus();
-                        return true;
-                    }
-                    if (code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN) return true;
-                    if (code == KeyEvent.KEYCODE_DPAD_LEFT && idx > 0) {
-                        dockApps.set(idx, dockApps.get(idx - 1));
-                        dockApps.set(idx - 1, a);
-                        List<String> pkgs = new ArrayList<>();
-                        for (Apps.App d : dockApps) pkgs.add(d.pkg);
-                        Apps.saveDock(this, pkgs);
-                        rebuildStrip[0].run();
-                        if (dockRow.getChildAt(idx - 1) != null) dockRow.getChildAt(idx - 1).requestFocus();
-                        return true;
-                    }
-                    if (code == KeyEvent.KEYCODE_DPAD_RIGHT && idx < dockApps.size() - 1) {
-                        dockApps.set(idx, dockApps.get(idx + 1));
-                        dockApps.set(idx + 1, a);
-                        List<String> pkgs = new ArrayList<>();
-                        for (Apps.App d : dockApps) pkgs.add(d.pkg);
-                        Apps.saveDock(this, pkgs);
-                        rebuildStrip[0].run();
-                        if (dockRow.getChildAt(idx + 1) != null) dockRow.getChildAt(idx + 1).requestFocus();
-                        return true;
-                    }
-                    return false;
-                });
-                LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
-                if (i > 0) cp.leftMargin = V.dp(7);
-                dockRow.addView(chip, cp);
-            }
-        };
-        U.IO.execute(() -> {
-            final List<Apps.App> loaded = Apps.dock(this, Apps.load(this));
-            U.MAIN.post(() -> {
-                if (isFinishing() || isDestroyed()) return;
-                dockApps.clear();
-                dockApps.addAll(loaded);
-                rebuildStrip[0].run();
-            });
-        });
 
         refreshers.add(() -> {
             boolean dockNow = prefs.getBoolean(U.P_CINEMA_DOCK, true);
@@ -1954,8 +1837,9 @@ public class SettingsActivity extends Activity {
             dockSize.setVisibility(dockNow ? View.VISIBLE : View.GONE);
             dockDiv.setVisibility(dockNow ? View.VISIBLE : View.GONE);
             dockLimit.setVisibility(dockNow ? View.VISIBLE : View.GONE);
-            dockStrip.setVisibility(dockNow && !dockApps.isEmpty() ? View.VISIBLE : View.GONE);
             oneShelf.setVisibility(dockNow ? View.VISIBLE : View.GONE);
+            dockAutoHide.setVisibility(dockNow ? View.VISIBLE : View.GONE);
+            dockCap.setVisibility(dockNow ? View.VISIBLE : View.GONE);
         });
     }
 
@@ -2480,6 +2364,7 @@ public class SettingsActivity extends Activity {
         action(SettingsIndex.WHATS_NEW.title(), Tr.s(R.string.whats_new_help, WhatsNew.RELEASE),
                 () -> "v" + WhatsNew.RELEASE + "  \u203a", this::showWhatsNew);
         action(SettingsIndex.DIAGNOSTICS, () -> Tr.s(R.string.diag_run), this::showDiagnostics);
+        toggle(SettingsIndex.PERF_HUD, U.P_PERF_HUD, false);
         // TMDB's API terms ask every app that uses it to show this notice (in the row's help).
         final LinearLayout aboutRow = action(SettingsIndex.ABOUT.title(), aboutSubtitle(), this::aboutValue, this::onAboutClick);
         refreshers.add(() -> {

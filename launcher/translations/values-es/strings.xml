@@ -154,6 +154,9 @@
     <!-- en: Buttons and panels in dark glass (Frost), clear glass (Crystal) or dark stone (Basalt) -->
     <string name="set_look_finish_help">Botones y paneles de cristal oscuro (Frost), cristal transparente (Crystal) o piedra oscura (Basalt)</string>
 
+    <!-- en: Liquid Glass uses GPU shaders and extra memory for live refraction. On low-end TVs, use Frost or Basalt for smoother performance. -->
+    <string name="set_look_finish_liquid_help">Liquid Glass usa shaders de GPU y más memoria para refracción en vivo. En TVs modestos, usa Frost o Basalt para mayor fluidez.</string>
+
     <!-- en: glass clear transparent liquid stone obsidian dark matte material texture surface style -->
     <string name="set_look_finish_words">cristal transparente claro líquido piedra obsidiana oscuro mate material textura superficie estilo</string>
 
@@ -4293,6 +4296,15 @@
     <!-- en: diagnostics health status tmdb latency cache check -->
     <string name="set_backup_diag_words">diagnostico estado tmdb latencia cache comprobar</string>
 
+    <!-- en: Performance HUD -->
+    <string name="set_backup_perf_hud">HUD de rendimiento</string>
+
+    <!-- en: Show a live FPS and free memory pill in the top bar on Home -->
+    <string name="set_backup_perf_hud_help">Muestra los FPS y la memoria libre en tiempo real en la barra superior de Inicio</string>
+
+    <!-- en: performance hud fps ram memory overlay -->
+    <string name="set_backup_perf_hud_words">rendimiento hud fps ram memoria</string>
+
     <!-- en: Check now -->
     <string name="diag_run">Comprobar ahora</string>
 
@@ -4377,9 +4389,6 @@
     <!-- en: Square -->
     <string name="dock_shape_square">Cuadrado</string>
 
-    <!-- en: Liquid Glass uses GPU shaders and extra memory for live refraction. On low-end TVs, use Frost or Basalt for smoother performance. -->
-    <string name="set_look_finish_liquid_help">Liquid Glass usa shaders de GPU y más memoria para refracción en vivo. En TVs modestos, usa Frost o Basalt para mayor fluidez.</string>
-
     <!-- en: Cinema Dock -->
     <string name="page_dock">Cinema Dock</string>
 
@@ -4404,6 +4413,33 @@
     <!-- en: Banners -->
     <string name="dock_cards_banners">Banners</string>
 
+    <!-- en: Pinned apps in dock -->
+    <string name="set_dock_limit">Apps fijadas en el dock</string>
+
+    <!-- en: Maximum number of pinned apps shown in the Cinema Dock (4 to 10) -->
+    <string name="set_dock_limit_help">Número máximo de apps fijadas en el Cinema Dock (4 a 10)</string>
+
+    <!-- en: dock limit apps count numbers 4 5 6 8 10 -->
+    <string name="set_dock_limit_words">dock limite apps numero 4 5 6 8 10</string>
+
+    <!-- en: Auto-hide dock when idle -->
+    <string name="set_dock_autohide">Ocultar dock al estar inactivo</string>
+
+    <!-- en: Fade the Cinema Dock out after 5 seconds without input so the spotlight fills the screen -->
+    <string name="set_dock_autohide_help">Atenúa el Cinema Dock tras 5 segundos sin pulsar botones para destacar el fondo</string>
+
+    <!-- en: dock autohide idle fade hide spotlight -->
+    <string name="set_dock_autohide_words">dock ocultar inactivo spotlight</string>
+
+    <!-- en: Dock hint caption -->
+    <string name="set_dock_caption">Texto de ayuda del dock</string>
+
+    <!-- en: Show the focused app name and shelf hint below the Cinema Dock -->
+    <string name="set_dock_caption_help">Muestra el nombre de la app enfocada y la pista de estantes debajo del Cinema Dock</string>
+
+    <!-- en: dock caption hint label subtitle -->
+    <string name="set_dock_caption_words">dock subtítulo pista etiqueta</string>
+
     <!-- en: Cinema Dock order -->
     <string name="set_dock_order">Orden del Cinema Dock</string>
 
@@ -4415,15 +4451,6 @@
 
     <!-- en: Reorder -->
     <string name="dock_order_open">Reordenar</string>
-
-    <!-- en: Pinned apps in dock -->
-    <string name="set_dock_limit">Apps fijadas en el dock</string>
-
-    <!-- en: Maximum number of pinned apps shown in the Cinema Dock (4 to 10) -->
-    <string name="set_dock_limit_help">Número máximo de apps fijadas en el Cinema Dock (4 a 10)</string>
-
-    <!-- en: dock limit apps count numbers 4 5 6 8 10 -->
-    <string name="set_dock_limit_words">dock limite apps numero 4 5 6 8 10</string>
 
     <!-- en: Minimal spotlight -->
     <string name="set_spotlight_minimal">Spotlight minimalista</string>

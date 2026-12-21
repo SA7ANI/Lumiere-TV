@@ -106,7 +106,10 @@ final class U {
     static final String P_DOCK_DIVIDER = "dock_divider";
     static final String P_DOCK_CARDS = "dock_cards";
     static final String P_DOCK_LIMIT = "dock_limit";
+    static final String P_DOCK_AUTOHIDE = "dock_autohide";
+    static final String P_DOCK_CAPTION = "dock_caption";
     static final String P_SPOT_MINIMAL = "spot_minimal";
+    static final String P_PERF_HUD = "perf_hud";
     /** Your own order in All apps (1.8.0, {@link Apps#order}): packages, for the groups you changed. Shared by every profile, like the groups. */
     static final String P_APPS_ORDER = "apps_order";
     /** Live TV has a tile on Home (the dock, or the services row in Classic layout). Shared by every profile. */

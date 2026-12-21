@@ -1745,6 +1745,9 @@
     <string name="set_backup_diag">Diagnostics</string>
     <string name="set_backup_diag_help">Check TMDB connection, player app, Live TV sources, profiles and cache size</string>
     <string name="set_backup_diag_words">diagnostics health status tmdb latency cache check</string>
+    <string name="set_backup_perf_hud">Performance HUD</string>
+    <string name="set_backup_perf_hud_help">Show a live FPS and free memory pill in the top bar on Home</string>
+    <string name="set_backup_perf_hud_words">performance hud fps ram memory overlay</string>
     <string name="diag_run">Check now</string>
     <string name="diag_checking">Checking…</string>
     <string name="diag_ok_ms">OK (%d ms)</string>
@@ -1786,6 +1789,12 @@
     <string name="set_dock_limit">Pinned apps in dock</string>
     <string name="set_dock_limit_help">Maximum number of pinned apps shown in the Cinema Dock (4 to 10)</string>
     <string name="set_dock_limit_words">dock limit apps count numbers 4 5 6 8 10</string>
+    <string name="set_dock_autohide">Auto-hide dock when idle</string>
+    <string name="set_dock_autohide_help">Fade the Cinema Dock out after 5 seconds without input so the spotlight fills the screen</string>
+    <string name="set_dock_autohide_words">dock autohide idle fade hide spotlight</string>
+    <string name="set_dock_caption">Dock hint caption</string>
+    <string name="set_dock_caption_help">Show the focused app name and shelf hint below the Cinema Dock</string>
+    <string name="set_dock_caption_words">dock caption hint label subtitle</string>
     <string name="set_dock_order">Cinema Dock order</string>
     <string name="set_dock_order_help">Open the dock reorder bar in All apps to move pinned apps left or right</string>
     <string name="set_dock_order_words">cinema dock order arrange move pinned apps</string>

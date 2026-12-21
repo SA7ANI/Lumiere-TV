@@ -192,8 +192,6 @@ final class SettingsIndex {
             R.string.set_layout_dock_size_help, R.string.set_layout_dock_size_words, "layout.dock", R.string.set_needs_layout_dock_on, null));
     static final Def DOCK_DIVIDER = add(new Def("layout.dock_divider", "dock", R.string.set_layout_dock_divider, new int[] {R.string.set_layout_dock_divider},
             R.string.set_layout_dock_divider_help, R.string.set_layout_dock_divider_words, "layout.dock", R.string.set_needs_layout_dock_on, null));
-    static final Def DOCK_ORDER = add(new Def("dock.order", "dock", R.string.set_dock_order, new int[] {R.string.set_dock_order},
-            R.string.set_dock_order_help, R.string.set_dock_order_words, "layout.dock", R.string.set_needs_layout_dock_on, null));
     /** Only with the Cinema Dock (1.8.2): off, Down shows all the shelves together, as in 1.7.2. */
     static final Def ONE_SHELF = add(new Def("layout.one_shelf", "dock", R.string.set_layout_one_shelf, new int[] {R.string.set_layout_one_shelf},
             R.string.set_layout_one_shelf_help, R.string.set_layout_one_shelf_words, "layout.dock", R.string.set_needs_layout_dock_on, null));
@@ -201,6 +199,10 @@ final class SettingsIndex {
             R.string.set_layout_apps_first_help, R.string.set_layout_apps_first_words, "layout.dock", R.string.set_needs_layout_dock, null));
     static final Def DOCK_LIMIT = add(new Def("dock.limit", "dock", R.string.set_dock_limit, new int[] {R.string.set_dock_limit},
             R.string.set_dock_limit_help, R.string.set_dock_limit_words, "layout.dock", R.string.set_needs_layout_dock_on, null));
+    static final Def DOCK_AUTOHIDE = add(new Def("dock.autohide", "dock", R.string.set_dock_autohide, new int[] {R.string.set_dock_autohide},
+            R.string.set_dock_autohide_help, R.string.set_dock_autohide_words, "layout.dock", R.string.set_needs_layout_dock_on, null));
+    static final Def DOCK_CAPTION = add(new Def("dock.caption", "dock", R.string.set_dock_caption, new int[] {R.string.set_dock_caption},
+            R.string.set_dock_caption_help, R.string.set_dock_caption_words, "layout.dock", R.string.set_needs_layout_dock_on, null));
 
     // ---- Home & ambient (size, clock, weather and all four Ambient & screensaver settings)
     static final Def UI_SIZE = def("layout.ui_size", "layout", R.string.set_layout_ui_size,
@@ -316,6 +318,8 @@ final class SettingsIndex {
             R.string.set_backup_whats_new_help, R.string.set_backup_whats_new_words);
     static final Def DIAGNOSTICS = def("backup.diagnostics", "backup", R.string.set_backup_diag,
             R.string.set_backup_diag_help, R.string.set_backup_diag_words);
+    static final Def PERF_HUD = def("backup.perf_hud", "backup", R.string.set_backup_perf_hud,
+            R.string.set_backup_perf_hud_help, R.string.set_backup_perf_hud_words);
     static final Def ABOUT = def("backup.about", "backup", R.string.set_backup_about, 0, R.string.set_backup_about_words);
 
     // ---- Profiles (opened from the Profile card at the top of the rail)

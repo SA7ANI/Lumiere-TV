@@ -193,6 +193,28 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private String fyKeys;
     private LinearLayout dockArea, dockRow, shelvesBox;
     private TextView dockCaption;
+    private boolean dockAutoHidden;
+    private final Runnable dockIdleHide = this::hideDockForIdle;
+    private LinearLayout perfChip;
+    private TextView perfText;
+    private boolean perfRunning;
+    private int perfFrames;
+    private long perfWindowStartNs;
+    private final android.view.Choreographer.FrameCallback perfFrameCb = new android.view.Choreographer.FrameCallback() {
+        @Override public void doFrame(long frameTimeNanos) {
+            if (!perfRunning) return;
+            if (perfWindowStartNs == 0L) perfWindowStartNs = frameTimeNanos;
+            perfFrames++;
+            long elapsedNs = frameTimeNanos - perfWindowStartNs;
+            if (elapsedNs >= 1_000_000_000L) {
+                int fps = Math.round(perfFrames * 1_000_000_000f / elapsedNs);
+                updatePerfHudText(fps);
+                perfFrames = 0;
+                perfWindowStartNs = frameTimeNanos;
+            }
+            android.view.Choreographer.getInstance().postFrameCallback(this);
+        }
+    };
     private boolean cinemaDock, shelvesOpen;
     /** Over the Cinema Dock one shelf is on screen at a time (1.8.0), with the name of the next one under it. */
     private final ShelfStage stage = new ShelfStage();
@@ -602,6 +624,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         resumed = true;
         inFront = true;
+        refreshPerfHud();
         U.MAIN.post(ambientPick);
         if (settingsOver) { // back from Settings: Home's own things return
             settingsOver = false;
@@ -657,6 +680,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         leftFrontAt = SystemClock.uptimeMillis();
         U.MAIN.removeCallbacks(wakePicker);
         U.MAIN.removeCallbacks(updateOffer);
+        U.MAIN.removeCallbacks(dockIdleHide);
+        stopPerfHud();
         HomeButtonService.noteHomeInFront(this, false);
         stopLivePreview();
         stopDockMove(); // leaving Home ends moving an app
@@ -798,6 +823,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (searchSheet != null) searchSheet.destroyVoice();
         U.MAIN.removeCallbacks(restoreReload);
         U.MAIN.removeCallbacks(quietAppsLoad);
+        U.MAIN.removeCallbacks(dockIdleHide);
+        stopPerfHud();
         if (prefs != null) prefs.unregisterOnSharedPreferenceChangeListener(this); // null for a stray copy
     }
 
@@ -1226,6 +1253,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             });
         } else if (U.P_REDUCED_MOTION.equals(key)) {
             applyReducedMotion();
+        } else if (U.P_DOCK_AUTOHIDE.equals(key)) {
+            if (prefs.getBoolean(U.P_DOCK_AUTOHIDE, false)) scheduleDockAutoHide();
+            else wakeDock();
+        } else if (U.P_DOCK_CAPTION.equals(key)) {
+            refreshDockCaption();
+        } else if (U.P_PERF_HUD.equals(key)) {
+            refreshPerfHud();
         }
     }
 
@@ -1402,6 +1436,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         stage.close();
         cwHas = false; wlHas = false;
         dockArea = null; dockRow = null; shelvesBox = null; shelfCue = null; dockCaption = null; dockPillView = null; dockSnow = null; heroGap = null;
+        dockAutoHidden = false;
+        perfChip = null; perfText = null;
+        U.MAIN.removeCallbacks(dockIdleHide);
         if (cinemaDock) {
             heroGap = space(18);
             col.addView(heroGap);
@@ -1659,6 +1696,22 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         sleepChip.addView(sleepChipText);
         sleepChip.setVisibility(View.GONE);
         left.addView(sleepChip, lp(U.WRAP, V.dp(barH), 8, 0, 0, 0));
+
+        // Live Performance HUD (non-focusable glass pill showing FPS & free RAM when enabled).
+        perfChip = U.row(this);
+        perfChip.setFocusable(false);
+        perfChip.setClickable(false);
+        perfChip.setGravity(Gravity.CENTER_VERTICAL);
+        perfChip.setPadding(V.dp(10), 0, V.dp(10), 0);
+        final Glass.Panel perfGlass = new Glass.Panel(perfChip, V.dp(barH / 2f) / U.k, TOP_GLASS, 14);
+        perfGlass.setEdge(TOP_BAR_EDGE);
+        perfChip.setBackground(Finish.onPicture(perfChip, V.dpf(barH / 2f), false, perfGlass));
+        perfText = V.text(this, "60 FPS", 11.5f, 600, V.TEXT);
+        perfText.setShadowLayer(V.dpf(3), 0, V.dpf(1), 0x80000000);
+        perfChip.addView(perfText);
+        perfChip.setVisibility(View.GONE);
+        left.addView(perfChip, lp(U.WRAP, V.dp(barH), 8, 0, 0, 0));
+        refreshPerfHud();
         bar.addView(left, U.flp(U.WRAP, V.dp(barH), Gravity.START | Gravity.CENTER_VERTICAL));
 
         // Right: ultra-clear Liquid Glass circular icon buttons aligned with the left capsule
@@ -1931,6 +1984,86 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void noteInput() {
         lastInput = System.currentTimeMillis();
         lastKeyAt = SystemClock.elapsedRealtime();
+        wakeDock();
+        scheduleDockAutoHide();
+    }
+
+    private void scheduleDockAutoHide() {
+        U.MAIN.removeCallbacks(dockIdleHide);
+        if (!cinemaDock || shelvesOpen || ambient || sheetOpen() || movingPkg != null
+                || prefs == null || !prefs.getBoolean(U.P_DOCK_AUTOHIDE, false)) return;
+        U.MAIN.postDelayed(dockIdleHide, 5000L);
+    }
+
+    private void hideDockForIdle() {
+        if (!resumed || !cinemaDock || shelvesOpen || ambient || sheetOpen() || movingPkg != null
+                || prefs == null || !prefs.getBoolean(U.P_DOCK_AUTOHIDE, false) || dockArea == null) return;
+        if (dockAutoHidden) return;
+        dockAutoHidden = true;
+        dockArea.animate().cancel();
+        if (reducedMotion) {
+            dockArea.setAlpha(0f);
+            dockArea.setTranslationY(0f);
+        } else {
+            dockArea.animate().alpha(0f).translationY(V.dpf(26)).setDuration(320)
+                    .setInterpolator(new DecelerateInterpolator(1.4f)).start();
+        }
+        if (focusRing != null && focusRing.target() != null && focusRing.target().getParent() == dockRow) {
+            focusRing.hide(reducedMotion ? 0 : 220);
+        }
+    }
+
+    private void wakeDock() {
+        U.MAIN.removeCallbacks(dockIdleHide);
+        if (!dockAutoHidden || dockArea == null) return;
+        dockAutoHidden = false;
+        dockArea.animate().cancel();
+        if (reducedMotion) {
+            dockArea.setAlpha(1f);
+            dockArea.setTranslationY(0f);
+        } else {
+            dockArea.animate().alpha(1f).translationY(0f).setDuration(200)
+                    .setInterpolator(new DecelerateInterpolator(1.4f)).start();
+        }
+        View f = getCurrentFocus();
+        if (focusRing != null && f != null && f.getParent() == dockRow) {
+            focusRing.glideTo(f, 0, true);
+        }
+    }
+
+    private void refreshPerfHud() {
+        boolean on = prefs != null && prefs.getBoolean(U.P_PERF_HUD, false);
+        if (perfChip != null) perfChip.setVisibility(on ? View.VISIBLE : View.GONE);
+        if (on && resumed) startPerfHud();
+        else stopPerfHud();
+    }
+
+    private void startPerfHud() {
+        if (perfRunning) return;
+        perfRunning = true;
+        perfFrames = 0;
+        perfWindowStartNs = 0L;
+        updatePerfHudText(60);
+        android.view.Choreographer.getInstance().postFrameCallback(perfFrameCb);
+    }
+
+    private void stopPerfHud() {
+        if (!perfRunning) return;
+        perfRunning = false;
+        android.view.Choreographer.getInstance().removeFrameCallback(perfFrameCb);
+    }
+
+    private void updatePerfHudText(int fps) {
+        if (perfText == null) return;
+        android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+        android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
+        String memStr = "";
+        if (am != null) {
+            am.getMemoryInfo(mi);
+            long mb = Math.max(0L, mi.availMem >> 20);
+            memStr = mb >= 1024 ? String.format(Locale.US, " \u00b7 %.1f GB", mb / 1024f) : " \u00b7 " + mb + " MB";
+        }
+        perfText.setText(fps + " FPS" + memStr);
     }
 
     private FrameLayout glassProfileButton(AvatarArt.AvatarView av, float barH, View.OnClickListener click) {
@@ -3238,6 +3371,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             shelvesScrim.animate().alpha(open ? 1f : 0f).setDuration(open ? 260 : 180).start();
         }
         if (open) {
+            wakeDock();
             dockArea.animate().cancel();
             shelvesBox.animate().cancel();
             if (animate) {
@@ -3259,6 +3393,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             final View target = firstShelfItem();
             if (target != null) focusNow(target);
         } else {
+            dockAutoHidden = false;
             // The shared ring goes with them at once (1.6.0-beta.10): waiting for another card and then fading, it
             // stayed behind as an empty frame over the spotlight for a moment after the shelves had gone.
             if (focusRing != null) focusRing.hide(0);
@@ -3314,10 +3449,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void updateDockCaption(String focusedName) {
         if (dockCaption == null) return;
         if (movingPkg != null && !TextUtils.isEmpty(focusedName)) {
+            dockCaption.setVisibility(View.VISIBLE);
             dockCaption.setTextColor(V.accent());
             dockCaption.setText("\u25c0  \u25b6  " + Tr.s(R.string.hm_move_app, focusedName) + "  \u00b7  " + Tr.s(R.string.hm_ok_done));
             return;
         }
+        if (prefs != null && !prefs.getBoolean(U.P_DOCK_CAPTION, true)) {
+            dockCaption.setVisibility(View.GONE);
+            return;
+        }
+        dockCaption.setVisibility(View.VISIBLE);
         if (livePlaying && Tr.s(R.string.hm_live_guide).equals(focusedName)) focusedName = Tr.s(R.string.hm_ok_watch);
         boolean has = !TextUtils.isEmpty(focusedName);
         List<String> names = new ArrayList<>();
