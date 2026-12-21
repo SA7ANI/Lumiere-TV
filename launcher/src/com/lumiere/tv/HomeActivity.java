@@ -3849,11 +3849,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** Dark glass fill with Cinema Glass's equal widths and neutral focus edge. */
     private void styleCw(LinearLayout p, boolean focused) {
-        GradientDrawable surface = V.shape(focused ? CW_GLASS_FOCUS : CW_GLASS, 14, 0);
         // on its shelf the gliding ring is the focus edge
         boolean ownEdge = focused && (focusRing == null || !glideRow(p));
-        surface.setStroke(Math.max(1, V.dp(ownEdge ? 1.5f : 1f)), ownEdge ? V.FOCUS : V.LINE);
-        p.setBackground(Finish.card(p, V.dpf(14), ownEdge, surface));
+        Drawable cur = p.getBackground();
+        if (!Finish.setCardRing(cur, ownEdge)) {
+            GradientDrawable surface = V.shape(focused ? CW_GLASS_FOCUS : CW_GLASS, 14, 0);
+            surface.setStroke(Math.max(1, V.dp(ownEdge ? 1.5f : 1f)), ownEdge ? V.FOCUS : V.LINE);
+            p.setBackground(Finish.card(p, V.dpf(14), ownEdge, surface));
+        }
         p.animate().scaleX(cardZoom(p, focused)).scaleY(cardZoom(p, focused))
                 .setDuration(focusMs()).setInterpolator(new DecelerateInterpolator()).start();
     }
@@ -4827,9 +4830,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                         .setDuration(focusMs()).setInterpolator(new DecelerateInterpolator()).start();
                 boolean ownEdge = has && (focusRing == null || !glideRow(wrap));
                 glideFocus(wrap, has);
-                tileBg.setColor(tileFill[has ? 1 : 0]);
-                tileBg.setStroke(Math.max(1, V.dp(ownEdge ? 1.5f : 1f)), ownEdge ? V.FOCUS : V.LINE);
-                t.setBackground(Finish.card(t, V.dpf(14), ownEdge, tileBg));
+                Drawable cur = t.getBackground();
+                if (!Finish.setCardRing(cur, ownEdge)) {
+                    tileBg.setColor(tileFill[has ? 1 : 0]);
+                    tileBg.setStroke(Math.max(1, V.dp(ownEdge ? 1.5f : 1f)), ownEdge ? V.FOCUS : V.LINE);
+                    t.setBackground(Finish.card(t, V.dpf(14), ownEdge, tileBg));
+                }
                 if (has) {
                     setHero("svc:" + sv.key, Tr.s(R.string.sv_streaming_on, U.playerLabel(this, U.playerPkg(this))), sv.name, sv.logo,
                             Tr.s(R.string.hm_svc_line), 0, null, sv.hero);

@@ -79,6 +79,13 @@ final class Finish {
         return s;
     }
 
+    /** Updates the focus ring on an existing card surface without reallocating its shader. */
+    static boolean setCardRing(Drawable d, boolean ring) {
+        if (!(d instanceof Surface)) return false;
+        ((Surface) d).setRing(ring);
+        return true;
+    }
+
     /** Something you read on: Settings, a menu, What's new. */
     static Drawable panel(View host, float radius, Drawable frost) {
         return kind == FROST ? frost : new Surface(host, radius, PANEL);
@@ -457,6 +464,13 @@ final class Finish {
             if (isGlass() && look != CAP && (look != CARD || kind == LIQUID_GLASS)) Glass.registerOnce(host); // redrawn as the picture moves
         }
 
+        void setRing(boolean ring) {
+            if (this.ring != ring) {
+                this.ring = ring;
+                invalidateSelf();
+            }
+        }
+
         @Override public void draw(Canvas c) {
             Rect b = getBounds();
             if (b.width() <= 0 || b.height() <= 0) return;
@@ -489,7 +503,7 @@ final class Finish {
             shadow = null;
             lens = null;
             light = null;
-            if (MESH && solid) shadow = shadow(stone ? 0.50f : 0.28f, V.dpf(stone ? 4.5f : 4f), V.dpf(stone ? 2.5f : 2f));
+            if (MESH && solid && !(kind == LIQUID_GLASS && look == CARD)) shadow = shadow(stone ? 0.50f : 0.28f, V.dpf(stone ? 4.5f : 4f), V.dpf(stone ? 2.5f : 2f));
             if (stone) {
                 float lift = look == FOCUSED ? 17 : look == PANEL ? 2 : 0;
                 body = new LinearGradient(0, 0, 0, h, grey(29 + lift), grey(19 + lift), Shader.TileMode.CLAMP);
@@ -659,6 +673,24 @@ final class Finish {
                 + "    float d = sdRoundBox(p, halfB, radius);\n"
                 + "    float cov = clamp(0.5 - d / 1.5, 0.0, 1.0);\n"
                 + "    if (cov <= 0.004) return half4(0.0);\n"
+                + "    float3 col;\n"
+                + "    float lum;\n"
+                + "    if (d < -bevel) {\n"
+                + "        float3 clearCol = content.eval(coord).rgb;\n"
+                + "        if (blurMix > 0.01) {\n"
+                + "            col = mix(clearCol, blurred.eval(coord).rgb, blurMix);\n"
+                + "        } else {\n"
+                + "            col = clearCol;\n"
+                + "        }\n"
+                + "        lum = dot(col, float3(0.2126, 0.7152, 0.0722));\n"
+                + "        float satNow = max(col.r, max(col.g, col.b)) - min(col.r, min(col.g, col.b));\n"
+                + "        float room = 1.0 - smoothstep(0.2, 0.85, satNow);\n"
+                + "        float hl = 1.0 - smoothstep(0.75, 0.98, lum);\n"
+                + "        col = clamp(mix(float3(lum), col, 1.0 + 0.35 * room * hl), float3(0.0), float3(1.0));\n"
+                + "        float3 frostTint = float3(0.11, 0.14, 0.20);\n"
+                + "        col = mix(col, frostTint, dimAmount + smoothstep(0.55, 0.92, lum) * 0.16);\n"
+                + "        return half4(half3(col * cov), half(cov));\n"
+                + "    }\n"
                 + "    float dx = sdRoundBox(p + float2(1.0, 0.0), halfB, radius) - d;\n"
                 + "    float dy = sdRoundBox(p + float2(0.0, 1.0), halfB, radius) - d;\n"
                 + "    float2 n = normalize(float2(dx, dy) + float2(1e-4));\n"
@@ -666,13 +698,17 @@ final class Finish {
                 + "    float inv = 1.0 / (1.0 + 4.0 * t);\n"
                 + "    float slope = (inv * inv - 0.04) / 0.96;\n"
                 + "    float2 offset = -n * (slope * refractPx);\n"
-                + "    float2 cR = clamp(coord + offset * (1.0 - dispersion * slope), float2(0.0), size);\n"
                 + "    float2 cG = clamp(coord + offset, float2(0.0), size);\n"
-                + "    float2 cB = clamp(coord + offset * (1.0 + dispersion * slope), float2(0.0), size);\n"
-                + "    float3 clearCol = float3(content.eval(cR).r, content.eval(cG).g, content.eval(cB).b);\n"
-                + "    float3 blurCol = blurred.eval(cG).rgb;\n"
-                + "    float3 col = mix(clearCol, blurCol, blurMix);\n"
-                + "    float lum = dot(col, float3(0.2126, 0.7152, 0.0722));\n"
+                + "    float3 clearCol;\n"
+                + "    if (slope > 0.08) {\n"
+                + "        float2 cR = clamp(coord + offset * (1.0 - dispersion * slope), float2(0.0), size);\n"
+                + "        float2 cB = clamp(coord + offset * (1.0 + dispersion * slope), float2(0.0), size);\n"
+                + "        clearCol = float3(content.eval(cR).r, content.eval(cG).g, content.eval(cB).b);\n"
+                + "    } else {\n"
+                + "        clearCol = content.eval(cG).rgb;\n"
+                + "    }\n"
+                + "    col = (blurMix > 0.01) ? mix(clearCol, blurred.eval(cG).rgb, blurMix) : clearCol;\n"
+                + "    lum = dot(col, float3(0.2126, 0.7152, 0.0722));\n"
                 + "    float satNow = max(col.r, max(col.g, col.b)) - min(col.r, min(col.g, col.b));\n"
                 + "    float room = 1.0 - smoothstep(0.2, 0.85, satNow);\n"
                 + "    float hl = 1.0 - smoothstep(0.75, 0.98, lum);\n"

@@ -190,9 +190,12 @@ public class RecentsActivity extends Activity {
 
     private void styleClearBtn(boolean focused) {
         if (clearBtn == null) return;
-        GradientDrawable gd = V.shape(focused ? U.alpha(V.cinemaAccent(), 0.34f) : 0x22FFFFFF, 18,
-                focused ? 0x78FFFFFF : 0x30FFFFFF);
-        clearBtn.setBackground(focused ? Finish.card(clearBtn, V.dpf(18), true, gd) : Finish.dock(clearBtn, V.dpf(18), gd));
+        android.graphics.drawable.Drawable cur = clearBtn.getBackground();
+        if (!Finish.setCardRing(cur, focused)) {
+            GradientDrawable gd = V.shape(focused ? U.alpha(V.cinemaAccent(), 0.34f) : 0x22FFFFFF, 18,
+                    focused ? 0x78FFFFFF : 0x30FFFFFF);
+            clearBtn.setBackground(Finish.card(clearBtn, V.dpf(18), focused, gd));
+        }
         clearBtn.setElevation(V.dpf(focused ? 10 : 2));
     }
 
@@ -349,7 +352,7 @@ public class RecentsActivity extends Activity {
             card.setFocusable(true);
             card.setFocusableInTouchMode(true);
             card.setLongClickable(true);
-            card.setBackground(Finish.dock(card, V.dpf(24), V.shape(0x16FFFFFF, 24, 0x2EFFFFFF)));
+            card.setBackground(Finish.card(card, V.dpf(24), false, V.shape(0x16FFFFFF, 24, 0x2EFFFFFF)));
             card.setElevation(V.dpf(4));
             card.setAlpha(0.88f);
             card.setScaleX(0.96f);
@@ -373,9 +376,11 @@ public class RecentsActivity extends Activity {
             slot.addView(card, cardLp);
 
             card.setOnFocusChangeListener((v, has) -> {
-                card.setBackground(has
-                        ? Finish.card(card, V.dpf(24), true, V.shape(0x28FFFFFF, 24, 0x78FFFFFF))
-                        : Finish.dock(card, V.dpf(24), V.shape(0x16FFFFFF, 24, 0x2EFFFFFF)));
+                android.graphics.drawable.Drawable cur = card.getBackground();
+                if (!Finish.setCardRing(cur, has)) {
+                    card.setBackground(Finish.card(card, V.dpf(24), has,
+                            V.shape(has ? 0x28FFFFFF : 0x16FFFFFF, 24, has ? 0x78FFFFFF : 0x2EFFFFFF)));
+                }
                 card.setElevation(V.dpf(has ? 18 : 4));
                 hdr.animate().alpha(has ? 1f : 0.72f).translationY(has ? -V.dpf(8) : 0f).setDuration(V.FOCUS_MS).start();
                 card.animate().alpha(has ? 1f : 0.88f)
