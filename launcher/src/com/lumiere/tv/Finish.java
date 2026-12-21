@@ -514,7 +514,7 @@ final class Finish {
             }
             float most = Math.min(w, h) / 2f * 0.72f;
             float wide = Math.min(most, V.dpf(look == DOCK ? 15 : look == PANEL || look == RIM ? 14 : look == CAP ? 5 : 11));
-            if (MESH) {
+            if (MESH && !(kind == LIQUID_GLASS && look == CARD)) {
                 if (look != CARD && look != CAP) lens = lens(wide);
                 light = light(wide);
             }
@@ -585,7 +585,7 @@ final class Finish {
         private void glass(Canvas c) {
             boolean hw = c.isHardwareAccelerated();
             host.getLocationInWindow(loc);
-            if (kind == LIQUID_GLASS && hw && look != CAP && drawLiquidShader(c)) {
+            if (kind == LIQUID_GLASS && hw && look != CAP && (look != CARD || ring) && drawLiquidShader(c)) {
                 return;
             }
             if (look == PANEL || look == RIM) {
@@ -617,6 +617,26 @@ final class Finish {
                     c.drawRoundRect(box, r, r, flat);
                 }
             } else if (look == CARD) {
+                Bitmap art = kind == LIQUID_GLASS && homeBehind(host.getContext())
+                        ? (glassTint >= 50 ? Glass.latestBlurred() : Glass.soft()) : null;
+                if (art != null) {
+                    BitmapShader s = shader(2, art);
+                    toHost(m, U.W / (float) art.getWidth(), U.H / (float) art.getHeight());
+                    s.setLocalMatrix(m);
+                    fill.setShader(s);
+                    c.drawRoundRect(box, r, r, fill);
+                    float t = clampTint(glassTint) / 100f;
+                    int dimA = Math.round(255 * (0.04f + 0.50f * t));
+                    flat.setShader(null);
+                    flat.setColor((dimA << 24) | 0x1C2333);
+                    c.drawRoundRect(box, r, r, flat);
+                    if (sheen != null) {
+                        fill.setShader(sheen);
+                        c.drawRoundRect(box, r, r, fill);
+                    }
+                    stroke(c, V.dpf(0.9f), null, 0x55FFFFFF);
+                    return;
+                }
                 flat.setShader(null);
                 flat.setColor(0x9E121722);
                 c.drawRoundRect(box, r, r, flat);
@@ -733,6 +753,8 @@ final class Finish {
                 + "    return half4(half3(col * cov), half(cov));\n"
                 + "}\n";
 
+        private int shaderW = -1, shaderH = -1, shaderTint = -1;
+
         private boolean drawLiquidShader(Canvas c) {
             if (Build.VERSION.SDK_INT < 33 || shaderBroken) return false;
             Bitmap art = homeBehind(host.getContext()) ? Glass.soft() : null;
@@ -740,7 +762,10 @@ final class Finish {
             Bitmap blurArt = Glass.latestBlurred();
             if (blurArt == null) blurArt = art;
             try {
-                if (liquidShader == null) liquidShader = new android.graphics.RuntimeShader(LIQUID_GLASS_AGSL);
+                if (liquidShader == null) {
+                    liquidShader = new android.graphics.RuntimeShader(LIQUID_GLASS_AGSL);
+                    shaderW = -1;
+                }
                 BitmapShader s = shader(2, art);
                 toHost(m, U.W / (float) art.getWidth(), U.H / (float) art.getHeight());
                 s.setLocalMatrix(m);
@@ -749,17 +774,22 @@ final class Finish {
                 bs.setLocalMatrix(m);
                 liquidShader.setInputShader("content", s);
                 liquidShader.setInputShader("blurred", bs);
-                liquidShader.setFloatUniform("size", (float) w, (float) h);
-                liquidShader.setFloatUniform("radius", r);
-                float bevel = Math.min(Math.min(w, h) * 0.42f, V.dpf(look == PANEL ? 24f : 22f));
-                liquidShader.setFloatUniform("bevel", Math.max(6f, bevel));
-                liquidShader.setFloatUniform("refractPx", V.dpf(22f));
-                liquidShader.setFloatUniform("dispersion", 0.28f);
-                float t = clampTint(glassTint) / 100f;
-                liquidShader.setFloatUniform("blurMix", look == PANEL ? Math.max(0.28f, t * 0.92f) : t * 0.88f);
-                float clearDim = look == PANEL ? 0.08f : 0.02f;
-                float tintedDim = look == PANEL ? 0.58f : 0.52f;
-                liquidShader.setFloatUniform("dimAmount", clearDim + (tintedDim - clearDim) * t);
+                if (shaderW != w || shaderH != h || shaderTint != glassTint) {
+                    shaderW = w;
+                    shaderH = h;
+                    shaderTint = glassTint;
+                    liquidShader.setFloatUniform("size", (float) w, (float) h);
+                    liquidShader.setFloatUniform("radius", r);
+                    float bevel = Math.min(Math.min(w, h) * 0.42f, V.dpf(look == PANEL ? 24f : 22f));
+                    liquidShader.setFloatUniform("bevel", Math.max(6f, bevel));
+                    liquidShader.setFloatUniform("refractPx", V.dpf(22f));
+                    liquidShader.setFloatUniform("dispersion", 0.28f);
+                    float t = clampTint(glassTint) / 100f;
+                    liquidShader.setFloatUniform("blurMix", look == PANEL ? Math.max(0.28f, t * 0.92f) : t * 0.88f);
+                    float clearDim = look == PANEL ? 0.08f : 0.02f;
+                    float tintedDim = look == PANEL ? 0.58f : 0.52f;
+                    liquidShader.setFloatUniform("dimAmount", clearDim + (tintedDim - clearDim) * t);
+                }
                 fill.setShader(liquidShader);
                 c.drawRoundRect(box, r, r, fill);
                 return true;
