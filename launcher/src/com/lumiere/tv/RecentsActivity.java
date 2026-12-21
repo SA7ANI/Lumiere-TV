@@ -343,12 +343,13 @@ public class RecentsActivity extends Activity {
             hdr.addView(badge, bp);
             slot.addView(hdr, new LinearLayout.LayoutParams(V.dp(286), U.WRAP));
 
-            // 16:9 widescreen Liquid Glass preview window (shows app's 16:9 banner/preview or rich icon backdrop)
+            // 16:9 widescreen Liquid Glass preview window with concentric dock-style glass bezel around the banner
             final FrameLayout card = new FrameLayout(this);
             card.setFocusable(true);
             card.setFocusableInTouchMode(true);
             card.setLongClickable(true);
-            card.setBackground(Finish.dock(card, V.dpf(24), V.shape(0x16FFFFFF, 24, 0x30FFFFFF)));
+            card.setPadding(V.dp(8), V.dp(8), V.dp(8), V.dp(8));
+            card.setBackground(Finish.dock(card, V.dpf(28), V.shape(0x16FFFFFF, 28, 0x30FFFFFF)));
             card.setElevation(V.dpf(4));
             card.setAlpha(0.88f);
             card.setScaleX(0.96f);
@@ -357,37 +358,41 @@ public class RecentsActivity extends Activity {
             if (r.banner != null) {
                 ImageView pv = V.image(this, ImageView.ScaleType.CENTER_CROP);
                 pv.setImageDrawable(r.banner);
-                V.round(pv, 24);
+                V.round(pv, 20);
                 card.addView(pv, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+
+                View cap = new View(this);
+                GradientDrawable cg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                        new int[] {0x22FFFFFF, 0x00FFFFFF, 0x18000000});
+                cg.setCornerRadius(V.dpf(20));
+                cap.setBackground(Finish.cap(cap, V.dpf(20), cg));
+                card.addView(cap, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
             } else {
                 // Fallback for apps without a 16:9 TV banner: soft glass well + centered icon
                 FrameLayout iconWell = new FrameLayout(this);
-                iconWell.setBackground(V.shape(0x18FFFFFF, 22, 0x26FFFFFF));
+                iconWell.setBackground(V.shape(0x18FFFFFF, 20, 0x26FFFFFF));
                 ImageView iv = V.image(this, ImageView.ScaleType.CENTER_CROP);
                 if (r.icon != null) iv.setImageDrawable(r.icon);
-                V.round(iv, 16);
-                FrameLayout.LayoutParams ivP = new FrameLayout.LayoutParams(V.dp(72), V.dp(72));
+                V.round(iv, 15);
+                FrameLayout.LayoutParams ivP = new FrameLayout.LayoutParams(V.dp(68), V.dp(68));
                 ivP.gravity = Gravity.CENTER;
                 iconWell.addView(iv, ivP);
-                FrameLayout.LayoutParams iwP = new FrameLayout.LayoutParams(V.dp(96), V.dp(96));
+                FrameLayout.LayoutParams iwP = new FrameLayout.LayoutParams(V.dp(92), V.dp(92));
                 iwP.gravity = Gravity.CENTER;
                 card.addView(iconWell, iwP);
             }
 
-            // Specular Liquid Glass rim overlay (matches dock's glass bezel)
-            final View glassRim = new View(this);
-            glassRim.setBackground(Finish.rim(glassRim, V.dpf(24), V.shape(0, 24, 0x36FFFFFF)));
-            card.addView(glassRim, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
-
-            // Subtle focus halo when selected
+            // Subtle concentric focus halo on the outer bezel when selected
             final View focusHalo = new View(this);
-            GradientDrawable haloGd = V.shape(0, 24, 0);
-            haloGd.setStroke(V.dp(1.2f), 0x88FFFFFF);
+            GradientDrawable haloGd = V.shape(0, 28, 0);
+            haloGd.setStroke(V.dp(1.2f), 0x80FFFFFF);
             focusHalo.setBackground(haloGd);
             focusHalo.setAlpha(0f);
-            card.addView(focusHalo, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+            FrameLayout.LayoutParams haloLp = new FrameLayout.LayoutParams(U.MATCH, U.MATCH);
+            haloLp.setMargins(-V.dp(8), -V.dp(8), -V.dp(8), -V.dp(8));
+            card.addView(focusHalo, haloLp);
 
-            LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(V.dp(286), V.dp(174));
+            LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(V.dp(292), V.dp(180));
             cardLp.topMargin = V.dp(10);
             slot.addView(card, cardLp);
 
