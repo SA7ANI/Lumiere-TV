@@ -2229,6 +2229,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             } else {
                 perfText.setText("RAM " + fmtRamMb(usedMb) + " / " + fmtRamMb(totalMb) + " (" + fmtRamMb(availMb) + " free)");
             }
+            if (perfChip != null) { perfChip.requestLayout(); perfChip.invalidate(); }
         } else {
             perfText.setText("RAM --");
         }

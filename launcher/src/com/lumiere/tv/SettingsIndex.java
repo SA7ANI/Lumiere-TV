@@ -232,6 +232,8 @@ final class SettingsIndex {
     /** 1.9.0 (asked on Reddit): the song that's playing, at the top of Home and in Ambient; needs notification access. */
     static final Def NOW_PLAYING = def("layout.now_playing", "layout", R.string.set_layout_now_playing,
             R.string.set_layout_now_playing_help, R.string.set_layout_now_playing_words);
+    static final Def PERF_HUD = def("layout.perf_hud", "layout", R.string.set_backup_perf_hud,
+            R.string.set_backup_perf_hud_help, R.string.set_backup_perf_hud_words);
     static final Def AMBIENT = def("device.ambient", "layout", R.string.set_device_ambient,
             R.string.set_device_ambient_help, R.string.set_device_ambient_words);
     static final Def SCREENSAVER = def("device.screensaver", "layout", R.string.screensaver_title,
@@ -335,8 +337,6 @@ final class SettingsIndex {
             R.string.set_backup_whats_new_help, R.string.set_backup_whats_new_words);
     static final Def DIAGNOSTICS = def("backup.diagnostics", "backup", R.string.set_backup_diag,
             R.string.set_backup_diag_help, R.string.set_backup_diag_words);
-    static final Def PERF_HUD = def("backup.perf_hud", "backup", R.string.set_backup_perf_hud,
-            R.string.set_backup_perf_hud_help, R.string.set_backup_perf_hud_words);
     static final Def ABOUT = def("backup.about", "backup", R.string.set_backup_about, 0, R.string.set_backup_about_words);
 
     // ---- Profiles (opened from the Profile card at the top of the rail)
