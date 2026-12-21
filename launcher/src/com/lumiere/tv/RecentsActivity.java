@@ -270,15 +270,11 @@ public class RecentsActivity extends Activity {
                     if (banner == null) {
                         try { banner = pm.getApplicationBanner(ma.pkg); } catch (Throwable ignored) {}
                     }
+                    if (banner == null && app != null && app.component != null) {
+                        try { banner = pm.getActivityBanner(app.component); } catch (Throwable ignored) {}
+                    }
                     rows.add(new RowItem(ma.pkg, app != null ? app.label : ma.label, icon, banner, MemStats.mb(ma.kb), app));
                     seen.add(ma.pkg);
-                }
-            }
-            if (!clearedAll) {
-                for (Apps.App a : Apps.favourites(getApplicationContext(), installed, 12)) {
-                    if (!closedPkgs.contains(a.pkg) && seen.add(a.pkg)) {
-                        rows.add(new RowItem(a.pkg, a.label, a.icon, a.banner, Tr.s(R.string.rec_recent_tag), a));
-                    }
                 }
             }
             U.MAIN.post(() -> {
