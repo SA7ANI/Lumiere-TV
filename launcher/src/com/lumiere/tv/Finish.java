@@ -658,19 +658,19 @@ final class Finish {
                 + "    float satNow = max(col.r, max(col.g, col.b)) - min(col.r, min(col.g, col.b));\n"
                 + "    float room = 1.0 - smoothstep(0.2, 0.85, satNow);\n"
                 + "    float hl = 1.0 - smoothstep(0.75, 0.98, lum);\n"
-                + "    col = clamp(mix(float3(lum), col, 1.0 + 0.40 * room * hl), float3(0.0), float3(1.0));\n"
-                + "    col = mix(col, float3(0.04, 0.055, 0.085), dimAmount + smoothstep(0.72, 0.96, lum) * 0.14);\n"
+                + "    col = clamp(mix(float3(lum), col, 1.0 + 0.35 * room * hl), float3(0.0), float3(1.0));\n"
+                + "    col = mix(col, float3(0.035, 0.05, 0.08), dimAmount + smoothstep(0.38, 0.78, lum) * 0.20);\n"
                 + "    float2 lightDir = normalize(float2(-0.6, -0.8));\n"
                 + "    float facing = dot(n, -lightDir);\n"
-                + "    float lobeF = pow(max(facing, 0.0), 4.0);\n"
-                + "    float lobeB = pow(max(-facing, 0.0), 4.0);\n"
-                + "    float bandW = clamp(bevel * 0.38, 3.0, 9.0);\n"
-                + "    float glowIn = clamp((-d - 1.0) / 2.0, 0.0, 1.0);\n"
-                + "    float glow = glowIn * pow(clamp(1.0 - (-d - 2.0) / bandW, 0.0, 1.0), 1.5) * cov;\n"
-                + "    float hair = clamp(1.0 - abs(d + 0.9) / 1.25, 0.0, 1.0) * cov;\n"
-                + "    float rimStrength = 0.15 + 0.85 * max(lobeF, lobeB);\n"
-                + "    col += float3(glow * (0.04 + 0.22 * lobeF + 0.08 * lobeB));\n"
-                + "    col = mix(col, float3(1.0), hair * rimStrength * 0.90);\n"
+                + "    float lobeF = pow(max(facing, 0.0), 3.2);\n"
+                + "    float lobeB = pow(max(-facing, 0.0), 3.6);\n"
+                + "    float bandW = clamp(bevel * 0.42, 4.0, 10.0);\n"
+                + "    float glowIn = clamp((-d - 1.2) / 2.0, 0.0, 1.0);\n"
+                + "    float glow = glowIn * pow(clamp(1.0 - (-d - 2.2) / bandW, 0.0, 1.0), 1.5) * cov;\n"
+                + "    float hair = clamp(1.0 - abs(d + 0.9) / 1.2, 0.0, 1.0) * cov;\n"
+                + "    float rimStrength = 0.55 + 0.45 * max(lobeF, lobeB);\n"
+                + "    col += float3(glow * (0.10 + 0.24 * lobeF + 0.10 * lobeB));\n"
+                + "    col = mix(col, float3(1.0), hair * rimStrength);\n"
                 + "    col = clamp(col, float3(0.0), float3(1.0));\n"
                 + "    return half4(half3(col * cov), half(cov));\n"
                 + "}\n";
@@ -691,7 +691,7 @@ final class Finish {
                 liquidShader.setFloatUniform("bevel", Math.max(6f, bevel));
                 liquidShader.setFloatUniform("refractPx", V.dpf(look == PANEL ? 26f : 22f));
                 liquidShader.setFloatUniform("dispersion", 0.28f);
-                liquidShader.setFloatUniform("dimAmount", look == PANEL ? 0.38f : look == DOCK ? 0.04f : 0.08f);
+                liquidShader.setFloatUniform("dimAmount", look == PANEL ? 0.44f : look == DOCK ? 0.10f : 0.22f);
                 fill.setShader(liquidShader);
                 c.drawRoundRect(box, r, r, fill);
                 return true;
