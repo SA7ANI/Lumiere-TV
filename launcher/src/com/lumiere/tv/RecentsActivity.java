@@ -75,7 +75,7 @@ public class RecentsActivity extends Activity {
 
         LinearLayout page = U.col(this);
         int edge = V.px(V.edge(this));
-        page.setPadding(edge, V.dp(28), edge, V.dp(24));
+        page.setPadding(edge, V.dp(24), edge, V.dp(20));
         page.setClipChildren(false);
         page.setClipToPadding(false);
 
@@ -159,19 +159,20 @@ public class RecentsActivity extends Activity {
         cardRow.setGravity(Gravity.CENTER_VERTICAL);
         cardRow.setClipChildren(false);
         cardRow.setClipToPadding(false);
-        cardRow.setPadding(V.dp(4), V.dp(18), V.dp(24), V.dp(18));
+        cardRow.setPadding(V.dp(4), V.dp(10), V.dp(24), V.dp(10));
         hScroll.addView(cardRow, new FrameLayout.LayoutParams(U.WRAP, U.WRAP));
 
         LinearLayout.LayoutParams hsP = new LinearLayout.LayoutParams(U.MATCH, 0, 1f);
-        hsP.topMargin = V.dp(14);
+        hsP.topMargin = V.dp(10);
         page.addView(hScroll, hsP);
 
         // Bottom D-pad hint pill
         TextView hint = V.text(this, Tr.s(R.string.rec_open) + "  ·  " + Tr.s(R.string.rec_close_app)
-                + "  ·  " + Tr.s(R.string.rec_clear_all), 11.5f, 500, U.alpha(V.TEXT, 0.55f));
+                + "  ·  " + Tr.s(R.string.rec_clear_all), 11.5f, 500, U.alpha(V.TEXT, 0.58f));
         hint.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
-        hp.topMargin = V.dp(6);
+        hp.topMargin = V.dp(8);
+        hp.bottomMargin = V.dp(4);
         page.addView(hint, hp);
 
         root.addView(page, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
@@ -248,6 +249,7 @@ public class RecentsActivity extends Activity {
             for (Apps.App a : installed) byPkg.put(a.pkg, a);
 
             final List<RowItem> rows = new ArrayList<>();
+            final java.util.Set<String> seen = new java.util.HashSet<>();
             PackageManager pm = getPackageManager();
             if (!stats.noPermission && !stats.apps.isEmpty()) {
                 for (MemStats.App ma : stats.apps) {
@@ -258,10 +260,11 @@ public class RecentsActivity extends Activity {
                         try { icon = pm.getApplicationIcon(ma.pkg); } catch (Throwable ignored) {}
                     }
                     rows.add(new RowItem(ma.pkg, app != null ? app.label : ma.label, icon, MemStats.mb(ma.kb), app));
+                    seen.add(ma.pkg);
                 }
             }
-            if (rows.isEmpty()) {
-                for (Apps.App a : Apps.favourites(getApplicationContext(), installed, 16)) {
+            for (Apps.App a : Apps.favourites(getApplicationContext(), installed, 16)) {
+                if (seen.add(a.pkg)) {
                     rows.add(new RowItem(a.pkg, a.label, a.icon, Tr.s(R.string.rec_recent_tag), a));
                 }
             }
@@ -298,6 +301,7 @@ public class RecentsActivity extends Activity {
             card.setGravity(Gravity.CENTER_HORIZONTAL);
             card.setFocusable(true);
             card.setFocusableInTouchMode(true);
+            card.setLongClickable(true);
             card.setPadding(V.dp(16), V.dp(14), V.dp(16), V.dp(16));
             card.setBackground(Finish.card(card, V.dpf(22), false, V.shape(0x18FFFFFF, 22, 0x2EFFFFFF)));
             card.setElevation(V.dpf(3));
@@ -355,14 +359,40 @@ public class RecentsActivity extends Activity {
                     if (launch != null) Apps.start(this, launch);
                 }
             });
-            card.setOnLongClickListener(v -> {
+            final Runnable showMenu = () -> {
                 String[] opts = {Tr.s(R.string.rec_open), Tr.s(R.string.rec_close_app), Tr.s(R.string.hm_app_info)};
                 glassMenu.show(r.label, opts, -1, which -> {
                     if (which == 0) card.performClick();
                     else if (which == 1) closeOneApp(r.pkg);
                     else Apps.start(this, new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + r.pkg)));
                 });
+            };
+            card.setOnLongClickListener(v -> {
+                showMenu.run();
                 return true;
+            });
+            final boolean[] holdHandled = {false};
+            card.setOnKeyListener((v, keyCode, event) -> {
+                if (keyCode == KeyEvent.KEYCODE_MENU && event.getAction() == KeyEvent.ACTION_UP) {
+                    showMenu.run();
+                    return true;
+                }
+                if (keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER) {
+                    if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                        if (event.getRepeatCount() == 0) holdHandled[0] = false;
+                        if (event.isLongPress() || event.getRepeatCount() == 1) {
+                            if (!holdHandled[0]) {
+                                holdHandled[0] = true;
+                                showMenu.run();
+                            }
+                            return true;
+                        }
+                    } else if (event.getAction() == KeyEvent.ACTION_UP && holdHandled[0]) {
+                        holdHandled[0] = false;
+                        return true;
+                    }
+                }
+                return false;
             });
 
             LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(V.dp(186), V.dp(226));

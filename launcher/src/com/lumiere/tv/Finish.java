@@ -460,7 +460,10 @@ final class Finish {
             box.set(0, 0, w, h);
             if (shadow != null && c.isHardwareAccelerated() && !clipped()) { mesh.setShader(null); mesh.setColorFilter(null); mesh.setAlpha(255); shadow.draw(c, mesh); }
             if (kind == BASALT) stone(c); else glass(c);
-            if (look == FOCUSED || ring) stroke(c, V.dpf(1.5f), null, V.FOCUS);
+            if (look == FOCUSED || ring) {
+                if (kind == LIQUID_GLASS) stroke(c, V.dpf(1.0f), null, 0x70FFFFFF);
+                else stroke(c, V.dpf(1.5f), null, V.FOCUS);
+            }
             c.restoreToCount(s);
         }
 

@@ -29,11 +29,11 @@ final class FocusRing extends View implements ViewTreeObserver.OnPreDrawListener
         setClickable(false);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         setWillNotDraw(false);
-        stroke = V.dpf(1.5f);
+        stroke = V.dpf(Finish.kind == Finish.LIQUID_GLASS ? 1.0f : 1.5f);
         radius = V.dpf(14.75f);
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(stroke);
-        paint.setColor(V.FOCUS);
+        paint.setColor(Finish.kind == Finish.LIQUID_GLASS ? 0x78FFFFFF : V.FOCUS);
         setAlpha(0f);
     }
 
