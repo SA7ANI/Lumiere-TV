@@ -58,6 +58,15 @@
     <string name="remote_job_all_apps">All apps</string>
     <string name="remote_job_live_tv">Live TV</string>
     <string name="remote_job_settings">Lumiere settings</string>
+    <string name="remote_job_ambient">Ambient mode</string>
+    <string name="remote_job_clear_ram">Clear RAM</string>
+    <string name="remote_job_mute">Mute / Unmute</string>
+    <string name="remote_job_play_pause">Play / Pause</string>
+    <string name="remote_job_media_next">Next track</string>
+    <string name="remote_job_tv_settings">TV settings</string>
+    <string name="remote_on_click">On click</string>
+    <string name="remote_on_hold">On hold</string>
+    <string name="remote_trigger_prompt">Choose when this button runs an action</string>
 
     <!-- Settings: every setting's title, help line, other words Search settings finds it by, what it needs first,
          and the texts its row is found by on screen (SettingsIndex). A "words" text is search words, not a sentence:

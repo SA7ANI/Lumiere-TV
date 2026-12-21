@@ -134,7 +134,7 @@ final class Backup {
                 case "nextdns_key": case "nuvio_pkg": case "pl_err": case "pl_fp":
                 case "pl_guide_err": case "pl_guide_fp": case "pl_guide_url": case "pl_prev_cc":
                 case "pl_url": case "player_pkg": case "profile_active": case "profiles_v1":
-                case "recent_searches_v1": case "remap_v1": case "settings_page": case "sleep_label": case "spot_batch_key": case "spot_cur_keys":
+                case "recent_searches_v1": case "remap_v1": case "remap_hold_v1": case "settings_page": case "sleep_label": case "spot_batch_key": case "spot_cur_keys":
                 case "spot_prev_keys": case "theme": case "tmdb_key": case "tmdb_lang":
                 case "tmdb_region": case "tmdb_region2": case "upd_apk_sha": case "upd_apk_url": case "upd_latest": case "upd_offered":
                 case "wall_mode": case "watchlist_v1": case "wx_cc": case "wx_city": case "wx_fail": return "s";

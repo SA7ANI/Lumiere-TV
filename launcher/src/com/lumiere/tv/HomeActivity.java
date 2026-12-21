@@ -1293,6 +1293,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             i.removeExtra(EXTRA_ALL_APPS); // once: not again when Home is recreated with this intent
             startActivity(new Intent(this, AllAppsActivity.class));
         }
+        if (i.getBooleanExtra("open_search", false)) {
+            i.removeExtra("open_search");
+            if (searchSheet != null) { searchSheet.show(); updateAtmospherePause(); }
+        }
+        if (i.getBooleanExtra("open_ambient", false)) {
+            i.removeExtra("open_ambient");
+            enterAmbient();
+        }
         if (i.getBooleanExtra(EXTRA_WAKE_PICKER, false)) {
             i.removeExtra(EXTRA_WAKE_PICKER);
             wakeAt = introAt = Math.max(1L, SystemClock.elapsedRealtime()); // shown from onResume, which follows
@@ -4786,7 +4794,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // Clear glass (or the flat colour of the service's own cover) and the brand logo, with a neutral rim.
             final int[] tileFill = {SVC_FILL, SVC_FILL_FOCUS};
             final GradientDrawable tileBg = V.shape(tileFill[0], 11, V.HAIRLINE);
-            t.setBackground(tileBg);
+            t.setBackground(Finish.card(t, V.dpf(11), false, tileBg));
             final TextView name = V.text(this, sv.name, 12, 800, V.TEXT);
             name.setGravity(Gravity.CENTER);
             name.setMaxLines(2);
@@ -4855,11 +4863,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             cover.setScaleType(ImageView.ScaleType.FIT_XY);
             cover.setPadding(0, 0, 0, 0);
             cover.setLayoutParams(new FrameLayout.LayoutParams(a.bitmap.getWidth(), a.bitmap.getHeight(), Gravity.CENTER));
-            if (a.bg != 0) {
-                tileFill[0] = a.bg;
-                tileFill[1] = LogoFit.lighten(a.bg, 0.14f);
-                tileBg.setColor(tileFill[wrap.hasFocus() ? 1 : 0]);
-            }
         }
         name.setVisibility(View.GONE);
         if (fade) fadeIn(cover);

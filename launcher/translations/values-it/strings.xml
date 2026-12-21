@@ -139,6 +139,33 @@
     <!-- en: Lumiere settings -->
     <string name="remote_job_settings">Impostazioni di Lumiere</string>
 
+    <!-- en: Ambient mode -->
+    <string name="remote_job_ambient">Modalità ambient</string>
+
+    <!-- en: Clear RAM -->
+    <string name="remote_job_clear_ram">Libera RAM</string>
+
+    <!-- en: Mute / Unmute -->
+    <string name="remote_job_mute">Muto / Riattiva audio</string>
+
+    <!-- en: Play / Pause -->
+    <string name="remote_job_play_pause">Riproduci / Pausa</string>
+
+    <!-- en: Next track -->
+    <string name="remote_job_media_next">Traccia successiva</string>
+
+    <!-- en: TV settings -->
+    <string name="remote_job_tv_settings">Impostazioni TV</string>
+
+    <!-- en: On click -->
+    <string name="remote_on_click">Al clic</string>
+
+    <!-- en: On hold -->
+    <string name="remote_on_hold">Tenendo premuto</string>
+
+    <!-- en: Choose when this button runs an action -->
+    <string name="remote_trigger_prompt">Scegli quando questo pulsante esegue un\'azione</string>
+
     <!-- en: Theme -->
     <string name="set_look_theme">Tema</string>
 

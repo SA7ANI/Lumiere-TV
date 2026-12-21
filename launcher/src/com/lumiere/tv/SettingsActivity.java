@@ -2463,8 +2463,16 @@ public class SettingsActivity extends Activity {
         return Remap.parse(prefs.getString(Remap.P_MAP, ""), U.isShield());
     }
 
+    private Map<Integer, String> remoteHoldJobs() {
+        return Remap.parse(prefs.getString(Remap.P_HOLD_MAP, ""), false);
+    }
+
     private CharSequence remoteButtonsValue() {
-        return remoteSummary(remoteJobs().size(), U.isShield(), U.isShield() && netflixButtonOff());
+        Map<Integer, String> click = remoteJobs();
+        Map<Integer, String> hold = remoteHoldJobs();
+        int count = click.size();
+        for (int k : hold.keySet()) if (!click.containsKey(k)) count++;
+        return remoteSummary(count, U.isShield(), U.isShield() && netflixButtonOff());
     }
 
     private String buttonName(int keyCode) {
@@ -2537,12 +2545,14 @@ public class SettingsActivity extends Activity {
             return;
         }
         final Map<Integer, String> jobs = a11yOn ? remoteJobs() : Collections.emptyMap();
+        final Map<Integer, String> holdJobs = a11yOn ? remoteHoldJobs() : Collections.emptyMap();
         final List<Integer> keys = new ArrayList<>(jobs.keySet());
+        for (int k : holdJobs.keySet()) if (!keys.contains(k)) keys.add(k);
         final List<String> rows = new ArrayList<>();
         if (shield) {
             rows.add(dot(Tr.s(R.string.set_device_netflix), netflixButtonOff() ? Tr.s(R.string.on) : Tr.s(R.string.off)));
         }
-        for (int key : keys) rows.add(buttonName(key) + "  \u2192  " + jobName(jobs.get(key)));
+        for (int key : keys) rows.add(buttonName(key) + "  \u2192  " + buttonTriggerSummary(jobs.get(key), holdJobs.get(key)));
         rows.add(getString(R.string.remote_add));
         glassMenu.show(getString(R.string.remote_title),
                 getString(R.string.remote_help),
@@ -2561,13 +2571,30 @@ public class SettingsActivity extends Activity {
                 });
     }
 
+    private String buttonTriggerSummary(String clickJob, String holdJob) {
+        if (clickJob != null && holdJob != null) {
+            return Tr.s(R.string.remote_on_click) + ": " + jobName(clickJob)
+                    + "  \u00b7  " + Tr.s(R.string.remote_on_hold) + ": " + jobName(holdJob);
+        }
+        if (holdJob != null) return Tr.s(R.string.remote_on_hold) + ": " + jobName(holdJob);
+        return jobName(clickJob);
+    }
+
     private void editButton(final int keyCode) {
-        glassMenu.show(buttonName(keyCode), jobName(remoteJobs().get(keyCode)),
-                new String[] {getString(R.string.remote_change), getString(R.string.remote_give_back)}, 1, pick -> {
+        String clickJob = remoteJobs().get(keyCode);
+        String holdJob = remoteHoldJobs().get(keyCode);
+        String summary = buttonTriggerSummary(clickJob, holdJob);
+        glassMenu.show(buttonName(keyCode), summary, new String[] {
+                getString(R.string.remote_on_click) + (clickJob != null ? "  \u00b7  " + jobName(clickJob) : ""),
+                getString(R.string.remote_on_hold) + (holdJob != null ? "  \u00b7  " + jobName(holdJob) : ""),
+                getString(R.string.remote_give_back)}, 0, pick -> {
                     if (pick == 0) {
-                        pickJob(keyCode);
-                    } else {
+                        pickJob(keyCode, false);
+                    } else if (pick == 1) {
+                        pickJob(keyCode, true);
+                    } else if (pick == 2) {
                         saveRemoteJobs(Remap.without(remoteJobs(), keyCode));
+                        saveRemoteHoldJobs(Remap.without(remoteHoldJobs(), keyCode));
                         say(Tr.s(R.string.remote_given_back, buttonName(keyCode)), Toast.LENGTH_SHORT);
                     }
                 });
@@ -2617,23 +2644,40 @@ public class SettingsActivity extends Activity {
             say(getString(R.string.remote_needed_button), Toast.LENGTH_LONG);
             return;
         }
-        pickJob(keyCode);
-    }
-
-    private void pickJob(final int keyCode) {
-        final String[] jobs = {null, Remap.ALL_APPS, Remap.GUIDE, Remap.SETTINGS, Remap.HOME, Remap.NOTHING};
-        // The Shield's Netflix button (1.7.0): NVIDIA may still open Netflix for a moment; the app stays on
-        boolean netflix = U.isShield() && keyCode == KeyEvent.KEYCODE_BUTTON_12;
-        glassMenu.show(buttonName(keyCode), getString(netflix ? R.string.remote_pick_job_netflix : R.string.remote_pick_job), new String[] {
-                getString(R.string.remote_job_open_app_menu), getString(R.string.remote_job_all_apps), getString(R.string.remote_job_live_tv),
-                getString(R.string.remote_job_settings), "Lumiere TV", getString(R.string.remote_job_nothing_menu)}, -1, pick -> {
-            if (pick == 0) pickAppFor(keyCode);
-            else if (pick > 0 && pick < jobs.length) setRemoteJob(keyCode, jobs[pick]);
+        glassMenu.show(buttonName(keyCode), getString(R.string.remote_trigger_prompt), new String[] {
+                getString(R.string.remote_on_click), getString(R.string.remote_on_hold)}, 0, pick -> {
+            if (pick == 0) pickJob(keyCode, false);
+            else if (pick == 1) pickJob(keyCode, true);
         });
     }
 
-    private void pickAppFor(final int keyCode) {
-        pickApp(pkg -> setRemoteJob(keyCode, Remap.APP + pkg));
+    private void pickJob(final int keyCode, final boolean isHold) {
+        final String[] jobs = {
+                null, Remap.ALL_APPS, Remap.GUIDE, Remap.RECENTS_RAM, Remap.SEARCH,
+                Remap.AMBIENT, Remap.CLEAR_RAM, Remap.SLEEP_NOW, Remap.MUTE,
+                Remap.PLAY_PAUSE, Remap.MEDIA_NEXT, Remap.WIFI_SETTINGS, Remap.TV_SETTINGS,
+                Remap.SETTINGS, Remap.HOME, Remap.NOTHING
+        };
+        // The Shield's Netflix button (1.7.0): NVIDIA may still open Netflix for a moment; the app stays on
+        boolean netflix = U.isShield() && keyCode == KeyEvent.KEYCODE_BUTTON_12;
+        String subtitle = (isHold ? getString(R.string.remote_on_hold) : getString(R.string.remote_on_click))
+                + "  \u00b7  " + getString(netflix ? R.string.remote_pick_job_netflix : R.string.remote_pick_job);
+        glassMenu.show(buttonName(keyCode), subtitle, new String[] {
+                getString(R.string.remote_job_open_app_menu), getString(R.string.remote_job_all_apps),
+                getString(R.string.remote_job_live_tv), getString(R.string.rec_title),
+                getString(R.string.search), getString(R.string.remote_job_ambient),
+                getString(R.string.remote_job_clear_ram), getString(R.string.hm_quick_off),
+                getString(R.string.remote_job_mute), getString(R.string.remote_job_play_pause),
+                getString(R.string.remote_job_media_next), getString(R.string.hm_quick_wifi),
+                getString(R.string.remote_job_tv_settings), getString(R.string.remote_job_settings),
+                "Lumiere TV", getString(R.string.remote_job_nothing_menu)}, -1, pick -> {
+            if (pick == 0) pickAppFor(keyCode, isHold);
+            else if (pick > 0 && pick < jobs.length) setRemoteJob(keyCode, jobs[pick], isHold);
+        });
+    }
+
+    private void pickAppFor(final int keyCode, final boolean isHold) {
+        pickApp(pkg -> setRemoteJob(keyCode, Remap.APP + pkg, isHold));
     }
 
     /**
@@ -2672,19 +2716,28 @@ public class SettingsActivity extends Activity {
         });
     }
 
-    private void setRemoteJob(int keyCode, String job) {
-        Map<Integer, String> next = Remap.with(remoteJobs(), keyCode, job, U.isShield());
+    private void setRemoteJob(int keyCode, String job, boolean isHold) {
+        Map<Integer, String> base = isHold ? remoteHoldJobs() : remoteJobs();
+        Map<Integer, String> next = Remap.with(base, keyCode, job, !isHold && U.isShield());
         if (next == null) {
             say(Tr.s(R.string.remote_full, Remap.MAX), Toast.LENGTH_LONG);
             return;
         }
-        saveRemoteJobs(next);
-        say(Tr.s(R.string.remote_set_to, buttonName(keyCode), jobName(job)), Toast.LENGTH_SHORT);
+        if (isHold) saveRemoteHoldJobs(next);
+        else saveRemoteJobs(next);
+        String trigger = getString(isHold ? R.string.remote_on_hold : R.string.remote_on_click);
+        say(Tr.s(R.string.remote_set_to, buttonName(keyCode) + " (" + trigger + ")", jobName(job)), Toast.LENGTH_SHORT);
     }
 
     private void saveRemoteJobs(Map<Integer, String> jobs) {
         prefs.edit().putString(Remap.P_MAP, Remap.format(jobs)).apply();
         Remap.current = Collections.unmodifiableMap(jobs); // at once; the service also reloads when the setting changes
+        for (Runnable r : refreshers) r.run();
+    }
+
+    private void saveRemoteHoldJobs(Map<Integer, String> jobs) {
+        prefs.edit().putString(Remap.P_HOLD_MAP, Remap.format(jobs)).apply();
+        Remap.holdCurrent = Collections.unmodifiableMap(jobs);
         for (Runnable r : refreshers) r.run();
     }
 

@@ -18,17 +18,22 @@ final class Remap {
 
     /** Where the list is kept: "keyCode=action;keyCode=action". For this TV, all profiles; it travels in a backup. */
     static final String P_MAP = "remap_v1";
+    /** Hold (long-press) actions, stored alongside P_MAP. */
+    static final String P_HOLD_MAP = "remap_hold_v1";
     /** More than this isn't a remote any more. */
     static final int MAX = 12;
 
-    static final String APP = "app:", ALL_APPS = "apps", GUIDE = "guide", SETTINGS = "settings", HOME = "home", NOTHING = "none";
+    static final String APP = "app:", ALL_APPS = "apps", GUIDE = "guide", SETTINGS = "settings", HOME = "home", NOTHING = "none",
+            RECENTS_RAM = "recents_ram", SEARCH = "search", AMBIENT = "ambient", SLEEP_NOW = "sleep_now", CLEAR_RAM = "clear_ram",
+            MUTE = "mute", PLAY_PAUSE = "play_pause", MEDIA_NEXT = "media_next", WIFI_SETTINGS = "wifi", TV_SETTINGS = "tv_settings";
 
     /** What the service looks at on every key press: never changed in place, swapped whole. */
     static volatile Map<Integer, String> current = Collections.emptyMap();
+    static volatile Map<Integer, String> holdCurrent = Collections.emptyMap();
 
     // Android's key codes (android.view.KeyEvent), written out because there's no Android here
     private static final int UNKNOWN = 0, HOME_KEY = 3, BACK = 4, DPAD_UP = 19, DPAD_CENTER = 23, VOLUME_UP = 24,
-            VOLUME_DOWN = 25, POWER = 26, ENTER = 66, MUTE = 91, BUTTON_A = 96, BUTTON_B = 97, BUTTON_MODE = 110,
+            VOLUME_DOWN = 25, POWER = 26, ENTER = 66, MIC_MUTE = 91, BUTTON_A = 96, BUTTON_B = 97, BUTTON_MODE = 110,
             ESCAPE = 111, NUMPAD_ENTER = 160, VOLUME_MUTE = 164, TV_POWER = 177, BUTTON_12 = 199, SLEEP = 223,
             WAKEUP = 224, DPAD_UP_LEFT = 268, DPAD_DOWN_RIGHT = 271, SOFT_SLEEP = 276;
 
@@ -44,7 +49,7 @@ final class Remap {
         if (keyCode >= DPAD_UP && keyCode <= DPAD_CENTER) return false;
         if (keyCode >= DPAD_UP_LEFT && keyCode <= DPAD_DOWN_RIGHT) return false;
         if (keyCode == ENTER || keyCode == NUMPAD_ENTER || keyCode == BUTTON_A || keyCode == BUTTON_B || keyCode == BUTTON_MODE) return false;
-        if (keyCode == VOLUME_UP || keyCode == VOLUME_DOWN || keyCode == VOLUME_MUTE || keyCode == MUTE) return false;
+        if (keyCode == VOLUME_UP || keyCode == VOLUME_DOWN || keyCode == VOLUME_MUTE || keyCode == MIC_MUTE) return false;
         if (keyCode == POWER || keyCode == TV_POWER || keyCode == SLEEP || keyCode == SOFT_SLEEP || keyCode == WAKEUP) return false;
         return true;
     }
@@ -85,7 +90,10 @@ final class Remap {
     /** One of the fixed jobs, or "app:" with a plain package name. */
     static boolean validAction(String action) {
         if (action == null) return false;
-        if (action.equals(ALL_APPS) || action.equals(GUIDE) || action.equals(SETTINGS) || action.equals(HOME) || action.equals(NOTHING)) return true;
+        if (action.equals(ALL_APPS) || action.equals(GUIDE) || action.equals(SETTINGS) || action.equals(HOME) || action.equals(NOTHING)
+                || action.equals(RECENTS_RAM) || action.equals(SEARCH) || action.equals(AMBIENT) || action.equals(SLEEP_NOW)
+                || action.equals(CLEAR_RAM) || action.equals(MUTE) || action.equals(PLAY_PAUSE) || action.equals(MEDIA_NEXT)
+                || action.equals(WIFI_SETTINGS) || action.equals(TV_SETTINGS)) return true;
         if (!action.startsWith(APP)) return false;
         String pkg = action.substring(APP.length());
         return pkg.length() <= 200 && pkg.matches("[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z0-9_]+)+");
@@ -254,7 +262,17 @@ final class Remap {
             case ALL_APPS: return Tr.s(R.string.remote_job_all_apps);
             case GUIDE: return Tr.s(R.string.remote_job_live_tv);
             case SETTINGS: return Tr.s(R.string.remote_job_settings);
-            case HOME: return "Lumiere TV"; // a name
+            case HOME: return "Lumiere TV";
+            case RECENTS_RAM: return Tr.s(R.string.rec_title);
+            case SEARCH: return Tr.s(R.string.search);
+            case AMBIENT: return Tr.s(R.string.remote_job_ambient);
+            case SLEEP_NOW: return Tr.s(R.string.hm_quick_off);
+            case CLEAR_RAM: return Tr.s(R.string.remote_job_clear_ram);
+            case MUTE: return Tr.s(R.string.remote_job_mute);
+            case PLAY_PAUSE: return Tr.s(R.string.remote_job_play_pause);
+            case MEDIA_NEXT: return Tr.s(R.string.remote_job_media_next);
+            case WIFI_SETTINGS: return Tr.s(R.string.hm_quick_wifi);
+            case TV_SETTINGS: return Tr.s(R.string.remote_job_tv_settings);
             default: return Tr.s(R.string.remote_job_nothing);
         }
     }

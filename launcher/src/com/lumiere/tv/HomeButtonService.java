@@ -332,34 +332,67 @@ public class HomeButtonService extends AccessibilityService {
      * the profile counter on, as does a profile switch.
      */
     private final android.content.SharedPreferences.OnSharedPreferenceChangeListener remapChanged = (p, key) -> {
-        if (key == null || Remap.P_MAP.equals(key) || U.P_PROFILE_REV.equals(key)) loadRemap();
+        if (key == null || Remap.P_MAP.equals(key) || Remap.P_HOLD_MAP.equals(key) || U.P_PROFILE_REV.equals(key)) loadRemap();
     };
 
     private void loadRemap() {
         try {
-            Remap.current = Remap.parse(U.prefs(this).getString(Remap.P_MAP, ""), U.isShield());
+            android.content.SharedPreferences p = U.prefs(this);
+            boolean shield = U.isShield();
+            Remap.current = Remap.parse(p.getString(Remap.P_MAP, ""), shield);
+            Remap.holdCurrent = Remap.parse(p.getString(Remap.P_HOLD_MAP, ""), shield);
         } catch (Throwable t) {
             Remap.current = java.util.Collections.emptyMap();
+            Remap.holdCurrent = java.util.Collections.emptyMap();
         }
     }
 
-    /**
-     * Any button but Home and the Netflix button. One without a job passes untouched (that's every button, until
-     * you give one a job in Settings); see {@link Remap#decide}.
-     */
+    private int pendingHoldCode = -1;
+    private boolean pendingHoldFired;
+    private final Runnable pendingHoldRun = () -> {
+        int c = pendingHoldCode;
+        if (c < 0) return;
+        pendingHoldFired = true;
+        String hj = Remap.holdCurrent.get(c);
+        if (hj != null) doJob(c, hj);
+    };
+
     private boolean otherKey(KeyEvent e) {
         final int code = e.getKeyCode();
         final boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
         final KeyAsk a = ask;
         final java.util.Map<Integer, String> map = Remap.current;
-        int verdict = gate.key(map, code, down, e.getRepeatCount(), a != null, this::screenOn);
-        if (verdict == Remap.ANSWER) {
-            ask = null;
-            try {
-                a.pressed(code);
-            } catch (Throwable ignored) {}
-        } else if (verdict == Remap.FIRE) {
-            doJob(code, map.get(code));
+        final java.util.Map<Integer, String> holdMap = Remap.holdCurrent;
+        if (a != null && down && e.getRepeatCount() == 0) {
+            int verdict = gate.key(map, code, down, e.getRepeatCount(), true, this::screenOn);
+            if (verdict == Remap.ANSWER) {
+                ask = null;
+                try { a.pressed(code); } catch (Throwable ignored) {}
+            }
+            return verdict != Remap.PASS;
+        }
+        String clickJob = map.get(code);
+        String holdJob = holdMap.get(code);
+        if (holdJob != null && screenOn()) {
+            if (down && e.getRepeatCount() == 0) {
+                main.removeCallbacks(pendingHoldRun);
+                pendingHoldCode = code;
+                pendingHoldFired = false;
+                main.postDelayed(pendingHoldRun, 450L);
+                return true;
+            } else if (!down && pendingHoldCode == code) {
+                main.removeCallbacks(pendingHoldRun);
+                boolean fired = pendingHoldFired;
+                pendingHoldCode = -1;
+                pendingHoldFired = false;
+                if (!fired && clickJob != null) doJob(code, clickJob);
+                return true;
+            }
+            return true;
+        }
+        int verdict = gate.key(map, code, down, e.getRepeatCount(), false, this::screenOn);
+        if (verdict == Remap.FIRE) {
+            doJob(code, clickJob);
         }
         return verdict != Remap.PASS;
     }
@@ -385,6 +418,43 @@ public class HomeButtonService extends AccessibilityService {
                 // the open one if there is one: pressed again, it never piles up a second Settings
                 Apps.start(this, new Intent(this, SettingsActivity.class)
                         .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP));
+            } else if (Remap.RECENTS_RAM.equals(job)) {
+                Apps.start(this, new Intent(this, RecentsActivity.class)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP));
+            } else if (Remap.SEARCH.equals(job)) {
+                Apps.start(this, new Intent(this, HomeActivity.class).putExtra("open_search", true)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+            } else if (Remap.AMBIENT.equals(job)) {
+                Apps.start(this, new Intent(this, HomeActivity.class).putExtra("open_ambient", true)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+            } else if (Remap.SLEEP_NOW.equals(job)) {
+                Sleep.now(this, null);
+            } else if (Remap.CLEAR_RAM.equals(job)) {
+                U.IO.execute(() -> {
+                    long kb = MemStats.freeUp(getApplicationContext());
+                    main.post(() -> android.widget.Toast.makeText(getApplicationContext(),
+                            kb >= 1024 ? Tr.s(R.string.rec_freed, MemStats.mb(kb)) : Tr.s(R.string.rec_cleared),
+                            android.widget.Toast.LENGTH_SHORT).show());
+                });
+            } else if (Remap.MUTE.equals(job)) {
+                android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+                if (am != null) am.adjustStreamVolume(android.media.AudioManager.STREAM_MUSIC, android.media.AudioManager.ADJUST_TOGGLE_MUTE, android.media.AudioManager.FLAG_SHOW_UI);
+            } else if (Remap.PLAY_PAUSE.equals(job)) {
+                android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+                if (am != null) {
+                    am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE));
+                    am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE));
+                }
+            } else if (Remap.MEDIA_NEXT.equals(job)) {
+                android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+                if (am != null) {
+                    am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_NEXT));
+                    am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_NEXT));
+                }
+            } else if (Remap.WIFI_SETTINGS.equals(job)) {
+                Apps.start(this, new Intent(android.provider.Settings.ACTION_WIFI_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            } else if (Remap.TV_SETTINGS.equals(job)) {
+                Apps.start(this, new Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             } // Remap.NOTHING: the press is swallowed, that's all
         } catch (Throwable ignored) {
             // never take the service down over a button
