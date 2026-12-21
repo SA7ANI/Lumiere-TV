@@ -1145,6 +1145,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             build(true);
             if (started) startBackground();
             fillRows();
+        } else if (U.P_PERF_HUD.equals(key) || U.P_PERF_TINY.equals(key)) {
+            refreshPerfHud();
         } else if (U.P_SONG_TOP.equals(key)) {
             songWatch(); // chosen in Settings, over Home (1.9.0)
         } else if (U.P_BRIGHT_SVC.equals(key)) {
@@ -2220,7 +2222,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             long totalMb = Math.max(1L, mi.totalMem >> 20);
             long availMb = Math.max(0L, mi.availMem >> 20);
             long usedMb = Math.max(0L, totalMb - availMb);
-            perfText.setText("RAM " + fmtRamMb(usedMb) + " / " + fmtRamMb(totalMb) + " (" + fmtRamMb(availMb) + " free)");
+            boolean tiny = prefs != null && prefs.getBoolean(U.P_PERF_TINY, false);
+            if (tiny) {
+                int pct = Math.round(usedMb * 100f / totalMb);
+                perfText.setText("RAM " + pct + "%");
+            } else {
+                perfText.setText("RAM " + fmtRamMb(usedMb) + " / " + fmtRamMb(totalMb) + " (" + fmtRamMb(availMb) + " free)");
+            }
         } else {
             perfText.setText("RAM --");
         }

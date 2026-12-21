@@ -166,6 +166,12 @@
     <!-- en: Choose when this button runs an action -->
     <string name="remote_trigger_prompt">Kies wanneer deze knop een actie uitvoert</string>
 
+    <!-- en: Tiny -->
+    <string name="ram_hud_tiny">Compact</string>
+
+    <!-- en: Full -->
+    <string name="ram_hud_full">Volledig</string>
+
     <!-- en: Theme -->
     <string name="set_look_theme">Thema</string>
 

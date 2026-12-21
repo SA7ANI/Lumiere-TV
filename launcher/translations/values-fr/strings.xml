@@ -166,6 +166,12 @@
     <!-- en: Choose when this button runs an action -->
     <string name="remote_trigger_prompt">Choisir quand ce bouton exécute une action</string>
 
+    <!-- en: Tiny -->
+    <string name="ram_hud_tiny">Compact</string>
+
+    <!-- en: Full -->
+    <string name="ram_hud_full">Complet</string>
+
     <!-- en: Theme -->
     <string name="set_look_theme">Thème</string>
 

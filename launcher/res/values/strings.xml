@@ -67,6 +67,8 @@
     <string name="remote_on_click">On click</string>
     <string name="remote_on_hold">On hold</string>
     <string name="remote_trigger_prompt">Choose when this button runs an action</string>
+    <string name="ram_hud_tiny">Tiny</string>
+    <string name="ram_hud_full">Full</string>
 
     <!-- Settings: every setting's title, help line, other words Search settings finds it by, what it needs first,
          and the texts its row is found by on screen (SettingsIndex). A "words" text is search words, not a sentence:
