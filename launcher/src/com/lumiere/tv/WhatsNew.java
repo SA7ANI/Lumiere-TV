@@ -47,9 +47,10 @@ final class WhatsNew {
      * take the profile colours ({@link Profiles#PALETTE}).
      */
     static final Item[] ITEMS = {
-            new Item(Icon.WALL, Profiles.PALETTE[0], R.string.wn_glass_title, R.string.wn_glass),
-            new Item(Icon.APPS, Profiles.PALETTE[1], R.string.wn_dock_title, R.string.wn_dock),
-            new Item(Icon.LIST, Profiles.PALETTE[2], R.string.wn_shelves_title, R.string.wn_shelves),
+            new Item(Icon.PLAY, Profiles.PALETTE[0], R.string.wn_trailers_title, R.string.wn_trailers),
+            new Item(Icon.APPS, Profiles.PALETTE[1], R.string.wn_recents_title, R.string.wn_recents),
+            new Item(Icon.SLIDERS, Profiles.PALETTE[2], R.string.wn_remote_title, R.string.wn_remote),
+            new Item(Icon.WALL, Profiles.PALETTE[3], R.string.wn_glass60_title, R.string.wn_glass60),
     };
 
     static final int MAX_ITEMS = 6, MAX_TITLE = 30, MAX_TEXT = 120;

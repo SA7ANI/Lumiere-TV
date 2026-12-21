@@ -3985,6 +3985,30 @@
     <!-- en: Prefer every shelf at once, as before? Turn off One shelf at a time in Settings › Home & ambient. -->
     <string name="wn_shelves">Liever alle rijen tegelijk, zoals vroeger? Zet Eén rij tegelijk uit bij Instellingen › Startscherm en Ambient.</string>
 
+    <!-- en: In-app trailers -->
+    <string name="wn_trailers_title">Trailers in de app</string>
+
+    <!-- en: Watch YouTube trailers right inside Lumiere TV with D-pad Play/Pause and 10s seek controls. -->
+    <string name="wn_trailers">Bekijk YouTube-trailers direct in Lumiere TV met afspelen/pauzeren en 10s spoelen.</string>
+
+    <!-- en: tvOS Recents & RAM -->
+    <string name="wn_recents_title">tvOS Recent &amp; RAM</string>
+
+    <!-- en: 16:9 Liquid Glass switcher for background apps, live RAM meter, Clear all, and Tiny/Full top-bar chip. -->
+    <string name="wn_recents">16:9 Liquid Glass-wisselaar voor achtergrond-apps, live RAM-meter, Alles wissen en Compact/Volledig.</string>
+
+    <!-- en: Click & Hold remote -->
+    <string name="wn_remote_title">Klikken &amp; Vasthouden</string>
+
+    <!-- en: Map separate Click and Hold actions per remote button across 16 shortcuts in Settings › Device & remote. -->
+    <string name="wn_remote">Stel aparte klik- en vasthoudacties in per afstandsbedieningsknop uit 16 snelkoppelingen.</string>
+
+    <!-- en: 60fps Liquid Glass -->
+    <string name="wn_glass60_title">60fps Liquid Glass</string>
+
+    <!-- en: Real-time 60fps Liquid Glass backdrop updates with unified dock-style luminous borders app-wide. -->
+    <string name="wn_glass60">Realtime 60fps Liquid Glass-achtergrond met uniforme lichtranden zoals het dock.</string>
+
     <!-- en: OK to open -->
     <string name="aa_ok_open">OK om te openen</string>
 

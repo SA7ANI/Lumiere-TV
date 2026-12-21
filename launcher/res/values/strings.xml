@@ -1596,6 +1596,14 @@
     <string name="wn_dock">Switch between Icons or Banners, pick dock shapes, auto-hide when idle, and tune your app grid.</string>
     <string name="wn_shelves_title">All shelves together</string>
     <string name="wn_shelves">Prefer every shelf at once, as before? Turn off One shelf at a time in Settings › Home &amp; ambient.</string>
+    <string name="wn_trailers_title">In-app trailers</string>
+    <string name="wn_trailers">Watch YouTube trailers right inside Lumiere TV with D-pad Play/Pause and 10s seek controls.</string>
+    <string name="wn_recents_title">tvOS Recents &amp; RAM</string>
+    <string name="wn_recents">16:9 Liquid Glass switcher for background apps, live RAM meter, Clear all, and Tiny/Full top-bar chip.</string>
+    <string name="wn_remote_title">Click &amp; Hold remote</string>
+    <string name="wn_remote">Map separate Click and Hold actions per remote button across 16 shortcuts in Settings › Device &amp; remote.</string>
+    <string name="wn_glass60_title">60fps Liquid Glass</string>
+    <string name="wn_glass60">Real-time 60fps Liquid Glass backdrop updates with unified dock-style luminous borders app-wide.</string>
     <!-- All apps (AllAppsActivity), 1.7.0 -->
     <!-- Under the All apps title: two hints, shown side by side -->
     <string name="aa_ok_open">OK to open</string>

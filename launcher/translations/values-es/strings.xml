@@ -3985,6 +3985,30 @@
     <!-- en: Prefer every shelf at once, as before? Turn off One shelf at a time in Settings › Home & ambient. -->
     <string name="wn_shelves">¿Prefieres todas las filas a la vez, como antes? Desactiva Una fila cada vez en Ajustes › Inicio y Ambient.</string>
 
+    <!-- en: In-app trailers -->
+    <string name="wn_trailers_title">Tráileres en la app</string>
+
+    <!-- en: Watch YouTube trailers right inside Lumiere TV with D-pad Play/Pause and 10s seek controls. -->
+    <string name="wn_trailers">Mira tráileres de YouTube dentro de Lumiere TV con pausa y salto de 10 s desde el mando.</string>
+
+    <!-- en: tvOS Recents & RAM -->
+    <string name="wn_recents_title">Recientes tvOS y RAM</string>
+
+    <!-- en: 16:9 Liquid Glass switcher for background apps, live RAM meter, Clear all, and Tiny/Full top-bar chip. -->
+    <string name="wn_recents">Selector 16:9 Liquid Glass para apps en segundo plano, medidor RAM, Borrar todo y chip Compacto/Completo.</string>
+
+    <!-- en: Click & Hold remote -->
+    <string name="wn_remote_title">Pulsar y mantener</string>
+
+    <!-- en: Map separate Click and Hold actions per remote button across 16 shortcuts in Settings › Device & remote. -->
+    <string name="wn_remote">Asigna acciones distintas al pulsar o mantener cada botón entre 16 accesos directos.</string>
+
+    <!-- en: 60fps Liquid Glass -->
+    <string name="wn_glass60_title">Liquid Glass 60fps</string>
+
+    <!-- en: Real-time 60fps Liquid Glass backdrop updates with unified dock-style luminous borders app-wide. -->
+    <string name="wn_glass60">Actualizaciones de Liquid Glass a 60fps en tiempo real con bordes luminosos estilo dock.</string>
+
     <!-- en: OK to open -->
     <string name="aa_ok_open">OK para abrir</string>
 
