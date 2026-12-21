@@ -31,7 +31,7 @@ final class Glass {
         boolean capture(Bitmap dst, Canvas canvas);
     }
 
-    static final int BW = 192, BH = 108;
+    static final int BW = 144, BH = 81;
 
     private static Source source;
     private static Bitmap work, blurred, spare;
@@ -69,8 +69,8 @@ final class Glass {
         if (!running || !enabled || inFlight || fastPending) return;
         long elapsed = android.os.SystemClock.uptimeMillis() - lastCaptureAt;
         fastPending = true;
-        if (elapsed >= 32L) U.MAIN.post(fastTick);
-        else U.MAIN.postDelayed(fastTick, 32L - elapsed);
+        if (elapsed >= 16L) U.MAIN.post(fastTick);
+        else U.MAIN.postDelayed(fastTick, 16L - elapsed);
     }
 
     static Bitmap latestBlurred() { return blurred; }
@@ -123,12 +123,14 @@ final class Glass {
         work.getPixels(px, 0, BW, 0, 0, BW, BH);
         final int[] p = px, t = tmp;
         final int[] clear = Finish.isGlass() ? px.clone() : null;
+        final boolean skipBlur = Finish.kind == Finish.LIQUID_GLASS && Finish.glassTint == 0;
         U.BLUR.execute(() -> {
             if (clear != null) {
                 boxBlur(clear, t, BW, BH, 1);
             }
-            boxBlur(p, t, BW, BH, 6);
-            boxBlur(p, t, BW, BH, 5);
+            if (!skipBlur) {
+                boxBlur(p, t, BW, BH, 5);
+            }
             U.MAIN.post(() -> {
                 inFlight = false;
                 if (!enabled) return;
