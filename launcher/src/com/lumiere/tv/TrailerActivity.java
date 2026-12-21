@@ -101,7 +101,7 @@ public class TrailerActivity extends Activity {
                 + "function onYouTubeIframeAPIReady(){"
                 + "  player=new YT.Player('player',{"
                 + "    width:'100%',height:'100%',videoId:'" + youtubeKey + "',"
-                + "    playerVars:{autoplay:1,playsinline:1,rel:0,modestbranding:1,iv_load_policy:3,controls:1},"
+                + "    playerVars:{autoplay:1,playsinline:1,rel:0,modestbranding:1,iv_load_policy:3,controls:1,origin:'https://sa7ani.github.io'},"
                 + "    events:{"
                 + "      onReady:function(e){try{e.target.playVideo();}catch(x){}},"
                 + "      onStateChange:function(e){if(e.data===0)LumiereTrailer.onEnded();},"
@@ -115,7 +115,7 @@ public class TrailerActivity extends Activity {
                 + "function seekBy(d){if(!player||!player.getCurrentTime)return;"
                 + "  player.seekTo(Math.max(0,player.getCurrentTime()+d),true);}"
                 + "</script></body></html>";
-        webView.loadDataWithBaseURL("https://www.youtube.com", html, "text/html", "utf-8", null);
+        webView.loadDataWithBaseURL("https://sa7ani.github.io", html, "text/html", "utf-8", null);
     }
 
     private void fallbackExternal() {
@@ -125,13 +125,18 @@ public class TrailerActivity extends Activity {
     }
 
     private final class Bridge {
+        private boolean triedWatchPage;
+
         @JavascriptInterface public void onEnded() {
             U.MAIN.post(() -> { if (!isFinishing()) finish(); });
         }
         @JavascriptInterface public void onError(int code) {
             U.MAIN.post(() -> {
-                if (isFinishing() || isDestroyed()) return;
-                if (code == 101 || code == 150 || code == 153) {
+                if (isFinishing() || isDestroyed() || webView == null) return;
+                if (!triedWatchPage) {
+                    triedWatchPage = true;
+                    webView.loadUrl("https://m.youtube.com/watch?v=" + youtubeKey);
+                } else if (code == 101 || code == 150 || code == 152 || code == 153) {
                     Toast.makeText(TrailerActivity.this, "Opening in YouTube app\u2026", Toast.LENGTH_SHORT).show();
                     fallbackExternal();
                 }
