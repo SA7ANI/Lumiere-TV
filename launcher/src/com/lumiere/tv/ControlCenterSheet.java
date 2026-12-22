@@ -61,7 +61,12 @@ final class ControlCenterSheet {
         returnFocus = act.getCurrentFocus();
         open = true;
 
-        scrim = new FrameLayout(act);
+        scrim = new FrameLayout(act) {
+            @Override public View focusSearch(View focused, int direction) {
+                View next = android.view.FocusFinder.getInstance().findNextFocus(this, focused, direction);
+                return next != null ? next : focused;
+            }
+        };
         scrim.setBackgroundColor(0x00000000);
         scrim.setAlpha(0f);
         scrim.setOnClickListener(v -> hide());

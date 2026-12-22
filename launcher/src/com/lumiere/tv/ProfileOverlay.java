@@ -65,6 +65,10 @@ final class ProfileOverlay {
                 }
                 return super.dispatchKeyEvent(event);
             }
+            @Override public View focusSearch(View focused, int direction) {
+                View next = android.view.FocusFinder.getInstance().findNextFocus(this, focused, direction);
+                return next != null ? next : focused;
+            }
         };
         scrim.setBackgroundColor(0xEB070A12);
         scrim.setClickable(true);
@@ -199,6 +203,10 @@ final class ProfileOverlay {
                     return true;
                 }
                 return super.dispatchKeyEvent(event);
+            }
+            @Override public View focusSearch(View focused, int direction) {
+                View next = android.view.FocusFinder.getInstance().findNextFocus(this, focused, direction);
+                return next != null ? next : focused;
             }
         };
         scrim.setBackgroundColor(0x00000000);

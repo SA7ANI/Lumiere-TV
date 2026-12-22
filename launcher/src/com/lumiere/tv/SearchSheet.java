@@ -77,7 +77,12 @@ final class SearchSheet {
         this.host = host;
         this.cb = cb;
 
-        overlay = new FrameLayout(a);
+        overlay = new FrameLayout(a) {
+            @Override public View focusSearch(View focused, int direction) {
+                View next = android.view.FocusFinder.getInstance().findNextFocus(this, focused, direction);
+                return next != null ? next : focused;
+            }
+        };
         overlay.setBackgroundColor(0xC205070C);
         overlay.setClickable(true);
         overlay.setFocusable(false);
