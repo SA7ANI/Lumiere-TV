@@ -80,13 +80,13 @@ final class Streaming {
             new Service("starz", "Starz", "stz", 0xFF8BE04F, K + "9e92f9b6.webp", K + "262762fd.webp", P + "providers/43-starz" + BD, "43|318", "US", 8679752),
             new Service("tubi", "Tubi", null, 0xFF7A00F5, A + "tubi/tubi-cover.png", Q + "companies/153734-tubi/logos/color/153734_color_1.png", Q + "companies/153734-tubi" + BD, "73", "US", 8679753),
             // Indian OTT platforms (TMDB watch_region = IN)
-            new Service("jiohotstar", "JioHotstar", null, 0xFF0E68FF, null, "https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/JioHotstar_2025.png/500px-JioHotstar_2025.png", null, "2336|122|220", "IN", 0),
-            new Service("sonyliv", "SonyLIV", null, 0xFF00A8E8, null, "https://upload.wikimedia.org/wikipedia/commons/f/f7/SonyLIV_2020.png", null, "237", "IN", 0),
-            new Service("zee5", "ZEE5", null, 0xFF8230C6, null, "https://upload.wikimedia.org/wikipedia/commons/b/b5/ZEE5_2025.png", null, "232", "IN", 0),
-            new Service("sunnxt", "Sun NXT", null, 0xFFFFB300, null, "https://upload.wikimedia.org/wikipedia/en/d/d5/Sun_NXT_logo_small.png", null, "309", "IN", 0),
-            new Service("hoichoi", "Hoichoi", null, 0xFFFF2A54, null, "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Hoichoi-720p-transperant.png/500px-Hoichoi-720p-transperant.png", null, "315", "IN", 0),
-            new Service("mxplayer", "MX Player", null, 0xFF0084FF, null, "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/MX_Player_Logo.png/500px-MX_Player_Logo.png", null, "515", "IN", 0),
-            new Service("lionsgate", "Lionsgate Play", null, 0xFF1D4ED8, null, "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Lionsgate%2B.svg/500px-Lionsgate%2B.svg.png", null, "561", "IN", 0),
+            new Service("jiohotstar", "JioHotstar", null, 0xFF0B2559, null, "https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/JioHotstar_2025.png/500px-JioHotstar_2025.png", null, "2336|122|220", "IN", 0),
+            new Service("sonyliv", "SonyLIV", null, 0xFF0F172A, null, "https://upload.wikimedia.org/wikipedia/commons/f/f7/SonyLIV_2020.png", null, "237", "IN", 0),
+            new Service("zee5", "ZEE5", null, 0xFF2B0A4B, null, "https://upload.wikimedia.org/wikipedia/commons/b/b5/ZEE5_2025.png", null, "232", "IN", 0),
+            new Service("sunnxt", "Sun NXT", null, 0xFF241602, null, "https://upload.wikimedia.org/wikipedia/en/d/d5/Sun_NXT_logo_small.png", null, "309", "IN", 0),
+            new Service("hoichoi", "Hoichoi", null, 0xFF360816, null, "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Hoichoi-720p-transperant.png/500px-Hoichoi-720p-transperant.png", null, "315", "IN", 0),
+            new Service("mxplayer", "MX Player", null, 0xFF06254D, null, "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/MX_Player_Logo.png/500px-MX_Player_Logo.png", null, "515", "IN", 0),
+            new Service("lionsgate", "Lionsgate Play", null, 0xFF0C1F52, null, "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Lionsgate%2B.svg/500px-Lionsgate%2B.svg.png", null, "561", "IN", 0),
     };
 
     private static final Object MEM_LOCK = new Object();

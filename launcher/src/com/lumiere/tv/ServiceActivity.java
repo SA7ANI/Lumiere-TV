@@ -90,7 +90,7 @@ public class ServiceActivity extends Activity {
         final ImageView cover = new ImageView(this);
         final boolean coverFallbackLogo = svc.cover == null && svc.logo != null;
         cover.setScaleType(coverFallbackLogo ? ImageView.ScaleType.FIT_CENTER : ImageView.ScaleType.CENTER_CROP);
-        cover.setBackground(V.shape(coverFallbackLogo ? 0x26FFFFFF : svc.color, 6, 0));
+        cover.setBackground(V.shape(svc.color, 6, 0));
         if (coverFallbackLogo) cover.setPadding(V.dp(3), V.dp(2), V.dp(3), V.dp(2));
         cover.setClipToOutline(true);
         badge.addView(cover, new LinearLayout.LayoutParams(V.dp(34), V.dp(20)));
