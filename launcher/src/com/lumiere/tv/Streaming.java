@@ -111,7 +111,7 @@ final class Streaming {
         final Context app = c.getApplicationContext();
         final File dir = new File(app.getFilesDir(), "svc_hero");
         if (!dir.exists()) dir.mkdirs();
-        final File out = new File(dir, "v4_" + sv.key + ".jpg");
+        final File out = new File(dir, "v5_" + sv.key + ".jpg");
         if (out.exists() && out.length() > 8192) return Uri.fromFile(out).toString();
         synchronized (heroGenerating) {
             if (!heroGenerating.add(sv.key)) return null;
@@ -122,10 +122,11 @@ final class Streaming {
                     List<String> posters = new ArrayList<>();
                     for (Row r : rows) {
                         for (Nuvio.Item it : r.items) {
-                            if (!TextUtils.isEmpty(it.poster) && !posters.contains(it.poster)) posters.add(it.poster);
-                            if (posters.size() >= 15) break;
+                            String pu = !TextUtils.isEmpty(it.posterTall) ? it.posterTall : it.poster;
+                            if (!TextUtils.isEmpty(pu) && !posters.contains(pu)) posters.add(pu);
+                            if (posters.size() >= 18) break;
                         }
-                        if (posters.size() >= 15) break;
+                        if (posters.size() >= 18) break;
                     }
                     if (posters.isEmpty()) return;
                     List<android.graphics.Bitmap> bms = new ArrayList<>();
