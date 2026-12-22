@@ -1833,7 +1833,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final FrameLayout[] ccRef = new FrameLayout[1];
         final java.util.function.BiConsumer<View, Boolean> glidePill = (btn, has) -> {
             if (has) {
-                float tx = btn.getLeft() + V.dp(3);
+                float tx = btn.getLeft();
                 if (topFocusPill.getAlpha() < 0.05f) {
                     topFocusPill.setTranslationX(tx);
                     topFocusPill.setScaleX(0.92f);
