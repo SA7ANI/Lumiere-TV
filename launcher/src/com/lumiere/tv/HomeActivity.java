@@ -1808,7 +1808,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final float btnDp = barH - 2;
         LinearLayout right = U.row(this);
         right.setGravity(Gravity.CENTER_VERTICAL);
-        right.setPadding(V.dp(5), V.dp(3), V.dp(5), V.dp(3));
+        right.setPadding(V.dp(3), V.dp(3), V.dp(3), V.dp(3));
         final Glass.Panel rightGlass = new Glass.Panel(right, V.dp((barH + 4) / 2f) / U.k, TOP_GLASS, 14);
         rightGlass.setEdge(TOP_BAR_EDGE);
         right.setBackground(Finish.dock(right, V.dpf((barH + 4) / 2f), rightGlass));
@@ -1829,7 +1829,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         hdmiBtn = capsuleIconButton(new Icon(this, Icon.HDMI), "HDMI", btnDp, v -> openHdmi());
         hdmiBtn.setVisibility(showHdmi ? View.VISIBLE : View.GONE);
         topBarBtns.add(hdmiBtn);
-        right.addView(hdmiBtn, lp(V.dp(btnDp), V.dp(btnDp), 4, 0, 0, 0));
+        right.addView(hdmiBtn, lp(V.dp(btnDp), V.dp(btnDp), 6, 0, 0, 0));
 
         settingsGearIcon = new Icon(this, Icon.GEAR);
         View settingsBtn = capsuleIconButton(settingsGearIcon, Tr.s(R.string.hm_settings), btnDp, v -> openSettings(new Intent(this, SettingsActivity.class)));
@@ -1849,7 +1849,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             openQuickMenu();
             return true;
         });
-        right.addView(settingsBtn, lp(V.dp(btnDp), V.dp(btnDp), 4, 0, 0, 0));
+        right.addView(settingsBtn, lp(V.dp(btnDp), V.dp(btnDp), 6, 0, 0, 0));
 
         final ControlCenterGlyph ccGlyph = new ControlCenterGlyph(this);
         final FrameLayout ccBtn = new FrameLayout(this);
@@ -1868,7 +1868,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         });
         topBarBtns.add(ccBtn);
         ccBtn.setId(View.generateViewId());
-        right.addView(ccBtn, lp(V.dp(btnDp), V.dp(btnDp), 4, 0, 0, 0));
+        right.addView(ccBtn, lp(V.dp(btnDp), V.dp(btnDp), 6, 0, 0, 0));
 
         profileAvatarView = new AvatarArt.AvatarView(this);
         profileBtn = glassProfileButton(profileAvatarView, btnDp, v -> {
@@ -1877,7 +1877,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         profileBtn.setId(View.generateViewId());
         profileBtn.setNextFocusRightId(profileBtn.getId());
         topBarBtns.add(profileBtn);
-        right.addView(profileBtn, lp(V.dp(btnDp), V.dp(btnDp), 4, 0, 0, 0));
+        right.addView(profileBtn, lp(V.dp(btnDp), V.dp(btnDp), 6, 0, 0, 0));
         refreshProfileChip();
         bar.addView(right, U.flp(U.WRAP, V.dp(barH + 4), Gravity.END | Gravity.CENTER_VERTICAL));
 

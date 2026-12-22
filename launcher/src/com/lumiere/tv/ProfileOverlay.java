@@ -274,9 +274,11 @@ final class ProfileOverlay {
             aboveRight.setNextFocusDownId(last.getId());
         }
 
+        int edge = V.px(V.edge(act));
+        int top = V.px(26 + (V.edge(act) - 48) / 2) + V.dp(40);
         sheet.addView(col, new FrameLayout.LayoutParams(U.WRAP, U.WRAP));
         FrameLayout.LayoutParams sp = new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.TOP | Gravity.END);
-        sp.setMargins(0, V.dp(62), V.dp(24), 0);
+        sp.setMargins(0, top, edge, 0);
         scrim.addView(sheet, sp);
 
         blockSiblings();

@@ -109,7 +109,7 @@ final class ControlCenterSheet {
         midRow.setClipToPadding(false);
 
         final TextView[] ramOut = new TextView[1];
-        View recentsTile = wideTile(Icon.APPS, 0xFF60A5FA, Tr.s(R.string.rec_title), ramSummary(), ramOut, () -> {
+        View recentsTile = wideTile(Icon.APPS, 0xFF60A5FA, Tr.s(R.string.rec_recent_tag) + " & RAM", ramSummary(), ramOut, () -> {
             hide();
             act.startActivity(new Intent(act, RecentsActivity.class));
         });
@@ -164,8 +164,10 @@ final class ControlCenterSheet {
 
         sheet.addView(col, new FrameLayout.LayoutParams(U.MATCH, U.WRAP));
 
-        FrameLayout.LayoutParams sp = new FrameLayout.LayoutParams(V.dp(340), U.WRAP, Gravity.TOP | Gravity.END);
-        sp.setMargins(0, V.dp(62), V.dp(24), 0);
+        int edge = V.px(V.edge(act));
+        int top = V.px(26 + (V.edge(act) - 48) / 2) + V.dp(40);
+        FrameLayout.LayoutParams sp = new FrameLayout.LayoutParams(V.dp(344), U.WRAP, Gravity.TOP | Gravity.END);
+        sp.setMargins(0, top, edge, 0);
         scrim.addView(sheet, sp);
         root.addView(scrim, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
 
