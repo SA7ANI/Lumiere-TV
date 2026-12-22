@@ -4627,8 +4627,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final List<Runnable> acts = new ArrayList<>();
         opts.add(Tr.s(R.string.details));
         acts.add(() -> openDetails(it));
-        opts.add(Tr.s(R.string.ds_trailer));
-        acts.add(() -> quickTrailer(it));
         opts.add(openLbl);
         acts.add(() -> Nuvio.open(this, it));
         if (multiPlayer) {
@@ -4686,34 +4684,18 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /** Clean Liquid Glass long-press menu: Details, Continue watching / Open in <player>, optional Open with…. */
-    private void quickTrailer(final Nuvio.Item it) {
-        if (it == null) return;
-        Toast.makeText(this, Tr.s(R.string.hm_trailer_loading), Toast.LENGTH_SHORT).show();
-        final Context trApp = getApplicationContext();
-        U.IO.execute(() -> {
-            Streaming.Details d = Streaming.tmdbDetails(trApp, it);
-            final String tk = d != null && d.trailerKey != null ? d.trailerKey : "";
-            U.MAIN.post(() -> {
-                if (isFinishing() || isDestroyed()) return;
-                if (!tk.isEmpty()) Streaming.openTrailer(this, tk);
-                else Toast.makeText(this, Tr.s(R.string.hm_trailer_none), Toast.LENGTH_SHORT).show();
-            });
-        });
-    }
-
     private void showTitleMenu(final Nuvio.Item it, boolean isWatching, final Runnable onLaunch) {
         if (it == null || glassMenu == null) return;
         final List<String> players = U.installedPlayerPkgs(this);
         final boolean multi = players.size() > 1;
         final String openLbl = isWatching ? Tr.s(R.string.hm_continue_action) : Tr.s(R.string.open_in, U.playerLabel(this, U.playerPkg(this)));
         String[] opts = multi
-                ? new String[] {Tr.s(R.string.details), Tr.s(R.string.ds_trailer), openLbl, Tr.s(R.string.open_with)}
-                : new String[] {Tr.s(R.string.details), Tr.s(R.string.ds_trailer), openLbl};
+                ? new String[] {Tr.s(R.string.details), openLbl, Tr.s(R.string.open_with)}
+                : new String[] {Tr.s(R.string.details), openLbl};
         glassMenu.show(it.title, opts, which -> {
             if (which == 0) openDetails(it);
-            else if (which == 1) quickTrailer(it);
-            else if (which == 2) onLaunch.run();
-            else if (multi && which == 3) showOpenWithMenu(it, players);
+            else if (which == 1) onLaunch.run();
+            else if (multi && which == 2) showOpenWithMenu(it, players);
         });
     }
 
@@ -6619,14 +6601,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         });
         btn.setOnKeyListener((v, code, ev) -> {
             if (ev.getAction() != KeyEvent.ACTION_DOWN || trend.isEmpty()) return false;
-            if (code == KeyEvent.KEYCODE_DPAD_RIGHT) {
-                if (spotTrailerBtn != null && spotTrailerBtn.getVisibility() == View.VISIBLE) {
-                    spotTrailerBtn.requestFocus();
-                } else {
-                    showTrend(trendIdx + 1);
-                }
-                return true;
-            }
+            if (code == KeyEvent.KEYCODE_DPAD_RIGHT) { showTrend(trendIdx + 1); return true; }
             if (code == KeyEvent.KEYCODE_DPAD_LEFT) { showTrend(trendIdx - 1); return true; }
             return false;
         });
@@ -6644,45 +6619,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         spotBtn = btn;
         styleSpotBtn(false);
         spotRow.addView(btn, new LinearLayout.LayoutParams(U.WRAP, V.dp(26)));
-
-        final LinearLayout trBtn = U.row(this);
-        trBtn.setId(View.generateViewId());
-        trBtn.setGravity(Gravity.CENTER_VERTICAL);
-        trBtn.setPadding(V.dp(11), 0, V.dp(13), 0);
-        trBtn.setFocusable(true);
-        trBtn.setFocusableInTouchMode(true);
-        trBtn.setElevation(0f);
-        trBtn.addView(new Icon(this, Icon.PLAY), new LinearLayout.LayoutParams(V.dp(10), V.dp(10)));
-        TextView trTxt = V.text(this, Tr.s(R.string.ds_trailer), 10.5f, 600, V.TEXT);
-        trTxt.setShadowLayer(V.dpf(4), 0, V.dpf(1), 0xB3000000);
-        trBtn.addView(trTxt, lp(U.WRAP, U.WRAP, 6, 0, 0, 0));
-        trBtn.setContentDescription(Tr.s(R.string.ds_trailer));
-        trBtn.setOnClickListener(v -> {
-            if (!TextUtils.isEmpty(currentSpotTrailer)) Streaming.openTrailer(this, currentSpotTrailer);
-        });
-        trBtn.setOnKeyListener((v, code, ev) -> {
-            if (ev.getAction() != KeyEvent.ACTION_DOWN || trend.isEmpty()) return false;
-            if (code == KeyEvent.KEYCODE_DPAD_LEFT) {
-                if (spotBtn != null) spotBtn.requestFocus();
-                return true;
-            }
-            if (code == KeyEvent.KEYCODE_DPAD_RIGHT) { showTrend(trendIdx + 1); return true; }
-            return false;
-        });
-        trBtn.setOnFocusChangeListener((v, has) -> {
-            styleSpotTrailerBtn(has);
-            trBtn.animate().scaleX(cardZoom(trBtn, has)).scaleY(cardZoom(trBtn, has))
-                    .setDuration(focusMs()).setInterpolator(new DecelerateInterpolator()).start();
-            disarmTrend();
-            if (has) {
-                updateDockCaption(null);
-                spotArm(true);
-            }
-        });
-        spotTrailerBtn = trBtn;
-        styleSpotTrailerBtn(false);
-        trBtn.setVisibility(View.GONE);
-        spotRow.addView(trBtn, lp(U.WRAP, V.dp(26), 8, 0, 0, 0));
 
         spotDots = U.row(this);
         spotDots.setGravity(Gravity.CENTER_VERTICAL);
@@ -6900,7 +6836,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private int spotPlaceNow() {
         View f = getCurrentFocus();
         Object tag = f != null && dockRow != null && f.getParent() == dockRow ? f.getTag() : null;
-        return spotPlace((spotBtn != null && spotBtn.hasFocus()) || (spotTrailerBtn != null && spotTrailerBtn.hasFocus()),
+        return spotPlace(spotBtn != null && spotBtn.hasFocus(),
                 tag, f != null && topBarBtns.contains(f), cinemaDock, shelvesOpen, movingPkg != null);
     }
 

@@ -1959,15 +1959,6 @@ final class Streaming {
      * no app on the TV can, instead of doing nothing.
      */
     static boolean openTrailer(Context c, String youtubeKey) {
-        if (!TextUtils.isEmpty(youtubeKey)) {
-            Intent inApp = new Intent(c, TrailerActivity.class);
-            inApp.putExtra(TrailerActivity.EXTRA_KEY, youtubeKey);
-            if (!(c instanceof android.app.Activity)) inApp.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            try {
-                c.startActivity(inApp);
-                return true;
-            } catch (Throwable ignored) {}
-        }
         return openTrailerExternal(c, youtubeKey);
     }
 
