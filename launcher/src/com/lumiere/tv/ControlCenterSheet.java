@@ -55,12 +55,12 @@ final class ControlCenterSheet {
         open = true;
 
         scrim = new FrameLayout(act);
-        scrim.setBackgroundColor(0x52060910);
+        scrim.setBackgroundColor(0x88060910);
         scrim.setAlpha(0f);
         scrim.setOnClickListener(v -> hide());
 
         sheet = new FrameLayout(act);
-        sheet.setBackground(Finish.dock(sheet, V.dpf(26), V.shape(0xD8101622, 26, 0x38FFFFFF)));
+        sheet.setBackground(Finish.panel(sheet, V.dpf(26), V.shape(0xE0101622, 26, 0x38FFFFFF)));
         sheet.setElevation(V.dpf(22));
         sheet.setClipChildren(false);
         sheet.setClipToPadding(false);
@@ -170,8 +170,8 @@ final class ControlCenterSheet {
         LinearLayout row = U.row(act);
         row.setClipChildren(false);
         row.setClipToPadding(false);
-        row.addView(a, new LinearLayout.LayoutParams(0, V.dp(82), 1f));
-        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(0, V.dp(82), 1f);
+        row.addView(a, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
+        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(0, U.WRAP, 1f);
         bp.leftMargin = V.dp(10);
         row.addView(b, bp);
         LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
@@ -184,7 +184,7 @@ final class ControlCenterSheet {
         t.setGravity(Gravity.CENTER_VERTICAL);
         t.setFocusable(true);
         t.setFocusableInTouchMode(true);
-        t.setPadding(V.dp(13), V.dp(10), V.dp(13), V.dp(10));
+        t.setPadding(V.dp(13), V.dp(11), V.dp(13), V.dp(12));
         t.setBackground(V.shape(0x16FFFFFF, 18, 0x26FFFFFF));
 
         LinearLayout top = U.row(act);
@@ -203,13 +203,15 @@ final class ControlCenterSheet {
         tv.setMaxLines(1);
         tv.setEllipsize(TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
-        tp.topMargin = V.dp(7);
+        tp.topMargin = V.dp(6);
         t.addView(tv, tp);
 
         TextView sv = V.text(act, sub, 10.5f, 500, U.alpha(V.TEXT, 0.68f));
         sv.setMaxLines(1);
         sv.setEllipsize(TextUtils.TruncateAt.END);
-        t.addView(sv);
+        LinearLayout.LayoutParams svp = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
+        svp.topMargin = V.dp(2);
+        t.addView(sv, svp);
         if (subOut != null) subOut[0] = sv;
 
         t.setOnFocusChangeListener((v, has) -> {
