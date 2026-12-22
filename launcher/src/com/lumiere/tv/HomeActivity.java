@@ -1804,20 +1804,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         bar.addView(left, U.flp(U.WRAP, V.dp(barH), Gravity.START | Gravity.CENTER_VERTICAL));
 
-        // Right: ultra-clear Liquid Glass circular icon buttons aligned with the left capsule
+        // Right: unified tvOS Liquid Glass capsule (Search, HDMI, Settings, Control Center, Profile)
         LinearLayout right = U.row(this);
         right.setGravity(Gravity.CENTER_VERTICAL);
+        right.setPadding(V.dp(4), V.dp(2), V.dp(4), V.dp(2));
+        final Glass.Panel rightGlass = new Glass.Panel(right, V.dp(barH / 2f + 2) / U.k, TOP_GLASS, 14);
+        rightGlass.setEdge(TOP_BAR_EDGE);
+        right.setBackground(Finish.onPicture(right, V.dpf(barH / 2f + 2), false, rightGlass));
         right.setClipChildren(false);
         topBarBtns.clear();
         topBarBtns.add(sleepChip);
         showHdmi = prefs.getBoolean(U.P_HDMI_BUTTON, true) && hasHdmiInput(this); // 1.7.0: it can be hidden
-        profileAvatarView = new AvatarArt.AvatarView(this);
-        profileBtn = glassProfileButton(profileAvatarView, barH, v -> {
-            if (profileOverlay != null) { profileOverlay.show(false); updateAtmospherePause(); }
-        });
-        profileBtn.setId(View.generateViewId());
-        topBarBtns.add(profileBtn);
-        right.addView(profileBtn, lp(V.dp(barH), V.dp(barH), 0, 0, 8, 0));
 
         searchBtn = glassIconButton(new Icon(this, Icon.SEARCH), Tr.s(R.string.search), barH, v -> {
             if (searchSheet != null) { searchSheet.show(); updateAtmospherePause(); }
@@ -1826,19 +1823,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         searchBtn.setId(View.generateViewId());
         sleepChip.setNextFocusLeftId(sleepChip.getId());
         right.addView(searchBtn, new LinearLayout.LayoutParams(V.dp(barH), V.dp(barH)));
-        refreshProfileChip();
         // Always made, shown only where it belongs (1.9.0, GitHub #18): an HDMI input the TV registers later shows it
         // without building Home again, and the top bar's buttons keep their places for the highlight
         hdmiBtn = glassIconButton(new Icon(this, Icon.HDMI), "HDMI", barH, v -> openHdmi());
         hdmiBtn.setVisibility(showHdmi ? View.VISIBLE : View.GONE);
         topBarBtns.add(hdmiBtn);
-        right.addView(hdmiBtn, lp(V.dp(barH), V.dp(barH), 8, 0, 0, 0));
-        View ccBtn = glassIconButton(new Icon(this, Icon.SLIDERS), Tr.s(R.string.cc_title), barH, v -> {
-            if (controlCenter != null) controlCenter.show();
-        });
-        topBarBtns.add(ccBtn);
-        ccBtn.setId(View.generateViewId());
-        right.addView(ccBtn, lp(V.dp(barH), V.dp(barH), 8, 0, 0, 0));
+        right.addView(hdmiBtn, lp(V.dp(barH), V.dp(barH), 6, 0, 0, 0));
 
         settingsGearIcon = new Icon(this, Icon.GEAR);
         View settingsBtn = glassIconButton(settingsGearIcon, Tr.s(R.string.hm_settings), barH, v -> openSettings(new Intent(this, SettingsActivity.class)));
@@ -1854,13 +1844,37 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         refreshUpdateBadge();
         topBarBtns.add(settingsBtn);
         settingsBtn.setId(View.generateViewId());
-        settingsBtn.setNextFocusRightId(settingsBtn.getId());
         settingsBtn.setOnLongClickListener(v -> {
             openQuickMenu();
             return true;
         });
-        right.addView(settingsBtn, lp(V.dp(barH), V.dp(barH), 8, 0, 0, 0));
-        bar.addView(right, U.flp(U.WRAP, V.dp(barH), Gravity.END | Gravity.CENTER_VERTICAL));
+        right.addView(settingsBtn, lp(V.dp(barH), V.dp(barH), 6, 0, 0, 0));
+
+        final Icon ccIcon = new Icon(this, Icon.SLIDERS);
+        final View ccBtn = glassIconButton(ccIcon, Tr.s(R.string.cc_title), barH, v -> {
+            if (controlCenter != null) controlCenter.show();
+        });
+        final android.graphics.drawable.Drawable ccIdle = ccBtn.getBackground();
+        ccBtn.setOnFocusChangeListener((v, has) -> {
+            ccBtn.setBackground(has ? V.shape(0xFFFFFFFF, barH / 2f, 0) : ccIdle);
+            ccIcon.setColor(has ? 0xFF10141C : V.TEXT);
+            ccBtn.animate().scaleX(has ? 1.12f : 1f).scaleY(has ? 1.12f : 1f).setDuration(focusMs()).start();
+            topBarFocus(has);
+        });
+        topBarBtns.add(ccBtn);
+        ccBtn.setId(View.generateViewId());
+        right.addView(ccBtn, lp(V.dp(barH), V.dp(barH), 6, 0, 0, 0));
+
+        profileAvatarView = new AvatarArt.AvatarView(this);
+        profileBtn = glassProfileButton(profileAvatarView, barH, v -> {
+            if (profileOverlay != null) { profileOverlay.show(false); updateAtmospherePause(); }
+        });
+        profileBtn.setId(View.generateViewId());
+        profileBtn.setNextFocusRightId(profileBtn.getId());
+        topBarBtns.add(profileBtn);
+        right.addView(profileBtn, lp(V.dp(barH), V.dp(barH), 6, 0, 0, 0));
+        refreshProfileChip();
+        bar.addView(right, U.flp(U.WRAP, V.dp(barH + 4), Gravity.END | Gravity.CENTER_VERTICAL));
 
         // the song in the clock's capsule: fitted again whenever either side or the bar gets a new width
         songRoom = -1;
@@ -2348,23 +2362,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void refreshProfileChip() {
         if (profileBtn == null || profileAvatarView == null) return;
-        boolean multi = Profiles.isMultiProfile(this);
-        profileBtn.setVisibility(multi ? View.VISIBLE : View.GONE);
-        if (multi) {
-            Profiles.Profile active = Profiles.active(this);
-            profileAvatarView.bind(this, active);
-            profileBtn.setContentDescription(Tr.s(R.string.hm_profile_desc, active == null ? "" : active.name));
-            profileBtn.setNextFocusLeftId(sleepChip != null && sleepChip.getVisibility() == View.VISIBLE ? sleepChip.getId() : profileBtn.getId());
-            if (searchBtn != null) {
-                profileBtn.setNextFocusRightId(searchBtn.getId());
-                searchBtn.setNextFocusLeftId(profileBtn.getId());
-            }
-            if (sleepChip != null) sleepChip.setNextFocusRightId(profileBtn.getId());
-        } else {
-            if (searchBtn != null) {
-                searchBtn.setNextFocusLeftId(sleepChip != null && sleepChip.getVisibility() == View.VISIBLE ? sleepChip.getId() : searchBtn.getId());
-                if (sleepChip != null) sleepChip.setNextFocusRightId(searchBtn.getId());
-            }
+        profileBtn.setVisibility(View.VISIBLE);
+        Profiles.Profile active = Profiles.active(this);
+        profileAvatarView.bind(this, active);
+        profileBtn.setContentDescription(Tr.s(R.string.hm_profile_desc, active == null ? "" : active.name));
+        if (searchBtn != null) {
+            searchBtn.setNextFocusLeftId(sleepChip != null && sleepChip.getVisibility() == View.VISIBLE ? sleepChip.getId() : searchBtn.getId());
+            if (sleepChip != null) sleepChip.setNextFocusRightId(searchBtn.getId());
         }
     }
 

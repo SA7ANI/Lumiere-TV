@@ -50,6 +50,10 @@ final class ProfileOverlay {
         dismissInternal(false);
         List<Profiles.Profile> list = Profiles.list(act);
         if (list.isEmpty()) return;
+        if (!isWakeMode) {
+            showDropdown(list, Profiles.active(act));
+            return;
+        }
         Profiles.Profile active = Profiles.active(act);
         activeName = active == null ? list.get(0).name : active.name;
 
@@ -183,6 +187,183 @@ final class ProfileOverlay {
 
         final View target = focusMe != null ? focusMe : firstCard;
         if (target != null) target.post(target::requestFocus);
+    }
+
+    /** tvOS-style top-right circular User Selector dropdown with green checkmark & Add Profile. */
+    private void showDropdown(List<Profiles.Profile> list, Profiles.Profile active) {
+        activeName = active == null ? list.get(0).name : active.name;
+        scrim = new FrameLayout(act) {
+            @Override public boolean dispatchKeyEvent(KeyEvent event) {
+                if (event.getAction() == KeyEvent.ACTION_DOWN && event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
+                    dismiss();
+                    return true;
+                }
+                return super.dispatchKeyEvent(event);
+            }
+        };
+        scrim.setBackgroundColor(0x4404070D);
+        scrim.setClickable(true);
+        scrim.setFocusable(false);
+        scrim.setAlpha(0f);
+        scrim.setOnClickListener(v -> dismiss());
+
+        FrameLayout sheet = new FrameLayout(act);
+        sheet.setBackground(Finish.dock(sheet, V.dpf(26), V.shape(0xD80D131D, 26, 0x38FFFFFF)));
+        sheet.setElevation(V.dpf(22));
+        sheet.setClipChildren(false);
+        sheet.setClipToPadding(false);
+
+        LinearLayout col = U.col(act);
+        col.setPadding(V.dp(18), V.dp(18), V.dp(18), V.dp(18));
+        col.setClipChildren(false);
+        col.setClipToPadding(false);
+
+        List<View> tiles = new ArrayList<>();
+        View focusMe = null;
+        for (int i = 0; i < list.size(); i++) {
+            final Profiles.Profile p = list.get(i);
+            final boolean isActive = active != null && p.id.equals(active.id);
+            View card = dropdownAvatarTile(p, isActive, () -> {
+                if (!isActive && Profiles.hasPin(act, p.id)) {
+                    if (pinMenu == null) pinMenu = new GlassMenu(act, host);
+                    pinMenu.promptPin(Tr.s(R.string.prof_pin_for, p.name), Tr.s(R.string.prof_pin_hint), Tr.s(R.string.ok), pin -> {
+                        if (Profiles.verifyPin(act, p.id, pin)) {
+                            boolean changed = Profiles.switchTo(act, p.id);
+                            dismissInternal(false);
+                            if (listener != null) listener.onSelected(p, changed);
+                        } else {
+                            android.widget.Toast.makeText(act, Tr.s(R.string.prof_pin_wrong), android.widget.Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                    return;
+                }
+                boolean changed = !isActive && Profiles.switchTo(act, p.id);
+                dismissInternal(false);
+                if (listener != null) listener.onSelected(p, changed);
+            });
+            tiles.add(card);
+            if (isActive) focusMe = card;
+        }
+        if (list.size() < Profiles.MAX_PROFILES) {
+            tiles.add(dropdownAddTile());
+        }
+
+        for (int i = 0; i < tiles.size(); i += 2) {
+            LinearLayout row = U.row(act);
+            row.setGravity(Gravity.CENTER_HORIZONTAL);
+            row.setClipChildren(false);
+            row.setClipToPadding(false);
+            row.addView(tiles.get(i), new LinearLayout.LayoutParams(V.dp(106), U.WRAP));
+            if (i + 1 < tiles.size()) {
+                LinearLayout.LayoutParams p2 = new LinearLayout.LayoutParams(V.dp(106), U.WRAP);
+                p2.leftMargin = V.dp(12);
+                row.addView(tiles.get(i + 1), p2);
+            }
+            LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
+            if (i > 0) rp.topMargin = V.dp(14);
+            col.addView(row, rp);
+        }
+
+        sheet.addView(col, new FrameLayout.LayoutParams(U.WRAP, U.WRAP));
+        FrameLayout.LayoutParams sp = new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.TOP | Gravity.END);
+        sp.setMargins(0, V.dp(62), V.dp(24), 0);
+        scrim.addView(sheet, sp);
+
+        blockSiblings();
+        float topZ = 0f;
+        for (int i = 0; i < host.getChildCount(); i++) topZ = Math.max(topZ, host.getChildAt(i).getZ());
+        scrim.setOutlineProvider(null);
+        scrim.setTranslationZ(topZ + 2f);
+        host.addView(scrim, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        scrim.bringToFront();
+        open = true;
+        scrim.animate().alpha(1f).setDuration(160).start();
+
+        final View target = focusMe != null ? focusMe : (tiles.isEmpty() ? null : tiles.get(0));
+        if (target != null) target.post(target::requestFocus);
+    }
+
+    private View dropdownAvatarTile(Profiles.Profile p, boolean active, Runnable onClick) {
+        LinearLayout col = U.col(act);
+        col.setGravity(Gravity.CENTER_HORIZONTAL);
+        col.setFocusable(true);
+        col.setFocusableInTouchMode(true);
+        col.setClipChildren(false);
+        col.setClipToPadding(false);
+
+        FrameLayout frame = new FrameLayout(act);
+        frame.setClipChildren(false);
+        frame.setClipToPadding(false);
+        final FrameLayout ring = new FrameLayout(act);
+        ring.setPadding(V.dp(3), V.dp(3), V.dp(3), V.dp(3));
+        ring.setBackground(V.shape(0, 99, active ? 0x55FFFFFF : 0x22FFFFFF));
+        AvatarArt.AvatarView av = new AvatarArt.AvatarView(act);
+        av.bind(act, p);
+        ring.addView(av, new FrameLayout.LayoutParams(V.dp(78), V.dp(78)));
+        frame.addView(ring, new FrameLayout.LayoutParams(V.dp(84), V.dp(84)));
+
+        if (active) {
+            FrameLayout check = new FrameLayout(act);
+            check.setBackground(V.shape(0xFF22C55E, 99, 0xFFFFFFFF));
+            Icon ck = new Icon(act, Icon.CHECK);
+            ck.setColor(0xFFFFFFFF);
+            FrameLayout.LayoutParams ckp = new FrameLayout.LayoutParams(V.dp(12), V.dp(12));
+            ckp.gravity = Gravity.CENTER;
+            check.addView(ck, ckp);
+            FrameLayout.LayoutParams badgeLp = new FrameLayout.LayoutParams(V.dp(22), V.dp(22), Gravity.TOP | Gravity.END);
+            frame.addView(check, badgeLp);
+        }
+        col.addView(frame, new LinearLayout.LayoutParams(V.dp(84), V.dp(84)));
+
+        TextView name = V.text(act, p.name, 12.5f, active ? 700 : 600, active ? V.TEXT : U.alpha(V.TEXT, 0.82f));
+        name.setGravity(Gravity.CENTER);
+        name.setMaxLines(1);
+        col.addView(name, lp(U.WRAP, U.WRAP, 0, 8, 0, 0));
+
+        col.setOnFocusChangeListener((v, has) -> {
+            ring.setBackground(V.shape(0, 99, has ? 0xFFFFFFFF : (active ? 0x55FFFFFF : 0x22FFFFFF)));
+            name.setTextColor(has || active ? V.TEXT : U.alpha(V.TEXT, 0.82f));
+            frame.animate().scaleX(has ? 1.08f : 1f).scaleY(has ? 1.08f : 1f).setDuration(V.FOCUS_MS).start();
+        });
+        col.setOnClickListener(v -> onClick.run());
+        col.setOnLongClickListener(v -> {
+            dismissInternal(false);
+            if (listener != null) listener.onManage();
+            return true;
+        });
+        return col;
+    }
+
+    private View dropdownAddTile() {
+        LinearLayout col = U.col(act);
+        col.setGravity(Gravity.CENTER_HORIZONTAL);
+        col.setFocusable(true);
+        col.setFocusableInTouchMode(true);
+        col.setClipChildren(false);
+        col.setClipToPadding(false);
+
+        final FrameLayout circle = new FrameLayout(act);
+        circle.setBackground(V.shape(0x28FFFFFF, 99, 0x33FFFFFF));
+        TextView plus = V.text(act, "+", 30, 400, V.TEXT);
+        plus.setGravity(Gravity.CENTER);
+        circle.addView(plus, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        col.addView(circle, new LinearLayout.LayoutParams(V.dp(84), V.dp(84)));
+
+        TextView name = V.text(act, Tr.s(R.string.set_profiles_add), 12.5f, 600, U.alpha(V.TEXT, 0.82f));
+        name.setGravity(Gravity.CENTER);
+        name.setMaxLines(1);
+        col.addView(name, lp(U.WRAP, U.WRAP, 0, 8, 0, 0));
+
+        col.setOnFocusChangeListener((v, has) -> {
+            circle.setBackground(V.shape(has ? 0x42FFFFFF : 0x28FFFFFF, 99, has ? 0xFFFFFFFF : 0x33FFFFFF));
+            name.setTextColor(has ? V.TEXT : U.alpha(V.TEXT, 0.82f));
+            circle.animate().scaleX(has ? 1.08f : 1f).scaleY(has ? 1.08f : 1f).setDuration(V.FOCUS_MS).start();
+        });
+        col.setOnClickListener(v -> {
+            dismissInternal(false);
+            if (listener != null) listener.onAdd();
+        });
+        return col;
     }
 
     // Every card has the same three slots (avatar, name, status), so a row of cards lines up whichever is active.
