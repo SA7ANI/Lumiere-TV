@@ -82,7 +82,7 @@ final class ControlCenterSheet {
         rightStack.setClipChildren(false);
         rightStack.setClipToPadding(false);
 
-        View wifiTile = wideTile(Icon.SLIDERS, 0xFF38BDF8, Tr.s(R.string.hm_quick_wifi), Tr.s(R.string.cc_settings_sub), null, () -> {
+        View wifiTile = wideTile(new WifiGlyph(act), 0xFF38BDF8, Tr.s(R.string.hm_quick_wifi), Tr.s(R.string.cc_settings_sub), null, () -> {
             hide();
             Apps.start(act, new Intent(Settings.ACTION_WIFI_SETTINGS));
         });
@@ -133,16 +133,16 @@ final class ControlCenterSheet {
         botRow.setClipChildren(false);
         botRow.setClipToPadding(false);
 
-        View boostBtn = miniIconTile(Icon.LUMIERE_STAR, Tr.s(R.string.cc_boost), this::quickBoost);
-        View ambientBtn = miniIconTile(Icon.WALL, Tr.s(R.string.remote_job_ambient), () -> {
+        View boostBtn = miniIconTile(new BoltGlyph(act), Tr.s(R.string.cc_boost), this::quickBoost);
+        View ambientBtn = miniIconTile(iconView(Icon.WALL), Tr.s(R.string.remote_job_ambient), () -> {
             hide();
             host.enterAmbient();
         });
-        View btBtn = miniIconTile(Icon.HDMI, Tr.s(R.string.cc_bluetooth), () -> {
+        View btBtn = miniIconTile(new BluetoothGlyph(act), Tr.s(R.string.cc_bluetooth), () -> {
             hide();
             Apps.start(act, new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));
         });
-        View gearBtn = miniIconTile(Icon.GEAR, Tr.s(R.string.remote_job_tv_settings), () -> {
+        View gearBtn = miniIconTile(iconView(Icon.GEAR), Tr.s(R.string.hm_settings), () -> {
             hide();
             Apps.start(act, new Intent(Settings.ACTION_SETTINGS));
         });
@@ -224,6 +224,12 @@ final class ControlCenterSheet {
     }
 
     private View wideTile(int iconType, int iconTint, String title, String sub, TextView[] subOut, Runnable onClick) {
+        Icon ic = new Icon(act, iconType);
+        ic.setColor(iconTint);
+        return wideTile(ic, iconTint, title, sub, subOut, onClick);
+    }
+
+    private View wideTile(View ic, int iconTint, String title, String sub, TextView[] subOut, Runnable onClick) {
         LinearLayout t = U.row(act);
         t.setGravity(Gravity.CENTER_VERTICAL);
         t.setFocusable(true);
@@ -233,8 +239,6 @@ final class ControlCenterSheet {
 
         FrameLayout badge = new FrameLayout(act);
         badge.setBackground(V.shape(U.alpha(iconTint, 0.22f), 14, 0));
-        Icon ic = new Icon(act, iconType);
-        ic.setColor(iconTint);
         FrameLayout.LayoutParams icP = new FrameLayout.LayoutParams(V.dp(15), V.dp(15));
         icP.gravity = Gravity.CENTER;
         badge.addView(ic, icP);
@@ -262,25 +266,106 @@ final class ControlCenterSheet {
         return t;
     }
 
-    private View miniIconTile(int iconType, String desc, Runnable onClick) {
-        FrameLayout t = new FrameLayout(act);
+    private View iconView(int iconType) {
+        Icon ic = new Icon(act, iconType);
+        ic.setColor(U.alpha(V.TEXT, 0.92f));
+        return ic;
+    }
+
+    private View miniIconTile(View ic, String label, Runnable onClick) {
+        LinearLayout t = U.col(act);
+        t.setGravity(Gravity.CENTER);
         t.setFocusable(true);
         t.setFocusableInTouchMode(true);
-        t.setContentDescription(desc);
+        t.setContentDescription(label);
+        t.setPadding(V.dp(4), V.dp(6), V.dp(4), V.dp(6));
         t.setBackground(V.shape(0x78070A10, 18, 0x26FFFFFF));
 
-        Icon ic = new Icon(act, iconType);
-        ic.setColor(U.alpha(V.TEXT, 0.90f));
-        FrameLayout.LayoutParams icP = new FrameLayout.LayoutParams(V.dp(24), V.dp(24));
-        icP.gravity = Gravity.CENTER;
-        t.addView(ic, icP);
+        t.addView(ic, new LinearLayout.LayoutParams(V.dp(20), V.dp(20)));
+        TextView tv = V.text(act, label, 9.5f, 600, U.alpha(V.TEXT, 0.78f));
+        tv.setGravity(Gravity.CENTER);
+        tv.setMaxLines(1);
+        tv.setEllipsize(TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
+        tp.topMargin = V.dp(5);
+        t.addView(tv, tp);
 
         t.setOnFocusChangeListener((v, has) -> {
             t.setBackground(V.shape(has ? 0xA8182234 : 0x78070A10, 18, has ? 0x90FFFFFF : 0x26FFFFFF));
+            tv.setTextColor(has ? V.TEXT : U.alpha(V.TEXT, 0.78f));
             t.animate().scaleX(has ? 1.06f : 1f).scaleY(has ? 1.06f : 1f).setDuration(V.FOCUS_MS).start();
         });
         t.setOnClickListener(v -> onClick.run());
         return t;
+    }
+
+    private static final class WifiGlyph extends View {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF arc = new RectF();
+        WifiGlyph(Context c) {
+            super(c);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeCap(Paint.Cap.ROUND);
+            p.setColor(0xFF38BDF8);
+            dot.setColor(0xFF38BDF8);
+        }
+        @Override protected void onDraw(Canvas c) {
+            float w = getWidth(), h = getHeight(), cx = w / 2f, cy = h * 0.80f;
+            p.setStrokeWidth(Math.max(1.6f, w * 0.11f));
+            float[] rs = {w * 0.72f, w * 0.46f};
+            for (float r : rs) {
+                arc.set(cx - r, cy - r, cx + r, cy + r);
+                c.drawArc(arc, -135f, 90f, false, p);
+            }
+            c.drawCircle(cx, cy - w * 0.04f, Math.max(1.5f, w * 0.09f), dot);
+        }
+    }
+
+    private static final class BoltGlyph extends View {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Path path = new android.graphics.Path();
+        BoltGlyph(Context c) {
+            super(c);
+            p.setColor(0xFF34D399);
+            p.setStyle(Paint.Style.FILL);
+        }
+        @Override protected void onDraw(Canvas c) {
+            float w = getWidth(), h = getHeight();
+            path.reset();
+            path.moveTo(w * 0.56f, h * 0.08f);
+            path.lineTo(w * 0.22f, h * 0.54f);
+            path.lineTo(w * 0.48f, h * 0.54f);
+            path.lineTo(w * 0.42f, h * 0.92f);
+            path.lineTo(w * 0.78f, h * 0.46f);
+            path.lineTo(w * 0.52f, h * 0.46f);
+            path.close();
+            c.drawPath(path, p);
+        }
+    }
+
+    private static final class BluetoothGlyph extends View {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Path path = new android.graphics.Path();
+        BluetoothGlyph(Context c) {
+            super(c);
+            p.setColor(0xFF60A5FA);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeCap(Paint.Cap.ROUND);
+            p.setStrokeJoin(Paint.Join.ROUND);
+        }
+        @Override protected void onDraw(Canvas c) {
+            float w = getWidth(), h = getHeight();
+            p.setStrokeWidth(Math.max(1.6f, w * 0.095f));
+            path.reset();
+            path.moveTo(w * 0.28f, h * 0.30f);
+            path.lineTo(w * 0.72f, h * 0.68f);
+            path.lineTo(w * 0.48f, h * 0.88f);
+            path.lineTo(w * 0.48f, h * 0.12f);
+            path.lineTo(w * 0.72f, h * 0.32f);
+            path.lineTo(w * 0.28f, h * 0.70f);
+            c.drawPath(path, p);
+        }
     }
 
     private static final class PowerGlyph extends View {
