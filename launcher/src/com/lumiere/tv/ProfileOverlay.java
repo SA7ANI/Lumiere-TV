@@ -253,15 +253,25 @@ final class ProfileOverlay {
             row.setGravity(Gravity.CENTER_HORIZONTAL);
             row.setClipChildren(false);
             row.setClipToPadding(false);
-            row.addView(tiles.get(i), new LinearLayout.LayoutParams(V.dp(106), U.WRAP));
+            View left = tiles.get(i);
+            left.setId(View.generateViewId());
+            row.addView(left, new LinearLayout.LayoutParams(V.dp(106), U.WRAP));
             if (i + 1 < tiles.size()) {
+                View right = tiles.get(i + 1);
+                right.setId(View.generateViewId());
                 LinearLayout.LayoutParams p2 = new LinearLayout.LayoutParams(V.dp(106), U.WRAP);
                 p2.leftMargin = V.dp(12);
-                row.addView(tiles.get(i + 1), p2);
+                row.addView(right, p2);
             }
             LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
             if (i > 0) rp.topMargin = V.dp(14);
             col.addView(row, rp);
+        }
+        // Ensure Down from top-right reaches the last odd item (e.g. Add profile)
+        if (tiles.size() % 2 == 1 && tiles.size() >= 3) {
+            View last = tiles.get(tiles.size() - 1);
+            View aboveRight = tiles.get(tiles.size() - 2);
+            aboveRight.setNextFocusDownId(last.getId());
         }
 
         sheet.addView(col, new FrameLayout.LayoutParams(U.WRAP, U.WRAP));
@@ -296,7 +306,7 @@ final class ProfileOverlay {
         frame.setClipToPadding(false);
         final FrameLayout ring = new FrameLayout(act);
         ring.setPadding(V.dp(3), V.dp(3), V.dp(3), V.dp(3));
-        ring.setBackground(V.shape(0, 99, active ? 0x55FFFFFF : 0x22FFFFFF));
+        ring.setBackground(null);
         AvatarArt.AvatarView av = new AvatarArt.AvatarView(act);
         av.bind(act, p);
         ring.addView(av, new FrameLayout.LayoutParams(V.dp(78), V.dp(78)));
@@ -304,7 +314,7 @@ final class ProfileOverlay {
 
         if (active) {
             FrameLayout check = new FrameLayout(act);
-            check.setBackground(V.shape(0xFF22C55E, 99, 0xFFFFFFFF));
+            check.setBackground(V.shape(0xFF22C55E, 99, 0));
             Icon ck = new Icon(act, Icon.CHECK);
             ck.setColor(0xFFFFFFFF);
             FrameLayout.LayoutParams ckp = new FrameLayout.LayoutParams(V.dp(12), V.dp(12));
@@ -321,7 +331,15 @@ final class ProfileOverlay {
         col.addView(name, lp(U.WRAP, U.WRAP, 0, 8, 0, 0));
 
         col.setOnFocusChangeListener((v, has) -> {
-            ring.setBackground(V.shape(0, 99, has ? 0xFFFFFFFF : (active ? 0x55FFFFFF : 0x22FFFFFF)));
+            if (has) {
+                GradientDrawable gd = new GradientDrawable();
+                gd.setShape(GradientDrawable.OVAL);
+                gd.setColor(0x00000000);
+                gd.setStroke(V.dp(2), 0xCCFFFFFF);
+                ring.setBackground(gd);
+            } else {
+                ring.setBackground(null);
+            }
             name.setTextColor(has || active ? V.TEXT : U.alpha(V.TEXT, 0.82f));
             frame.animate().scaleX(has ? 1.08f : 1f).scaleY(has ? 1.08f : 1f).setDuration(V.FOCUS_MS).start();
         });
@@ -343,9 +361,20 @@ final class ProfileOverlay {
         col.setClipToPadding(false);
 
         final FrameLayout circle = new FrameLayout(act);
-        circle.setBackground(V.shape(0x28FFFFFF, 99, 0x33FFFFFF));
-        TextView plus = V.text(act, "+", 30, 400, V.TEXT);
-        plus.setGravity(Gravity.CENTER);
+        GradientDrawable addIdle = new GradientDrawable();
+        addIdle.setShape(GradientDrawable.OVAL);
+        addIdle.setColor(0x28FFFFFF);
+        circle.setBackground(addIdle);
+        View plus = new View(act) {
+            private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            { p.setColor(0xFFFFFFFF); p.setStrokeCap(android.graphics.Paint.Cap.ROUND); }
+            @Override protected void onDraw(android.graphics.Canvas c) {
+                float w = getWidth(), h = getHeight(), cx = w / 2f, cy = h / 2f, arm = w * 0.22f;
+                p.setStrokeWidth(Math.max(2f, w * 0.055f));
+                c.drawLine(cx - arm, cy, cx + arm, cy, p);
+                c.drawLine(cx, cy - arm, cx, cy + arm, p);
+            }
+        };
         circle.addView(plus, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         col.addView(circle, new LinearLayout.LayoutParams(V.dp(84), V.dp(84)));
 
@@ -355,7 +384,11 @@ final class ProfileOverlay {
         col.addView(name, lp(U.WRAP, U.WRAP, 0, 8, 0, 0));
 
         col.setOnFocusChangeListener((v, has) -> {
-            circle.setBackground(V.shape(has ? 0x42FFFFFF : 0x28FFFFFF, 99, has ? 0xFFFFFFFF : 0x33FFFFFF));
+            GradientDrawable gd = new GradientDrawable();
+            gd.setShape(GradientDrawable.OVAL);
+            gd.setColor(has ? 0x40FFFFFF : 0x28FFFFFF);
+            if (has) gd.setStroke(V.dp(2), 0xCCFFFFFF);
+            circle.setBackground(gd);
             name.setTextColor(has ? V.TEXT : U.alpha(V.TEXT, 0.82f));
             circle.animate().scaleX(has ? 1.08f : 1f).scaleY(has ? 1.08f : 1f).setDuration(V.FOCUS_MS).start();
         });
