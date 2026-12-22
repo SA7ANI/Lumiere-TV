@@ -45,7 +45,7 @@ final class Icon extends View {
         c.save();
         c.translate(pl + (cw - sz) / 2f, pt + (ch - sz) / 2f);
         c.scale(u, u);
-        p.setStrokeWidth(1.8f);
+        p.setStrokeWidth(2.15f);
         p.setColor(color);
         fill.setColor(color);
         if (shadowColor != 0) {

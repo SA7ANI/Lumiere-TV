@@ -2527,8 +2527,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         b.setFocusableInTouchMode(true);
         b.setContentDescription(label);
         final float r = sizeDp / 2f;
-        icon.setPadding(V.dp(3), V.dp(3), V.dp(3), V.dp(3));
-        b.addView(icon, U.flp(V.dp(18), V.dp(18), Gravity.CENTER));
+        icon.setPadding(0, 0, 0, 0);
+        b.addView(icon, U.flp(V.dp(15), V.dp(15), Gravity.CENTER));
         icon.setColor(V.TEXT);
         icon.setShadow(V.dpf(3), V.dpf(1), 0x80000000);
         b.setOnFocusChangeListener((v, has) -> {
@@ -2587,8 +2587,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         b.setBackground(idle);
         b.setElevation(0f);
         // Same 12dp glyph as before; the padding gives its shadow room so it is not cut off.
-        icon.setPadding(V.dp(3), V.dp(3), V.dp(3), V.dp(3));
-        b.addView(icon, U.flp(V.dp(18), V.dp(18), Gravity.CENTER));
+        icon.setPadding(0, 0, 0, 0);
+        b.addView(icon, U.flp(V.dp(15), V.dp(15), Gravity.CENTER));
         icon.setColor(V.TEXT);
         icon.setShadow(V.dpf(3), V.dpf(1), 0x80000000); // same shadow as the clock text
         b.setOnFocusChangeListener((v, has) -> {
