@@ -39,7 +39,7 @@ final class ControlCenterSheet {
     private View returnFocus;
     private boolean open;
 
-    private TextView ramSub, eveningSub;
+    private TextView ramSub, eveningSub, focusHint;
 
     ControlCenterSheet(Activity act, FrameLayout root, Host host) {
         this.act = act;
@@ -147,14 +147,14 @@ final class ControlCenterSheet {
             Apps.start(act, new Intent(Settings.ACTION_SETTINGS));
         });
 
-        botRow.addView(boostBtn, new LinearLayout.LayoutParams(0, V.dp(66), 1f));
-        LinearLayout.LayoutParams b2 = new LinearLayout.LayoutParams(0, V.dp(66), 1f);
+        botRow.addView(boostBtn, new LinearLayout.LayoutParams(0, V.dp(60), 1f));
+        LinearLayout.LayoutParams b2 = new LinearLayout.LayoutParams(0, V.dp(60), 1f);
         b2.leftMargin = V.dp(10);
         botRow.addView(ambientBtn, b2);
-        LinearLayout.LayoutParams b3 = new LinearLayout.LayoutParams(0, V.dp(66), 1f);
+        LinearLayout.LayoutParams b3 = new LinearLayout.LayoutParams(0, V.dp(60), 1f);
         b3.leftMargin = V.dp(10);
         botRow.addView(btBtn, b3);
-        LinearLayout.LayoutParams b4 = new LinearLayout.LayoutParams(0, V.dp(66), 1f);
+        LinearLayout.LayoutParams b4 = new LinearLayout.LayoutParams(0, V.dp(60), 1f);
         b4.leftMargin = V.dp(10);
         botRow.addView(gearBtn, b4);
 
@@ -164,11 +164,26 @@ final class ControlCenterSheet {
 
         sheet.addView(col, new FrameLayout.LayoutParams(U.MATCH, U.WRAP));
 
+        LinearLayout wrap = U.col(act);
+        wrap.setClipChildren(false);
+        wrap.setClipToPadding(false);
+        wrap.addView(sheet, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
+
+        focusHint = V.text(act, "", 11.5f, 500, U.alpha(V.TEXT, 0.78f));
+        focusHint.setGravity(Gravity.CENTER);
+        focusHint.setMaxLines(1);
+        focusHint.setEllipsize(TextUtils.TruncateAt.END);
+        focusHint.setShadowLayer(V.dpf(4), 0, V.dpf(1), 0xCC000000);
+        focusHint.setAlpha(0f);
+        LinearLayout.LayoutParams fhp = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
+        fhp.topMargin = V.dp(8);
+        wrap.addView(focusHint, fhp);
+
         int edge = V.px(V.edge(act));
         int top = V.px(26 + (V.edge(act) - 48) / 2) + V.dp(40);
         FrameLayout.LayoutParams sp = new FrameLayout.LayoutParams(V.dp(344), U.WRAP, Gravity.TOP | Gravity.END);
         sp.setMargins(0, top, edge, 0);
-        scrim.addView(sheet, sp);
+        scrim.addView(wrap, sp);
         root.addView(scrim, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
 
         sheet.setAlpha(0f);
@@ -190,6 +205,7 @@ final class ControlCenterSheet {
         final FrameLayout s = scrim;
         scrim = null;
         sheet = null;
+        focusHint = null;
         if (s != null) {
             s.animate().alpha(0f).setDuration(140).withEndAction(() -> root.removeView(s)).start();
         }
@@ -215,6 +231,7 @@ final class ControlCenterSheet {
         t.setOnFocusChangeListener((v, has) -> {
             t.setBackground(V.shape(has ? 0xA8182234 : 0x78070A10, 18, has ? 0x90FFFFFF : 0x26FFFFFF));
             t.animate().scaleX(has ? 1.04f : 1f).scaleY(has ? 1.04f : 1f).setDuration(V.FOCUS_MS).start();
+            if (has) setBottomHint(null);
         });
         t.setOnClickListener(v -> {
             hide();
@@ -261,9 +278,20 @@ final class ControlCenterSheet {
         t.setOnFocusChangeListener((v, has) -> {
             t.setBackground(V.shape(has ? 0xA8182234 : 0x78070A10, 18, has ? 0x90FFFFFF : 0x26FFFFFF));
             t.animate().scaleX(has ? 1.04f : 1f).scaleY(has ? 1.04f : 1f).setDuration(V.FOCUS_MS).start();
+            if (has) setBottomHint(null);
         });
         t.setOnClickListener(v -> onClick.run());
         return t;
+    }
+
+    private void setBottomHint(String text) {
+        if (focusHint == null) return;
+        if (text == null || text.isEmpty()) {
+            focusHint.animate().alpha(0f).setDuration(120).start();
+        } else {
+            focusHint.setText(text);
+            focusHint.animate().alpha(1f).setDuration(140).start();
+        }
     }
 
     private View iconView(int iconType) {
@@ -273,27 +301,20 @@ final class ControlCenterSheet {
     }
 
     private View miniIconTile(View ic, String label, Runnable onClick) {
-        LinearLayout t = U.col(act);
-        t.setGravity(Gravity.CENTER);
+        FrameLayout t = new FrameLayout(act);
         t.setFocusable(true);
         t.setFocusableInTouchMode(true);
         t.setContentDescription(label);
-        t.setPadding(V.dp(4), V.dp(6), V.dp(4), V.dp(6));
         t.setBackground(V.shape(0x78070A10, 18, 0x26FFFFFF));
 
-        t.addView(ic, new LinearLayout.LayoutParams(V.dp(20), V.dp(20)));
-        TextView tv = V.text(act, label, 9.5f, 600, U.alpha(V.TEXT, 0.78f));
-        tv.setGravity(Gravity.CENTER);
-        tv.setMaxLines(1);
-        tv.setEllipsize(TextUtils.TruncateAt.END);
-        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
-        tp.topMargin = V.dp(5);
-        t.addView(tv, tp);
+        FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(V.dp(22), V.dp(22));
+        ip.gravity = Gravity.CENTER;
+        t.addView(ic, ip);
 
         t.setOnFocusChangeListener((v, has) -> {
             t.setBackground(V.shape(has ? 0xA8182234 : 0x78070A10, 18, has ? 0x90FFFFFF : 0x26FFFFFF));
-            tv.setTextColor(has ? V.TEXT : U.alpha(V.TEXT, 0.78f));
             t.animate().scaleX(has ? 1.06f : 1f).scaleY(has ? 1.06f : 1f).setDuration(V.FOCUS_MS).start();
+            if (has) setBottomHint(label);
         });
         t.setOnClickListener(v -> onClick.run());
         return t;
