@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.3.0](#v130) | 22 Dec 2026 | Bento tvOS Control Center (Turn off, Wi-Fi, Evening, Recent & RAM, Sleep timer, Boost RAM, Ambient, Bluetooth, Lumiere settings), unified tvOS top-right capsule & circular User Selector, 1s real-time RAM sync across Home/Control Center/Recents, and dock-matched Liquid Glass & Frost polish |
 | [Lumiere TV v1.0.0](#lumiere-tv-v100) | 22 Dec 2026 | First Lumiere TV release: Liquid Glass finish with Clear-to-Tinted slider, dedicated Cinema Dock tab (Icons/Banners, concentric Pill/Rounded/Square shapes, Auto-hide, caption toggle), Minimal spotlight, RAM details HUD, Diagnostics, Song at the top, Ambient artwork & bright-art shading, Second country, and hardware/Live TV/NextDNS fixes |
 | [v1.8.2](#v182) | 20 Dec 2026 | All shelves together again, if you prefer; Bedtime on time on Android 12 and 13 |
 | [v1.8.1](#v181) | 19 Dec 2026 | The sleep timer works again on Android 12 and 13; Down from Continue watching at Compact size |
@@ -30,6 +31,24 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.1.1](#v111) | 5 Dec 2026 | Custom icons for Lumiere's tiles, safe uninstall, setup checklist, update check |
 | [v1.1.0](#v110) | 5 Dec 2026 | Phone setup (QR), °C / °F, Nuvio forks |
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
+
+---
+
+<a id="v130"></a>
+## v1.3.0
+
+*22 December 2026*
+
+**In short:** A tvOS-inspired **Control Center** bento sheet, unified top-right capsule with circular **User Selector**, real-time 1-second **RAM** sync across Home, Control Center, and Recents, and dock-matched **Liquid Glass** & **Frost** polish.
+
+### Control Center & Top Bar
+- **tvOS Bento Control Center:** Open from the top-right capsule's two-switch Control Center icon for quick access to **Turn off**, **Wi-Fi**, **Evening mode**, **Recent & RAM**, **Sleep timer**, and a bottom row of icon tiles (**Boost RAM**, **Ambient mode**, **Bluetooth**, and **Lumiere settings**—long-press the gear for Android TV settings) with a centered focus hint below the card.
+- **Unified tvOS Top-Right Capsule:** Clean top-right glass capsule containing **Search**, **Control Center**, and **Profile** (automatically hidden when only one profile exists), with Lumiere settings moved into Control Center.
+- **Circular User Selector:** Redesigned profile dropdown with circular avatars in their actual profile colors, **Add profile**, and **Manage profiles**.
+
+### Real-Time RAM, Recents & Glass Polish
+- **Real-Time RAM Sync:** Shared 1-second `MemStats.snap` snapshot keeps the top-bar RAM pill, Control Center's **Recent & RAM** tile, and the **Recent apps & RAM** switcher synchronized.
+- **Dock-Matched Liquid Glass & Frost:** Removed dark navy tints and rectangular elevation shadow boxes across Top Bar pills, Control Center, Profile Switcher, and Recents cards/pills; improved **Frost** theme blur and contrast over bright artwork.
 
 ---
 

@@ -4036,14 +4036,20 @@
     <!-- en: Watch YouTube trailers right inside Lumiere TV with D-pad Play/Pause and 10s seek controls. -->
     <string name="wn_trailers">Bekijk YouTube-trailers direct in Lumiere TV met afspelen/pauzeren en 10s spoelen.</string>
 
-    <!-- en: Floating tvOS-style Liquid Glass drawer with quick tiles for RAM, Sleep timer, Ambient, Evening, and Wi-Fi. -->
-    <string name="wn_cc">Zwevend tvOS Liquid Glass-paneel met tegels voor RAM, slaaptimer, Ambient, Avondmodus en Wi-Fi.</string>
+    <!-- en: Bento Control Center with Turn off, Wi-Fi, Evening mode, Recent & RAM, Sleep timer, Boost RAM, Ambient, Bluetooth, and Settings. -->
+    <string name="wn_cc">Bento-bedieningspaneel met Uitschakelen, Wi-Fi, Avondstand, Recent &amp; RAM, Slaaptimer, RAM-boost, Ambient, Bluetooth en Instellingen.</string>
+
+    <!-- en: tvOS Top Bar & Profiles -->
+    <string name="wn_topbar_title">tvOS-balk &amp; Profielen</string>
+
+    <!-- en: Unified top-right capsule with Search, Control Center, and circular User Selector with Manage profiles. -->
+    <string name="wn_topbar">Eén capsule rechtsboven met Zoeken, Bedieningspaneel en ronde profielkiezer met Profielen beheren.</string>
 
     <!-- en: tvOS Recents & RAM -->
     <string name="wn_recents_title">tvOS Recent &amp; RAM</string>
 
-    <!-- en: 16:9 Liquid Glass switcher for background apps, live RAM meter, Clear all, and Tiny/Full top-bar chip. -->
-    <string name="wn_recents">16:9 Liquid Glass-wisselaar voor achtergrond-apps, live RAM-meter, Alles wissen en Compact/Volledig.</string>
+    <!-- en: Real-time 1s RAM sync across Top Bar, Control Center, and the 16:9 Liquid Glass app switcher. -->
+    <string name="wn_recents">Realtime 1s RAM-sync tussen bovenbalk, Bedieningspaneel en de 16:9 Liquid Glass-appwisselaar.</string>
 
     <!-- en: Click & Hold remote -->
     <string name="wn_remote_title">Klikken &amp; Vasthouden</string>
@@ -4051,11 +4057,11 @@
     <!-- en: Map separate Click and Hold actions per remote button across 16 shortcuts in Settings › Device & remote. -->
     <string name="wn_remote">Stel aparte klik- en vasthoudacties in per afstandsbedieningsknop uit 16 snelkoppelingen.</string>
 
-    <!-- en: 60fps Liquid Glass -->
-    <string name="wn_glass60_title">60fps Liquid Glass</string>
+    <!-- en: Dock-Matched Glass & Frost -->
+    <string name="wn_glass60_title">Dock-glas &amp; Frost</string>
 
-    <!-- en: Real-time 60fps Liquid Glass backdrop updates with unified dock-style luminous borders app-wide. -->
-    <string name="wn_glass60">Realtime 60fps Liquid Glass-achtergrond met uniforme lichtranden zoals het dock.</string>
+    <!-- en: Clearer dock-style Liquid Glass across Top Bar, Control Center, and Recents, plus crisp Frost blur readability. -->
+    <string name="wn_glass60">Helderder Liquid Glass zoals het dock in bovenbalk, Bedieningspaneel en Recent, plus beter leesbaar Frost.</string>
 
     <!-- en: OK to open -->
     <string name="aa_ok_open">OK om te openen</string>

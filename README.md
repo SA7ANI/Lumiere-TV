@@ -11,7 +11,7 @@ No ads, no tracking, no Lumiere account.
 
 <br>
 
-[**Download Lumiere TV v1.0.0**](https://github.com/SA7ANI/Lumiere-TV/releases/latest) &nbsp;·&nbsp; `LumiereTV.apk`
+[**Download Lumiere TV v1.3.0**](https://github.com/SA7ANI/Lumiere-TV/releases/latest) &nbsp;·&nbsp; `LumiereTV.apk`
 
 <sub>[Watch a minute of Lumiere TV](https://raw.githubusercontent.com/SA7ANI/Lumiere-TV/main/screenshots/lumiere-1.6.0.mp4) (15 MB) &nbsp;·&nbsp; [Set up your TV](#install) &nbsp;·&nbsp; [What’s new](CHANGELOG.md)</sub>
 
@@ -254,9 +254,9 @@ Group apps under Watch, Play, Listen or Tools in All apps. Choose **Change order
 </details>
 
 <details>
-<summary><b>Quick menu, remote buttons, the Shield remote and HDMI inputs</b></summary>
+<summary><b>Control Center, remote buttons, the Shield remote and HDMI inputs</b></summary>
 
-Hold **OK** on the gear on Home for a quick menu: **Turn off**, **Sleep timer**, **Wi-Fi**, **Sound**, **Recent apps** and the TV’s own settings. It leaves out what your TV can’t do. **Recent apps** shows only on a TV with Android TV’s own recent apps screen, such as the Shield. **Sound** isn’t there on the Shield, nor on a Fire TV with Fire OS 8: an app can’t open their sound pages.
+Open **Control Center** from the top-right capsule for quick tiles (**Turn off**, **Wi-Fi**, **Evening mode**, **Recent & RAM**, **Sleep timer**, **Boost RAM**, **Ambient mode**, **Bluetooth**, and **Lumiere settings** — long-press the gear for Android TV system settings). When multiple profiles exist, the circular avatar beside Control Center opens the **User Selector** with **Add profile** and **Manage profiles**.
 
 Give a spare button on your remote a job under **Settings → Device & remote → Remote buttons**: an app, **All apps**, **Live TV**, Lumiere’s settings, or nothing at all. Home, Back, the arrows, OK, volume, mute and power keep theirs. It uses the **Lumiere TV button** service, so switch that on first. On a Fire TV, see [What works on each TV](#what-works-on-each-tv).
 

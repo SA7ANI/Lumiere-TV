@@ -4036,14 +4036,20 @@
     <!-- en: Watch YouTube trailers right inside Lumiere TV with D-pad Play/Pause and 10s seek controls. -->
     <string name="wn_trailers">Mira tráileres de YouTube dentro de Lumiere TV con pausa y salto de 10 s desde el mando.</string>
 
-    <!-- en: Floating tvOS-style Liquid Glass drawer with quick tiles for RAM, Sleep timer, Ambient, Evening, and Wi-Fi. -->
-    <string name="wn_cc">Panel flotante tvOS Liquid Glass con accesos rápidos para RAM, temporizador, Ambiente, Noche y Wi-Fi.</string>
+    <!-- en: Bento Control Center with Turn off, Wi-Fi, Evening mode, Recent & RAM, Sleep timer, Boost RAM, Ambient, Bluetooth, and Settings. -->
+    <string name="wn_cc">Centro de control bento con Apagar, Wi-Fi, Modo noche, Recientes y RAM, Temporizador, Boost RAM, Ambiente, Bluetooth y Ajustes.</string>
+
+    <!-- en: tvOS Top Bar & Profiles -->
+    <string name="wn_topbar_title">Barra tvOS y Perfiles</string>
+
+    <!-- en: Unified top-right capsule with Search, Control Center, and circular User Selector with Manage profiles. -->
+    <string name="wn_topbar">Cápsula superior derecha unificada con Búsqueda, Centro de control y selector circular con Gestionar perfiles.</string>
 
     <!-- en: tvOS Recents & RAM -->
     <string name="wn_recents_title">Recientes tvOS y RAM</string>
 
-    <!-- en: 16:9 Liquid Glass switcher for background apps, live RAM meter, Clear all, and Tiny/Full top-bar chip. -->
-    <string name="wn_recents">Selector 16:9 Liquid Glass para apps en segundo plano, medidor RAM, Borrar todo y chip Compacto/Completo.</string>
+    <!-- en: Real-time 1s RAM sync across Top Bar, Control Center, and the 16:9 Liquid Glass app switcher. -->
+    <string name="wn_recents">Sincronización de RAM en 1 s en la barra superior, Centro de control y el selector 16:9 Liquid Glass.</string>
 
     <!-- en: Click & Hold remote -->
     <string name="wn_remote_title">Pulsar y mantener</string>
@@ -4051,11 +4057,11 @@
     <!-- en: Map separate Click and Hold actions per remote button across 16 shortcuts in Settings › Device & remote. -->
     <string name="wn_remote">Asigna acciones distintas al pulsar o mantener cada botón entre 16 accesos directos.</string>
 
-    <!-- en: 60fps Liquid Glass -->
-    <string name="wn_glass60_title">Liquid Glass 60fps</string>
+    <!-- en: Dock-Matched Glass & Frost -->
+    <string name="wn_glass60_title">Cristal tipo dock y Frost</string>
 
-    <!-- en: Real-time 60fps Liquid Glass backdrop updates with unified dock-style luminous borders app-wide. -->
-    <string name="wn_glass60">Actualizaciones de Liquid Glass a 60fps en tiempo real con bordes luminosos estilo dock.</string>
+    <!-- en: Clearer dock-style Liquid Glass across Top Bar, Control Center, and Recents, plus crisp Frost blur readability. -->
+    <string name="wn_glass60">Liquid Glass más claro a juego con el dock en barra superior, Centro de control y Recientes, y mejor Frost.</string>
 
     <!-- en: OK to open -->
     <string name="aa_ok_open">OK para abrir</string>

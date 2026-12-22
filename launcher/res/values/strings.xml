@@ -1613,13 +1613,15 @@
     <string name="wn_shelves">Prefer every shelf at once, as before? Turn off One shelf at a time in Settings › Home &amp; ambient.</string>
     <string name="wn_trailers_title">In-app trailers</string>
     <string name="wn_trailers">Watch YouTube trailers right inside Lumiere TV with D-pad Play/Pause and 10s seek controls.</string>
-    <string name="wn_cc">Floating tvOS-style Liquid Glass drawer with quick tiles for RAM, Sleep timer, Ambient, Evening, and Wi-Fi.</string>
+    <string name="wn_cc">Bento Control Center with Turn off, Wi-Fi, Evening mode, Recent &amp; RAM, Sleep timer, Boost RAM, Ambient, Bluetooth, and Settings.</string>
+    <string name="wn_topbar_title">tvOS Top Bar &amp; Profiles</string>
+    <string name="wn_topbar">Unified top-right capsule with Search, Control Center, and circular User Selector with Manage profiles.</string>
     <string name="wn_recents_title">tvOS Recents &amp; RAM</string>
-    <string name="wn_recents">16:9 Liquid Glass switcher for background apps, live RAM meter, Clear all, and Tiny/Full top-bar chip.</string>
+    <string name="wn_recents">Real-time 1s RAM sync across Top Bar, Control Center, and the 16:9 Liquid Glass app switcher.</string>
     <string name="wn_remote_title">Click &amp; Hold remote</string>
     <string name="wn_remote">Map separate Click and Hold actions per remote button across 16 shortcuts in Settings › Device &amp; remote.</string>
-    <string name="wn_glass60_title">60fps Liquid Glass</string>
-    <string name="wn_glass60">Real-time 60fps Liquid Glass backdrop updates with unified dock-style luminous borders app-wide.</string>
+    <string name="wn_glass60_title">Dock-Matched Glass &amp; Frost</string>
+    <string name="wn_glass60">Clearer dock-style Liquid Glass across Top Bar, Control Center, and Recents, plus crisp Frost blur readability.</string>
     <!-- All apps (AllAppsActivity), 1.7.0 -->
     <!-- Under the All apps title: two hints, shown side by side -->
     <string name="aa_ok_open">OK to open</string>
