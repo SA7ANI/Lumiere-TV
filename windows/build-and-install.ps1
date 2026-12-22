@@ -11,6 +11,12 @@ $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $LauncherDir = Join-Path $RepoRoot "launcher"
 
+$ManifestVer = ([regex]::Match((Get-Content (Join-Path $LauncherDir "AndroidManifest.xml") -Raw), 'android:versionName="([^"]+)"')).Groups[1].Value
+$WhatsNewVer = ([regex]::Match((Get-Content (Join-Path $LauncherDir "src\com\lumiere\tv\WhatsNew.java") -Raw), 'static final String RELEASE = "([^"]+)"')).Groups[1].Value
+if ($ManifestVer -and $WhatsNewVer -and $ManifestVer -ne $WhatsNewVer) {
+    throw "Version mismatch: AndroidManifest.xml ($ManifestVer) != WhatsNew.RELEASE ($WhatsNewVer). Update WhatsNew.java for every release!"
+}
+
 $Sdk = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } elseif ($env:ANDROID_SDK_ROOT) { $env:ANDROID_SDK_ROOT } else { Join-Path $env:LOCALAPPDATA "Android\Sdk" }
 if (!(Test-Path $Sdk)) { throw "Android SDK not found at $Sdk. Set ANDROID_HOME or install Android SDK." }
 

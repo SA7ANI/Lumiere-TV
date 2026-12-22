@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- build.sh derives versionCode from versionName: 1.7.0 -> 107000, test build 1.7.0-beta.N -> 106990 + N (beta.9 and later: 106999).
-     Test builds for the TV are 1.7.0-beta.N; the release is 1.7.0. -->
+     Every release bump must also update WhatsNew.RELEASE and WhatsNew.ITEMS in WhatsNew.java. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.lumiere.tv"
     android:versionCode="102000"
