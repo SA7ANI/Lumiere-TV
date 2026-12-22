@@ -2659,7 +2659,7 @@ public class SettingsActivity extends Activity {
 
     private void pickJob(final int keyCode, final boolean isHold) {
         final String[] jobs = {
-                null, Remap.ALL_APPS, Remap.GUIDE, Remap.RECENTS_RAM, Remap.SEARCH,
+                null, Remap.CONTROL_CENTER, Remap.ALL_APPS, Remap.GUIDE, Remap.RECENTS_RAM, Remap.SEARCH,
                 Remap.AMBIENT, Remap.CLEAR_RAM, Remap.SLEEP_NOW, Remap.MUTE,
                 Remap.PLAY_PAUSE, Remap.MEDIA_NEXT, Remap.WIFI_SETTINGS, Remap.TV_SETTINGS,
                 Remap.SETTINGS, Remap.HOME, Remap.NOTHING
@@ -2669,7 +2669,8 @@ public class SettingsActivity extends Activity {
         String subtitle = (isHold ? getString(R.string.remote_on_hold) : getString(R.string.remote_on_click))
                 + "  \u00b7  " + getString(netflix ? R.string.remote_pick_job_netflix : R.string.remote_pick_job);
         glassMenu.show(buttonName(keyCode), subtitle, new String[] {
-                getString(R.string.remote_job_open_app_menu), getString(R.string.remote_job_all_apps),
+                getString(R.string.remote_job_open_app_menu), getString(R.string.cc_title),
+                getString(R.string.remote_job_all_apps),
                 getString(R.string.remote_job_live_tv), getString(R.string.rec_title),
                 getString(R.string.search), getString(R.string.remote_job_ambient),
                 getString(R.string.remote_job_clear_ram), getString(R.string.hm_quick_off),

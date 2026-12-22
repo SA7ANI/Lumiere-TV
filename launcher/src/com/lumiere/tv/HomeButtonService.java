@@ -455,6 +455,9 @@ public class HomeButtonService extends AccessibilityService {
                 Apps.start(this, new Intent(android.provider.Settings.ACTION_WIFI_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             } else if (Remap.TV_SETTINGS.equals(job)) {
                 Apps.start(this, new Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            } else if (Remap.CONTROL_CENTER.equals(job)) {
+                Apps.start(this, new Intent(this, HomeActivity.class).putExtra("open_control_center", true)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP));
             } // Remap.NOTHING: the press is swallowed, that's all
         } catch (Throwable ignored) {
             // never take the service down over a button
