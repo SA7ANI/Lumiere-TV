@@ -1677,11 +1677,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     // ------------------------------------------------------------------ top bar
 
-    /** Dark hairline that keeps the top bar's clear glass visible over bright artwork. */
-    private static final int TOP_BAR_EDGE = 0x2E000000;
-    /** Dark tint shared by the clock capsule, the sleep chip and the round top-bar buttons: enough that white text
-     *  and icons stay readable over a bright sky or poster (the old 2% glass all but vanished there). */
-    private static final int TOP_GLASS = 0x9E0E131D;
+    /** No dark outer hairline so the top bar matches the dock's clean luminous rim. */
+    private static final int TOP_BAR_EDGE = 0;
+    /** Exact same clear glass tint as the dock pill. */
+    private static final int TOP_GLASS = 0x0A0C121A;
 
     /** Focused glass button (sleep chip, round top-bar buttons, the spotlight's More info): lighter glass + ring. */
     private static Drawable focusGlass(View host, float radiusPx) {
@@ -1703,7 +1702,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         LinearLayout cap = U.row(this);
         cap.setGravity(Gravity.CENTER_VERTICAL);
         cap.setPadding(V.dp(13), 0, V.dp(CAP_END), 0);
-        Glass.Panel capGlass = new Glass.Panel(cap, V.dp(barH / 2f) / U.k, TOP_GLASS, 14);
+        Glass.Panel capGlass = new Glass.Panel(cap, V.dp(barH / 2f) / U.k, TOP_GLASS, 34);
         capGlass.setEdge(TOP_BAR_EDGE);
         cap.setBackground(Finish.dock(cap, V.dpf(barH / 2f), capGlass));
         cap.setElevation(0f);
@@ -1762,7 +1761,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         sleepChip.setContentDescription(Tr.s(R.string.hm_sleep_timer));
         sleepChip.setGravity(Gravity.CENTER_VERTICAL);
         sleepChip.setPadding(V.dp(11), 0, V.dp(12), 0);
-        final Glass.Panel sleepGlass = new Glass.Panel(sleepChip, V.dp(barH / 2f) / U.k, TOP_GLASS, 14);
+        final Glass.Panel sleepGlass = new Glass.Panel(sleepChip, V.dp(barH / 2f) / U.k, TOP_GLASS, 34);
         sleepGlass.setEdge(TOP_BAR_EDGE);
         final Drawable sleepBg = Finish.dock(sleepChip, V.dpf(barH / 2f), sleepGlass);
         sleepChip.setBackground(sleepBg);
@@ -1788,7 +1787,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         perfChip.setClickable(false);
         perfChip.setGravity(Gravity.CENTER_VERTICAL);
         perfChip.setPadding(V.dp(10), 0, V.dp(10), 0);
-        final Glass.Panel perfGlass = new Glass.Panel(perfChip, V.dp(barH / 2f) / U.k, TOP_GLASS, 14);
+        final Glass.Panel perfGlass = new Glass.Panel(perfChip, V.dp(barH / 2f) / U.k, TOP_GLASS, 34);
         perfGlass.setEdge(TOP_BAR_EDGE);
         perfChip.setBackground(Finish.dock(perfChip, V.dpf(barH / 2f), perfGlass));
         perfText = V.text(this, "RAM", 11.5f, 600, V.TEXT);
@@ -1809,7 +1808,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         LinearLayout right = U.row(this);
         right.setGravity(Gravity.CENTER_VERTICAL);
         right.setPadding(V.dp(3), V.dp(3), V.dp(3), V.dp(3));
-        final Glass.Panel rightGlass = new Glass.Panel(right, V.dp((barH + 4) / 2f) / U.k, TOP_GLASS, 14);
+        final Glass.Panel rightGlass = new Glass.Panel(right, V.dp((barH + 4) / 2f) / U.k, TOP_GLASS, 34);
         rightGlass.setEdge(TOP_BAR_EDGE);
         right.setBackground(Finish.dock(right, V.dpf((barH + 4) / 2f), rightGlass));
         right.setClipChildren(false);
@@ -2308,7 +2307,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         b.setFocusable(true);
         b.setFocusableInTouchMode(true);
         b.setContentDescription(Tr.s(R.string.hm_switch_profile));
-        final Glass.Panel gp = new Glass.Panel(b, V.dp(barH / 2f) / U.k, TOP_GLASS, 14);
+        final Glass.Panel gp = new Glass.Panel(b, V.dp(barH / 2f) / U.k, TOP_GLASS, 34);
         gp.setEdge(TOP_BAR_EDGE);
         final Drawable idle = Finish.onPicture(b, V.dpf(barH / 2f), false, gp);
         b.setBackground(idle);
@@ -2583,7 +2582,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         b.setFocusableInTouchMode(true);
         b.setContentDescription(label);
         final float r = sizeDp / 2f;
-        final Glass.Panel glassBg = new Glass.Panel(b, V.dp(r) / U.k, TOP_GLASS, 14);
+        final Glass.Panel glassBg = new Glass.Panel(b, V.dp(r) / U.k, TOP_GLASS, 34);
         glassBg.setEdge(TOP_BAR_EDGE);
         final Drawable idle = Finish.onPicture(b, V.dpf(r), false, glassBg);
         b.setBackground(idle);

@@ -218,7 +218,7 @@ final class ControlCenterSheet {
         t.setGravity(Gravity.CENTER);
         t.setFocusable(true);
         t.setFocusableInTouchMode(true);
-        t.setBackground(V.shape(0x14FFFFFF, 18, 0x26FFFFFF));
+        t.setBackground(V.shape(0x38000000, 18, 0x28FFFFFF));
 
         PowerGlyph pg = new PowerGlyph(act);
         t.addView(pg, new LinearLayout.LayoutParams(V.dp(50), V.dp(50)));
@@ -229,7 +229,7 @@ final class ControlCenterSheet {
         t.addView(tv, tp);
 
         t.setOnFocusChangeListener((v, has) -> {
-            t.setBackground(V.shape(has ? 0x2EFFFFFF : 0x14FFFFFF, 18, has ? 0xB8FFFFFF : 0x26FFFFFF));
+            t.setBackground(V.shape(has ? 0x52000000 : 0x38000000, 18, has ? 0xB8FFFFFF : 0x28FFFFFF));
             t.animate().scaleX(has ? 1.04f : 1f).scaleY(has ? 1.04f : 1f).setDuration(V.FOCUS_MS).start();
             if (has) setBottomHint(null);
         });
@@ -252,7 +252,7 @@ final class ControlCenterSheet {
         t.setFocusable(true);
         t.setFocusableInTouchMode(true);
         t.setPadding(V.dp(12), V.dp(8), V.dp(12), V.dp(8));
-        t.setBackground(V.shape(0x14FFFFFF, 18, 0x26FFFFFF));
+        t.setBackground(V.shape(0x38000000, 18, 0x28FFFFFF));
 
         FrameLayout badge = new FrameLayout(act);
         badge.setBackground(V.shape(U.alpha(iconTint, 0.22f), 14, 0));
@@ -276,7 +276,7 @@ final class ControlCenterSheet {
         t.addView(tx, txp);
 
         t.setOnFocusChangeListener((v, has) -> {
-            t.setBackground(V.shape(has ? 0x2EFFFFFF : 0x14FFFFFF, 18, has ? 0xB8FFFFFF : 0x26FFFFFF));
+            t.setBackground(V.shape(has ? 0x52000000 : 0x38000000, 18, has ? 0xB8FFFFFF : 0x28FFFFFF));
             t.animate().scaleX(has ? 1.04f : 1f).scaleY(has ? 1.04f : 1f).setDuration(V.FOCUS_MS).start();
             if (has) setBottomHint(null);
         });
@@ -305,14 +305,14 @@ final class ControlCenterSheet {
         t.setFocusable(true);
         t.setFocusableInTouchMode(true);
         t.setContentDescription(label);
-        t.setBackground(V.shape(0x14FFFFFF, 18, 0x26FFFFFF));
+        t.setBackground(V.shape(0x38000000, 18, 0x28FFFFFF));
 
         FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(V.dp(22), V.dp(22));
         ip.gravity = Gravity.CENTER;
         t.addView(ic, ip);
 
         t.setOnFocusChangeListener((v, has) -> {
-            t.setBackground(V.shape(has ? 0x2EFFFFFF : 0x14FFFFFF, 18, has ? 0xB8FFFFFF : 0x26FFFFFF));
+            t.setBackground(V.shape(has ? 0x52000000 : 0x38000000, 18, has ? 0xB8FFFFFF : 0x28FFFFFF));
             t.animate().scaleX(has ? 1.06f : 1f).scaleY(has ? 1.06f : 1f).setDuration(V.FOCUS_MS).start();
             if (has) setBottomHint(label);
         });
