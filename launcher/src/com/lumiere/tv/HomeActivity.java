@@ -4970,8 +4970,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     t.setBackground(Finish.card(t, V.dpf(14), ownEdge, tileBg));
                 }
                 if (has) {
-                    setHero("svc:" + sv.key, Tr.s(R.string.sv_streaming_on, U.playerLabel(this, U.playerPkg(this))), sv.name, sv.logo,
-                            Tr.s(R.string.hm_svc_line), 0, null, sv.hero);
+                    final String svcKey = "svc:" + sv.key;
+                    final String label = Tr.s(R.string.sv_streaming_on, U.playerLabel(this, U.playerPkg(this)));
+                    final String line = Tr.s(R.string.hm_svc_line);
+                    String heroUrl = Streaming.heroFor(this, sv, uri -> {
+                        if (svcKey.equals(heroKey) || svcKey.equals(pendingHeroKey)) {
+                            setHeroNow(svcKey, label, sv.name, sv.logo, line, 0, null, uri, false);
+                        }
+                    });
+                    setHero(svcKey, label, sv.name, sv.logo, line, 0, null, heroUrl);
                 }
             });
             wrap.setTag("svc:" + sv.key); // focus and Details' return find the same service after a refill

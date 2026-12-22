@@ -177,7 +177,9 @@ public class ServiceActivity extends Activity {
         // Start on the service's own backdrop and logo
         kicker.setText(Tr.s(R.string.sv_streaming_on, U.playerLabel(this, U.playerPkg(this))));
         titleText.setText(svc.name);
-        Img.load(this, svc.hero, HomeActivity.WALL_W, bm -> { if (bm != null && shown < 0) showBack(bm); });
+        String heroUrl = Streaming.heroFor(this, svc, uri ->
+                Img.load(this, uri, HomeActivity.WALL_W, bm -> { if (bm != null && shown < 0) showBack(bm); }));
+        if (heroUrl != null) Img.load(this, heroUrl, HomeActivity.WALL_W, bm -> { if (bm != null && shown < 0) showBack(bm); });
         if (svc.logo != null) Img.load(this, svc.logo, V.dp(340), bm -> {
             if (bm != null && shown < 0) { titleLogo.setImageBitmap(LogoFit.forDarkBg(bm)); titleLogo.setVisibility(View.VISIBLE); titleText.setVisibility(View.GONE); }
         });

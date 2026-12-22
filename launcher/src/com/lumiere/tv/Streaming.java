@@ -102,6 +102,77 @@ final class Streaming {
 
     private Streaming() {}
 
+    /** Returns {@code sv.hero} if present, a cached generated collage URI, or generates a tilted poster collage asynchronously. */
+    static String heroFor(Context c, Service sv, java.util.function.Consumer<String> onReady) {
+        if (sv == null) return null;
+        if (!TextUtils.isEmpty(sv.hero)) return sv.hero;
+        final Context app = c.getApplicationContext();
+        final File out = new File(app.getCacheDir(), "svc_hero_" + sv.key + ".jpg");
+        if (out.exists() && out.length() > 8192) return Uri.fromFile(out).toString();
+        load(app, sv.key, rows -> {
+            U.IO.execute(() -> {
+                List<String> posters = new ArrayList<>();
+                for (Row r : rows) {
+                    for (Nuvio.Item it : r.items) {
+                        if (!TextUtils.isEmpty(it.poster) && !posters.contains(it.poster)) posters.add(it.poster);
+                        if (posters.size() >= 15) break;
+                    }
+                    if (posters.size() >= 15) break;
+                }
+                if (posters.isEmpty()) return;
+                List<android.graphics.Bitmap> bms = new ArrayList<>();
+                for (String pu : posters) {
+                    android.graphics.Bitmap bm = Img.loadSync(app, pu, 260);
+                    if (bm != null) bms.add(bm);
+                }
+                if (bms.isEmpty()) return;
+                int W = 1280, H = 720;
+                android.graphics.Bitmap canvasBm = android.graphics.Bitmap.createBitmap(W, H, android.graphics.Bitmap.Config.ARGB_8888);
+                android.graphics.Canvas cv = new android.graphics.Canvas(canvasBm);
+                android.graphics.Paint bgPaint = new android.graphics.Paint();
+                bgPaint.setShader(new android.graphics.LinearGradient(0, 0, W, H,
+                        U.mix(sv.color, 0xFF070A10, 0.45f), 0xFF070A10, android.graphics.Shader.TileMode.CLAMP));
+                cv.drawRect(0, 0, W, H, bgPaint);
+
+                cv.save();
+                cv.rotate(-14f, W * 0.62f, H * 0.5f);
+                int cols = 5, rowsN = 3;
+                float pw = 178f, ph = 266f, gap = 16f;
+                float startX = W * 0.22f, startY = -60f;
+                android.graphics.Paint bmpPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG | android.graphics.Paint.FILTER_BITMAP_FLAG);
+                android.graphics.RectF dst = new android.graphics.RectF();
+                android.graphics.Path clip = new android.graphics.Path();
+                int idx = 0;
+                for (int r = 0; r < rowsN; r++) {
+                    for (int cl = 0; cl < cols; cl++) {
+                        android.graphics.Bitmap bm = bms.get(idx % bms.size());
+                        idx++;
+                        float x = startX + cl * (pw + gap) + (r % 2 == 1 ? 44f : 0f);
+                        float y = startY + r * (ph + gap);
+                        dst.set(x, y, x + pw, y + ph);
+                        clip.reset();
+                        clip.addRoundRect(dst, 14f, 14f, android.graphics.Path.Direction.CW);
+                        cv.save();
+                        cv.clipPath(clip);
+                        cv.drawBitmap(bm, null, dst, bmpPaint);
+                        cv.restore();
+                    }
+                }
+                cv.restore();
+
+                try (java.io.FileOutputStream fos = new java.io.FileOutputStream(out)) {
+                    canvasBm.compress(android.graphics.Bitmap.CompressFormat.JPEG, 88, fos);
+                } catch (Throwable ignored) {}
+                canvasBm.recycle();
+                if (out.exists() && out.length() > 8192 && onReady != null) {
+                    final String uri = Uri.fromFile(out).toString();
+                    U.MAIN.post(() -> onReady.accept(uri));
+                }
+            });
+        });
+        return null;
+    }
+
     static Service find(String key) {
         for (Service s : ALL) if (s.key.equals(key)) return s;
         return ALL[0];
