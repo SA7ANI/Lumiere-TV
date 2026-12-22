@@ -4036,20 +4036,26 @@
     <!-- en: Watch YouTube trailers right inside Lumiere TV with D-pad Play/Pause and 10s seek controls. -->
     <string name="wn_trailers">Mira tráileres de YouTube dentro de Lumiere TV con pausa y salto de 10 s desde el mando.</string>
 
-    <!-- en: Bento Control Center with Turn off, Wi-Fi, Evening mode, Recent & RAM, Sleep timer, Boost RAM, Ambient, Bluetooth, and Settings. -->
-    <string name="wn_cc">Centro de control bento con Apagar, Wi-Fi, Modo noche, Recientes y RAM, Temporizador, Boost RAM, Ambiente, Bluetooth y Ajustes.</string>
+    <!-- en: Indian OTTs & Region Order -->
+    <string name="wn_ott_title">OTTs indias y orden regional</string>
+
+    <!-- en: Added JioHotstar, SonyLIV, ZEE5, Sun NXT, Hoichoi, MX Player & Lionsgate Play with auto region ordering. -->
+    <string name="wn_ott">JioHotstar, SonyLIV, ZEE5, Sun NXT, Hoichoi, MX Player y Lionsgate Play con orden automático por región.</string>
+
+    <!-- en: Bento Control Center with live Wi-Fi network, long-press Sound, RAM, Sleep, Ambient, Bluetooth & Settings. -->
+    <string name="wn_cc">Centro de control bento con Wi-Fi en vivo, acceso a Sonido, RAM, Temporizador, Ambiente, Bluetooth y Ajustes.</string>
 
     <!-- en: tvOS Top Bar & Profiles -->
     <string name="wn_topbar_title">Barra tvOS y Perfiles</string>
 
-    <!-- en: Unified top-right capsule with Search, Control Center, and circular User Selector with Manage profiles. -->
-    <string name="wn_topbar">Cápsula superior derecha unificada con Búsqueda, Centro de control y selector circular con Gestionar perfiles.</string>
+    <!-- en: Gliding focus pill across Search & Control Center, plus circular User Selector with Manage profiles. -->
+    <string name="wn_topbar">Círculo de enfoque deslizante en Búsqueda y Centro de control, y selector circular con Gestionar perfiles.</string>
 
     <!-- en: tvOS Recents & RAM -->
     <string name="wn_recents_title">Recientes tvOS y RAM</string>
 
-    <!-- en: Real-time 1s RAM sync across Top Bar, Control Center, and the 16:9 Liquid Glass app switcher. -->
-    <string name="wn_recents">Sincronización de RAM en 1 s en la barra superior, Centro de control y el selector 16:9 Liquid Glass.</string>
+    <!-- en: Real-time 1s RAM sync, upward card-dismiss animation, and Lock app to keep apps on Clear all. -->
+    <string name="wn_recents">RAM sincronizada cada 1 s, animación hacia arriba al cerrar y bloqueo para mantener apps al limpiar.</string>
 
     <!-- en: Click & Hold remote -->
     <string name="wn_remote_title">Pulsar y mantener</string>

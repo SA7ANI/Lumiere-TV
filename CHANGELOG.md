@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.3.1](#v131) | 22 Dec 2026 | 7 Indian OTTs (JioHotstar, SonyLIV, ZEE5, Sun NXT, Hoichoi, MX Player, Lionsgate Play) with official logos & dynamic region-based ordering, live Wi-Fi & Sound in Control Center, gliding tvOS top-bar focus pill, and Recents Lock app + upward dismiss animation |
 | [v1.3.0](#v130) | 22 Dec 2026 | Bento tvOS Control Center (Turn off, Wi-Fi, Evening, Recent & RAM, Sleep timer, Boost RAM, Ambient, Bluetooth, Lumiere settings), unified tvOS top-right capsule & circular User Selector, 1s real-time RAM sync across Home/Control Center/Recents, and dock-matched Liquid Glass & Frost polish |
 | [Lumiere TV v1.0.0](#lumiere-tv-v100) | 22 Dec 2026 | First Lumiere TV release: Liquid Glass finish with Clear-to-Tinted slider, dedicated Cinema Dock tab (Icons/Banners, concentric Pill/Rounded/Square shapes, Auto-hide, caption toggle), Minimal spotlight, RAM details HUD, Diagnostics, Song at the top, Ambient artwork & bright-art shading, Second country, and hardware/Live TV/NextDNS fixes |
 | [v1.8.2](#v182) | 20 Dec 2026 | All shelves together again, if you prefer; Bedtime on time on Android 12 and 13 |
@@ -31,6 +32,24 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.1.1](#v111) | 5 Dec 2026 | Custom icons for Lumiere's tiles, safe uninstall, setup checklist, update check |
 | [v1.1.0](#v110) | 5 Dec 2026 | Phone setup (QR), °C / °F, Nuvio forks |
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
+
+---
+
+<a id="v131"></a>
+## v1.3.1
+
+*22 December 2026*
+
+**In short:** Seven **Indian OTT platforms** with official logos and dynamic region-based ordering, live Wi-Fi status in **Control Center**, gliding **tvOS** top-bar focus pill, and **Recents** Lock app + upward card-dismiss animation.
+
+### Streaming Services & Region Ordering
+- **7 Indian OTT Platforms:** Added **JioHotstar**, **SonyLIV**, **ZEE5**, **Sun NXT**, **Hoichoi**, **MX Player**, and **Lionsgate Play** (`watch_region=IN`) with official logos, automatic dark-ink brightening for dark glass tiles/heroes, and brand-colored pill badges in `ServiceActivity`.
+- **Dynamic Region-Based Ordering:** The Services shelf automatically prioritizes Indian & global-in-India OTTs when your content region is **India (`IN`)**, Canadian services when **Canada (`CA`)**, and standard global order elsewhere.
+
+### Control Center, Top Bar & Recents
+- **Live Wi-Fi & Sound Shortcut:** Control Center's **Wi-Fi** tile shows your connected Wi-Fi SSID / Ethernet / Offline status; long-press it to open Android TV **Sound** settings.
+- **Gliding tvOS Focus Pill:** Smoothly glides the white focus circle across **Search**, **HDMI**, and **Control Center** in the top-right capsule.
+- **Recents Lock App & Upward Dismiss:** Hold **OK** on a Recents card to **Lock app** so **Clear all** keeps it running, and enjoy a smooth tvOS-style upward card-dismiss animation when closing an app.
 
 ---
 
