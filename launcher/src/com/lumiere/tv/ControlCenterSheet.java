@@ -55,12 +55,12 @@ final class ControlCenterSheet {
         open = true;
 
         scrim = new FrameLayout(act);
-        scrim.setBackgroundColor(0x4404070D);
+        scrim.setBackgroundColor(0x00000000);
         scrim.setAlpha(0f);
         scrim.setOnClickListener(v -> hide());
 
         sheet = new FrameLayout(act);
-        sheet.setBackground(Finish.dock(sheet, V.dpf(26), V.shape(0xD80D131D, 26, 0x38FFFFFF)));
+        sheet.setBackground(Finish.dock(sheet, V.dpf(26), new Glass.Panel(sheet, V.dp(26) / U.k, 0x0A0C121A, 34)));
         sheet.setElevation(V.dpf(22));
         sheet.setClipChildren(false);
         sheet.setClipToPadding(false);
@@ -218,7 +218,7 @@ final class ControlCenterSheet {
         t.setGravity(Gravity.CENTER);
         t.setFocusable(true);
         t.setFocusableInTouchMode(true);
-        t.setBackground(V.shape(0x78070A10, 18, 0x26FFFFFF));
+        t.setBackground(V.shape(0x14FFFFFF, 18, 0x26FFFFFF));
 
         PowerGlyph pg = new PowerGlyph(act);
         t.addView(pg, new LinearLayout.LayoutParams(V.dp(50), V.dp(50)));
@@ -229,7 +229,7 @@ final class ControlCenterSheet {
         t.addView(tv, tp);
 
         t.setOnFocusChangeListener((v, has) -> {
-            t.setBackground(V.shape(has ? 0xA8182234 : 0x78070A10, 18, has ? 0x90FFFFFF : 0x26FFFFFF));
+            t.setBackground(V.shape(has ? 0x2EFFFFFF : 0x14FFFFFF, 18, has ? 0xB8FFFFFF : 0x26FFFFFF));
             t.animate().scaleX(has ? 1.04f : 1f).scaleY(has ? 1.04f : 1f).setDuration(V.FOCUS_MS).start();
             if (has) setBottomHint(null);
         });
@@ -252,7 +252,7 @@ final class ControlCenterSheet {
         t.setFocusable(true);
         t.setFocusableInTouchMode(true);
         t.setPadding(V.dp(12), V.dp(8), V.dp(12), V.dp(8));
-        t.setBackground(V.shape(0x78070A10, 18, 0x26FFFFFF));
+        t.setBackground(V.shape(0x14FFFFFF, 18, 0x26FFFFFF));
 
         FrameLayout badge = new FrameLayout(act);
         badge.setBackground(V.shape(U.alpha(iconTint, 0.22f), 14, 0));
@@ -276,7 +276,7 @@ final class ControlCenterSheet {
         t.addView(tx, txp);
 
         t.setOnFocusChangeListener((v, has) -> {
-            t.setBackground(V.shape(has ? 0xA8182234 : 0x78070A10, 18, has ? 0x90FFFFFF : 0x26FFFFFF));
+            t.setBackground(V.shape(has ? 0x2EFFFFFF : 0x14FFFFFF, 18, has ? 0xB8FFFFFF : 0x26FFFFFF));
             t.animate().scaleX(has ? 1.04f : 1f).scaleY(has ? 1.04f : 1f).setDuration(V.FOCUS_MS).start();
             if (has) setBottomHint(null);
         });
@@ -305,14 +305,14 @@ final class ControlCenterSheet {
         t.setFocusable(true);
         t.setFocusableInTouchMode(true);
         t.setContentDescription(label);
-        t.setBackground(V.shape(0x78070A10, 18, 0x26FFFFFF));
+        t.setBackground(V.shape(0x14FFFFFF, 18, 0x26FFFFFF));
 
         FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(V.dp(22), V.dp(22));
         ip.gravity = Gravity.CENTER;
         t.addView(ic, ip);
 
         t.setOnFocusChangeListener((v, has) -> {
-            t.setBackground(V.shape(has ? 0xA8182234 : 0x78070A10, 18, has ? 0x90FFFFFF : 0x26FFFFFF));
+            t.setBackground(V.shape(has ? 0x2EFFFFFF : 0x14FFFFFF, 18, has ? 0xB8FFFFFF : 0x26FFFFFF));
             t.animate().scaleX(has ? 1.06f : 1f).scaleY(has ? 1.06f : 1f).setDuration(V.FOCUS_MS).start();
             if (has) setBottomHint(label);
         });

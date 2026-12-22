@@ -201,14 +201,14 @@ final class ProfileOverlay {
                 return super.dispatchKeyEvent(event);
             }
         };
-        scrim.setBackgroundColor(0x4404070D);
+        scrim.setBackgroundColor(0x00000000);
         scrim.setClickable(true);
         scrim.setFocusable(false);
         scrim.setAlpha(0f);
         scrim.setOnClickListener(v -> dismiss());
 
         FrameLayout sheet = new FrameLayout(act);
-        sheet.setBackground(Finish.dock(sheet, V.dpf(26), V.shape(0xD80D131D, 26, 0x38FFFFFF)));
+        sheet.setBackground(Finish.dock(sheet, V.dpf(26), new Glass.Panel(sheet, V.dp(26) / U.k, 0x0A0C121A, 34)));
         sheet.setElevation(V.dpf(22));
         sheet.setClipChildren(false);
         sheet.setClipToPadding(false);
