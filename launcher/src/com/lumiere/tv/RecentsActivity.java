@@ -97,7 +97,8 @@ public class RecentsActivity extends Activity {
         // Compact Liquid Glass RAM Meter pill
         LinearLayout ramCard = U.col(this);
         ramCard.setPadding(V.dp(18), V.dp(11), V.dp(18), V.dp(11));
-        ramCard.setBackground(Finish.dock(ramCard, V.dpf(22), V.shape(0x18FFFFFF, 22, 0x30FFFFFF)));
+        ramCard.setBackground(Finish.dock(ramCard, V.dpf(22), new Glass.Panel(ramCard, V.dp(22) / U.k, 0x0A0C121A, 34)));
+        ramCard.setElevation(0f);
         ramCard.setClipChildren(false);
 
         LinearLayout ramTop = U.row(this);
@@ -136,7 +137,8 @@ public class RecentsActivity extends Activity {
         clearBtn.setPadding(V.dp(20), V.dp(13), V.dp(20), V.dp(13));
         clearLabel = V.text(this, Tr.s(R.string.rec_clear_all), 13, 700, V.TEXT);
         clearBtn.addView(clearLabel);
-        clearBtn.setBackground(Finish.dock(clearBtn, V.dpf(22), V.shape(0x18FFFFFF, 22, 0x30FFFFFF)));
+        clearBtn.setBackground(Finish.dock(clearBtn, V.dpf(22), new Glass.Panel(clearBtn, V.dp(22) / U.k, 0x0A0C121A, 34)));
+        clearBtn.setElevation(0f);
         styleClearBtn(false);
         clearBtn.setOnFocusChangeListener((v, has) -> {
             styleClearBtn(has);
@@ -154,11 +156,11 @@ public class RecentsActivity extends Activity {
         trimBtn.setFocusableInTouchMode(true);
         trimBtn.setPadding(V.dp(16), V.dp(13), V.dp(16), V.dp(13));
         trimBtn.addView(V.text(this, Tr.s(R.string.rec_trim_cache), 13, 700, V.TEXT));
-        trimBtn.setBackground(Finish.dock(trimBtn, V.dpf(22), V.shape(0x18FFFFFF, 22, 0x30FFFFFF)));
-        trimBtn.setAlpha(0.88f);
+        final android.graphics.drawable.Drawable trimIdle = Finish.dock(trimBtn, V.dpf(22), new Glass.Panel(trimBtn, V.dp(22) / U.k, 0x0A0C121A, 34));
+        trimBtn.setBackground(trimIdle);
+        trimBtn.setElevation(0f);
         trimBtn.setOnFocusChangeListener((v, has) -> {
-            trimBtn.setAlpha(has ? 1f : 0.88f);
-            trimBtn.setElevation(V.dpf(has ? 12 : 2));
+            trimBtn.setBackground(has ? Finish.onPicture(trimBtn, V.dpf(22), true, V.shape(0x28FFFFFF, 22, 0xB8FFFFFF)) : trimIdle);
             trimBtn.animate().scaleX(has ? 1.06f : 1f).scaleY(has ? 1.06f : 1f).setDuration(V.FOCUS_MS).start();
         });
         trimBtn.setOnClickListener(v -> trimCaches());
@@ -210,8 +212,10 @@ public class RecentsActivity extends Activity {
 
     private void styleClearBtn(boolean focused) {
         if (clearBtn == null) return;
-        clearBtn.setElevation(V.dpf(focused ? 12 : 2));
-        clearBtn.setAlpha(focused ? 1f : 0.88f);
+        clearBtn.setElevation(0f);
+        clearBtn.setBackground(focused
+                ? Finish.onPicture(clearBtn, V.dpf(22), true, V.shape(0x28FFFFFF, 22, 0xB8FFFFFF))
+                : Finish.dock(clearBtn, V.dpf(22), new Glass.Panel(clearBtn, V.dp(22) / U.k, 0x0A0C121A, 34)));
     }
 
     private static String fmtMb(long mb) {
@@ -371,8 +375,8 @@ public class RecentsActivity extends Activity {
             card.setFocusableInTouchMode(true);
             card.setLongClickable(true);
             card.setPadding(V.dp(8), V.dp(8), V.dp(8), V.dp(8));
-            card.setBackground(Finish.dock(card, V.dpf(28), V.shape(0x16FFFFFF, 28, 0x30FFFFFF)));
-            card.setElevation(V.dpf(4));
+            card.setBackground(Finish.dock(card, V.dpf(28), new Glass.Panel(card, V.dp(28) / U.k, 0x0A0C121A, 34)));
+            card.setElevation(0f);
             card.setAlpha(0.88f);
             card.setScaleX(0.96f);
             card.setScaleY(0.96f);
@@ -419,10 +423,9 @@ public class RecentsActivity extends Activity {
             slot.addView(card, cardLp);
 
             card.setOnFocusChangeListener((v, has) -> {
-                card.setElevation(V.dpf(has ? 18 : 4));
                 focusHalo.animate().alpha(has ? 1f : 0f).setDuration(V.FOCUS_MS).start();
                 hdr.animate().alpha(has ? 1f : 0.72f).translationY(has ? -V.dpf(8) : 0f).setDuration(V.FOCUS_MS).start();
-                card.animate().alpha(has ? 1f : 0.88f)
+                card.animate().alpha(has ? 1f : 0.92f)
                         .scaleX(has ? 1.06f : 0.96f).scaleY(has ? 1.06f : 0.96f)
                         .translationY(has ? -V.dpf(8) : 0f).setDuration(V.FOCUS_MS).start();
             });
