@@ -111,7 +111,7 @@ final class Streaming {
         final Context app = c.getApplicationContext();
         final File dir = new File(app.getFilesDir(), "svc_hero");
         if (!dir.exists()) dir.mkdirs();
-        final File out = new File(dir, "v5_" + sv.key + ".jpg");
+        final File out = new File(dir, "v6_" + sv.key + ".jpg");
         if (out.exists() && out.length() > 8192) return Uri.fromFile(out).toString();
         synchronized (heroGenerating) {
             if (!heroGenerating.add(sv.key)) return null;
@@ -182,14 +182,20 @@ final class Streaming {
                     }
                     cv.restore();
 
-                    // Smooth left & bottom vignette so posters fade cleanly behind the hero title and dock
+                    // Smooth left, bottom & edge vignette + subtle brand ambient glow on the left (like Netflix/Prime)
                     android.graphics.Paint fade = new android.graphics.Paint();
-                    fade.setShader(new android.graphics.LinearGradient(0, 0, W * 0.65f, 0,
-                            new int[] {0xF2070A10, 0xCC070A10, 0x00070A10},
-                            new float[] {0f, 0.42f, 1f}, android.graphics.Shader.TileMode.CLAMP));
+                    fade.setShader(new android.graphics.LinearGradient(0, 0, W * 0.68f, 0,
+                            new int[] {0xF5070A10, 0xD8070A10, 0x00070A10},
+                            new float[] {0f, 0.44f, 1f}, android.graphics.Shader.TileMode.CLAMP));
                     cv.drawRect(0, 0, W, H, fade);
-                    fade.setShader(new android.graphics.LinearGradient(0, H * 0.65f, 0, H,
-                            0x00070A10, 0xD8070A10, android.graphics.Shader.TileMode.CLAMP));
+                    fade.setShader(new android.graphics.RadialGradient(W * 0.14f, H * 0.58f, W * 0.48f,
+                            U.alpha(sv.color, 0.26f), 0x00000000, android.graphics.Shader.TileMode.CLAMP));
+                    cv.drawRect(0, 0, W, H, fade);
+                    fade.setShader(new android.graphics.LinearGradient(0, H * 0.62f, 0, H,
+                            0x00070A10, 0xE6070A10, android.graphics.Shader.TileMode.CLAMP));
+                    cv.drawRect(0, 0, W, H, fade);
+                    fade.setShader(new android.graphics.LinearGradient(0, 0, 0, H * 0.18f,
+                            0x70070A10, 0x00070A10, android.graphics.Shader.TileMode.CLAMP));
                     cv.drawRect(0, 0, W, H, fade);
 
                     try (java.io.FileOutputStream fos = new java.io.FileOutputStream(out)) {
