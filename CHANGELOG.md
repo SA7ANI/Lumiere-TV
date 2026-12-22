@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.3.2](#v132) | 22 Dec 2026 | Dynamic Netflix/Prime-style 7×4 tilted poster collage hero backdrops for Indian OTTs with 2:3 titled posters, left brand glow, cinematic vignette, and Lionsgate+ dark-ink logo fix |
 | [v1.3.1](#v131) | 22 Dec 2026 | 7 Indian OTTs (JioHotstar, SonyLIV, ZEE5, Sun NXT, Hoichoi, MX Player, Lionsgate Play) with official logos & dynamic region-based ordering, live Wi-Fi & Sound in Control Center, gliding tvOS top-bar focus pill, and Recents Lock app + upward dismiss animation |
 | [v1.3.0](#v130) | 22 Dec 2026 | Bento tvOS Control Center (Turn off, Wi-Fi, Evening, Recent & RAM, Sleep timer, Boost RAM, Ambient, Bluetooth, Lumiere settings), unified tvOS top-right capsule & circular User Selector, 1s real-time RAM sync across Home/Control Center/Recents, and dock-matched Liquid Glass & Frost polish |
 | [Lumiere TV v1.0.0](#lumiere-tv-v100) | 22 Dec 2026 | First Lumiere TV release: Liquid Glass finish with Clear-to-Tinted slider, dedicated Cinema Dock tab (Icons/Banners, concentric Pill/Rounded/Square shapes, Auto-hide, caption toggle), Minimal spotlight, RAM details HUD, Diagnostics, Song at the top, Ambient artwork & bright-art shading, Second country, and hardware/Live TV/NextDNS fixes |
@@ -32,6 +33,20 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.1.1](#v111) | 5 Dec 2026 | Custom icons for Lumiere's tiles, safe uninstall, setup checklist, update check |
 | [v1.1.0](#v110) | 5 Dec 2026 | Phone setup (QR), °C / °F, Nuvio forks |
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
+
+---
+
+<a id="v132"></a>
+## v1.3.2
+
+*22 December 2026*
+
+**In short:** Bug-fix and visual polish release adding **Netflix/Prime-style tilted poster collage backdrops** for all 7 Indian OTTs, using full 2:3 titled posters, left-side brand ambient glow, and dark-ink logo brightening.
+
+### Fixed & Polished in v1.3.2
+- **Dynamic Tilted Poster Collage Backdrops:** Services without static hero art (JioHotstar, SonyLIV, ZEE5, Sun NXT, Hoichoi, MX Player, Lionsgate Play) now generate a dense 7×4 `-10°` tilted poster collage from their TMDB 2:3 titled posters (`poster_path`), complete with a subtle left-side brand ambient glow and cinematic edge vignette.
+- **Lionsgate+ & Dark-Ink Logo Readability:** Broadened `LogoFit.forDarkBg` so dark-navy/low-luminance wordmarks brighten cleanly on dark glass tiles while keeping colored accents intact.
+- **Local Collage Loading Fix:** Stored generated hero collages under `filesDir/svc_hero/` so `Img.ownFile` loads and displays them immediately.
 
 ---
 
