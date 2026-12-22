@@ -88,11 +88,16 @@ public class ServiceActivity extends Activity {
         badge.setBackground(Finish.onPicture(badge, V.dpf(15), false, badgeBg));
 
         final ImageView cover = new ImageView(this);
-        cover.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        cover.setBackground(V.shape(svc.color, 6, 0));
+        final boolean coverFallbackLogo = svc.cover == null && svc.logo != null;
+        cover.setScaleType(coverFallbackLogo ? ImageView.ScaleType.FIT_CENTER : ImageView.ScaleType.CENTER_CROP);
+        cover.setBackground(V.shape(coverFallbackLogo ? 0x26FFFFFF : svc.color, 6, 0));
+        if (coverFallbackLogo) cover.setPadding(V.dp(3), V.dp(2), V.dp(3), V.dp(2));
         cover.setClipToOutline(true);
         badge.addView(cover, new LinearLayout.LayoutParams(V.dp(34), V.dp(20)));
-        Img.load(this, svc.cover, V.dp(46), bm -> { if (bm != null) cover.setImageBitmap(bm); });
+        String thumbUrl = svc.cover != null ? svc.cover : svc.logo;
+        Img.load(this, thumbUrl, V.dp(46), bm -> {
+            if (bm != null) cover.setImageBitmap(coverFallbackLogo ? LogoFit.forDarkBg(bm) : bm);
+        });
 
         TextView svcName = V.text(this, svc.name, 11.5f, 700, V.TEXT);
         svcName.setShadowLayer(V.dpf(4), 0, V.dpf(1), 0x80000000);
