@@ -174,7 +174,7 @@ public class ServiceActivity extends Activity {
         titleText.setText(svc.name);
         Img.load(this, svc.hero, HomeActivity.WALL_W, bm -> { if (bm != null && shown < 0) showBack(bm); });
         if (svc.logo != null) Img.load(this, svc.logo, V.dp(340), bm -> {
-            if (bm != null && shown < 0) { titleLogo.setImageBitmap(bm); titleLogo.setVisibility(View.VISIBLE); titleText.setVisibility(View.GONE); }
+            if (bm != null && shown < 0) { titleLogo.setImageBitmap(LogoFit.forDarkBg(bm)); titleLogo.setVisibility(View.VISIBLE); titleText.setVisibility(View.GONE); }
         });
         Streaming.load(this, svc.key, rs -> {
             List<Nuvio.Item> list = new ArrayList<>();

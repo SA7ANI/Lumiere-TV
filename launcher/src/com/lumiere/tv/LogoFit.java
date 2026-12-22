@@ -118,6 +118,40 @@ final class LogoFit {
         Bitmap out = Bitmap.createScaledBitmap(region, outW, outH, true);
         if (out != region && region != small) region.recycle();
         if ((f.bg >>> 24) >= MIN_ALPHA) out = stripBg(out, f.bg);
+        out = forDarkBg(out);
+        return out;
+    }
+
+    /** Lifts pure dark/black neutral ink on transparent logos (e.g. JioHotstar) to crisp white for dark glass tiles. */
+    static Bitmap forDarkBg(Bitmap b) {
+        if (b == null) return null;
+        int w = b.getWidth(), h = b.getHeight(), n = w * h;
+        if (n <= 0) return b;
+        int[] p = new int[n];
+        b.getPixels(p, 0, w, 0, 0, w, h);
+        int trans = 0, opaque = 0, darkNeutral = 0;
+        for (int c : p) {
+            int a = c >>> 24;
+            if (a < 20) { trans++; continue; }
+            opaque++;
+            int r = (c >> 16) & 0xFF, g = (c >> 8) & 0xFF, bl = c & 0xFF;
+            int mx = Math.max(r, Math.max(g, bl)), mn = Math.min(r, Math.min(g, bl));
+            if (mx < 85 && mx - mn < 30) darkNeutral++;
+        }
+        if (trans < n * 0.15f || opaque == 0 || darkNeutral < opaque * 0.18f) return b;
+        for (int i = 0; i < n; i++) {
+            int c = p[i];
+            int a = c >>> 24;
+            if (a < 20) continue;
+            int r = (c >> 16) & 0xFF, g = (c >> 8) & 0xFF, bl = c & 0xFF;
+            int mx = Math.max(r, Math.max(g, bl)), mn = Math.min(r, Math.min(g, bl));
+            if (mx < 95 && mx - mn < 32) {
+                int lum = 250 - mx;
+                p[i] = (a << 24) | (lum << 16) | (lum << 8) | lum;
+            }
+        }
+        Bitmap out = b.isMutable() ? b : Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        out.setPixels(p, 0, w, 0, 0, w, h);
         return out;
     }
 

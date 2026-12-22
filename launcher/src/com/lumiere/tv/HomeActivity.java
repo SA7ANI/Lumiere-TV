@@ -776,7 +776,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         heroLogoUrl = url;
         heroLogoW = w;
         if (picturesAway()) return; // restorePictures puts it up when Home is back
-        heroLogo.setImageBitmap(bm);
+        heroLogo.setImageBitmap(LogoFit.forDarkBg(bm));
         heroLogo.setVisibility(View.VISIBLE);
         heroTitle.setVisibility(View.GONE);
     }
