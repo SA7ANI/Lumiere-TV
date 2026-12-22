@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.3.3](#v133) | 22 Dec 2026 | D-pad focus trapping inside Control Center, Profile Switcher, Search, and Settings panes, plus disabling elastic overscroll bounce app-wide |
 | [v1.3.2](#v132) | 22 Dec 2026 | Dynamic Netflix/Prime-style 7×4 tilted poster collage hero backdrops for Indian OTTs with 2:3 titled posters, left brand glow, cinematic vignette, and Lionsgate+ dark-ink logo fix |
 | [v1.3.1](#v131) | 22 Dec 2026 | 7 Indian OTTs (JioHotstar, SonyLIV, ZEE5, Sun NXT, Hoichoi, MX Player, Lionsgate Play) with official logos & dynamic region-based ordering, live Wi-Fi & Sound in Control Center, gliding tvOS top-bar focus pill, and Recents Lock app + upward dismiss animation |
 | [v1.3.0](#v130) | 22 Dec 2026 | Bento tvOS Control Center (Turn off, Wi-Fi, Evening, Recent & RAM, Sleep timer, Boost RAM, Ambient, Bluetooth, Lumiere settings), unified tvOS top-right capsule & circular User Selector, 1s real-time RAM sync across Home/Control Center/Recents, and dock-matched Liquid Glass & Frost polish |
@@ -33,6 +34,20 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.1.1](#v111) | 5 Dec 2026 | Custom icons for Lumiere's tiles, safe uninstall, setup checklist, update check |
 | [v1.1.0](#v110) | 5 Dec 2026 | Phone setup (QR), °C / °F, Nuvio forks |
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
+
+---
+
+<a id="v133"></a>
+## v1.3.3
+
+*22 December 2026*
+
+**In short:** Bug-fix release preventing D-pad focus from bouncing out of Control Center, Profile Switcher, Search, and Settings panes, and disabling Android 12+ elastic overscroll stretch across scrollable screens.
+
+### Fixed in v1.3.3
+- **Overlay Focus Trapping:** Overrode `focusSearch` on `ControlCenterSheet`, `ProfileOverlay`, and `SearchSheet` so D-pad navigation at edges stays cleanly inside the open sheet instead of bouncing onto Home behind it.
+- **Settings Two-Pane Focus Lock:** Trapped Up/Down/Left inside the left Settings rail and Up/Down/Right inside the right detail pane so scrolling past the top or bottom never jumps sideways into the other column.
+- **No Overscroll Stretch:** Set `OVER_SCROLL_NEVER` across `SettingsActivity`, `RecentsActivity`, `AllAppsActivity`, and `SearchSheet` scroll containers.
 
 ---
 
