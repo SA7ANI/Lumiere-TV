@@ -1556,6 +1556,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 boolean cur = prefs.getBoolean("evening", true);
                 prefs.edit().putBoolean("evening", !cur).apply();
             }
+            @Override public void openLumiereSettings() {
+                openSettings(new Intent(HomeActivity.this, SettingsActivity.class));
+            }
             @Override public void onControlCenterClosed() { updateAtmospherePause(); }
         });
         glassMenu = new GlassMenu(this, root, this::menuChanged);
@@ -1830,32 +1833,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         topBarBtns.add(hdmiBtn);
         right.addView(hdmiBtn, lp(V.dp(btnDp), V.dp(btnDp), 6, 0, 0, 0));
 
-        settingsGearIcon = new Icon(this, Icon.GEAR);
-        View settingsBtn = capsuleIconButton(settingsGearIcon, Tr.s(R.string.hm_settings), btnDp, v -> openSettings(new Intent(this, SettingsActivity.class)));
-        settingsBtnView = (FrameLayout) settingsBtn;
-        settingsCustomIcon = V.image(this, ImageView.ScaleType.CENTER_CROP);
-        settingsCustomIcon.setVisibility(View.GONE);
-        settingsBtnView.addView(settingsCustomIcon, U.flp(V.dp(18), V.dp(18), Gravity.CENTER));
-        settingsUpdateDot = new View(this);
-        settingsUpdateDot.setBackground(V.shape(V.cinemaAccent(), 3.5f, 0xCC0A0D14));
-        settingsUpdateDot.setVisibility(View.GONE);
-        settingsBtnView.addView(settingsUpdateDot, U.flp(V.dp(6), V.dp(6), Gravity.TOP | Gravity.END, 0, 4, 4, 0));
-        refreshSettingsButtonIcon();
-        refreshUpdateBadge();
-        topBarBtns.add(settingsBtn);
-        settingsBtn.setId(View.generateViewId());
-        settingsBtn.setOnLongClickListener(v -> {
-            openQuickMenu();
-            return true;
-        });
-        right.addView(settingsBtn, lp(V.dp(btnDp), V.dp(btnDp), 6, 0, 0, 0));
-
         final ControlCenterGlyph ccGlyph = new ControlCenterGlyph(this);
         final FrameLayout ccBtn = new FrameLayout(this);
         ccBtn.setFocusable(true);
         ccBtn.setFocusableInTouchMode(true);
         ccBtn.setContentDescription(Tr.s(R.string.cc_title));
         ccBtn.addView(ccGlyph, U.flp(V.dp(16), V.dp(16), Gravity.CENTER));
+        settingsUpdateDot = new View(this);
+        settingsUpdateDot.setBackground(V.shape(V.cinemaAccent(), 3.5f, 0xCC0A0D14));
+        settingsUpdateDot.setVisibility(View.GONE);
+        ccBtn.addView(settingsUpdateDot, U.flp(V.dp(6), V.dp(6), Gravity.TOP | Gravity.END, 0, 4, 4, 0));
+        refreshUpdateBadge();
         ccBtn.setOnFocusChangeListener((v, has) -> {
             ccBtn.setBackground(has ? V.shape(0xFFFFFFFF, btnDp / 2f, 0) : null);
             ccGlyph.setColor(has ? 0xFF10141C : V.TEXT);
@@ -2359,7 +2347,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         boolean show = prefs.getBoolean(U.P_HDMI_BUTTON, true) && hasHdmiInput(this);
         if (show == showHdmi) return;
         showHdmi = show;
-        if (!show && hdmiBtn.hasFocus() && settingsBtnView != null) settingsBtnView.requestFocus();
+        if (!show && hdmiBtn.hasFocus() && searchBtn != null) searchBtn.requestFocus();
         hdmiBtn.setVisibility(show ? View.VISIBLE : View.GONE);
     }
 

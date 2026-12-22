@@ -29,6 +29,7 @@ final class ControlCenterSheet {
         void openSleepMenu();
         void enterAmbient();
         void toggleEvening();
+        void openLumiereSettings();
         void onControlCenterClosed();
     }
 
@@ -144,7 +145,12 @@ final class ControlCenterSheet {
         });
         View gearBtn = miniIconTile(iconView(Icon.GEAR), Tr.s(R.string.hm_settings), () -> {
             hide();
+            host.openLumiereSettings();
+        });
+        gearBtn.setOnLongClickListener(v -> {
+            hide();
             Apps.start(act, new Intent(Settings.ACTION_SETTINGS));
+            return true;
         });
 
         botRow.addView(boostBtn, new LinearLayout.LayoutParams(0, V.dp(60), 1f));
