@@ -4,11 +4,11 @@ import android.app.Activity;
 import android.app.ActivityManager;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
-import android.graphics.drawable.GradientDrawable;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RectF;
 import android.provider.Settings;
 import android.text.TextUtils;
-import android.text.format.DateFormat;
 import android.view.Gravity;
 import android.view.View;
 import android.view.animation.DecelerateInterpolator;
@@ -17,13 +17,12 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import java.util.Date;
 import java.util.Locale;
 
 /**
- * tvOS 27-inspired Liquid Glass Control Center: compact floating concentric glass sheet
- * using Finish.dock refraction, live clock + profile header, RAM meter pill, and a 3x2
- * grid of rounded Liquid Glass quick tiles that all fit on screen with zero scrolling.
+ * Apple tvOS-style bento Control Center dropdown: anchored below the top-bar button,
+ * with a large Power Off / Sleep tile on the top-left, Wi-Fi & Evening pills on top-right,
+ * Recent apps & Sleep timer pills in the middle, and 4 compact icon tiles at the bottom.
  */
 final class ControlCenterSheet {
     interface Host {
@@ -40,10 +39,7 @@ final class ControlCenterSheet {
     private View returnFocus;
     private boolean open;
 
-    private TextView ramSub;
-    private View ramFill;
-    private FrameLayout eveningCircle;
-    private TextView eveningLbl;
+    private TextView ramSub, eveningSub;
 
     ControlCenterSheet(Activity act, FrameLayout root, Host host) {
         this.act = act;
@@ -59,114 +55,125 @@ final class ControlCenterSheet {
         open = true;
 
         scrim = new FrameLayout(act);
-        scrim.setBackgroundColor(0x6605080F);
+        scrim.setBackgroundColor(0x4404070D);
         scrim.setAlpha(0f);
         scrim.setOnClickListener(v -> hide());
 
-        // Outer concentric Liquid Glass capsule (matches dock's live shader)
         sheet = new FrameLayout(act);
-        sheet.setBackground(Finish.dock(sheet, V.dpf(30), V.shape(0xCC111724, 30, 0x38FFFFFF)));
-        sheet.setElevation(V.dpf(24));
+        sheet.setBackground(Finish.dock(sheet, V.dpf(26), V.shape(0xD80D131D, 26, 0x38FFFFFF)));
+        sheet.setElevation(V.dpf(22));
         sheet.setClipChildren(false);
         sheet.setClipToPadding(false);
 
         LinearLayout col = U.col(act);
-        col.setPadding(V.dp(20), V.dp(18), V.dp(20), V.dp(20));
+        col.setPadding(V.dp(12), V.dp(12), V.dp(12), V.dp(12));
         col.setClipChildren(false);
         col.setClipToPadding(false);
 
-        // tvOS 27 Header: Large crisp time on left, Profile glass pill on right
-        LinearLayout hdr = U.row(act);
-        hdr.setGravity(Gravity.CENTER_VERTICAL);
-        String clockStr = DateFormat.getTimeFormat(act).format(new Date());
-        TextView clockTv = V.text(act, clockStr, 22, 700, V.TEXT);
-        clockTv.setShadowLayer(V.dpf(6), 0, V.dpf(1), 0x80000000);
-        hdr.addView(clockTv, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
+        // 1. Top Bento Row: Large Power Off (left 1x2) + Wi-Fi & Evening stacked (right 2x1)
+        LinearLayout topRow = U.row(act);
+        topRow.setClipChildren(false);
+        topRow.setClipToPadding(false);
 
-        LinearLayout profPill = U.row(act);
-        profPill.setGravity(Gravity.CENTER_VERTICAL);
-        profPill.setPadding(V.dp(10), V.dp(5), V.dp(12), V.dp(5));
-        profPill.setBackground(V.shape(0x22FFFFFF, 16, 0x30FFFFFF));
-        Icon userIc = new Icon(act, Icon.USER);
-        userIc.setColor(V.TEXT);
-        profPill.addView(userIc, new LinearLayout.LayoutParams(V.dp(13), V.dp(13)));
-        TextView profTv = V.text(act, Profiles.active(act).name, 11.5f, 700, V.TEXT);
-        LinearLayout.LayoutParams ptp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
-        ptp.leftMargin = V.dp(6);
-        profPill.addView(profTv, ptp);
-        hdr.addView(profPill);
-        col.addView(hdr, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
+        View powerTile = powerOffTile();
+        topRow.addView(powerTile, new LinearLayout.LayoutParams(0, V.dp(132), 1f));
 
-        // Top 2-column Memory & Boost Liquid Glass pills
-        LinearLayout memRow = U.row(act);
-        memRow.setClipChildren(false);
-        memRow.setClipToPadding(false);
-        View recentsPill = ramPill();
-        View boostPill = actionPill(Icon.STORAGE, Tr.s(R.string.cc_boost), Tr.s(R.string.cc_boost_sub), this::quickBoost);
-        memRow.addView(recentsPill, new LinearLayout.LayoutParams(0, V.dp(66), 1.15f));
-        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(0, V.dp(66), 0.85f);
-        bp.leftMargin = V.dp(10);
-        memRow.addView(boostPill, bp);
-        LinearLayout.LayoutParams mrp = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
-        mrp.topMargin = V.dp(16);
-        col.addView(memRow, mrp);
+        LinearLayout rightStack = U.col(act);
+        rightStack.setClipChildren(false);
+        rightStack.setClipToPadding(false);
 
-        // 3x2 tvOS 27 Circular Liquid Glass Quick-Control Grid (all fit on screen cleanly)
-        LinearLayout grid1 = U.row(act);
-        grid1.setClipChildren(false);
-        grid1.setClipToPadding(false);
-        final FrameLayout[] eveC = new FrameLayout[1];
-        final TextView[] eveL = new TextView[1];
-        boolean eveOn = U.prefs(act).getBoolean("evening", true);
-        View eveningBtn = glassCircleTile(Icon.SUN, Tr.s(R.string.set_layout_evening), eveOn, eveC, eveL, () -> {
-            host.toggleEvening();
-            boolean now = U.prefs(act).getBoolean("evening", true);
-            styleCircle(eveningCircle, now, eveningCircle.isFocused());
-            if (eveningLbl != null) eveningLbl.setTextColor(now ? V.TEXT : U.alpha(V.TEXT, 0.78f));
-        });
-        eveningCircle = eveC[0];
-        eveningLbl = eveL[0];
-
-        boolean sleepOn = U.prefs(act).getLong("sleep_at_ms", 0L) > System.currentTimeMillis();
-        View sleepBtn = glassCircleTile(Icon.MOON, Tr.s(R.string.hm_sleep_timer), sleepOn, null, null, () -> {
-            hide();
-            host.openSleepMenu();
-        });
-        View ambientBtn = glassCircleTile(Icon.WALL, Tr.s(R.string.remote_job_ambient), false, null, null, () -> {
-            hide();
-            host.enterAmbient();
-        });
-        addTriplet(col, grid1, eveningBtn, sleepBtn, ambientBtn, 16);
-
-        LinearLayout grid2 = U.row(act);
-        grid2.setClipChildren(false);
-        grid2.setClipToPadding(false);
-        View wifiBtn = glassCircleTile(Icon.SLIDERS, Tr.s(R.string.hm_quick_wifi), false, null, null, () -> {
+        View wifiTile = wideTile(Icon.SLIDERS, 0xFF38BDF8, Tr.s(R.string.hm_quick_wifi), Tr.s(R.string.cc_settings_sub), null, () -> {
             hide();
             Apps.start(act, new Intent(Settings.ACTION_WIFI_SETTINGS));
         });
-        View btBtn = glassCircleTile(Icon.HDMI, Tr.s(R.string.cc_bluetooth), false, null, null, () -> {
+        rightStack.addView(wifiTile, new LinearLayout.LayoutParams(U.MATCH, V.dp(61)));
+
+        final TextView[] eveOut = new TextView[1];
+        View eveningTile = wideTile(Icon.SUN, 0xFF34D399, Tr.s(R.string.set_layout_evening), eveningSummary(), eveOut, () -> {
+            host.toggleEvening();
+            if (eveningSub != null) eveningSub.setText(eveningSummary());
+        });
+        eveningSub = eveOut[0];
+        LinearLayout.LayoutParams ep = new LinearLayout.LayoutParams(U.MATCH, V.dp(61));
+        ep.topMargin = V.dp(10);
+        rightStack.addView(eveningTile, ep);
+
+        LinearLayout.LayoutParams rsp = new LinearLayout.LayoutParams(0, V.dp(132), 1f);
+        rsp.leftMargin = V.dp(10);
+        topRow.addView(rightStack, rsp);
+        col.addView(topRow, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
+
+        // 2. Middle Bento Row: Recent apps & RAM + Sleep timer
+        LinearLayout midRow = U.row(act);
+        midRow.setClipChildren(false);
+        midRow.setClipToPadding(false);
+
+        final TextView[] ramOut = new TextView[1];
+        View recentsTile = wideTile(Icon.APPS, 0xFF60A5FA, Tr.s(R.string.rec_title), ramSummary(), ramOut, () -> {
+            hide();
+            act.startActivity(new Intent(act, RecentsActivity.class));
+        });
+        ramSub = ramOut[0];
+        midRow.addView(recentsTile, new LinearLayout.LayoutParams(0, V.dp(58), 1f));
+
+        View sleepTile = wideTile(Icon.MOON, 0xFF2DD4BF, Tr.s(R.string.hm_sleep_timer), sleepSummary(), null, () -> {
+            hide();
+            host.openSleepMenu();
+        });
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0, V.dp(58), 1f);
+        slp.leftMargin = V.dp(10);
+        midRow.addView(sleepTile, slp);
+
+        LinearLayout.LayoutParams mrp = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
+        mrp.topMargin = V.dp(10);
+        col.addView(midRow, mrp);
+
+        // 3. Bottom Bento Row: 4 compact square icon tiles (Boost, Ambient, Bluetooth, Settings)
+        LinearLayout botRow = U.row(act);
+        botRow.setClipChildren(false);
+        botRow.setClipToPadding(false);
+
+        View boostBtn = miniIconTile(Icon.LUMIERE_STAR, Tr.s(R.string.cc_boost), this::quickBoost);
+        View ambientBtn = miniIconTile(Icon.WALL, Tr.s(R.string.remote_job_ambient), () -> {
+            hide();
+            host.enterAmbient();
+        });
+        View btBtn = miniIconTile(Icon.HDMI, Tr.s(R.string.cc_bluetooth), () -> {
             hide();
             Apps.start(act, new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));
         });
-        View tvBtn = glassCircleTile(Icon.GEAR, Tr.s(R.string.remote_job_tv_settings), false, null, null, () -> {
+        View gearBtn = miniIconTile(Icon.GEAR, Tr.s(R.string.remote_job_tv_settings), () -> {
             hide();
             Apps.start(act, new Intent(Settings.ACTION_SETTINGS));
         });
-        addTriplet(col, grid2, wifiBtn, btBtn, tvBtn, 14);
+
+        botRow.addView(boostBtn, new LinearLayout.LayoutParams(0, V.dp(66), 1f));
+        LinearLayout.LayoutParams b2 = new LinearLayout.LayoutParams(0, V.dp(66), 1f);
+        b2.leftMargin = V.dp(10);
+        botRow.addView(ambientBtn, b2);
+        LinearLayout.LayoutParams b3 = new LinearLayout.LayoutParams(0, V.dp(66), 1f);
+        b3.leftMargin = V.dp(10);
+        botRow.addView(btBtn, b3);
+        LinearLayout.LayoutParams b4 = new LinearLayout.LayoutParams(0, V.dp(66), 1f);
+        b4.leftMargin = V.dp(10);
+        botRow.addView(gearBtn, b4);
+
+        LinearLayout.LayoutParams brp = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
+        brp.topMargin = V.dp(10);
+        col.addView(botRow, brp);
 
         sheet.addView(col, new FrameLayout.LayoutParams(U.MATCH, U.WRAP));
 
-        FrameLayout.LayoutParams sp = new FrameLayout.LayoutParams(V.dp(376), U.WRAP, Gravity.TOP | Gravity.END);
-        sp.setMargins(0, V.dp(24), V.dp(26), 0);
+        FrameLayout.LayoutParams sp = new FrameLayout.LayoutParams(V.dp(340), U.WRAP, Gravity.TOP | Gravity.END);
+        sp.setMargins(0, V.dp(62), V.dp(24), 0);
         scrim.addView(sheet, sp);
         root.addView(scrim, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
 
         sheet.setAlpha(0f);
-        sheet.setTranslationX(V.dpf(36));
-        scrim.animate().alpha(1f).setDuration(180).start();
-        sheet.animate().alpha(1f).translationX(0f).setDuration(200).setInterpolator(new DecelerateInterpolator()).start();
-        recentsPill.post(recentsPill::requestFocus);
+        sheet.setTranslationY(-V.dpf(14));
+        scrim.animate().alpha(1f).setDuration(160).start();
+        sheet.animate().alpha(1f).translationY(0f).setDuration(180).setInterpolator(new DecelerateInterpolator()).start();
+        powerTile.post(powerTile::requestFocus);
     }
 
     boolean handleBack() {
@@ -182,160 +189,117 @@ final class ControlCenterSheet {
         scrim = null;
         sheet = null;
         if (s != null) {
-            s.animate().alpha(0f).setDuration(150).withEndAction(() -> root.removeView(s)).start();
+            s.animate().alpha(0f).setDuration(140).withEndAction(() -> root.removeView(s)).start();
         }
         if (returnFocus != null) returnFocus.post(returnFocus::requestFocus);
         host.onControlCenterClosed();
     }
 
-    private View ramPill() {
-        LinearLayout p = U.col(act);
-        p.setGravity(Gravity.CENTER_VERTICAL);
-        p.setFocusable(true);
-        p.setFocusableInTouchMode(true);
-        p.setPadding(V.dp(14), V.dp(10), V.dp(14), V.dp(10));
-        p.setBackground(Finish.dock(p, V.dpf(20), V.shape(0x1EFFFFFF, 20, 0x30FFFFFF)));
+    private View powerOffTile() {
+        LinearLayout t = U.col(act);
+        t.setGravity(Gravity.CENTER);
+        t.setFocusable(true);
+        t.setFocusableInTouchMode(true);
+        t.setBackground(V.shape(0x78070A10, 18, 0x26FFFFFF));
 
-        TextView tv = V.text(act, Tr.s(R.string.rec_title), 12.5f, 700, V.TEXT);
-        tv.setMaxLines(1);
-        tv.setEllipsize(TextUtils.TruncateAt.END);
-        p.addView(tv);
+        PowerGlyph pg = new PowerGlyph(act);
+        t.addView(pg, new LinearLayout.LayoutParams(V.dp(50), V.dp(50)));
 
-        ramSub = V.text(act, ramSummary(), 10.5f, 500, U.alpha(V.TEXT, 0.78f));
-        ramSub.setMaxLines(1);
-        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
-        sp.topMargin = V.dp(2);
-        p.addView(ramSub, sp);
+        TextView tv = V.text(act, Tr.s(R.string.hm_quick_off), 12.5f, 700, V.TEXT);
+        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
+        tp.topMargin = V.dp(10);
+        t.addView(tv, tp);
 
-        FrameLayout track = new FrameLayout(act);
-        track.setBackground(V.shape(0x2EFFFFFF, 2.5f, 0));
-        V.round(track, 2.5f);
-        ramFill = new View(act);
-        int pct = ramPct();
-        int col = pct >= 85 ? 0xFFFF5A5F : (pct >= 65 ? 0xFFF5A623 : 0xFF34D399);
-        ramFill.setBackground(V.shape(col, 2.5f, 0));
-        ramFill.setPivotX(0);
-        ramFill.setScaleX(Math.max(0.05f, pct / 100f));
-        track.addView(ramFill, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
-        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(U.MATCH, V.dp(4));
-        tp.topMargin = V.dp(6);
-        p.addView(track, tp);
-
-        p.setOnFocusChangeListener((v, has) -> {
-            p.setBackground(has ? Finish.card(p, V.dpf(20), true, V.shape(0x32FFFFFF, 20, 0x78FFFFFF))
-                    : Finish.dock(p, V.dpf(20), V.shape(0x1EFFFFFF, 20, 0x30FFFFFF)));
-            p.animate().scaleX(has ? 1.04f : 1f).scaleY(has ? 1.04f : 1f).setDuration(V.FOCUS_MS).start();
+        t.setOnFocusChangeListener((v, has) -> {
+            t.setBackground(V.shape(has ? 0xA8182234 : 0x78070A10, 18, has ? 0x90FFFFFF : 0x26FFFFFF));
+            t.animate().scaleX(has ? 1.04f : 1f).scaleY(has ? 1.04f : 1f).setDuration(V.FOCUS_MS).start();
         });
-        p.setOnClickListener(v -> {
+        t.setOnClickListener(v -> {
             hide();
-            act.startActivity(new Intent(act, RecentsActivity.class));
+            Sleep.now(act, null);
         });
-        return p;
+        return t;
     }
 
-    private View actionPill(int iconType, String title, String sub, Runnable onClick) {
-        LinearLayout p = U.col(act);
-        p.setGravity(Gravity.CENTER_VERTICAL);
-        p.setFocusable(true);
-        p.setFocusableInTouchMode(true);
-        p.setPadding(V.dp(14), V.dp(10), V.dp(14), V.dp(10));
-        p.setBackground(Finish.dock(p, V.dpf(20), V.shape(0x1EFFFFFF, 20, 0x30FFFFFF)));
+    private View wideTile(int iconType, int iconTint, String title, String sub, TextView[] subOut, Runnable onClick) {
+        LinearLayout t = U.row(act);
+        t.setGravity(Gravity.CENTER_VERTICAL);
+        t.setFocusable(true);
+        t.setFocusableInTouchMode(true);
+        t.setPadding(V.dp(12), V.dp(8), V.dp(12), V.dp(8));
+        t.setBackground(V.shape(0x78070A10, 18, 0x26FFFFFF));
 
-        LinearLayout top = U.row(act);
-        top.setGravity(Gravity.CENTER_VERTICAL);
+        FrameLayout badge = new FrameLayout(act);
+        badge.setBackground(V.shape(U.alpha(iconTint, 0.22f), 14, 0));
         Icon ic = new Icon(act, iconType);
-        ic.setColor(V.TEXT);
-        top.addView(ic, new LinearLayout.LayoutParams(V.dp(14), V.dp(14)));
-        TextView tv = V.text(act, title, 12.5f, 700, V.TEXT);
-        tv.setMaxLines(1);
-        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
-        tp.leftMargin = V.dp(6);
-        top.addView(tv, tp);
-        p.addView(top);
+        ic.setColor(iconTint);
+        FrameLayout.LayoutParams icP = new FrameLayout.LayoutParams(V.dp(15), V.dp(15));
+        icP.gravity = Gravity.CENTER;
+        badge.addView(ic, icP);
+        t.addView(badge, new LinearLayout.LayoutParams(V.dp(28), V.dp(28)));
 
-        TextView sv = V.text(act, sub, 10.5f, 500, U.alpha(V.TEXT, 0.72f));
+        LinearLayout tx = U.col(act);
+        TextView tv = V.text(act, title, 12, 700, V.TEXT);
+        tv.setMaxLines(1);
+        tv.setEllipsize(TextUtils.TruncateAt.END);
+        TextView sv = V.text(act, sub, 10.5f, 500, U.alpha(V.TEXT, 0.68f));
         sv.setMaxLines(1);
         sv.setEllipsize(TextUtils.TruncateAt.END);
-        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
-        sp.topMargin = V.dp(4);
-        p.addView(sv, sp);
+        tx.addView(tv);
+        tx.addView(sv);
+        if (subOut != null) subOut[0] = sv;
+        LinearLayout.LayoutParams txp = new LinearLayout.LayoutParams(0, U.WRAP, 1f);
+        txp.leftMargin = V.dp(10);
+        t.addView(tx, txp);
 
-        p.setOnFocusChangeListener((v, has) -> {
-            p.setBackground(has ? Finish.card(p, V.dpf(20), true, V.shape(0x32FFFFFF, 20, 0x78FFFFFF))
-                    : Finish.dock(p, V.dpf(20), V.shape(0x1EFFFFFF, 20, 0x30FFFFFF)));
-            p.animate().scaleX(has ? 1.04f : 1f).scaleY(has ? 1.04f : 1f).setDuration(V.FOCUS_MS).start();
+        t.setOnFocusChangeListener((v, has) -> {
+            t.setBackground(V.shape(has ? 0xA8182234 : 0x78070A10, 18, has ? 0x90FFFFFF : 0x26FFFFFF));
+            t.animate().scaleX(has ? 1.04f : 1f).scaleY(has ? 1.04f : 1f).setDuration(V.FOCUS_MS).start();
         });
-        p.setOnClickListener(v -> onClick.run());
-        return p;
+        t.setOnClickListener(v -> onClick.run());
+        return t;
     }
 
-    private void addTriplet(LinearLayout col, LinearLayout row, View a, View b, View c, int topDp) {
-        row.addView(a, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
-        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(0, U.WRAP, 1f);
-        bp.leftMargin = V.dp(10);
-        row.addView(b, bp);
-        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, U.WRAP, 1f);
-        cp.leftMargin = V.dp(10);
-        row.addView(c, cp);
-        LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
-        rp.topMargin = V.dp(topDp);
-        col.addView(row, rp);
-    }
+    private View miniIconTile(int iconType, String desc, Runnable onClick) {
+        FrameLayout t = new FrameLayout(act);
+        t.setFocusable(true);
+        t.setFocusableInTouchMode(true);
+        t.setContentDescription(desc);
+        t.setBackground(V.shape(0x78070A10, 18, 0x26FFFFFF));
 
-    private View glassCircleTile(int iconType, String label, boolean active, FrameLayout[] circleOut, TextView[] lblOut, Runnable onClick) {
-        LinearLayout slot = U.col(act);
-        slot.setGravity(Gravity.CENTER_HORIZONTAL);
-        slot.setFocusable(true);
-        slot.setFocusableInTouchMode(true);
-        slot.setClipChildren(false);
-        slot.setClipToPadding(false);
-
-        final FrameLayout circle = new FrameLayout(act);
-        styleCircle(circle, active, false);
         Icon ic = new Icon(act, iconType);
-        ic.setColor(V.TEXT);
-        FrameLayout.LayoutParams icP = new FrameLayout.LayoutParams(V.dp(22), V.dp(22));
+        ic.setColor(U.alpha(V.TEXT, 0.90f));
+        FrameLayout.LayoutParams icP = new FrameLayout.LayoutParams(V.dp(24), V.dp(24));
         icP.gravity = Gravity.CENTER;
-        circle.addView(ic, icP);
-        slot.addView(circle, new LinearLayout.LayoutParams(V.dp(60), V.dp(60)));
-        if (circleOut != null) circleOut[0] = circle;
+        t.addView(ic, icP);
 
-        TextView tv = V.text(act, label, 11, 600, active ? V.TEXT : U.alpha(V.TEXT, 0.78f));
-        tv.setGravity(Gravity.CENTER);
-        tv.setMaxLines(1);
-        tv.setEllipsize(TextUtils.TruncateAt.END);
-        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
-        tp.topMargin = V.dp(7);
-        slot.addView(tv, tp);
-        if (lblOut != null) lblOut[0] = tv;
-
-        slot.setOnFocusChangeListener((v, has) -> {
-            boolean curActive = (circle == eveningCircle) ? U.prefs(act).getBoolean("evening", true) : active;
-            styleCircle(circle, curActive, has);
-            tv.setTextColor(has || curActive ? V.TEXT : U.alpha(V.TEXT, 0.78f));
-            circle.animate().scaleX(has ? 1.10f : 1f).scaleY(has ? 1.10f : 1f).setDuration(V.FOCUS_MS).start();
+        t.setOnFocusChangeListener((v, has) -> {
+            t.setBackground(V.shape(has ? 0xA8182234 : 0x78070A10, 18, has ? 0x90FFFFFF : 0x26FFFFFF));
+            t.animate().scaleX(has ? 1.06f : 1f).scaleY(has ? 1.06f : 1f).setDuration(V.FOCUS_MS).start();
         });
-        slot.setOnClickListener(v -> onClick.run());
-        return slot;
+        t.setOnClickListener(v -> onClick.run());
+        return t;
     }
 
-    private void styleCircle(FrameLayout circle, boolean active, boolean focused) {
-        if (circle == null) return;
-        int fill = active ? U.alpha(V.cinemaAccent(), 0.42f) : (focused ? 0x34FFFFFF : 0x1EFFFFFF);
-        int stroke = focused ? 0x80FFFFFF : (active ? U.alpha(V.cinemaAccent(), 0.70f) : 0x30FFFFFF);
-        GradientDrawable gd = V.shape(fill, 30, stroke);
-        circle.setBackground(focused ? Finish.card(circle, V.dpf(30), true, gd) : Finish.dock(circle, V.dpf(30), gd));
-        circle.setElevation(V.dpf(focused ? 12 : 2));
-    }
-
-    private int ramPct() {
-        ActivityManager am = (ActivityManager) act.getSystemService(Context.ACTIVITY_SERVICE);
-        if (am == null) return 0;
-        ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
-        am.getMemoryInfo(mi);
-        long total = Math.max(1L, mi.totalMem >> 20);
-        long avail = Math.max(0L, mi.availMem >> 20);
-        return Math.round((total - avail) * 100f / total);
+    private static final class PowerGlyph extends View {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF oval = new RectF();
+        PowerGlyph(Context c) {
+            super(c);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeCap(Paint.Cap.ROUND);
+            p.setColor(0xD8FFFFFF);
+        }
+        @Override protected void onDraw(Canvas c) {
+            float w = getWidth(), h = getHeight();
+            float s = Math.min(w, h) * 0.09f;
+            p.setStrokeWidth(s);
+            float r = Math.min(w, h) * 0.34f;
+            float cx = w / 2f, cy = h / 2f + s * 0.3f;
+            oval.set(cx - r, cy - r, cx + r, cy + r);
+            c.drawArc(oval, -52f, 284f, false, p);
+            c.drawLine(cx, cy - r - s * 0.45f, cx, cy - s * 0.1f, p);
+        }
     }
 
     private String ramSummary() {
@@ -346,7 +310,16 @@ final class ControlCenterSheet {
         long total = Math.max(1L, mi.totalMem >> 20);
         long avail = Math.max(0L, mi.availMem >> 20);
         int pct = Math.round((total - avail) * 100f / total);
-        return pct + "% \u00b7 " + (avail >= 1024 ? String.format(Locale.US, "%.1f GB", avail / 1024f) : avail + " MB") + " free";
+        return pct + "% \u00b7 " + (avail >= 1024 ? String.format(Locale.US, "%.1fG", avail / 1024f) : avail + "M");
+    }
+
+    private String sleepSummary() {
+        long at = U.prefs(act).getLong("sleep_at_ms", 0L);
+        return at > System.currentTimeMillis() ? Tr.s(R.string.on) : Tr.s(R.string.off);
+    }
+
+    private String eveningSummary() {
+        return U.prefs(act).getBoolean("evening", true) ? Tr.s(R.string.on) : Tr.s(R.string.off);
     }
 
     private void quickBoost() {
@@ -356,7 +329,6 @@ final class ControlCenterSheet {
             U.MAIN.post(() -> {
                 if (act.isFinishing() || act.isDestroyed()) return;
                 if (ramSub != null) ramSub.setText(ramSummary());
-                if (ramFill != null) ramFill.setScaleX(Math.max(0.05f, ramPct() / 100f));
                 String msg = freedKb >= 1024 ? Tr.s(R.string.rec_freed, MemStats.mb(freedKb)) : Tr.s(R.string.rec_cleared);
                 Toast.makeText(act, msg, Toast.LENGTH_SHORT).show();
             });
