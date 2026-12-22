@@ -1807,35 +1807,63 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         bar.addView(left, U.flp(U.WRAP, V.dp(barH), Gravity.START | Gravity.CENTER_VERTICAL));
 
-        // Right: unified tvOS Liquid Glass capsule (Search, HDMI, Settings, Control Center, Profile)
+        // Right: unified tvOS Liquid Glass capsule (Search, HDMI, Control Center, Profile) with sliding focus pill
         final float btnDp = barH - 2;
+        FrameLayout rightShell = new FrameLayout(this);
+        rightShell.setClipChildren(false);
+        rightShell.setClipToPadding(false);
+        final Glass.Panel rightGlass = new Glass.Panel(rightShell, V.dp((barH + 4) / 2f) / U.k, TOP_GLASS, 34);
+        rightGlass.setEdge(TOP_BAR_EDGE);
+        rightShell.setBackground(Finish.dock(rightShell, V.dpf((barH + 4) / 2f), rightGlass));
+
+        final View topFocusPill = new View(this);
+        topFocusPill.setBackground(V.shape(0xFFFFFFFF, btnDp / 2f, 0));
+        topFocusPill.setAlpha(0f);
+        rightShell.addView(topFocusPill, U.flp(V.dp(btnDp), V.dp(btnDp), Gravity.TOP | Gravity.START, 0, 3, 0, 0));
+
         LinearLayout right = U.row(this);
         right.setGravity(Gravity.CENTER_VERTICAL);
         right.setPadding(V.dp(3), V.dp(3), V.dp(3), V.dp(3));
-        final Glass.Panel rightGlass = new Glass.Panel(right, V.dp((barH + 4) / 2f) / U.k, TOP_GLASS, 34);
-        rightGlass.setEdge(TOP_BAR_EDGE);
-        right.setBackground(Finish.dock(right, V.dpf((barH + 4) / 2f), rightGlass));
         right.setClipChildren(false);
+        rightShell.addView(right, new FrameLayout.LayoutParams(U.WRAP, U.WRAP));
         topBarBtns.clear();
         topBarBtns.add(sleepChip);
         showHdmi = prefs.getBoolean(U.P_HDMI_BUTTON, true) && hasHdmiInput(this); // 1.7.0: it can be hidden
 
+        final FrameLayout[] ccRef = new FrameLayout[1];
+        final java.util.function.BiConsumer<View, Boolean> glidePill = (btn, has) -> {
+            if (has) {
+                float tx = btn.getLeft() + V.dp(3);
+                if (topFocusPill.getAlpha() < 0.05f) {
+                    topFocusPill.setTranslationX(tx);
+                    topFocusPill.setScaleX(0.92f);
+                    topFocusPill.setScaleY(0.92f);
+                }
+                topFocusPill.animate().translationX(tx).alpha(1f).scaleX(1.06f).scaleY(1.06f)
+                        .setDuration(focusMs()).setInterpolator(new DecelerateInterpolator()).start();
+            } else if (!searchBtn.hasFocus() && (hdmiBtn == null || !hdmiBtn.hasFocus())
+                    && (ccRef[0] == null || !ccRef[0].hasFocus())) {
+                topFocusPill.animate().alpha(0f).scaleX(0.92f).scaleY(0.92f).setDuration(focusMs()).start();
+            }
+        };
+
         searchBtn = capsuleIconButton(new Icon(this, Icon.SEARCH), Tr.s(R.string.search), btnDp, v -> {
             if (searchSheet != null) { searchSheet.show(); updateAtmospherePause(); }
-        });
+        }, glidePill);
         topBarBtns.add(searchBtn);
         searchBtn.setId(View.generateViewId());
         sleepChip.setNextFocusLeftId(sleepChip.getId());
         right.addView(searchBtn, new LinearLayout.LayoutParams(V.dp(btnDp), V.dp(btnDp)));
         // Always made, shown only where it belongs (1.9.0, GitHub #18): an HDMI input the TV registers later shows it
         // without building Home again, and the top bar's buttons keep their places for the highlight
-        hdmiBtn = capsuleIconButton(new Icon(this, Icon.HDMI), "HDMI", btnDp, v -> openHdmi());
+        hdmiBtn = capsuleIconButton(new Icon(this, Icon.HDMI), "HDMI", btnDp, v -> openHdmi(), glidePill);
         hdmiBtn.setVisibility(showHdmi ? View.VISIBLE : View.GONE);
         topBarBtns.add(hdmiBtn);
         right.addView(hdmiBtn, lp(V.dp(btnDp), V.dp(btnDp), 6, 0, 0, 0));
 
         final ControlCenterGlyph ccGlyph = new ControlCenterGlyph(this);
         final FrameLayout ccBtn = new FrameLayout(this);
+        ccRef[0] = ccBtn;
         ccBtn.setFocusable(true);
         ccBtn.setFocusableInTouchMode(true);
         ccBtn.setContentDescription(Tr.s(R.string.cc_title));
@@ -1846,9 +1874,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         ccBtn.addView(settingsUpdateDot, U.flp(V.dp(6), V.dp(6), Gravity.TOP | Gravity.END, 0, 4, 4, 0));
         refreshUpdateBadge();
         ccBtn.setOnFocusChangeListener((v, has) -> {
-            ccBtn.setBackground(has ? V.shape(0xFFFFFFFF, btnDp / 2f, 0) : null);
             ccGlyph.setColor(has ? 0xFF10141C : V.TEXT);
             ccBtn.animate().scaleX(has ? 1.06f : 1f).scaleY(has ? 1.06f : 1f).setDuration(focusMs()).start();
+            glidePill.accept(ccBtn, has);
             topBarFocus(has);
         });
         ccBtn.setOnClickListener(v -> {
@@ -1867,12 +1895,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         topBarBtns.add(profileBtn);
         right.addView(profileBtn, lp(V.dp(btnDp), V.dp(btnDp), 6, 0, 0, 0));
         refreshProfileChip();
-        bar.addView(right, U.flp(U.WRAP, V.dp(barH + 4), Gravity.END | Gravity.CENTER_VERTICAL));
+        bar.addView(rightShell, U.flp(U.WRAP, V.dp(barH + 4), Gravity.END | Gravity.CENTER_VERTICAL));
 
         // the song in the clock's capsule: fitted again whenever either side or the bar gets a new width
         songRoom = -1;
         final FrameLayout songBar = bar;
-        final View songLeft = left, songRight = right;
+        final View songLeft = left, songRight = rightShell;
         View.OnLayoutChangeListener fit = (v, l, t, r, b, ol, ot, or, ob) -> fitSong(songBar, songLeft, songRight);
         bar.addOnLayoutChangeListener(fit);
         left.addOnLayoutChangeListener(fit);
@@ -2503,21 +2531,21 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return false;
     }
 
-    /** Clean borderless icon inside the unified top-right tvOS capsule; circle appears only on focus. */
-    private View capsuleIconButton(final Icon icon, String label, final float sizeDp, View.OnClickListener onClick) {
+    /** Clean borderless icon inside the unified top-right tvOS capsule; sliding circle highlights focus. */
+    private View capsuleIconButton(final Icon icon, String label, final float sizeDp, View.OnClickListener onClick,
+                                     final java.util.function.BiConsumer<View, Boolean> glidePill) {
         final FrameLayout b = new FrameLayout(this);
         b.setFocusable(true);
         b.setFocusableInTouchMode(true);
         b.setContentDescription(label);
-        final float r = sizeDp / 2f;
         icon.setPadding(0, 0, 0, 0);
         b.addView(icon, U.flp(V.dp(15), V.dp(15), Gravity.CENTER));
         icon.setColor(V.TEXT);
         icon.setShadow(V.dpf(3), V.dpf(1), 0x80000000);
         b.setOnFocusChangeListener((v, has) -> {
-            b.setBackground(has ? V.shape(0xFFFFFFFF, r, 0) : null);
             icon.setColor(has ? 0xFF10141C : V.TEXT);
             b.animate().scaleX(has ? 1.06f : 1f).scaleY(has ? 1.06f : 1f).setDuration(focusMs()).start();
+            if (glidePill != null) glidePill.accept(b, has);
             topBarFocus(has);
         });
         b.setOnClickListener(onClick);

@@ -45,6 +45,8 @@ public class RecentsActivity extends Activity {
     private boolean clearedAll;
     private final Set<String> closedPkgs = new HashSet<>();
     private final List<String> shownPkgs = new ArrayList<>();
+    private final List<RowItem> lastRows = new ArrayList<>();
+    private static final String P_RECENTS_LOCKED = "recents_locked";
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         if (U.isNetflixButton(e)) return true;
@@ -247,9 +249,15 @@ public class RecentsActivity extends Activity {
 
     private void clearAll() {
         if (clearing) return;
+        final Set<String> locked = getLockedPkgs();
+        final List<String> toClose = new ArrayList<>();
+        for (String p : shownPkgs) if (!locked.contains(p)) toClose.add(p);
+        if (toClose.isEmpty()) {
+            Toast.makeText(this, "All visible apps are locked", Toast.LENGTH_SHORT).show();
+            return;
+        }
         clearing = true;
         clearLabel.setText(Tr.s(R.string.rec_clearing));
-        final List<String> toClose = new ArrayList<>(shownPkgs);
         U.IO.execute(() -> {
             ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
             if (am != null) {
@@ -261,11 +269,13 @@ public class RecentsActivity extends Activity {
             U.MAIN.post(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 clearing = false;
-                clearedAll = true;
+                clearedAll = locked.isEmpty();
                 closedPkgs.addAll(toClose);
                 clearLabel.setText(Tr.s(R.string.rec_clear_all));
                 updateRamSummary();
-                renderCards(new ArrayList<>());
+                List<RowItem> remaining = new ArrayList<>();
+                for (RowItem r : lastRows) if (locked.contains(r.pkg)) remaining.add(r);
+                renderCards(remaining);
                 String msg = freedKb >= 1024
                         ? Tr.s(R.string.rec_freed, MemStats.mb(freedKb))
                         : Tr.s(R.string.rec_cleared);
@@ -319,7 +329,24 @@ public class RecentsActivity extends Activity {
         }
     }
 
+    private Set<String> getLockedPkgs() {
+        return new HashSet<>(U.prefs(this).getStringSet(P_RECENTS_LOCKED, new HashSet<>()));
+    }
+
+    private void toggleLock(String pkg) {
+        Set<String> s = getLockedPkgs();
+        boolean nowLocked = !s.contains(pkg);
+        if (nowLocked) s.add(pkg);
+        else s.remove(pkg);
+        U.prefs(this).edit().putStringSet(P_RECENTS_LOCKED, s).apply();
+        Toast.makeText(this, nowLocked ? "App locked (kept on Clear all)" : "App unlocked", Toast.LENGTH_SHORT).show();
+        renderCards(new ArrayList<>(lastRows));
+    }
+
     private void renderCards(List<RowItem> rows) {
+        lastRows.clear();
+        lastRows.addAll(rows);
+        final Set<String> locked = getLockedPkgs();
         cardRow.removeAllViews();
         shownPkgs.clear();
         for (RowItem r : rows) shownPkgs.add(r.pkg);
@@ -329,7 +356,7 @@ public class RecentsActivity extends Activity {
             LinearLayout emptyBox = U.col(this);
             emptyBox.setGravity(Gravity.CENTER);
             emptyBox.setPadding(V.dp(28), V.dp(20), V.dp(28), V.dp(20));
-            emptyBox.setBackground(Finish.dock(emptyBox, V.dpf(22), V.shape(0x18FFFFFF, 22, 0x30FFFFFF)));
+            emptyBox.setBackground(Finish.dock(emptyBox, V.dpf(22), new Glass.Panel(emptyBox, V.dp(22) / U.k, 0x0A0C121A, 34)));
             TextView empty = V.text(this, Tr.s(R.string.rec_empty), 15, 600, U.alpha(V.TEXT, 0.85f));
             emptyBox.addView(empty);
             cardRow.addView(emptyBox);
@@ -361,9 +388,10 @@ public class RecentsActivity extends Activity {
             nmP.leftMargin = V.dp(9);
             hdr.addView(nm, nmP);
 
-            TextView badge = V.text(this, r.badge, 10.5f, 700, U.alpha(V.TEXT, 0.88f));
+            final boolean isLocked = locked.contains(r.pkg);
+            TextView badge = V.text(this, (isLocked ? "\uD83D\uDD12 " : "") + r.badge, 10.5f, 700, U.alpha(V.TEXT, 0.88f));
             badge.setPadding(V.dp(8), V.dp(3), V.dp(8), V.dp(3));
-            badge.setBackground(V.shape(0x22FFFFFF, 10, 0x26FFFFFF));
+            badge.setBackground(V.shape(isLocked ? 0x3834D399 : 0x22FFFFFF, 10, isLocked ? 0x8034D399 : 0x26FFFFFF));
             LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
             bp.leftMargin = V.dp(8);
             hdr.addView(badge, bp);
@@ -438,10 +466,12 @@ public class RecentsActivity extends Activity {
                 }
             });
             final Runnable showMenu = () -> {
-                String[] opts = {Tr.s(R.string.rec_open), Tr.s(R.string.rec_close_app), Tr.s(R.string.hm_app_info)};
+                String[] opts = {Tr.s(R.string.rec_open), Tr.s(R.string.rec_close_app),
+                        isLocked ? "Unlock app" : "Lock app (keep on Clear all)", Tr.s(R.string.hm_app_info)};
                 glassMenu.show(r.label, opts, -1, which -> {
                     if (which == 0) card.performClick();
-                    else if (which == 1) closeOneApp(r.pkg);
+                    else if (which == 1) closeOneApp(r.pkg, slot);
+                    else if (which == 2) toggleLock(r.pkg);
                     else Apps.start(this, new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + r.pkg)));
                 });
             };
@@ -482,8 +512,23 @@ public class RecentsActivity extends Activity {
         focusTarget.post(focusTarget::requestFocus);
     }
 
-    private void closeOneApp(final String pkg) {
+    private void closeOneApp(final String pkg, final View slot) {
         closedPkgs.add(pkg);
+        if (slot != null) {
+            slot.animate()
+                    .translationY(-V.dpf(140))
+                    .alpha(0f)
+                    .scaleX(0.90f)
+                    .scaleY(0.90f)
+                    .setDuration(200)
+                    .withEndAction(() -> finishCloseOneApp(pkg))
+                    .start();
+        } else {
+            finishCloseOneApp(pkg);
+        }
+    }
+
+    private void finishCloseOneApp(final String pkg) {
         U.IO.execute(() -> {
             ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
             if (am != null) try { am.killBackgroundProcesses(pkg); } catch (Throwable ignored) {}

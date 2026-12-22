@@ -7,6 +7,11 @@ import android.content.Intent;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.wifi.WifiInfo;
+import android.net.wifi.WifiManager;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.view.Gravity;
@@ -84,9 +89,14 @@ final class ControlCenterSheet {
         rightStack.setClipChildren(false);
         rightStack.setClipToPadding(false);
 
-        View wifiTile = wideTile(new WifiGlyph(act), 0xFF38BDF8, Tr.s(R.string.hm_quick_wifi), Tr.s(R.string.cc_settings_sub), null, () -> {
+        View wifiTile = wideTile(new WifiGlyph(act), 0xFF38BDF8, Tr.s(R.string.hm_quick_wifi), wifiSummary(), null, () -> {
             hide();
             Apps.start(act, new Intent(Settings.ACTION_WIFI_SETTINGS));
+        });
+        wifiTile.setOnLongClickListener(v -> {
+            hide();
+            Apps.start(act, new Intent(Settings.ACTION_SOUND_SETTINGS));
+            return true;
         });
         rightStack.addView(wifiTile, new LinearLayout.LayoutParams(U.MATCH, V.dp(61)));
 
@@ -425,6 +435,29 @@ final class ControlCenterSheet {
     private String ramSummary() {
         MemStats.Snapshot s = MemStats.snap(act, false);
         return s.pct + "% \u00b7 " + (s.availMb >= 1024 ? String.format(Locale.US, "%.1fG", s.availMb / 1024f) : s.availMb + "M");
+    }
+
+    private String wifiSummary() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) act.getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm != null) {
+                Network net = cm.getActiveNetwork();
+                NetworkCapabilities nc = net != null ? cm.getNetworkCapabilities(net) : null;
+                if (nc == null) return "Offline";
+                if (nc.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) return "Ethernet";
+                if (nc.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) {
+                    WifiManager wm = (WifiManager) act.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+                    WifiInfo wi = wm != null ? wm.getConnectionInfo() : null;
+                    String ssid = wi != null ? wi.getSSID() : null;
+                    if (ssid != null) {
+                        ssid = ssid.replaceAll("^\"|\"$", "");
+                        if (!ssid.isEmpty() && !"<unknown ssid>".equalsIgnoreCase(ssid)) return ssid;
+                    }
+                    return "Connected";
+                }
+            }
+        } catch (Throwable ignored) {}
+        return Tr.s(R.string.cc_settings_sub);
     }
 
     private String sleepSummary() {
