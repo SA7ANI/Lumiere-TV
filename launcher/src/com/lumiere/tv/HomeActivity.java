@@ -178,7 +178,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private static final int REQ_MIC_PERM = 7402;
     private DetailsSheet detailsSheet;
     private SearchSheet searchSheet;
-    private ControlCenterSheet controlCenter;
     private GlassMenu glassMenu;
     private long lastAutoBoostAt;
     private View searchBtn, lastDetailsFocus, heroGap;
@@ -876,7 +875,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (profileOverlay != null && profileOverlay.handleBack()) return;
         if (glassMenu != null && glassMenu.handleBack()) return;
         // Details opens on top of Search (a result, a person), so it closes first and Search stays with its results.
-        if (controlCenter != null && controlCenter.handleBack()) return;
         if (detailsSheet != null && detailsSheet.handleBack()) return;
         if (searchSheet != null && searchSheet.handleBack()) return;
         if (ambient) { exitAmbient(true); return; }
@@ -1321,10 +1319,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             i.removeExtra("open_ambient");
             enterAmbient();
         }
-        if (i.getBooleanExtra("open_control_center", false)) {
-            i.removeExtra("open_control_center");
-            if (controlCenter != null) controlCenter.show();
-        }
         if (i.getBooleanExtra(EXTRA_WAKE_PICKER, false)) {
             i.removeExtra(EXTRA_WAKE_PICKER);
             wakeAt = introAt = Math.max(1L, SystemClock.elapsedRealtime()); // shown from onResume, which follows
@@ -1548,15 +1542,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 View target = searchBtn != null ? searchBtn : spotBtn;
                 if (target != null) target.post(target::requestFocus);
             }
-        });
-        controlCenter = new ControlCenterSheet(this, root, new ControlCenterSheet.Host() {
-            @Override public void openSleepMenu() { HomeActivity.this.openSleepMenu(); }
-            @Override public void enterAmbient() { HomeActivity.this.enterAmbient(); }
-            @Override public void toggleEvening() {
-                boolean cur = prefs.getBoolean("evening", true);
-                prefs.edit().putBoolean("evening", !cur).apply();
-            }
-            @Override public void onControlCenterClosed() { updateAtmospherePause(); }
         });
         glassMenu = new GlassMenu(this, root, this::menuChanged);
         profileOverlay = new ProfileOverlay(this, root, new ProfileOverlay.Listener() {
@@ -1833,13 +1818,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         hdmiBtn.setVisibility(showHdmi ? View.VISIBLE : View.GONE);
         topBarBtns.add(hdmiBtn);
         right.addView(hdmiBtn, lp(V.dp(barH), V.dp(barH), 8, 0, 0, 0));
-        View ccBtn = glassIconButton(new Icon(this, Icon.SLIDERS), Tr.s(R.string.cc_title), barH, v -> {
-            if (controlCenter != null) controlCenter.show();
-        });
-        topBarBtns.add(ccBtn);
-        ccBtn.setId(View.generateViewId());
-        right.addView(ccBtn, lp(V.dp(barH), V.dp(barH), 8, 0, 0, 0));
-
         settingsGearIcon = new Icon(this, Icon.GEAR);
         View settingsBtn = glassIconButton(settingsGearIcon, Tr.s(R.string.hm_settings), barH, v -> openSettings(new Intent(this, SettingsActivity.class)));
         settingsBtnView = (FrameLayout) settingsBtn;

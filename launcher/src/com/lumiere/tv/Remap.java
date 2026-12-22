@@ -25,8 +25,7 @@ final class Remap {
 
     static final String APP = "app:", ALL_APPS = "apps", GUIDE = "guide", SETTINGS = "settings", HOME = "home", NOTHING = "none",
             RECENTS_RAM = "recents_ram", SEARCH = "search", AMBIENT = "ambient", SLEEP_NOW = "sleep_now", CLEAR_RAM = "clear_ram",
-            MUTE = "mute", PLAY_PAUSE = "play_pause", MEDIA_NEXT = "media_next", WIFI_SETTINGS = "wifi", TV_SETTINGS = "tv_settings",
-            CONTROL_CENTER = "control_center";
+            MUTE = "mute", PLAY_PAUSE = "play_pause", MEDIA_NEXT = "media_next", WIFI_SETTINGS = "wifi", TV_SETTINGS = "tv_settings";
 
     /** What the service looks at on every key press: never changed in place, swapped whole. */
     static volatile Map<Integer, String> current = Collections.emptyMap();
@@ -94,7 +93,7 @@ final class Remap {
         if (action.equals(ALL_APPS) || action.equals(GUIDE) || action.equals(SETTINGS) || action.equals(HOME) || action.equals(NOTHING)
                 || action.equals(RECENTS_RAM) || action.equals(SEARCH) || action.equals(AMBIENT) || action.equals(SLEEP_NOW)
                 || action.equals(CLEAR_RAM) || action.equals(MUTE) || action.equals(PLAY_PAUSE) || action.equals(MEDIA_NEXT)
-                || action.equals(WIFI_SETTINGS) || action.equals(TV_SETTINGS) || action.equals(CONTROL_CENTER)) return true;
+                || action.equals(WIFI_SETTINGS) || action.equals(TV_SETTINGS)) return true;
         if (!action.startsWith(APP)) return false;
         String pkg = action.substring(APP.length());
         return pkg.length() <= 200 && pkg.matches("[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z0-9_]+)+");
@@ -274,7 +273,6 @@ final class Remap {
             case MEDIA_NEXT: return Tr.s(R.string.remote_job_media_next);
             case WIFI_SETTINGS: return Tr.s(R.string.hm_quick_wifi);
             case TV_SETTINGS: return Tr.s(R.string.remote_job_tv_settings);
-            case CONTROL_CENTER: return Tr.s(R.string.cc_title);
             default: return Tr.s(R.string.remote_job_nothing);
         }
     }
