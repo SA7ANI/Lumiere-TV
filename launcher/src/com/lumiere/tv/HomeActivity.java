@@ -2367,10 +2367,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void refreshProfileChip() {
         if (profileBtn == null || profileAvatarView == null) return;
-        profileBtn.setVisibility(View.VISIBLE);
-        Profiles.Profile active = Profiles.active(this);
-        profileAvatarView.bind(this, active);
-        profileBtn.setContentDescription(Tr.s(R.string.hm_profile_desc, active == null ? "" : active.name));
+        boolean multi = Profiles.isMultiProfile(this);
+        profileBtn.setVisibility(multi ? View.VISIBLE : View.GONE);
+        if (multi) {
+            Profiles.Profile active = Profiles.active(this);
+            profileAvatarView.bind(this, active);
+            profileBtn.setContentDescription(Tr.s(R.string.hm_profile_desc, active == null ? "" : active.name));
+        }
         if (searchBtn != null) {
             searchBtn.setNextFocusLeftId(sleepChip != null && sleepChip.getVisibility() == View.VISIBLE ? sleepChip.getId() : searchBtn.getId());
             if (sleepChip != null) sleepChip.setNextFocusRightId(searchBtn.getId());

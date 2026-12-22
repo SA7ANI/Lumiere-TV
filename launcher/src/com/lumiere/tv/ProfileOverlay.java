@@ -274,6 +274,26 @@ final class ProfileOverlay {
             aboveRight.setNextFocusDownId(last.getId());
         }
 
+        final TextView manageBtn = V.text(act, Tr.s(R.string.po_manage), 12f, 600, U.alpha(V.TEXT, 0.78f));
+        manageBtn.setFocusable(true);
+        manageBtn.setFocusableInTouchMode(true);
+        manageBtn.setGravity(Gravity.CENTER);
+        manageBtn.setPadding(V.dp(16), V.dp(8), V.dp(16), V.dp(8));
+        manageBtn.setBackground(V.shape(0x18FFFFFF, 16, 0x28FFFFFF));
+        manageBtn.setOnFocusChangeListener((v, has) -> {
+            manageBtn.setBackground(V.shape(has ? 0x32FFFFFF : 0x18FFFFFF, 16, has ? 0xCCFFFFFF : 0x28FFFFFF));
+            manageBtn.setTextColor(has ? V.TEXT : U.alpha(V.TEXT, 0.78f));
+            manageBtn.animate().scaleX(has ? 1.05f : 1f).scaleY(has ? 1.05f : 1f).setDuration(V.FOCUS_MS).start();
+        });
+        manageBtn.setOnClickListener(v -> {
+            dismissInternal(false);
+            if (listener != null) listener.onManage();
+        });
+        LinearLayout.LayoutParams mbP = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
+        mbP.gravity = Gravity.CENTER_HORIZONTAL;
+        mbP.topMargin = V.dp(16);
+        col.addView(manageBtn, mbP);
+
         int edge = V.px(V.edge(act));
         int top = V.px(26 + (V.edge(act) - 48) / 2) + V.dp(40);
         sheet.addView(col, new FrameLayout.LayoutParams(U.WRAP, U.WRAP));
