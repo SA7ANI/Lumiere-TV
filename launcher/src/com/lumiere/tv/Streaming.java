@@ -111,7 +111,7 @@ final class Streaming {
         final Context app = c.getApplicationContext();
         final File dir = new File(app.getFilesDir(), "svc_hero");
         if (!dir.exists()) dir.mkdirs();
-        final File out = new File(dir, "v2_" + sv.key + ".jpg");
+        final File out = new File(dir, "v3_" + sv.key + ".jpg");
         if (out.exists() && out.length() > 8192) return Uri.fromFile(out).toString();
         synchronized (heroGenerating) {
             if (!heroGenerating.add(sv.key)) return null;
@@ -130,7 +130,7 @@ final class Streaming {
                     if (posters.isEmpty()) return;
                     List<android.graphics.Bitmap> bms = new ArrayList<>();
                     for (String pu : posters) {
-                        android.graphics.Bitmap bm = Img.loadSync(app, pu, 260);
+                        android.graphics.Bitmap bm = Img.loadSync(app, pu, 240);
                         if (bm != null) bms.add(bm);
                     }
                     if (bms.isEmpty()) return;
@@ -139,27 +139,28 @@ final class Streaming {
                     android.graphics.Canvas cv = new android.graphics.Canvas(canvasBm);
                     android.graphics.Paint bgPaint = new android.graphics.Paint();
                     bgPaint.setShader(new android.graphics.LinearGradient(0, 0, W, H,
-                            U.mix(sv.color, 0xFF070A10, 0.45f), 0xFF070A10, android.graphics.Shader.TileMode.CLAMP));
+                            U.mix(sv.color, 0xFF070A10, 0.55f), 0xFF070A10, android.graphics.Shader.TileMode.CLAMP));
                     cv.drawRect(0, 0, W, H, bgPaint);
 
                     cv.save();
-                    cv.rotate(-14f, W * 0.62f, H * 0.5f);
-                    int cols = 5, rowsN = 3;
-                    float pw = 178f, ph = 266f, gap = 16f;
-                    float startX = W * 0.22f, startY = -60f;
+                    cv.rotate(-10f, W * 0.58f, H * 0.5f);
+                    int cols = 7, rowsN = 4;
+                    float pw = 156f, ph = 232f, gap = 8f;
+                    float startX = W * 0.14f, startY = -140f;
                     android.graphics.Paint bmpPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG | android.graphics.Paint.FILTER_BITMAP_FLAG);
                     android.graphics.RectF dst = new android.graphics.RectF();
                     android.graphics.Path clip = new android.graphics.Path();
                     int idx = 0;
-                    for (int r = 0; r < rowsN; r++) {
-                        for (int cl = 0; cl < cols; cl++) {
+                    for (int cl = 0; cl < cols; cl++) {
+                        float colShift = (cl % 2 == 1) ? -86f : 0f;
+                        for (int r = 0; r < rowsN; r++) {
                             android.graphics.Bitmap bm = bms.get(idx % bms.size());
                             idx++;
-                            float x = startX + cl * (pw + gap) + (r % 2 == 1 ? 44f : 0f);
-                            float y = startY + r * (ph + gap);
+                            float x = startX + cl * (pw + gap);
+                            float y = startY + r * (ph + gap) + colShift;
                             dst.set(x, y, x + pw, y + ph);
                             clip.reset();
-                            clip.addRoundRect(dst, 14f, 14f, android.graphics.Path.Direction.CW);
+                            clip.addRoundRect(dst, 4f, 4f, android.graphics.Path.Direction.CW);
                             cv.save();
                             cv.clipPath(clip);
                             cv.drawBitmap(bm, null, dst, bmpPaint);
