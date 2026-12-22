@@ -109,7 +109,9 @@ final class Streaming {
         if (sv == null) return null;
         if (!TextUtils.isEmpty(sv.hero)) return sv.hero;
         final Context app = c.getApplicationContext();
-        final File out = new File(app.getCacheDir(), "svc_hero_" + sv.key + ".jpg");
+        final File dir = new File(app.getFilesDir(), "svc_hero");
+        if (!dir.exists()) dir.mkdirs();
+        final File out = new File(dir, sv.key + ".jpg");
         if (out.exists() && out.length() > 8192) return Uri.fromFile(out).toString();
         synchronized (heroGenerating) {
             if (!heroGenerating.add(sv.key)) return null;
