@@ -79,6 +79,18 @@ final class Streaming {
             new Service("shudder", "Shudder", "shd", 0xFFE01C1C, K + "99e24ce1.webp", P + "companies/142877-shudder/logos/color/142877_color_1.png", P + "providers/99-shudder" + BD, "99", "US", 8679751),
             new Service("starz", "Starz", "stz", 0xFF8BE04F, K + "9e92f9b6.webp", K + "262762fd.webp", P + "providers/43-starz" + BD, "43|318", "US", 8679752),
             new Service("tubi", "Tubi", null, 0xFF7A00F5, A + "tubi/tubi-cover.png", Q + "companies/153734-tubi/logos/color/153734_color_1.png", Q + "companies/153734-tubi" + BD, "73", "US", 8679753),
+            // Indian OTT platforms (TMDB watch_region = IN)
+            new Service("jiohotstar", "JioHotstar", null, 0xFF0E68FF, null, null, null, "2336|122|220", "IN", 0),
+            new Service("sonyliv", "SonyLIV", null, 0xFF00A8E8, null, null, null, "237", "IN", 0),
+            new Service("zee5", "ZEE5", null, 0xFF8230C6, null, null, null, "232", "IN", 0),
+            new Service("jiocinema", "JioCinema", null, 0xFFD9008D, null, null, null, "220", "IN", 0),
+            new Service("aha", "aha", null, 0xFFFF6D00, null, null, null, "532", "IN", 0),
+            new Service("sunnxt", "Sun NXT", null, 0xFFFFB300, null, null, null, "309", "IN", 0),
+            new Service("hoichoi", "Hoichoi", null, 0xFFFF2A54, null, null, null, "315", "IN", 0),
+            new Service("mxplayer", "MX Player", null, 0xFF0084FF, null, null, null, "515", "IN", 0),
+            new Service("lionsgate", "Lionsgate Play", null, 0xFF1D4ED8, null, null, null, "561", "IN", 0),
+            new Service("manoramamax", "ManoramaMAX", null, 0xFFEF4444, null, null, null, "482", "IN", 0),
+            new Service("erosnow", "Eros Now", null, 0xFF00B488, null, null, null, "218", "IN", 0),
     };
 
     private static final Object MEM_LOCK = new Object();
