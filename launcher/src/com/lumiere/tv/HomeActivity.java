@@ -1705,7 +1705,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         cap.setPadding(V.dp(13), 0, V.dp(CAP_END), 0);
         Glass.Panel capGlass = new Glass.Panel(cap, V.dp(barH / 2f) / U.k, TOP_GLASS, 14);
         capGlass.setEdge(TOP_BAR_EDGE);
-        cap.setBackground(Finish.onPicture(cap, V.dpf(barH / 2f), false, capGlass));
+        cap.setBackground(Finish.dock(cap, V.dpf(barH / 2f), capGlass));
         cap.setElevation(0f);
         clock = V.text(this, "", 13.5f, 600, V.TEXT);
         clock.setLetterSpacing(0.01f);
@@ -1764,7 +1764,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         sleepChip.setPadding(V.dp(11), 0, V.dp(12), 0);
         final Glass.Panel sleepGlass = new Glass.Panel(sleepChip, V.dp(barH / 2f) / U.k, TOP_GLASS, 14);
         sleepGlass.setEdge(TOP_BAR_EDGE);
-        final Drawable sleepBg = Finish.onPicture(sleepChip, V.dpf(barH / 2f), false, sleepGlass);
+        final Drawable sleepBg = Finish.dock(sleepChip, V.dpf(barH / 2f), sleepGlass);
         sleepChip.setBackground(sleepBg);
         sleepChip.setOnFocusChangeListener((v, has) -> {
             sleepChip.setBackground(has ? focusGlass(sleepChip, V.dpf(barH / 2f)) : sleepBg);
@@ -1790,7 +1790,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         perfChip.setPadding(V.dp(10), 0, V.dp(10), 0);
         final Glass.Panel perfGlass = new Glass.Panel(perfChip, V.dp(barH / 2f) / U.k, TOP_GLASS, 14);
         perfGlass.setEdge(TOP_BAR_EDGE);
-        perfChip.setBackground(Finish.onPicture(perfChip, V.dpf(barH / 2f), false, perfGlass));
+        perfChip.setBackground(Finish.dock(perfChip, V.dpf(barH / 2f), perfGlass));
         perfText = V.text(this, "RAM", 11.5f, 600, V.TEXT);
         perfText.setShadowLayer(V.dpf(3), 0, V.dpf(1), 0x80000000);
         perfChip.addView(perfText);
@@ -1810,7 +1810,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         right.setPadding(V.dp(4), V.dp(2), V.dp(4), V.dp(2));
         final Glass.Panel rightGlass = new Glass.Panel(right, V.dp(barH / 2f + 2) / U.k, TOP_GLASS, 14);
         rightGlass.setEdge(TOP_BAR_EDGE);
-        right.setBackground(Finish.onPicture(right, V.dpf(barH / 2f + 2), false, rightGlass));
+        right.setBackground(Finish.dock(right, V.dpf(barH / 2f + 2), rightGlass));
         right.setClipChildren(false);
         topBarBtns.clear();
         topBarBtns.add(sleepChip);
