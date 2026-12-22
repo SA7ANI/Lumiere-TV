@@ -111,7 +111,7 @@ final class Streaming {
         final Context app = c.getApplicationContext();
         final File dir = new File(app.getFilesDir(), "svc_hero");
         if (!dir.exists()) dir.mkdirs();
-        final File out = new File(dir, "v3_" + sv.key + ".jpg");
+        final File out = new File(dir, "v4_" + sv.key + ".jpg");
         if (out.exists() && out.length() > 8192) return Uri.fromFile(out).toString();
         synchronized (heroGenerating) {
             if (!heroGenerating.add(sv.key)) return null;
@@ -148,6 +148,7 @@ final class Streaming {
                     float pw = 156f, ph = 232f, gap = 8f;
                     float startX = W * 0.14f, startY = -140f;
                     android.graphics.Paint bmpPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG | android.graphics.Paint.FILTER_BITMAP_FLAG);
+                    android.graphics.Rect src = new android.graphics.Rect();
                     android.graphics.RectF dst = new android.graphics.RectF();
                     android.graphics.Path clip = new android.graphics.Path();
                     int idx = 0;
@@ -159,11 +160,22 @@ final class Streaming {
                             float x = startX + cl * (pw + gap);
                             float y = startY + r * (ph + gap) + colShift;
                             dst.set(x, y, x + pw, y + ph);
+                            int bw = bm.getWidth(), bh = bm.getHeight();
+                            float targetRatio = pw / ph, srcRatio = bw / (float) Math.max(1, bh);
+                            if (srcRatio > targetRatio) {
+                                int cw = Math.round(bh * targetRatio);
+                                int sx = (bw - cw) / 2;
+                                src.set(sx, 0, sx + cw, bh);
+                            } else {
+                                int ch = Math.round(bw / targetRatio);
+                                int sy = (bh - ch) / 2;
+                                src.set(0, sy, bw, sy + ch);
+                            }
                             clip.reset();
                             clip.addRoundRect(dst, 4f, 4f, android.graphics.Path.Direction.CW);
                             cv.save();
                             cv.clipPath(clip);
-                            cv.drawBitmap(bm, null, dst, bmpPaint);
+                            cv.drawBitmap(bm, src, dst, bmpPaint);
                             cv.restore();
                         }
                     }
