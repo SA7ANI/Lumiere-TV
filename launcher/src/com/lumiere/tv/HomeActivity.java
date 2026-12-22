@@ -178,7 +178,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private static final int REQ_MIC_PERM = 7402;
     private DetailsSheet detailsSheet;
     private SearchSheet searchSheet;
+    private ControlCenterSheet controlCenter;
     private GlassMenu glassMenu;
+    private long lastAutoBoostAt;
     private View searchBtn, lastDetailsFocus, heroGap;
     /**
      * Classic layout with Continue watching and the Watchlist row both up: four rows under the hero
@@ -627,6 +629,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         resumed = true;
         inFront = true;
         refreshPerfHud();
+        if (prefs != null && prefs.getBoolean(U.P_AUTO_BOOST, false)
+                && System.currentTimeMillis() - lastAutoBoostAt > 5 * 60_000L) {
+            lastAutoBoostAt = System.currentTimeMillis();
+            U.IO.execute(() -> MemStats.freeUp(getApplicationContext()));
+        }
         U.MAIN.post(ambientPick);
         spotArm(true); // in front again (Settings closed, say): a fresh countdown, not the one that waited behind it (1.9.0)
         if (settingsOver) { // back from Settings: Home's own things return
@@ -869,6 +876,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (profileOverlay != null && profileOverlay.handleBack()) return;
         if (glassMenu != null && glassMenu.handleBack()) return;
         // Details opens on top of Search (a result, a person), so it closes first and Search stays with its results.
+        if (controlCenter != null && controlCenter.handleBack()) return;
         if (detailsSheet != null && detailsSheet.handleBack()) return;
         if (searchSheet != null && searchSheet.handleBack()) return;
         if (ambient) { exitAmbient(true); return; }
@@ -1147,6 +1155,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             fillRows();
         } else if (U.P_PERF_MODE.equals(key) || U.P_PERF_HUD.equals(key) || U.P_PERF_TINY.equals(key)) {
             refreshPerfHud();
+        if (prefs != null && prefs.getBoolean(U.P_AUTO_BOOST, false)
+                && System.currentTimeMillis() - lastAutoBoostAt > 5 * 60_000L) {
+            lastAutoBoostAt = System.currentTimeMillis();
+            U.IO.execute(() -> MemStats.freeUp(getApplicationContext()));
+        }
         } else if (U.P_SONG_TOP.equals(key)) {
             songWatch(); // chosen in Settings, over Home (1.9.0)
         } else if (U.P_BRIGHT_SVC.equals(key)) {
@@ -1279,6 +1292,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             refreshDockCaption();
         } else if (U.P_PERF_HUD.equals(key)) {
             refreshPerfHud();
+        if (prefs != null && prefs.getBoolean(U.P_AUTO_BOOST, false)
+                && System.currentTimeMillis() - lastAutoBoostAt > 5 * 60_000L) {
+            lastAutoBoostAt = System.currentTimeMillis();
+            U.IO.execute(() -> MemStats.freeUp(getApplicationContext()));
+        }
         } else if (U.P_SHELF_CW.equals(key) || U.P_SHELF_WL.equals(key) || U.P_SHELF_SVC.equals(key)) {
             if (cinemaDock && shelvesOpen) setShelvesOpen(false, false);
             placeShelves();
@@ -1302,6 +1320,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (i.getBooleanExtra("open_ambient", false)) {
             i.removeExtra("open_ambient");
             enterAmbient();
+        }
+        if (i.getBooleanExtra("open_control_center", false)) {
+            i.removeExtra("open_control_center");
+            if (controlCenter != null) controlCenter.show();
         }
         if (i.getBooleanExtra(EXTRA_WAKE_PICKER, false)) {
             i.removeExtra(EXTRA_WAKE_PICKER);
@@ -1526,6 +1548,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 View target = searchBtn != null ? searchBtn : spotBtn;
                 if (target != null) target.post(target::requestFocus);
             }
+        });
+        controlCenter = new ControlCenterSheet(this, root, new ControlCenterSheet.Host() {
+            @Override public void openSleepMenu() { HomeActivity.this.openSleepMenu(); }
+            @Override public void enterAmbient() { HomeActivity.this.enterAmbient(); }
+            @Override public void toggleEvening() {
+                boolean cur = prefs.getBoolean("evening", true);
+                prefs.edit().putBoolean("evening", !cur).apply();
+            }
+            @Override public void onControlCenterClosed() { updateAtmospherePause(); }
         });
         glassMenu = new GlassMenu(this, root, this::menuChanged);
         profileOverlay = new ProfileOverlay(this, root, new ProfileOverlay.Listener() {
@@ -1766,6 +1797,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         perfChip.setVisibility(View.GONE);
         left.addView(perfChip, lp(U.WRAP, V.dp(barH), 8, 0, 0, 0));
         refreshPerfHud();
+        if (prefs != null && prefs.getBoolean(U.P_AUTO_BOOST, false)
+                && System.currentTimeMillis() - lastAutoBoostAt > 5 * 60_000L) {
+            lastAutoBoostAt = System.currentTimeMillis();
+            U.IO.execute(() -> MemStats.freeUp(getApplicationContext()));
+        }
         bar.addView(left, U.flp(U.WRAP, V.dp(barH), Gravity.START | Gravity.CENTER_VERTICAL));
 
         // Right: ultra-clear Liquid Glass circular icon buttons aligned with the left capsule
@@ -1797,6 +1833,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         hdmiBtn.setVisibility(showHdmi ? View.VISIBLE : View.GONE);
         topBarBtns.add(hdmiBtn);
         right.addView(hdmiBtn, lp(V.dp(barH), V.dp(barH), 8, 0, 0, 0));
+        View ccBtn = glassIconButton(new Icon(this, Icon.SLIDERS), Tr.s(R.string.cc_title), barH, v -> {
+            if (controlCenter != null) controlCenter.show();
+        });
+        topBarBtns.add(ccBtn);
+        ccBtn.setId(View.generateViewId());
+        right.addView(ccBtn, lp(V.dp(barH), V.dp(barH), 8, 0, 0, 0));
+
         settingsGearIcon = new Icon(this, Icon.GEAR);
         View settingsBtn = glassIconButton(settingsGearIcon, Tr.s(R.string.hm_settings), barH, v -> openSettings(new Intent(this, SettingsActivity.class)));
         settingsBtnView = (FrameLayout) settingsBtn;
@@ -4584,6 +4627,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final List<Runnable> acts = new ArrayList<>();
         opts.add(Tr.s(R.string.details));
         acts.add(() -> openDetails(it));
+        opts.add(Tr.s(R.string.ds_trailer));
+        acts.add(() -> quickTrailer(it));
         opts.add(openLbl);
         acts.add(() -> Nuvio.open(this, it));
         if (multiPlayer) {
@@ -4641,18 +4686,34 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /** Clean Liquid Glass long-press menu: Details, Continue watching / Open in <player>, optional Open with…. */
+    private void quickTrailer(final Nuvio.Item it) {
+        if (it == null) return;
+        Toast.makeText(this, Tr.s(R.string.hm_trailer_loading), Toast.LENGTH_SHORT).show();
+        final Context trApp = getApplicationContext();
+        U.IO.execute(() -> {
+            Streaming.Details d = Streaming.tmdbDetails(trApp, it);
+            final String tk = d != null && d.trailerKey != null ? d.trailerKey : "";
+            U.MAIN.post(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (!tk.isEmpty()) Streaming.openTrailer(this, tk);
+                else Toast.makeText(this, Tr.s(R.string.hm_trailer_none), Toast.LENGTH_SHORT).show();
+            });
+        });
+    }
+
     private void showTitleMenu(final Nuvio.Item it, boolean isWatching, final Runnable onLaunch) {
         if (it == null || glassMenu == null) return;
         final List<String> players = U.installedPlayerPkgs(this);
         final boolean multi = players.size() > 1;
         final String openLbl = isWatching ? Tr.s(R.string.hm_continue_action) : Tr.s(R.string.open_in, U.playerLabel(this, U.playerPkg(this)));
         String[] opts = multi
-                ? new String[] {Tr.s(R.string.details), openLbl, Tr.s(R.string.open_with)}
-                : new String[] {Tr.s(R.string.details), openLbl};
+                ? new String[] {Tr.s(R.string.details), Tr.s(R.string.ds_trailer), openLbl, Tr.s(R.string.open_with)}
+                : new String[] {Tr.s(R.string.details), Tr.s(R.string.ds_trailer), openLbl};
         glassMenu.show(it.title, opts, which -> {
             if (which == 0) openDetails(it);
-            else if (which == 1) onLaunch.run();
-            else if (multi && which == 2) showOpenWithMenu(it, players);
+            else if (which == 1) quickTrailer(it);
+            else if (which == 2) onLaunch.run();
+            else if (multi && which == 3) showOpenWithMenu(it, players);
         });
     }
 

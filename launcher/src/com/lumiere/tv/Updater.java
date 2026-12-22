@@ -40,8 +40,8 @@ import java.util.regex.Pattern;
  * installer — no Downloader app required).
  */
 final class Updater {
-    static final String RELEASE_API = "https://api.github.com/repos/SA7ANI/Lumiere-TV/releases/tags/latest";
-    static final String DEFAULT_APK_URL = "https://github.com/SA7ANI/Lumiere-TV/releases/download/latest/LumiereTV.apk";
+    static final String RELEASE_API = "https://api.github.com/repos/SA7ANI/Lumiere-TV/releases/latest";
+    static final String DEFAULT_APK_URL = "https://github.com/SA7ANI/Lumiere-TV/releases/latest/download/LumiereTV.apk";
     private static final long CHECK_INTERVAL_MS = 24 * 3600_000L;
     private static final long MIN_APK_BYTES = 100_000L;
     private static final long MAX_APK_BYTES = 25L << 20;

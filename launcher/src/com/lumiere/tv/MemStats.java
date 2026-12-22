@@ -137,4 +137,9 @@ final class MemStats {
         if (kb >= 1024 * 1024) return Tr.s(R.string.ms_gb, String.format(Tr.locale(), "%.1f", kb / 1048576f));
         return Tr.s(R.string.ms_mb, kb / 1024);
     }
+
+    /** Trims app caches across the TV when local ADB is available. */
+    static void trimCaches(Context c) {
+        try { AdbLocal.exec(c, "pm trim-caches 1024M"); } catch (Throwable ignored) {}
+    }
 }

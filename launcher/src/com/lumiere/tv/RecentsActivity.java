@@ -147,6 +147,25 @@ public class RecentsActivity extends Activity {
         cbP.leftMargin = V.dp(14);
         header.addView(clearBtn, cbP);
 
+        // Trim cache Liquid Glass pill button
+        final LinearLayout trimBtn = U.row(this);
+        trimBtn.setGravity(Gravity.CENTER);
+        trimBtn.setFocusable(true);
+        trimBtn.setFocusableInTouchMode(true);
+        trimBtn.setPadding(V.dp(16), V.dp(13), V.dp(16), V.dp(13));
+        trimBtn.addView(V.text(this, Tr.s(R.string.rec_trim_cache), 13, 700, V.TEXT));
+        trimBtn.setBackground(Finish.dock(trimBtn, V.dpf(22), V.shape(0x18FFFFFF, 22, 0x30FFFFFF)));
+        trimBtn.setAlpha(0.88f);
+        trimBtn.setOnFocusChangeListener((v, has) -> {
+            trimBtn.setAlpha(has ? 1f : 0.88f);
+            trimBtn.setElevation(V.dpf(has ? 12 : 2));
+            trimBtn.animate().scaleX(has ? 1.06f : 1f).scaleY(has ? 1.06f : 1f).setDuration(V.FOCUS_MS).start();
+        });
+        trimBtn.setOnClickListener(v -> trimCaches());
+        LinearLayout.LayoutParams tbP = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
+        tbP.leftMargin = V.dp(10);
+        header.addView(trimBtn, tbP);
+
         page.addView(header, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
 
         // Centerpiece: tvOS Horizontal 16:9 App Switcher Carousel
@@ -217,6 +236,17 @@ public class RecentsActivity extends Activity {
             ramFill.setBackground(V.shape(barColor, 3, 0));
             ramFill.setScaleX(frac);
         }
+    }
+
+    private void trimCaches() {
+        U.IO.execute(() -> {
+            MemStats.trimCaches(getApplicationContext());
+            U.MAIN.post(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                updateRamSummary();
+                Toast.makeText(this, Tr.s(R.string.rec_cache_trimmed), Toast.LENGTH_SHORT).show();
+            });
+        });
     }
 
     private void clearAll() {

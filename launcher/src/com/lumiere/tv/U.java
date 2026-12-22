@@ -124,6 +124,7 @@ final class U {
     static final String P_SHELF_SVC = "shelf_svc";
     static final String P_UI_SOUNDS = "ui_sounds";
     static final String P_LAUNCH_ON_BOOT = "launch_on_boot";
+    static final String P_AUTO_BOOST = "auto_boost_wake";
     /** Your own order in All apps (1.8.0, {@link Apps#order}): packages, for the groups you changed. Shared by every profile, like the groups. */
     static final String P_APPS_ORDER = "apps_order";
     /** Live TV has a tile on Home (the dock, or the services row in Classic layout). Shared by every profile. */

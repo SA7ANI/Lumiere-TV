@@ -69,6 +69,21 @@
     <string name="remote_trigger_prompt">Choose when this button runs an action</string>
     <string name="ram_hud_tiny">Tiny</string>
     <string name="ram_hud_full">Full</string>
+    <string name="cc_title">Control Center</string>
+    <string name="cc_nothing_playing">Nothing playing</string>
+    <string name="cc_media_idle">Play music or video to control it here</string>
+    <string name="cc_boost">Boost RAM</string>
+    <string name="cc_boost_sub">Free memory &amp; trim cache</string>
+    <string name="cc_ambient_sub">Start screensaver</string>
+    <string name="cc_settings_sub">Open TV settings</string>
+    <string name="cc_bluetooth">Bluetooth</string>
+    <string name="rec_trim_cache">Trim cache</string>
+    <string name="rec_cache_trimmed">App caches trimmed</string>
+    <string name="set_device_auto_boost">Auto-free RAM on wake</string>
+    <string name="set_device_auto_boost_help">Quietly clears idle background processes when returning to Lumiere</string>
+    <string name="set_device_auto_boost_words">ram memory boost clean clear wake</string>
+    <string name="hm_trailer_loading">Finding trailer…</string>
+    <string name="hm_trailer_none">No trailer found</string>
 
     <!-- Settings: every setting's title, help line, other words Search settings finds it by, what it needs first,
          and the texts its row is found by on screen (SettingsIndex). A "words" text is search words, not a sentence:

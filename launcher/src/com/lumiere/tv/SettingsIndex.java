@@ -306,6 +306,8 @@ final class SettingsIndex {
             R.string.set_device_remote_help, R.string.set_device_remote_words);
     static final Def RECENTS_RAM = def("device.recents_ram", "device", R.string.set_device_recents_ram,
             R.string.set_device_recents_ram_help, R.string.set_device_recents_ram_words);
+    static final Def AUTO_BOOST = def("device.auto_boost", "device", R.string.set_device_auto_boost,
+            R.string.set_device_auto_boost_help, R.string.set_device_auto_boost_words);
     static final Def LAUNCH_ON_BOOT = def("device.launch_on_boot", "device", R.string.set_device_launch_boot,
             R.string.set_device_launch_boot_help, R.string.set_device_launch_boot_words);
     static final Def CACHES = def("device.caches", "device", R.string.set_device_caches,

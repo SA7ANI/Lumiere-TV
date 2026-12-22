@@ -172,6 +172,51 @@
     <!-- en: Full -->
     <string name="ram_hud_full">Completo</string>
 
+    <!-- en: Control Center -->
+    <string name="cc_title">Centro di controllo</string>
+
+    <!-- en: Nothing playing -->
+    <string name="cc_nothing_playing">Nessuna riproduzione</string>
+
+    <!-- en: Play music or video to control it here -->
+    <string name="cc_media_idle">Riproduci musica o video per controllarli qui</string>
+
+    <!-- en: Boost RAM -->
+    <string name="cc_boost">Libera RAM</string>
+
+    <!-- en: Free memory & trim cache -->
+    <string name="cc_boost_sub">Memoria e cache</string>
+
+    <!-- en: Start screensaver -->
+    <string name="cc_ambient_sub">Avvia salvaschermo</string>
+
+    <!-- en: Open TV settings -->
+    <string name="cc_settings_sub">Apri impostazioni TV</string>
+
+    <!-- en: Bluetooth -->
+    <string name="cc_bluetooth">Bluetooth</string>
+
+    <!-- en: Trim cache -->
+    <string name="rec_trim_cache">Svuota cache</string>
+
+    <!-- en: App caches trimmed -->
+    <string name="rec_cache_trimmed">Cache delle app svuotate</string>
+
+    <!-- en: Auto-free RAM on wake -->
+    <string name="set_device_auto_boost">Libera RAM al risveglio</string>
+
+    <!-- en: Quietly clears idle background processes when returning to Lumiere -->
+    <string name="set_device_auto_boost_help">Chiude i processi inattivi al ritorno su Lumiere</string>
+
+    <!-- en: ram memory boost clean clear wake -->
+    <string name="set_device_auto_boost_words">ram memoria pulire liberare</string>
+
+    <!-- en: Finding trailer… -->
+    <string name="hm_trailer_loading">Ricerca trailer…</string>
+
+    <!-- en: No trailer found -->
+    <string name="hm_trailer_none">Nessun trailer trovato</string>
+
     <!-- en: Theme -->
     <string name="set_look_theme">Tema</string>
 
