@@ -275,7 +275,17 @@ public class SettingsActivity extends Activity {
         railCol.addView(railHeader, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
         railCol.addView(hairline(0x16FFFFFF), new LinearLayout.LayoutParams(U.MATCH, 1));
 
-        railScroll = new ScrollView(this);
+        railScroll = new ScrollView(this) {
+            @Override public View focusSearch(View focused, int direction) {
+                if (direction == View.FOCUS_LEFT) return focused;
+                if (direction == View.FOCUS_UP || direction == View.FOCUS_DOWN) {
+                    View next = android.view.FocusFinder.getInstance().findNextFocus(railCol, focused, direction);
+                    return next != null ? next : focused;
+                }
+                return super.focusSearch(focused, direction);
+            }
+        };
+        railScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         railScroll.setFocusable(false);
         railScroll.setVerticalScrollBarEnabled(false);
         railScroll.setVerticalFadingEdgeEnabled(true);
@@ -347,7 +357,16 @@ public class SettingsActivity extends Activity {
         detailCol.addView(detailHeader, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
         detailCol.addView(hairline(0x14FFFFFF), new LinearLayout.LayoutParams(U.MATCH, 1));
 
-        ScrollView sv = new ScrollView(this);
+        ScrollView sv = new ScrollView(this) {
+            @Override public View focusSearch(View focused, int direction) {
+                if (direction == View.FOCUS_UP || direction == View.FOCUS_DOWN || direction == View.FOCUS_RIGHT) {
+                    View next = android.view.FocusFinder.getInstance().findNextFocus(this, focused, direction);
+                    return next != null ? next : focused;
+                }
+                return super.focusSearch(focused, direction);
+            }
+        };
+        sv.setOverScrollMode(View.OVER_SCROLL_NEVER);
         sv.setFocusable(false);
         sv.setVerticalScrollBarEnabled(true);
         sv.setScrollbarFadingEnabled(false);

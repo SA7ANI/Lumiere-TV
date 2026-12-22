@@ -84,6 +84,7 @@ public class AllAppsActivity extends Activity {
         root.addView(glow, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
 
         ScrollView sv = new ScrollView(this);
+        sv.setOverScrollMode(View.OVER_SCROLL_NEVER);
         scroll = sv;
         sv.setVerticalScrollBarEnabled(false);
         sv.setVerticalFadingEdgeEnabled(true);

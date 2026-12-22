@@ -246,6 +246,7 @@ final class SearchSheet {
 
         // Scrollable Results Area
         ScrollView sv = new ScrollView(a);
+        sv.setOverScrollMode(View.OVER_SCROLL_NEVER);
         sv.setVerticalScrollBarEnabled(false);
         sv.setClipChildren(false);
         sv.setClipToPadding(false);

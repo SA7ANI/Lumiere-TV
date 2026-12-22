@@ -174,6 +174,7 @@ public class RecentsActivity extends Activity {
 
         // Centerpiece: tvOS Horizontal 16:9 App Switcher Carousel
         hScroll = new HorizontalScrollView(this);
+        hScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         hScroll.setHorizontalScrollBarEnabled(false);
         hScroll.setClipChildren(false);
         hScroll.setClipToPadding(false);
