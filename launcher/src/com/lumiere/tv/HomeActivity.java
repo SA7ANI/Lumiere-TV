@@ -2312,10 +2312,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         gp.setEdge(TOP_BAR_EDGE);
         final Drawable idle = Finish.onPicture(b, V.dpf(barH / 2f), false, gp);
         b.setBackground(idle);
-        // The avatar fills the glass button (inset just enough for the focus rim) in see-through glass colours,
-        // so it reads as one more glass button next to Search and Settings rather than a solid disc inside one.
-        av.setGlass(true);
-        float avDp = barH - 3f;
+        // Render the avatar in its actual profile color inside the top-bar circle (inset just enough for the focus rim).
+        av.setGlass(false);
+        float avDp = barH - 4f;
         b.addView(av, U.flp(V.dp(avDp), V.dp(avDp), Gravity.CENTER));
         b.setOnFocusChangeListener((v, has) -> {
             b.setBackground(has ? focusGlass(b, V.dpf(barH / 2f)) : idle);
