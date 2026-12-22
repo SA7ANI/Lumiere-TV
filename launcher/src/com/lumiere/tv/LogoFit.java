@@ -122,32 +122,32 @@ final class LogoFit {
         return out;
     }
 
-    /** Lifts pure dark/black neutral ink on transparent logos (e.g. JioHotstar) to crisp white for dark glass tiles. */
+    /** Lifts dark ink on transparent logos (e.g. JioHotstar, Lionsgate+) to crisp white for dark glass tiles. */
     static Bitmap forDarkBg(Bitmap b) {
         if (b == null) return null;
         int w = b.getWidth(), h = b.getHeight(), n = w * h;
         if (n <= 0) return b;
         int[] p = new int[n];
         b.getPixels(p, 0, w, 0, 0, w, h);
-        int trans = 0, opaque = 0, darkNeutral = 0;
+        int trans = 0, opaque = 0, darkInk = 0;
         for (int c : p) {
             int a = c >>> 24;
             if (a < 20) { trans++; continue; }
             opaque++;
             int r = (c >> 16) & 0xFF, g = (c >> 8) & 0xFF, bl = c & 0xFF;
-            int mx = Math.max(r, Math.max(g, bl)), mn = Math.min(r, Math.min(g, bl));
-            if (mx < 85 && mx - mn < 30) darkNeutral++;
+            int lum = (r * 21 + g * 72 + bl * 7) / 100;
+            if (lum < 75) darkInk++;
         }
-        if (trans < n * 0.15f || opaque == 0 || darkNeutral < opaque * 0.18f) return b;
+        if (trans < n * 0.15f || opaque == 0 || darkInk < opaque * 0.18f) return b;
         for (int i = 0; i < n; i++) {
             int c = p[i];
             int a = c >>> 24;
             if (a < 20) continue;
             int r = (c >> 16) & 0xFF, g = (c >> 8) & 0xFF, bl = c & 0xFF;
-            int mx = Math.max(r, Math.max(g, bl)), mn = Math.min(r, Math.min(g, bl));
-            if (mx < 95 && mx - mn < 32) {
-                int lum = 250 - mx;
-                p[i] = (a << 24) | (lum << 16) | (lum << 8) | lum;
+            int lum = (r * 21 + g * 72 + bl * 7) / 100;
+            if (lum < 85) {
+                int v = 250 - lum;
+                p[i] = (a << 24) | (v << 16) | (v << 8) | v;
             }
         }
         Bitmap out = b.isMutable() ? b : Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
