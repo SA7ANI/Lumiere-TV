@@ -1559,7 +1559,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             @Override public void openLumiereSettings() {
                 openSettings(new Intent(HomeActivity.this, SettingsActivity.class));
             }
-            @Override public void onControlCenterClosed() { updateAtmospherePause(); }
+            @Override public void onRamChanged() { updatePerfHudText(); }
+            @Override public void onControlCenterClosed() { updateAtmospherePause(); updatePerfHudText(); }
         });
         glassMenu = new GlassMenu(this, root, this::menuChanged);
         profileOverlay = new ProfileOverlay(this, root, new ProfileOverlay.Listener() {
@@ -2285,6 +2286,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 perfText.setText("RAM " + fmtRamMb(usedMb) + " / " + fmtRamMb(totalMb) + " (" + fmtRamMb(availMb) + " free)");
             }
             if (perfChip != null) { perfChip.requestLayout(); perfChip.invalidate(); }
+            if (controlCenter != null && controlCenter.isOpen()) controlCenter.refreshRam();
         } else {
             perfText.setText("RAM --");
         }

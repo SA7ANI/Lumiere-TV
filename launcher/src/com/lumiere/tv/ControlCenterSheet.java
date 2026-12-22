@@ -30,6 +30,7 @@ final class ControlCenterSheet {
         void enterAmbient();
         void toggleEvening();
         void openLumiereSettings();
+        void onRamChanged();
         void onControlCenterClosed();
     }
 
@@ -196,6 +197,7 @@ final class ControlCenterSheet {
         sheet.setTranslationY(-V.dpf(14));
         scrim.animate().alpha(1f).setDuration(160).start();
         sheet.animate().alpha(1f).translationY(0f).setDuration(180).setInterpolator(new DecelerateInterpolator()).start();
+        host.onRamChanged();
         powerTile.post(powerTile::requestFocus);
     }
 
@@ -416,6 +418,10 @@ final class ControlCenterSheet {
         }
     }
 
+    void refreshRam() {
+        if (ramSub != null) ramSub.setText(ramSummary());
+    }
+
     private String ramSummary() {
         ActivityManager am = (ActivityManager) act.getSystemService(Context.ACTIVITY_SERVICE);
         if (am == null) return "--";
@@ -443,6 +449,7 @@ final class ControlCenterSheet {
             U.MAIN.post(() -> {
                 if (act.isFinishing() || act.isDestroyed()) return;
                 if (ramSub != null) ramSub.setText(ramSummary());
+                host.onRamChanged();
                 String msg = freedKb >= 1024 ? Tr.s(R.string.rec_freed, MemStats.mb(freedKb)) : Tr.s(R.string.rec_cleared);
                 Toast.makeText(act, msg, Toast.LENGTH_SHORT).show();
             });
