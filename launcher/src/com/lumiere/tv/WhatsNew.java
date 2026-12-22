@@ -40,16 +40,16 @@ final class WhatsNew {
     }
 
     /** The release these notes are for: Home shows them once per TV for this name. */
-    static final String RELEASE = "1.1.0";
+    static final String RELEASE = "1.2.0";
 
     /**
      * At most {@link #MAX_ITEMS}, so the card fits a TV screen as it is (it scrolls on a smaller one). The badges
      * take the profile colours ({@link Profiles#PALETTE}).
      */
     static final Item[] ITEMS = {
-            new Item(Icon.PLAY, Profiles.PALETTE[0], R.string.wn_trailers_title, R.string.wn_trailers),
+            new Item(Icon.SLIDERS, Profiles.PALETTE[0], R.string.cc_title, R.string.wn_cc),
             new Item(Icon.APPS, Profiles.PALETTE[1], R.string.wn_recents_title, R.string.wn_recents),
-            new Item(Icon.SLIDERS, Profiles.PALETTE[2], R.string.wn_remote_title, R.string.wn_remote),
+            new Item(Icon.STORAGE, Profiles.PALETTE[2], R.string.wn_remote_title, R.string.wn_remote),
             new Item(Icon.WALL, Profiles.PALETTE[3], R.string.wn_glass60_title, R.string.wn_glass60),
     };
 

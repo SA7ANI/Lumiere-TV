@@ -4036,6 +4036,9 @@
     <!-- en: Watch YouTube trailers right inside Lumiere TV with D-pad Play/Pause and 10s seek controls. -->
     <string name="wn_trailers">Sieh dir YouTube-Trailer direkt in Lumiere TV an – mit D-Pad-Steuerung und 10s-Sprung.</string>
 
+    <!-- en: Floating tvOS-style Liquid Glass drawer with quick tiles for RAM, Sleep timer, Ambient, Evening, and Wi-Fi. -->
+    <string name="wn_cc">Schwebendes tvOS-Liquid-Glass-Panel mit Kacheln für RAM, Sleep-Timer, Ambient, Abendmodus und WLAN.</string>
+
     <!-- en: tvOS Recents & RAM -->
     <string name="wn_recents_title">tvOS Verlauf &amp; RAM</string>
 
