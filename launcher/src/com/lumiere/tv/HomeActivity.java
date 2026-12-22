@@ -4909,10 +4909,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // With the Cinema Dock, Live TV already has its own dock icon on the first page.
         if (!cinemaDock && liveOnHome()) addLiveTile(tw, th);
         List<Streaming.Service> ordered = new ArrayList<>();
-        for (Streaming.Service sv : Streaming.ALL) {
+        Streaming.Service[] regionServices = Streaming.orderedForRegion(this);
+        for (Streaming.Service sv : regionServices) {
             if (!prefs.getBoolean("svc_hide_" + sv.key, false) && prefs.getBoolean("svc_pin_" + sv.key, false)) ordered.add(sv);
         }
-        for (Streaming.Service sv : Streaming.ALL) {
+        for (Streaming.Service sv : regionServices) {
             if (!prefs.getBoolean("svc_hide_" + sv.key, false) && !prefs.getBoolean("svc_pin_" + sv.key, false)) ordered.add(sv);
         }
         for (final Streaming.Service sv : ordered) {

@@ -107,6 +107,48 @@ final class Streaming {
         return ALL[0];
     }
 
+    private static final String[] IN_PRIORITY = {
+            "jiohotstar", "netflix", "prime", "sonyliv", "zee5", "appletv",
+            "sunnxt", "hoichoi", "mxplayer", "lionsgate", "crunchyroll", "mubi", "discovery"
+    };
+
+    /** Returns services dynamically ordered for the active content region (and second region). */
+    static Service[] orderedForRegion(Context c) {
+        String reg = contentRegion(c);
+        String sec = secondRegion(c);
+        if ("IN".equals(reg)) {
+            List<Service> out = new ArrayList<>(ALL.length);
+            Set<String> added = new HashSet<>();
+            for (String k : IN_PRIORITY) {
+                Service s = find(k);
+                if (s.key.equals(k) && added.add(k)) out.add(s);
+            }
+            for (Service s : ALL) if (added.add(s.key)) out.add(s);
+            return out.toArray(new Service[0]);
+        }
+        if ("IN".equals(sec)) {
+            List<Service> out = new ArrayList<>(ALL.length);
+            Set<String> added = new HashSet<>();
+            for (String k : new String[] {"netflix", "appletv", "prime", "jiohotstar", "sonyliv", "zee5"}) {
+                Service s = find(k);
+                if (s.key.equals(k) && added.add(k)) out.add(s);
+            }
+            for (Service s : ALL) if (added.add(s.key)) out.add(s);
+            return out.toArray(new Service[0]);
+        }
+        if ("CA".equals(reg)) {
+            List<Service> out = new ArrayList<>(ALL.length);
+            Set<String> added = new HashSet<>();
+            for (String k : new String[] {"netflix", "appletv", "prime", "crave", "hayu", "disney", "paramount"}) {
+                Service s = find(k);
+                if (s.key.equals(k) && added.add(k)) out.add(s);
+            }
+            for (Service s : ALL) if (added.add(s.key)) out.add(s);
+            return out.toArray(new Service[0]);
+        }
+        return ALL;
+    }
+
     static String tmdbKey(Context c) { return U.prefs(c).getString("tmdb_key", ""); }
 
     /** Pure TMDB language/region & player deep-link helpers (host-JVM testable without triggering Streaming.<clinit>). */
