@@ -1434,7 +1434,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // ... and behind the clock and buttons when the top of the picture is bright (snow, a white sky)
             topScrim = new View(this);
             topScrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[] {0x8C0A0C10, 0x400A0C10, 0x000A0C10}));
+                    new int[] {0x380A0C10, 0x140A0C10, 0x000A0C10}));
             topScrim.setAlpha(0f);
             root.addView(topScrim, U.flp(U.MATCH, V.dp(130), Gravity.TOP));
 

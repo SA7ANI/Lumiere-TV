@@ -786,8 +786,8 @@ final class Finish {
                     liquidShader.setFloatUniform("dispersion", 0.28f);
                     float t = clampTint(glassTint) / 100f;
                     liquidShader.setFloatUniform("blurMix", look == PANEL ? Math.max(0.28f, t * 0.92f) : t * 0.88f);
-                    float clearDim = look == PANEL ? 0.08f : 0.02f;
-                    float tintedDim = look == PANEL ? 0.58f : 0.52f;
+                    float clearDim = look == PANEL ? 0.08f : 0.01f;
+                    float tintedDim = look == PANEL ? 0.58f : 0.50f;
                     liquidShader.setFloatUniform("dimAmount", clearDim + (tintedDim - clearDim) * t);
                 }
                 fill.setShader(liquidShader);
