@@ -423,14 +423,8 @@ final class ControlCenterSheet {
     }
 
     private String ramSummary() {
-        ActivityManager am = (ActivityManager) act.getSystemService(Context.ACTIVITY_SERVICE);
-        if (am == null) return "--";
-        ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
-        am.getMemoryInfo(mi);
-        long total = Math.max(1L, mi.totalMem >> 20);
-        long avail = Math.max(0L, mi.availMem >> 20);
-        int pct = Math.round((total - avail) * 100f / total);
-        return pct + "% \u00b7 " + (avail >= 1024 ? String.format(Locale.US, "%.1fG", avail / 1024f) : avail + "M");
+        MemStats.Snapshot s = MemStats.snap(act, false);
+        return s.pct + "% \u00b7 " + (s.availMb >= 1024 ? String.format(Locale.US, "%.1fG", s.availMb / 1024f) : s.availMb + "M");
     }
 
     private String sleepSummary() {

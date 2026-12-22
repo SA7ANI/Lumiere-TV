@@ -212,8 +212,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private final Runnable perfTick = new Runnable() {
         @Override public void run() {
             if (!perfRunning) return;
-            updatePerfHudText();
-            U.MAIN.postDelayed(this, 2000L);
+            updatePerfHudText(true);
+            U.MAIN.postDelayed(this, 1000L);
         }
     };
     private boolean cinemaDock, shelvesOpen;
@@ -1559,8 +1559,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             @Override public void openLumiereSettings() {
                 openSettings(new Intent(HomeActivity.this, SettingsActivity.class));
             }
-            @Override public void onRamChanged() { updatePerfHudText(); }
-            @Override public void onControlCenterClosed() { updateAtmospherePause(); updatePerfHudText(); }
+            @Override public void onRamChanged() { updatePerfHudText(true); }
+            @Override public void onControlCenterClosed() { updateAtmospherePause(); updatePerfHudText(true); }
         });
         glassMenu = new GlassMenu(this, root, this::menuChanged);
         profileOverlay = new ProfileOverlay(this, root, new ProfileOverlay.Listener() {
@@ -2256,7 +2256,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (perfRunning) return;
         perfRunning = true;
         U.MAIN.removeCallbacks(perfTick);
-        U.MAIN.postDelayed(perfTick, 2000L);
+        U.MAIN.postDelayed(perfTick, 1000L);
     }
 
     private void stopPerfHud() {
@@ -2269,27 +2269,19 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return mb >= 1024 ? String.format(Locale.US, "%.1f GB", mb / 1024f) : mb + " MB";
     }
 
-    private void updatePerfHudText() {
+    private void updatePerfHudText() { updatePerfHudText(false); }
+
+    private void updatePerfHudText(boolean force) {
         if (perfText == null) return;
-        android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
-        android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
-        if (am != null) {
-            am.getMemoryInfo(mi);
-            long totalMb = Math.max(1L, mi.totalMem >> 20);
-            long availMb = Math.max(0L, mi.availMem >> 20);
-            long usedMb = Math.max(0L, totalMb - availMb);
-            int mode = perfHudMode();
-            if (mode == 1) {
-                int pct = Math.round(usedMb * 100f / totalMb);
-                perfText.setText("RAM " + pct + "%");
-            } else {
-                perfText.setText("RAM " + fmtRamMb(usedMb) + " / " + fmtRamMb(totalMb) + " (" + fmtRamMb(availMb) + " free)");
-            }
-            if (perfChip != null) { perfChip.requestLayout(); perfChip.invalidate(); }
-            if (controlCenter != null && controlCenter.isOpen()) controlCenter.refreshRam();
+        MemStats.Snapshot s = MemStats.snap(this, force);
+        int mode = perfHudMode();
+        if (mode == 1) {
+            perfText.setText("RAM " + s.pct + "%");
         } else {
-            perfText.setText("RAM --");
+            perfText.setText("RAM " + fmtRamMb(s.usedMb) + " / " + fmtRamMb(s.totalMb) + " (" + fmtRamMb(s.availMb) + " free)");
         }
+        if (perfChip != null) { perfChip.requestLayout(); perfChip.invalidate(); }
+        if (controlCenter != null && controlCenter.isOpen()) controlCenter.refreshRam();
     }
 
     private FrameLayout glassProfileButton(AvatarArt.AvatarView av, float barH, View.OnClickListener click) {

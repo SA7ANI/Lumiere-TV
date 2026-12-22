@@ -219,23 +219,15 @@ public class RecentsActivity extends Activity {
     }
 
     private void updateRamSummary() {
-        ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
-        ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
-        if (am != null) {
-            am.getMemoryInfo(mi);
-            long totalMb = Math.max(1L, mi.totalMem >> 20);
-            long availMb = Math.max(0L, mi.availMem >> 20);
-            long usedMb = Math.max(0L, totalMb - availMb);
-            float frac = Math.max(0.02f, Math.min(1f, usedMb / (float) totalMb));
-            int pct = Math.round(frac * 100f);
-            int barColor = pct >= 85 ? 0xFFFF5A5F : (pct >= 65 ? 0xFFF5A623 : 0xFF34D399);
-            ramTitle.setText(usedMb > 0 ? fmtMb(usedMb) + " / " + fmtMb(totalMb) : fmtMb(totalMb));
-            ramPct.setText(pct + "%");
-            ramPct.setTextColor(barColor);
-            ramSub.setText(fmtMb(availMb) + " free");
-            ramFill.setBackground(V.shape(barColor, 3, 0));
-            ramFill.setScaleX(frac);
-        }
+        MemStats.Snapshot s = MemStats.snap(this, true);
+        float frac = Math.max(0.02f, Math.min(1f, s.usedMb / (float) s.totalMb));
+        int barColor = s.pct >= 85 ? 0xFFFF5A5F : (s.pct >= 65 ? 0xFFF5A623 : 0xFF34D399);
+        ramTitle.setText(s.usedMb > 0 ? fmtMb(s.usedMb) + " / " + fmtMb(s.totalMb) : fmtMb(s.totalMb));
+        ramPct.setText(s.pct + "%");
+        ramPct.setTextColor(barColor);
+        ramSub.setText(fmtMb(s.availMb) + " free");
+        ramFill.setBackground(V.shape(barColor, 3, 0));
+        ramFill.setScaleX(frac);
     }
 
     private void trimCaches() {

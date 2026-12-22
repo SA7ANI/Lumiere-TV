@@ -30,6 +30,33 @@ final class MemStats {
         boolean noPermission;
     }
 
+    static final class Snapshot {
+        final long totalMb, availMb, usedMb;
+        final int pct;
+        Snapshot(long totalMb, long availMb) {
+            this.totalMb = Math.max(1L, totalMb);
+            this.availMb = Math.max(0L, availMb);
+            this.usedMb = Math.max(0L, this.totalMb - this.availMb);
+            this.pct = Math.round(this.usedMb * 100f / this.totalMb);
+        }
+    }
+
+    private static Snapshot snapCache;
+    private static long snapAt;
+
+    /** Shared real-time RAM snapshot so Top Bar, Control Center, and Recents always match. */
+    static synchronized Snapshot snap(Context c, boolean force) {
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (!force && snapCache != null && now - snapAt < 900L) return snapCache;
+        ActivityManager am = (ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
+        if (am == null) return snapCache != null ? snapCache : new Snapshot(1L, 0L);
+        ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
+        am.getMemoryInfo(mi);
+        snapCache = new Snapshot(mi.totalMem >> 20, mi.availMem >> 20);
+        snapAt = now;
+        return snapCache;
+    }
+
     private static Stats cache;
     private static long cacheAt;
 
