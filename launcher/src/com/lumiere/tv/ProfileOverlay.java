@@ -208,7 +208,7 @@ final class ProfileOverlay {
         scrim.setOnClickListener(v -> dismiss());
 
         FrameLayout sheet = new FrameLayout(act);
-        sheet.setBackground(Finish.dock(sheet, V.dpf(26), new Glass.Panel(sheet, V.dp(26) / U.k, 0x0A0C121A, 34)));
+        sheet.setBackground(Finish.dock(sheet, V.dpf(26), new Glass.Panel(sheet, V.dp(26) / U.k, 0x780C1018, 210)));
         sheet.setElevation(V.dpf(22));
         sheet.setClipChildren(false);
         sheet.setClipToPadding(false);
