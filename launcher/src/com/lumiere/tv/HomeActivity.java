@@ -1805,41 +1805,42 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         bar.addView(left, U.flp(U.WRAP, V.dp(barH), Gravity.START | Gravity.CENTER_VERTICAL));
 
         // Right: unified tvOS Liquid Glass capsule (Search, HDMI, Settings, Control Center, Profile)
+        final float btnDp = barH - 2;
         LinearLayout right = U.row(this);
         right.setGravity(Gravity.CENTER_VERTICAL);
-        right.setPadding(V.dp(4), V.dp(2), V.dp(4), V.dp(2));
-        final Glass.Panel rightGlass = new Glass.Panel(right, V.dp(barH / 2f + 2) / U.k, TOP_GLASS, 14);
+        right.setPadding(V.dp(5), V.dp(3), V.dp(5), V.dp(3));
+        final Glass.Panel rightGlass = new Glass.Panel(right, V.dp((barH + 4) / 2f) / U.k, TOP_GLASS, 14);
         rightGlass.setEdge(TOP_BAR_EDGE);
-        right.setBackground(Finish.dock(right, V.dpf(barH / 2f + 2), rightGlass));
+        right.setBackground(Finish.dock(right, V.dpf((barH + 4) / 2f), rightGlass));
         right.setClipChildren(false);
         topBarBtns.clear();
         topBarBtns.add(sleepChip);
         showHdmi = prefs.getBoolean(U.P_HDMI_BUTTON, true) && hasHdmiInput(this); // 1.7.0: it can be hidden
 
-        searchBtn = capsuleIconButton(new Icon(this, Icon.SEARCH), Tr.s(R.string.search), barH, v -> {
+        searchBtn = capsuleIconButton(new Icon(this, Icon.SEARCH), Tr.s(R.string.search), btnDp, v -> {
             if (searchSheet != null) { searchSheet.show(); updateAtmospherePause(); }
         });
         topBarBtns.add(searchBtn);
         searchBtn.setId(View.generateViewId());
         sleepChip.setNextFocusLeftId(sleepChip.getId());
-        right.addView(searchBtn, new LinearLayout.LayoutParams(V.dp(barH), V.dp(barH)));
+        right.addView(searchBtn, new LinearLayout.LayoutParams(V.dp(btnDp), V.dp(btnDp)));
         // Always made, shown only where it belongs (1.9.0, GitHub #18): an HDMI input the TV registers later shows it
         // without building Home again, and the top bar's buttons keep their places for the highlight
-        hdmiBtn = capsuleIconButton(new Icon(this, Icon.HDMI), "HDMI", barH, v -> openHdmi());
+        hdmiBtn = capsuleIconButton(new Icon(this, Icon.HDMI), "HDMI", btnDp, v -> openHdmi());
         hdmiBtn.setVisibility(showHdmi ? View.VISIBLE : View.GONE);
         topBarBtns.add(hdmiBtn);
-        right.addView(hdmiBtn, lp(V.dp(barH), V.dp(barH), 4, 0, 0, 0));
+        right.addView(hdmiBtn, lp(V.dp(btnDp), V.dp(btnDp), 4, 0, 0, 0));
 
         settingsGearIcon = new Icon(this, Icon.GEAR);
-        View settingsBtn = capsuleIconButton(settingsGearIcon, Tr.s(R.string.hm_settings), barH, v -> openSettings(new Intent(this, SettingsActivity.class)));
+        View settingsBtn = capsuleIconButton(settingsGearIcon, Tr.s(R.string.hm_settings), btnDp, v -> openSettings(new Intent(this, SettingsActivity.class)));
         settingsBtnView = (FrameLayout) settingsBtn;
         settingsCustomIcon = V.image(this, ImageView.ScaleType.CENTER_CROP);
         settingsCustomIcon.setVisibility(View.GONE);
-        settingsBtnView.addView(settingsCustomIcon, U.flp(V.dp(20), V.dp(20), Gravity.CENTER));
+        settingsBtnView.addView(settingsCustomIcon, U.flp(V.dp(18), V.dp(18), Gravity.CENTER));
         settingsUpdateDot = new View(this);
         settingsUpdateDot.setBackground(V.shape(V.cinemaAccent(), 3.5f, 0xCC0A0D14));
         settingsUpdateDot.setVisibility(View.GONE);
-        settingsBtnView.addView(settingsUpdateDot, U.flp(V.dp(6.5f), V.dp(6.5f), Gravity.TOP | Gravity.END, 0, 5, 5, 0));
+        settingsBtnView.addView(settingsUpdateDot, U.flp(V.dp(6), V.dp(6), Gravity.TOP | Gravity.END, 0, 4, 4, 0));
         refreshSettingsButtonIcon();
         refreshUpdateBadge();
         topBarBtns.add(settingsBtn);
@@ -1848,18 +1849,18 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             openQuickMenu();
             return true;
         });
-        right.addView(settingsBtn, lp(V.dp(barH), V.dp(barH), 4, 0, 0, 0));
+        right.addView(settingsBtn, lp(V.dp(btnDp), V.dp(btnDp), 4, 0, 0, 0));
 
         final ControlCenterGlyph ccGlyph = new ControlCenterGlyph(this);
         final FrameLayout ccBtn = new FrameLayout(this);
         ccBtn.setFocusable(true);
         ccBtn.setFocusableInTouchMode(true);
         ccBtn.setContentDescription(Tr.s(R.string.cc_title));
-        ccBtn.addView(ccGlyph, U.flp(V.dp(17), V.dp(17), Gravity.CENTER));
+        ccBtn.addView(ccGlyph, U.flp(V.dp(16), V.dp(16), Gravity.CENTER));
         ccBtn.setOnFocusChangeListener((v, has) -> {
-            ccBtn.setBackground(has ? V.shape(0xFFFFFFFF, barH / 2f, 0) : null);
+            ccBtn.setBackground(has ? V.shape(0xFFFFFFFF, btnDp / 2f, 0) : null);
             ccGlyph.setColor(has ? 0xFF10141C : V.TEXT);
-            ccBtn.animate().scaleX(has ? 1.12f : 1f).scaleY(has ? 1.12f : 1f).setDuration(focusMs()).start();
+            ccBtn.animate().scaleX(has ? 1.06f : 1f).scaleY(has ? 1.06f : 1f).setDuration(focusMs()).start();
             topBarFocus(has);
         });
         ccBtn.setOnClickListener(v -> {
@@ -1867,16 +1868,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         });
         topBarBtns.add(ccBtn);
         ccBtn.setId(View.generateViewId());
-        right.addView(ccBtn, lp(V.dp(barH), V.dp(barH), 4, 0, 0, 0));
+        right.addView(ccBtn, lp(V.dp(btnDp), V.dp(btnDp), 4, 0, 0, 0));
 
         profileAvatarView = new AvatarArt.AvatarView(this);
-        profileBtn = glassProfileButton(profileAvatarView, barH, v -> {
+        profileBtn = glassProfileButton(profileAvatarView, btnDp, v -> {
             if (profileOverlay != null) { profileOverlay.show(false); updateAtmospherePause(); }
         });
         profileBtn.setId(View.generateViewId());
         profileBtn.setNextFocusRightId(profileBtn.getId());
         topBarBtns.add(profileBtn);
-        right.addView(profileBtn, lp(V.dp(barH), V.dp(barH), 4, 0, 0, 0));
+        right.addView(profileBtn, lp(V.dp(btnDp), V.dp(btnDp), 4, 0, 0, 0));
         refreshProfileChip();
         bar.addView(right, U.flp(U.WRAP, V.dp(barH + 4), Gravity.END | Gravity.CENTER_VERTICAL));
 
@@ -2533,7 +2534,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         b.setOnFocusChangeListener((v, has) -> {
             b.setBackground(has ? V.shape(0xFFFFFFFF, r, 0) : null);
             icon.setColor(has ? 0xFF10141C : V.TEXT);
-            b.animate().scaleX(has ? 1.12f : 1f).scaleY(has ? 1.12f : 1f).setDuration(focusMs()).start();
+            b.animate().scaleX(has ? 1.06f : 1f).scaleY(has ? 1.06f : 1f).setDuration(focusMs()).start();
             topBarFocus(has);
         });
         b.setOnClickListener(onClick);
