@@ -1816,7 +1816,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         topBarBtns.add(sleepChip);
         showHdmi = prefs.getBoolean(U.P_HDMI_BUTTON, true) && hasHdmiInput(this); // 1.7.0: it can be hidden
 
-        searchBtn = glassIconButton(new Icon(this, Icon.SEARCH), Tr.s(R.string.search), barH, v -> {
+        searchBtn = capsuleIconButton(new Icon(this, Icon.SEARCH), Tr.s(R.string.search), barH, v -> {
             if (searchSheet != null) { searchSheet.show(); updateAtmospherePause(); }
         });
         topBarBtns.add(searchBtn);
@@ -1825,13 +1825,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         right.addView(searchBtn, new LinearLayout.LayoutParams(V.dp(barH), V.dp(barH)));
         // Always made, shown only where it belongs (1.9.0, GitHub #18): an HDMI input the TV registers later shows it
         // without building Home again, and the top bar's buttons keep their places for the highlight
-        hdmiBtn = glassIconButton(new Icon(this, Icon.HDMI), "HDMI", barH, v -> openHdmi());
+        hdmiBtn = capsuleIconButton(new Icon(this, Icon.HDMI), "HDMI", barH, v -> openHdmi());
         hdmiBtn.setVisibility(showHdmi ? View.VISIBLE : View.GONE);
         topBarBtns.add(hdmiBtn);
-        right.addView(hdmiBtn, lp(V.dp(barH), V.dp(barH), 6, 0, 0, 0));
+        right.addView(hdmiBtn, lp(V.dp(barH), V.dp(barH), 4, 0, 0, 0));
 
         settingsGearIcon = new Icon(this, Icon.GEAR);
-        View settingsBtn = glassIconButton(settingsGearIcon, Tr.s(R.string.hm_settings), barH, v -> openSettings(new Intent(this, SettingsActivity.class)));
+        View settingsBtn = capsuleIconButton(settingsGearIcon, Tr.s(R.string.hm_settings), barH, v -> openSettings(new Intent(this, SettingsActivity.class)));
         settingsBtnView = (FrameLayout) settingsBtn;
         settingsCustomIcon = V.image(this, ImageView.ScaleType.CENTER_CROP);
         settingsCustomIcon.setVisibility(View.GONE);
@@ -1848,22 +1848,26 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             openQuickMenu();
             return true;
         });
-        right.addView(settingsBtn, lp(V.dp(barH), V.dp(barH), 6, 0, 0, 0));
+        right.addView(settingsBtn, lp(V.dp(barH), V.dp(barH), 4, 0, 0, 0));
 
-        final Icon ccIcon = new Icon(this, Icon.SLIDERS);
-        final View ccBtn = glassIconButton(ccIcon, Tr.s(R.string.cc_title), barH, v -> {
-            if (controlCenter != null) controlCenter.show();
-        });
-        final android.graphics.drawable.Drawable ccIdle = ccBtn.getBackground();
+        final ControlCenterGlyph ccGlyph = new ControlCenterGlyph(this);
+        final FrameLayout ccBtn = new FrameLayout(this);
+        ccBtn.setFocusable(true);
+        ccBtn.setFocusableInTouchMode(true);
+        ccBtn.setContentDescription(Tr.s(R.string.cc_title));
+        ccBtn.addView(ccGlyph, U.flp(V.dp(17), V.dp(17), Gravity.CENTER));
         ccBtn.setOnFocusChangeListener((v, has) -> {
-            ccBtn.setBackground(has ? V.shape(0xFFFFFFFF, barH / 2f, 0) : ccIdle);
-            ccIcon.setColor(has ? 0xFF10141C : V.TEXT);
+            ccBtn.setBackground(has ? V.shape(0xFFFFFFFF, barH / 2f, 0) : null);
+            ccGlyph.setColor(has ? 0xFF10141C : V.TEXT);
             ccBtn.animate().scaleX(has ? 1.12f : 1f).scaleY(has ? 1.12f : 1f).setDuration(focusMs()).start();
             topBarFocus(has);
         });
+        ccBtn.setOnClickListener(v -> {
+            if (controlCenter != null) controlCenter.show();
+        });
         topBarBtns.add(ccBtn);
         ccBtn.setId(View.generateViewId());
-        right.addView(ccBtn, lp(V.dp(barH), V.dp(barH), 6, 0, 0, 0));
+        right.addView(ccBtn, lp(V.dp(barH), V.dp(barH), 4, 0, 0, 0));
 
         profileAvatarView = new AvatarArt.AvatarView(this);
         profileBtn = glassProfileButton(profileAvatarView, barH, v -> {
@@ -1872,7 +1876,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         profileBtn.setId(View.generateViewId());
         profileBtn.setNextFocusRightId(profileBtn.getId());
         topBarBtns.add(profileBtn);
-        right.addView(profileBtn, lp(V.dp(barH), V.dp(barH), 6, 0, 0, 0));
+        right.addView(profileBtn, lp(V.dp(barH), V.dp(barH), 4, 0, 0, 0));
         refreshProfileChip();
         bar.addView(right, U.flp(U.WRAP, V.dp(barH + 4), Gravity.END | Gravity.CENTER_VERTICAL));
 
@@ -2513,6 +2517,60 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             }
         } catch (Throwable ignored) {}
         return false;
+    }
+
+    /** Clean borderless icon inside the unified top-right tvOS capsule; circle appears only on focus. */
+    private View capsuleIconButton(final Icon icon, String label, final float sizeDp, View.OnClickListener onClick) {
+        final FrameLayout b = new FrameLayout(this);
+        b.setFocusable(true);
+        b.setFocusableInTouchMode(true);
+        b.setContentDescription(label);
+        final float r = sizeDp / 2f;
+        icon.setPadding(V.dp(3), V.dp(3), V.dp(3), V.dp(3));
+        b.addView(icon, U.flp(V.dp(18), V.dp(18), Gravity.CENTER));
+        icon.setColor(V.TEXT);
+        icon.setShadow(V.dpf(3), V.dpf(1), 0x80000000);
+        b.setOnFocusChangeListener((v, has) -> {
+            b.setBackground(has ? V.shape(0xFFFFFFFF, r, 0) : null);
+            icon.setColor(has ? 0xFF10141C : V.TEXT);
+            b.animate().scaleX(has ? 1.12f : 1f).scaleY(has ? 1.12f : 1f).setDuration(focusMs()).start();
+            topBarFocus(has);
+        });
+        b.setOnClickListener(onClick);
+        return b;
+    }
+
+    /** Apple tvOS Control Center two-switches toggle glyph. */
+    private static final class ControlCenterGlyph extends View {
+        private final android.graphics.Paint stroke = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Paint fill = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.RectF rect = new android.graphics.RectF();
+        private int color = V.TEXT;
+        ControlCenterGlyph(Context c) {
+            super(c);
+            stroke.setStyle(android.graphics.Paint.Style.STROKE);
+        }
+        void setColor(int c) { color = c; invalidate(); }
+        @Override protected void onDraw(android.graphics.Canvas c) {
+            float w = getWidth(), h = getHeight();
+            float pw = w * 0.78f, ph = h * 0.30f;
+            float left = (w - pw) / 2f, r = ph / 2f;
+            float sw = Math.max(1.5f, h * 0.08f);
+            stroke.setStrokeWidth(sw);
+            stroke.setColor(color);
+            fill.setColor(color);
+            // Top switch: outlined pill with knob on left
+            float top1 = h * 0.16f;
+            rect.set(left, top1, left + pw, top1 + ph);
+            c.drawRoundRect(rect, r, r, stroke);
+            c.drawCircle(left + r, top1 + r, r * 0.56f, fill);
+            // Bottom switch: filled pill with cutout knob on right
+            float top2 = h * 0.54f;
+            rect.set(left, top2, left + pw, top2 + ph);
+            c.drawRoundRect(rect, r, r, fill);
+            fill.setColor(color == V.TEXT ? 0xFF141822 : 0xFFFFFFFF);
+            c.drawCircle(left + pw - r, top2 + r, r * 0.58f, fill);
+        }
     }
 
     /** Original clear navigation glass with Cinema Glass's neutral focus edge. */
