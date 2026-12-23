@@ -1272,7 +1272,7 @@ public class SettingsActivity extends Activity {
         drawerGlass.setGlassTint(glassTint(wantPeek));
         if (sheetGlassBg != null) sheetGlassBg.invalidate();
         // and the blurred Home behind steps aside, or "Live preview" would show nothing live (1.7.0)
-        if (behind != null) behind.preview(wantPeek, prefs.getBoolean(U.P_REDUCED_MOTION, false));
+        if (behind != null) behind.preview(Finish.isGlass() || wantPeek, prefs.getBoolean(U.P_REDUCED_MOTION, false));
     }
 
     /**

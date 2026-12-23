@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.3.8](#v138) | 23 Dec 2026 | Enabled the live backdrop behind the floating Liquid Glass sheet across all Settings tabs |
 | [v1.3.7](#v137) | 23 Dec 2026 | Versioned release APK filename (`LumiereTV-v1.3.7-Android-TV.apk`) and flexible in-app updater asset matching |
 | [v1.3.6](#v136) | 23 Dec 2026 | GPU-cached Liquid Glass leaf layers for Dock, Control Center, and Settings, plus faster shader sampling and card focus rendering |
 | [v1.3.5](#v135) | 23 Dec 2026 | Fixed clipped/uneven Liquid Glass borders on capsules and panels |
@@ -40,6 +41,11 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+<a id="v138"></a>
+## v1.3.8 — 23 Dec 2026
+
+- **Live Backdrop Across All Settings Tabs**: Extended the live Home artwork backdrop behind the floating Liquid Glass sheet to every Settings category (`Cinema Dock`, `Home & ambient`, `Spotlight & feeds`, `Apps & Live TV`, `Device & remote`, and `Backup & updates`), matching `Look & feel`.
 
 <a id="v137"></a>
 ## v1.3.7 — 23 Dec 2026
