@@ -11,7 +11,7 @@ No ads, no tracking, no Lumiere account.
 
 <br>
 
-[**Download Lumiere TV v1.3.4**](https://github.com/SA7ANI/Lumiere-TV/releases/latest) &nbsp;·&nbsp; `LumiereTV.apk`
+[**Download Lumiere TV v1.3.5**](https://github.com/SA7ANI/Lumiere-TV/releases/latest) &nbsp;·&nbsp; `LumiereTV.apk`
 
 <sub>[Watch a minute of Lumiere TV](https://raw.githubusercontent.com/SA7ANI/Lumiere-TV/main/screenshots/lumiere-1.6.0.mp4) (15 MB) &nbsp;·&nbsp; [Set up your TV](#install) &nbsp;·&nbsp; [What’s new](CHANGELOG.md)</sub>
 

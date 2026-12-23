@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.3.5](#v135) | 23 Dec 2026 | Fixed clipped/uneven Liquid Glass borders on capsules and panels |
 | [v1.3.4](#v134) | 23 Dec 2026 | New Lumiere TV cinema startup splash, seamless Liquid Glass shader & rounded-corner clipping, API 25 (Fire Stick 1st Gen) support, external XMLTV EPG, universal Live TV favorites, on-screen update prompt, and low-end TV GPU optimizations |
 | [v1.3.3](#v133) | 22 Dec 2026 | D-pad focus trapping inside Control Center, Profile Switcher, Search, and Settings panes, plus disabling elastic overscroll bounce app-wide |
 | [v1.3.2](#v132) | 22 Dec 2026 | Dynamic Netflix/Prime-style 7×4 tilted poster collage hero backdrops for Indian OTTs with 2:3 titled posters, left brand glow, cinematic vignette, and Lionsgate+ dark-ink logo fix |
@@ -37,6 +38,11 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+<a id="v135"></a>
+## v1.3.5 — 23 Dec 2026
+
+- **Liquid Glass Border Fix**: Removed outline clipping on Liquid Glass `DOCK` and `PANEL` surfaces and inset the specular `hair` rim so top, bottom, and curved capsule/panel borders render smoothly without gaps.
 
 <a id="v134"></a>
 ## v1.3.4 — 23 Dec 2026
