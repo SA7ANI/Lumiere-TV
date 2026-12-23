@@ -101,11 +101,14 @@ final class CatalogGridSheet {
         });
 
         LinearLayout shell = U.col(host);
-        shell.setPadding(V.px(EDGE), V.dp(28), V.px(EDGE), V.dp(24));
+        shell.setClipChildren(false);
+        shell.setClipToPadding(false);
+        shell.setPadding(Math.max(0, V.px(EDGE) - V.dp(8)), V.dp(28), Math.max(0, V.px(EDGE) - V.dp(8)), V.dp(24));
         overlay.addView(shell, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
 
         // Header
         LinearLayout head = U.row(host);
+        head.setPadding(V.dp(8), 0, V.dp(8), 0);
         head.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout titles = U.col(host);
         titleView = V.text(host, title == null ? "" : title, 22, 700, V.TEXT);
@@ -135,11 +138,12 @@ final class CatalogGridSheet {
         scroll = new ScrollView(host);
         scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         scroll.setVerticalScrollBarEnabled(false);
+        scroll.setClipChildren(false);
         scroll.setClipToPadding(false);
         rowsBox = U.col(host);
         rowsBox.setClipChildren(false);
         rowsBox.setClipToPadding(false);
-        rowsBox.setPadding(0, V.dp(6), 0, V.dp(24));
+        rowsBox.setPadding(V.dp(8), V.dp(8), V.dp(8), V.dp(24));
         scroll.addView(rowsBox, new FrameLayout.LayoutParams(U.MATCH, U.WRAP));
         shell.addView(scroll, new LinearLayout.LayoutParams(U.MATCH, 0, 1f));
 
@@ -150,9 +154,12 @@ final class CatalogGridSheet {
         appendItems(initial, loader != null);
         if (rowsBox.getChildCount() > 0 && rowsBox.getChildAt(0) instanceof LinearLayout) {
             LinearLayout firstRow = (LinearLayout) rowsBox.getChildAt(0);
-            if (firstRow.getChildCount() > 0) {
-                View firstCard = firstRow.getChildAt(0);
-                firstCard.post(firstCard::requestFocus);
+            if (firstRow.getChildCount() > 0 && firstRow.getChildAt(0) instanceof LinearLayout) {
+                LinearLayout firstCol = (LinearLayout) firstRow.getChildAt(0);
+                if (firstCol.getChildCount() > 0) {
+                    View firstCard = firstCol.getChildAt(0);
+                    firstCard.post(firstCard::requestFocus);
+                }
             }
         } else {
             closeBtn.post(closeBtn::requestFocus);
@@ -201,22 +208,26 @@ final class CatalogGridSheet {
                 rowsBox.addView(row, rp);
             }
             final Nuvio.Item it = shown.get(i);
-            final View card = makePoster(it, pw, ph, pad);
-            card.setTag(itemKey(it));
+            final String key = itemKey(it);
+            final LinearLayout cardCol = makePoster(it, key, pw, ph, pad);
             LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
             cp.rightMargin = (i % COLS == COLS - 1) ? 0 : gap;
-            row.addView(card, cp);
-            if (tag != null && tag.equals(card.getTag())) card.post(card::requestFocus);
+            row.addView(cardCol, cp);
+            if (tag != null && tag.equals(key) && cardCol.getChildCount() > 0) {
+                View fw = cardCol.getChildAt(0);
+                fw.post(fw::requestFocus);
+            }
         }
-        V.unclip(rowsBox);
+        V.unclipAll(rowsBox);
     }
 
-    private View makePoster(final Nuvio.Item it, int pw, int ph, int pad) {
+    private LinearLayout makePoster(final Nuvio.Item it, String key, int pw, int ph, int pad) {
         LinearLayout col = U.col(host);
         col.setClipChildren(false);
         col.setClipToPadding(false);
 
         final FrameLayout wrap = new FrameLayout(host);
+        wrap.setTag(key);
         wrap.setFocusable(true);
         wrap.setFocusableInTouchMode(true);
         wrap.setClipChildren(false);

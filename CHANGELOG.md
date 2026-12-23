@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.4.7](#v147) | 24 Dec 2026 | Fixed left-edge focus ring clipping & focus restore inside "See all" grid view (`CatalogGridSheet`) |
 | [v1.4.6](#v146) | 24 Dec 2026 | Enabled full multi-page loading in "See all" grid view for local/made-here Streaming Platform rows (e.g., Series/Movies from India) |
 | [v1.4.5](#v145) | 24 Dec 2026 | Fixed "See all" card double border & alignment, and disabled overscroll bounce across the entire app |
 | [v1.4.4](#v144) | 24 Dec 2026 | Fixed Android 7.1 / Fire OS 6 (API 25) startup crash (`java.time` & `java.nio.file`) and added "See all" grid view for Streaming Platforms & Catalogs |
@@ -50,6 +51,12 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+<a id="v147"></a>
+## v1.4.7 — 24 Dec 2026
+
+- **Grid Focus Ring & Focus Restore Fix**: Added 8dp inner breathing room (`V.unclipAll`) in `CatalogGridSheet` so left/right-column poster focus rings never clip on zoom, and fixed focus restoration when background pages finish loading.
+- **"See all" Row Caption Alignment**: Added matching 2-line caption spacing to **See all** tiles when poster labels are enabled.
 
 <a id="v146"></a>
 ## v1.4.6 — 24 Dec 2026

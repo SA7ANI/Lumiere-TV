@@ -396,6 +396,8 @@ public class ServiceActivity extends Activity {
         col.addView(wrap, new LinearLayout.LayoutParams(w + pad * 2, h + pad * 2));
         TextView sp = V.text(this, " ", 10, 600, 0x00000000);
         col.addView(sp, lpm(w + pad * 2, U.WRAP, 0, 4, 0, 0));
+        TextView sp2 = V.text(this, " ", 8.5f, 400, 0x00000000);
+        col.addView(sp2, lpm(w + pad * 2, U.WRAP, 0, 1, 0, 0));
         col.setLayoutParams(new LinearLayout.LayoutParams(U.WRAP, U.WRAP));
         return new View[] {col, wrap};
     }
