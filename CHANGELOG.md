@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.3.7](#v137) | 23 Dec 2026 | Versioned release APK filename (`LumiereTV-v1.3.7-Android-TV.apk`) and flexible in-app updater asset matching |
 | [v1.3.6](#v136) | 23 Dec 2026 | GPU-cached Liquid Glass leaf layers for Dock, Control Center, and Settings, plus faster shader sampling and card focus rendering |
 | [v1.3.5](#v135) | 23 Dec 2026 | Fixed clipped/uneven Liquid Glass borders on capsules and panels |
 | [v1.3.4](#v134) | 23 Dec 2026 | New Lumiere TV cinema startup splash, seamless Liquid Glass shader & rounded-corner clipping, API 25 (Fire Stick 1st Gen) support, external XMLTV EPG, universal Live TV favorites, on-screen update prompt, and low-end TV GPU optimizations |
@@ -39,6 +40,11 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+<a id="v137"></a>
+## v1.3.7 — 23 Dec 2026
+
+- **Versioned Release APK**: Updated the in-app updater (`Updater.java`) to accept `LumiereTV*.apk` release assets and published `LumiereTV-v1.3.7-Android-TV.apk`.
 
 <a id="v136"></a>
 ## v1.3.6 — 23 Dec 2026

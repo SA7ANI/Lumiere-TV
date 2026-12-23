@@ -117,7 +117,8 @@ final class Updater {
             String assetsRaw = topLevelRaw(json, "assets");
             if (assetsRaw != null) {
                 for (String asset : splitArrayObjects(assetsRaw)) {
-                    if (!"LumiereTV.apk".equals(topLevelString(asset, "name"))) continue;
+                    String assetName = topLevelString(asset, "name");
+                    if (assetName == null || !assetName.startsWith("LumiereTV") || !assetName.endsWith(".apk")) continue;
                     String candidate = topLevelString(asset, "browser_download_url");
                     if (candidate != null && isAllowedDownloadUrl(candidate)) apkUrl = candidate;
                     String digest = topLevelString(asset, "digest");
