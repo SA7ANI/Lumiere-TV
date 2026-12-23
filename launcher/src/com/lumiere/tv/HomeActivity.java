@@ -2179,18 +2179,21 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // Later has the focus, and a press that began before the notice could be seen picks nothing (Codex, RC4)
         // Offered once it's there to see (also when Home is left while it's open): not when it goes before it has faded in
         glassMenu.offer(Tr.s(R.string.hm_update_title, latest), Tr.s(R.string.hm_update_text),
-                new String[] {Tr.s(R.string.upd_install_now_button), Tr.s(R.string.later)}, 1,
+                new String[] {Tr.s(R.string.upd_install_now_button), "Ignore"}, 0,
                 () -> Updater.markOffered(this, latest), which -> {
                     if (which == 0) {
+                        Updater.markOffered(this, latest);
                         Intent i = new Intent(this, SettingsActivity.class);
                         i.putExtra(SettingsActivity.EXTRA_INSTALL_UPDATE, Updater.issueInstallTicket()); // only Home's Install now starts it
                         openSettings(i);
+                    } else if (which == 1) {
+                        Updater.markOffered(this, latest);
                     }
                 });
     }
 
     /** The update notice waits until the remote has been still this long. */
-    static final long OFFER_QUIET_MS = 4000;
+    static final long OFFER_QUIET_MS = 2000;
 
 
     /**
