@@ -47,11 +47,11 @@ final class Glass {
     private static boolean lowRam;
     private static long lastCaptureAt;
     private static final List<WeakReference<View>> hosts = new ArrayList<>();
-    private static int periodMs = 250;
+    private static int periodMs = 350;
 
     static void setLowRam(boolean low) {
         lowRam = low;
-        if (low && periodMs < 450) periodMs = 450;
+        if (low && periodMs < 650) periodMs = 650;
     }
 
     private static final Runnable fastTick = () -> {
@@ -73,7 +73,7 @@ final class Glass {
     static void markDirty() {
         dirty = true;
         if (!running || !enabled || inFlight || fastPending) return;
-        long minGap = lowRam ? 110L : 64L;
+        long minGap = lowRam ? 180L : 120L;
         long elapsed = android.os.SystemClock.uptimeMillis() - lastCaptureAt;
         fastPending = true;
         if (elapsed >= minGap) U.MAIN.post(fastTick);
@@ -107,7 +107,7 @@ final class Glass {
     }
 
     /** Slow down while nothing glassy is on screen (ambient mode). */
-    static void setPeriod(int ms) { periodMs = lowRam ? Math.max(450, ms) : ms; }
+    static void setPeriod(int ms) { periodMs = lowRam ? Math.max(650, ms) : Math.max(350, ms); }
 
     static void update() {
         if (source == null || !enabled || inFlight || (!dirty && blurred != null)) return;

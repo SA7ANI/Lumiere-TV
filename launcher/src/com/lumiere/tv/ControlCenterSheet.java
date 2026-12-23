@@ -78,7 +78,7 @@ final class ControlCenterSheet {
         final View glassBg = new View(act);
         glassBg.setBackground(Finish.dock(glassBg, V.dpf(26), new Glass.Panel(glassBg, V.dp(26) / U.k, 0x780C1018, 210)));
         if (Finish.kind == Finish.LIQUID_GLASS) glassBg.setLayerType(View.LAYER_TYPE_HARDWARE, null);
-        sheet.addView(glassBg, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        sheet.addView(glassBg, new FrameLayout.LayoutParams(0, 0));
         sheet.setElevation(0f);
         sheet.setClipChildren(false);
         sheet.setClipToPadding(false);
@@ -203,6 +203,15 @@ final class ControlCenterSheet {
         col.addView(botRow, brp);
 
         sheet.addView(col, new FrameLayout.LayoutParams(U.MATCH, U.WRAP));
+        col.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            int nw = r - l, nh = b - t;
+            android.view.ViewGroup.LayoutParams lp = glassBg.getLayoutParams();
+            if (lp.width != nw || lp.height != nh) {
+                lp.width = nw;
+                lp.height = nh;
+                glassBg.setLayoutParams(lp);
+            }
+        });
 
         LinearLayout wrap = U.col(act);
         wrap.setClipChildren(false);

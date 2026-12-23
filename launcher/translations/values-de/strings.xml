@@ -4036,25 +4036,25 @@
     <!-- en: Watch YouTube trailers right inside Lumiere TV with D-pad Play/Pause and 10s seek controls. -->
     <string name="wn_trailers">Sieh dir YouTube-Trailer direkt in Lumiere TV an – mit D-Pad-Steuerung und 10s-Sprung.</string>
 
-    <!-- en: Indian OTTs & Region Order -->
+    <!-- en: Cinema Intro & Liquid Glass -->
     <string name="wn_ott_title">Indische OTTs &amp; Region</string>
 
-    <!-- en: Added JioHotstar, SonyLIV, ZEE5, Sun NXT, Hoichoi, MX Player & Lionsgate Play with auto region ordering. -->
+    <!-- en: New anamorphic cinema splash, seamless Liquid Glass without bevel seams, and live backdrop across all Settings tabs. -->
     <string name="wn_ott">JioHotstar, SonyLIV, ZEE5, Sun NXT, Hoichoi, MX Player &amp; Lionsgate Play mit automatischer Regionssortierung.</string>
 
-    <!-- en: Bento Control Center with live Wi-Fi network, long-press Sound, RAM, Sleep, Ambient, Bluetooth & Settings. -->
+    <!-- en: Bento Control Center with Turn off, Wi-Fi, Evening, Recent & RAM bar, Sleep, Boost, Ambient, Bluetooth & Settings. -->
     <string name="wn_cc">Bento-Kontrollzentrum mit Live-WLAN-Status, Ton-Shortcut, RAM, Sleeptimer, Ambient, Bluetooth &amp; Einstellungen.</string>
 
-    <!-- en: tvOS Top Bar & Profiles -->
+    <!-- en: XMLTV EPG & API 25 Support -->
     <string name="wn_topbar_title">tvOS-Leiste &amp; Profile</string>
 
-    <!-- en: Gliding focus pill across Search & Control Center, plus circular User Selector with Manage profiles. -->
+    <!-- en: Added Firestick 1st Gen (Android 7.1) support, external XMLTV EPG, universal Live TV favourites & update prompt. -->
     <string name="wn_topbar">Gleitender Fokus-Kreis über Suche &amp; Kontrollzentrum sowie runder Profilwähler mit Profile verwalten.</string>
 
-    <!-- en: tvOS Recents & RAM -->
+    <!-- en: 60fps Glass & Low-End Speed -->
     <string name="wn_recents_title">tvOS Verlauf &amp; RAM</string>
 
-    <!-- en: Real-time 1s RAM sync, upward card-dismiss animation, and Lock app to keep apps on Clear all. -->
+    <!-- en: GPU-cached Liquid Glass layers for Dock, Control Center & Settings, plus low-RAM fast paths for smoother scrolling. -->
     <string name="wn_recents">Echtzeit-1s-RAM-Sync, Wisch-nach-oben-Animation beim Schließen und App-Sperre für Alle löschen.</string>
 
     <!-- en: Click & Hold remote -->

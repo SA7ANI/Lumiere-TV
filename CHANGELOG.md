@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.3.9](#v139) | 23 Dec 2026 | Fixed Control Center height stretching, smoother backdrop blur throttling, updated What's New highlights, and cleaner `LumiereTV-v1.3.9.apk` release naming |
 | [v1.3.8](#v138) | 23 Dec 2026 | Enabled the live backdrop behind the floating Liquid Glass sheet across all Settings tabs |
 | [v1.3.7](#v137) | 23 Dec 2026 | Versioned release APK filename (`LumiereTV-v1.3.7-Android-TV.apk`) and flexible in-app updater asset matching |
 | [v1.3.6](#v136) | 23 Dec 2026 | GPU-cached Liquid Glass leaf layers for Dock, Control Center, and Settings, plus faster shader sampling and card focus rendering |
@@ -41,6 +42,13 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+<a id="v139"></a>
+## v1.3.9 — 23 Dec 2026
+
+- **Control Center Height Fix**: Sized the GPU-cached `glassBg` leaf view to match `col`'s wrapped content height instead of stretching down the screen.
+- **Smoother Responsiveness**: Throttled background blur capture cadence (`120ms` / `180ms` on low-RAM devices, `350ms` / `650ms` loop) to keep D-pad navigation snappy.
+- **What's New & Release**: Updated `WhatsNew` strings for the latest features and published `LumiereTV-v1.3.9.apk`.
 
 <a id="v138"></a>
 ## v1.3.8 — 23 Dec 2026
