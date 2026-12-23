@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.4.11](#v1411) | 24 Dec 2026 | Added CDN cache-busting to in-app updater downloads so rapid `latest` releases never serve the previous APK |
 | [v1.4.10](#v1410) | 24 Dec 2026 | Added in-app **Changelog** viewer in Settings → Backup & updates |
 | [v1.4.9](#v149) | 24 Dec 2026 | Fixed false "Download failed integrity check" errors when updating from the mutable `latest` release tag |
 | [v1.4.8](#v148) | 24 Dec 2026 | Trapped D-pad focus inside "See all" grid view (`CatalogGridSheet`) and smoothed vertical scroll delta so selector never bounces outside |
@@ -54,6 +55,11 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+<a id="v1411"></a>
+## v1.4.11 — 24 Dec 2026
+
+- **Updater CDN Cache-Busting**: Added `Cache-Control: no-cache`, `setUseCaches(false)`, and a timestamp query parameter when downloading from the mutable `latest` release URL in `Updater.java` so GitHub's CDN never serves a stale cached APK right after a new release is published.
 
 <a id="v1410"></a>
 ## v1.4.10 — 24 Dec 2026

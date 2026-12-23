@@ -596,7 +596,11 @@ final class Updater {
                 if (!Meta.isAllowedDownloadUrl(dlUrl)) {
                     throw new IOException(Tr.s(R.string.upd_odd_link));
                 }
-                con = openGitHub(dlUrl);
+                String fetchUrl = dlUrl;
+                if (fetchUrl.contains("/releases/download/latest/") && !fetchUrl.contains("?")) {
+                    fetchUrl = fetchUrl + "?t=" + System.currentTimeMillis();
+                }
+                con = openGitHub(fetchUrl);
                 long total = con.getContentLengthLong();
                 MessageDigest md = MessageDigest.getInstance("SHA-256");
                 byte[] head = new byte[4];
@@ -831,9 +835,11 @@ final class Updater {
             if (!Meta.isAllowedDownloadUrl(u)) throw new IOException(Tr.s(R.string.upd_blocked_redirect));
             HttpURLConnection con = (HttpURLConnection) new URL(u).openConnection();
             con.setInstanceFollowRedirects(false);
+            con.setUseCaches(false);
             con.setConnectTimeout(12000);
             con.setReadTimeout(30000);
             con.setRequestProperty("User-Agent", "LumiereTV");
+            con.setRequestProperty("Cache-Control", "no-cache");
             int code = con.getResponseCode();
             if (code >= 300 && code < 400 && code != 304) {
                 String loc = con.getHeaderField("Location");
