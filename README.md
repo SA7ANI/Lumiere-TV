@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="screenshots/v6-spotlight.webp" alt="Lumiere TV Spotlight with full-bleed film artwork above a floating Cinema Dock" width="100%">
+<img src="screenshots/lumiere-spotlight.png" alt="Lumiere TV Spotlight with full-bleed film artwork above a floating Liquid Glass Cinema Dock" width="100%">
 
 <br>
 
