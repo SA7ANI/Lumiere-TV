@@ -1711,6 +1711,7 @@ public class SettingsActivity extends Activity {
         section(Tr.s(R.string.sec_icons_motion));
         action(SettingsIndex.ICON_PACK, this::iconPackLabel, this::pickIconPack);
         toggle(SettingsIndex.REDUCED_MOTION, U.P_REDUCED_MOTION, false);
+        toggle("Card badges", "Show a subtle rating or media type pill on Home cards (off by default).", U.P_CARD_BADGES, false);
         toggle(SettingsIndex.UI_SOUNDS, U.P_UI_SOUNDS, false);
         toggle(SettingsIndex.INTRO, U.P_INTRO, true);
     }
@@ -1924,6 +1925,8 @@ public class SettingsActivity extends Activity {
         action(SettingsIndex.GUIDE, () -> "\u203a", () -> startActivity(new Intent(this, GuideActivity.class)));
         // never shows the link itself: playlist links usually contain a login
         final LinearLayout plRow = action(SettingsIndex.PLAYLIST.title(), playlistHelp(), this::playlistValue, this::playlistMenu);
+        action("EPG / XMLTV source", "Add an external XMLTV guide URL for Live TV channels and add-ons.",
+                () -> Playlist.guideUrl(this).isEmpty() ? Tr.s(R.string.none) : "Set", this::epgSourceMenu);
         action(SettingsIndex.TV_ADDONS, this::tvAddonsLabel, this::addonsMenu);
         action(SettingsIndex.NUVIO_LIVE, () -> "\u203a", this::installLiveTv);
         section(Tr.s(R.string.sec_hidden));
@@ -3394,6 +3397,44 @@ public class SettingsActivity extends Activity {
         if (today) return Tr.s(R.string.today_at, t.format(ms));
         String day = Tr.datePattern(java.util.Locale.getDefault(), "d MMM", "dMMM");
         return new java.text.SimpleDateFormat(day, java.util.Locale.getDefault()).format(ms) + " " + t.format(ms);
+    }
+
+    private void epgSourceMenu() {
+        String cur = Playlist.guideUrl(this);
+        if (cur.isEmpty()) {
+            promptEpgUrl();
+            return;
+        }
+        String[] opts = {"Change EPG URL", "Clear EPG URL", Tr.s(R.string.pl_change_link_phone)};
+        glassMenu.show("EPG / XMLTV source", "External XMLTV guide URL is active.", opts, 1, which -> {
+            if (which == 0) promptEpgUrl();
+            else if (which == 1) {
+                Playlist.setGuideUrl(getApplicationContext(), "");
+                if (Playlist.configured(this)) Playlist.refreshLater(getApplicationContext());
+                say("EPG source cleared", Toast.LENGTH_SHORT);
+                for (Runnable r : refreshers) r.run();
+            } else showPhoneSetup();
+        });
+    }
+
+    private void promptEpgUrl() {
+        glassMenu.prompt("EPG / XMLTV source", "https://example.com/epg.xml.gz", Playlist.guideUrl(this), Tr.s(R.string.ok), raw -> {
+            String t = raw == null ? "" : raw.trim();
+            if (t.isEmpty()) {
+                Playlist.setGuideUrl(getApplicationContext(), "");
+                say("EPG source cleared", Toast.LENGTH_SHORT);
+            } else {
+                String norm = PlaylistParser.normalizeUrl(t);
+                if (norm == null || norm.isEmpty()) {
+                    say(Tr.s(R.string.ps_err_guide_url), Toast.LENGTH_SHORT);
+                    return;
+                }
+                Playlist.setGuideUrl(getApplicationContext(), norm);
+                if (Playlist.configured(this)) Playlist.refreshLater(getApplicationContext());
+                say("EPG source saved", Toast.LENGTH_SHORT);
+            }
+            for (Runnable r : refreshers) r.run();
+        });
     }
 
     private void playlistMenu() {

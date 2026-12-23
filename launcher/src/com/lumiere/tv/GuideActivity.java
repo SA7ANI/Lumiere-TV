@@ -1169,6 +1169,33 @@ public class GuideActivity extends Activity {
             write(f, got.metas.toString());
             Addons.noteCount(cc, list.size());
             U.MAIN.post(() -> { if (token == loadToken) setChannels(cc, list); });
+            if (!Playlist.guideUrl(getApplicationContext()).isEmpty()) {
+                List<PlaylistParser.Entry> entries = new ArrayList<>(list.size());
+                for (Ch c : list) {
+                    PlaylistParser.Entry pe = new PlaylistParser.Entry();
+                    pe.id = c.id;
+                    pe.name = c.name;
+                    entries.add(pe);
+                }
+                final Map<String, List<PlaylistParser.Prog>> g = Playlist.guideForEntries(getApplicationContext(), cc, entries);
+                if (!g.isEmpty()) {
+                    U.MAIN.post(() -> {
+                        if (token != loadToken) return;
+                        for (Ch c : all) {
+                            PlaylistParser.Entry pe = new PlaylistParser.Entry();
+                            pe.id = c.id;
+                            pe.name = c.name;
+                            List<PlaylistParser.Prog> gotProgs = g.get(PlaylistParser.guideKey(pe));
+                            if (gotProgs != null && !gotProgs.isEmpty()) {
+                                c.progs = toProgs(gotProgs);
+                                c.guide = true;
+                            }
+                        }
+                        grid.invalidate();
+                        updateInfo();
+                    });
+                }
+            }
             return;
         } catch (Stremio.Failure e) {
             failed = e.getMessage(); // never contains the link
@@ -1550,7 +1577,7 @@ public class GuideActivity extends Activity {
 
     private boolean matchCat(Ch c, String k) {
         if ("all".equals(k)) return true;
-        if ("fav".equals(k)) return favs.contains(c.key());
+        if ("fav".equals(k)) return isFav(c);
         for (String x : c.cats) if (x.equals(k)) return true;
         return false;
     }
@@ -1665,7 +1692,7 @@ public class GuideActivity extends Activity {
         for (Ch c : all) {
             if (!matchSrc(c, srcF) || (isCat ? !matchLang(c, lang) : !matchCat(c, cat))) continue;
             total++;
-            if (favs.contains(c.key())) fav++;
+            if (isFav(c)) fav++;
             for (String k : isCat ? c.cats : c.langs) cnt.put(k, cnt.containsKey(k) ? cnt.get(k) + 1 : 1);
         }
         if (isCat) { opts.put("fav", fav); opts.put("all", total); }
@@ -1816,9 +1843,16 @@ public class GuideActivity extends Activity {
         if (c == null) return;
         menu.removeAllViews();
         menu.addView(V.text(this, c.name, 14, 800, V.TEXT), lp(-1, -2, 10, 6, 10, 10));
-        final boolean fav = favs.contains(c.key());
+        final boolean fav = isFav(c);
         menuItem(fav ? "\u2605  " + Tr.s(R.string.gd_fav_remove) : "\u2606  " + Tr.s(R.string.gd_fav_add), () -> {
-            if (fav) favs.remove(c.key()); else favs.add(c.key());
+            String nk = favNameKey(c);
+            if (fav) {
+                favs.remove(c.key());
+                if (nk != null) favs.remove(nk);
+            } else {
+                favs.add(c.key());
+                if (nk != null) favs.add(nk);
+            }
             prefs.edit().putStringSet(P_FAV, new HashSet<>(favs)).apply();
             if ("fav".equals(cat)) applyGroup();
             grid.invalidate();
@@ -1831,6 +1865,7 @@ public class GuideActivity extends Activity {
         if (free) menuItem("\u6587  " + Tr.s(R.string.gd_language), () -> { focusChips(); chipLang.requestFocus(); openDrop(chipLang); });
         if (c.streams != null && c.streams.length() > 1)
             menuItem("\u21c4  " + Tr.s(R.string.gd_try_link, c.streams.length()), () -> { if (playing == c) nextStream(); else play(c, 1); });
+        menuItem("\u25a4  EPG / XMLTV source", this::promptEpgSource);
         menu.setVisibility(View.VISIBLE);
         menu.getChildAt(1).requestFocus();
     }
@@ -1844,8 +1879,55 @@ public class GuideActivity extends Activity {
         menu.addView(t, new LinearLayout.LayoutParams(-1, -2));
     }
 
+    private boolean isFav(Ch c) {
+        if (c == null) return false;
+        if (favs.contains(c.key())) return true;
+        String nk = favNameKey(c);
+        return nk != null && favs.contains(nk);
+    }
+
+    private static String favNameKey(Ch c) {
+        if (c == null || c.name == null) return null;
+        String norm = c.name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "");
+        return norm.isEmpty() ? null : "name:" + norm;
+    }
+
     private void closeMenu() { menu.setVisibility(View.GONE); }
     private boolean menuOpen() { return menu.getVisibility() == View.VISIBLE; }
+
+    private void promptEpgSource() {
+        final android.widget.EditText input = new android.widget.EditText(this);
+        input.setSingleLine(true);
+        input.setHint("https://example.com/epg.xml.gz");
+        input.setText(Playlist.guideUrl(this));
+        input.setTextColor(V.TEXT);
+        input.setHintTextColor(U.alpha(V.TEXT, 0.45f));
+        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("EPG / XMLTV source")
+                .setView(input)
+                .setPositiveButton(Tr.s(R.string.ok), (d, w) -> {
+                    String raw = input.getText().toString().trim();
+                    if (raw.isEmpty()) {
+                        Playlist.setGuideUrl(getApplicationContext(), "");
+                        Toast.makeText(this, "EPG source cleared", Toast.LENGTH_SHORT).show();
+                    } else {
+                        String norm = PlaylistParser.normalizeUrl(raw);
+                        if (norm == null || norm.isEmpty()) {
+                            Toast.makeText(this, Tr.s(R.string.ps_err_guide_url), Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        Playlist.setGuideUrl(getApplicationContext(), norm);
+                        Toast.makeText(this, "EPG source saved", Toast.LENGTH_SHORT).show();
+                        loadCountry(country, ++loadToken);
+                    }
+                })
+                .setNeutralButton("Clear", (d, w) -> {
+                    Playlist.setGuideUrl(getApplicationContext(), "");
+                    Toast.makeText(this, "EPG source cleared", Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(Tr.s(R.string.cancel), null)
+                .show();
+    }
 
     private void openInNuvio(Ch c) {
         try {
@@ -2341,7 +2423,7 @@ public class GuideActivity extends Activity {
             // the name is the title here, so the line above says where it's from instead of repeating it
             String cat1 = c.cats.length > 0 ? catName(c.cats[0]) : null;
             boolean showCat = cat1 != null && !"Other".equals(cat1) && !Tr.s(R.string.gd_other).equals(cat1);
-            iChan.setText(c.num + (showCat ? "  ·  " + cat1 : "") + (favs.contains(c.key()) ? "  ★" : ""));
+            iChan.setText(c.num + (showCat ? "  ·  " + cat1 : "") + (isFav(c) ? "  ★" : ""));
             iTitle.setText(c.name);
             boolean aoBusy = Addons.isTvCc(c.cc) && !c.full && !c.loadingFull
                     && System.currentTimeMillis() - c.aoFailAt < SCHEDULE_RETRY_MS;
@@ -2354,7 +2436,7 @@ public class GuideActivity extends Activity {
             iNext.setText(links > 1 ? Tr.n(R.plurals.gd_links, links) + "  \u00b7  " + Tr.s(R.string.gd_hold_ok_other) : "");
             iBar.setVisibility(View.INVISIBLE);
         } else {
-            iChan.setText(c.num + "  ·  " + c.name + (favs.contains(c.key()) ? "  ★" : ""));
+            iChan.setText(c.num + "  ·  " + c.name + (isFav(c) ? "  ★" : ""));
             iTitle.setText(p.t);
             String when = p.s <= t && p.e > t ? Tr.s(R.string.gd_on_now) + "  \u00b7  " + Tr.n(R.plurals.gd_min_left, (int) Math.max(1, (p.e - t) / 60))
                     : (p.s > t ? (sameDay(p.s, t) ? Tr.s(R.string.gd_today) : DAY.format(p.s * 1000)) : Tr.s(R.string.gd_ended)); // the times follow
@@ -2670,7 +2752,7 @@ public class GuideActivity extends Activity {
                         cv.drawText(monogram(c.name), r.centerX(), r.centerY() + V.dpf(3.5f), mono);
                     }
                 }
-                drawName(cv, (favs.contains(c.key()) ? "★ " : "") + c.name, lx + V.dpf(52), y, chanW - V.dpf(100), isSel);
+                drawName(cv, (isFav(c) ? "★ " : "") + c.name, lx + V.dpf(52), y, chanW - V.dpf(100), isSel);
 
                 // programmes
                 cv.save();

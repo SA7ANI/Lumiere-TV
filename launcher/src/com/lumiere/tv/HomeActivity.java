@@ -4109,6 +4109,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         String art = !TextUtils.isEmpty(it.thumb) ? it.thumb : (!TextUtils.isEmpty(it.poster) ? Img.sized(it.poster, "w300") : it.posterTall);
         if (!TextUtils.isEmpty(art)) loadArt(iv, art, tw);
+        if (prefs.getBoolean(U.P_CARD_BADGES, false)) {
+            String badgeTxt = it.vote > 0 ? String.format(Locale.US, "\u2605 %.1f", it.vote)
+                    : ("series".equalsIgnoreCase(it.type) || "tv".equalsIgnoreCase(it.type) ? Tr.s(R.string.series) : Tr.s(R.string.film));
+            TextView pill = V.text(this, badgeTxt, 9f, 700, 0xF4FFFFFF);
+            pill.setPadding(V.dp(6), V.dp(2), V.dp(6), V.dp(2));
+            pill.setBackground(V.shape(0xB4080C14, 7, 0x38FFFFFF));
+            t.addView(pill, U.flp(U.WRAP, U.WRAP, Gravity.TOP | Gravity.END, 0, 5, 5, 0));
+        }
         wrap.addView(t, new FrameLayout.LayoutParams(tw, th, Gravity.CENTER));
 
         final View ring = new View(this);

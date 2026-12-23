@@ -114,7 +114,9 @@ final class Playlist {
 
     private static File chFile(Context c) { return new File(c.getCacheDir(), "playlist_channels.m3u"); }
     private static File guideFile(Context c) { return new File(c.getCacheDir(), "playlist_guide.tsv"); }
+    private static File addonGuideFile(Context c) { return new File(c.getCacheDir(), "addon_guide.tsv"); }
     private static File guideTmp(Context c) { return new File(c.getCacheDir(), "playlist_guide.tmp"); }
+    private static final String P_ADDON_GUIDE_FP = "addon_guide_fp", P_ADDON_GUIDE_AT = "addon_guide_at";
     private static final String CH_TMP = "playlist_channels-";
     private static final int STORE_FAILED = R.string.pl_store_failed;
 
@@ -200,10 +202,12 @@ final class Playlist {
     static void setGuideUrl(Context c, String url) {
         synchronized (CH_LOCK) {
             U.prefs(c).edit().putString(P_GUIDE, url == null ? "" : url).putLong(P_GUIDE_AT, 0).putString(P_GUIDE_FP, "")
-                    .remove(P_GUIDE_N).remove(P_GUIDE_ERR).remove(P_GUIDE_TRY).commit();
+                    .remove(P_GUIDE_N).remove(P_GUIDE_ERR).remove(P_GUIDE_TRY)
+                    .remove(P_ADDON_GUIDE_FP).remove(P_ADDON_GUIDE_AT).commit();
             GUIDE_GEN.incrementAndGet();
             guideFailAt = 0;
             guideFile(c).delete();
+            addonGuideFile(c).delete();
         }
     }
 
@@ -664,6 +668,54 @@ final class Playlist {
     /** Whether a saved note is this text: in the TV's language, or in English (as 1.6 and earlier saved it). */
     static boolean said(String note, int id) {
         return note != null && !note.isEmpty() && (note.equals(Tr.t(id)) || note.equals(Tr.en(id)));
+    }
+
+    /** Matches external XMLTV guide programmes (when set) for add-on TV channels by id or name. */
+    static Map<String, List<PlaylistParser.Prog>> guideForEntries(Context c, String scopeKey, List<PlaylistParser.Entry> entries) {
+        String gUrl = guideUrl(c);
+        if (gUrl.isEmpty() || entries == null || entries.isEmpty()) return Collections.emptyMap();
+        String fp = PlaylistParser.fingerprint(gUrl + "\n" + scopeKey + "\n" + entries.size());
+        SharedPreferences p = U.prefs(c);
+        File f = addonGuideFile(c);
+        long nowMs = System.currentTimeMillis();
+        if (!fp.equals(p.getString(P_ADDON_GUIDE_FP, "")) || !f.exists() || nowMs - p.getLong(P_ADDON_GUIDE_AT, 0) >= REFRESH_MS) {
+            if (!GUIDE_LOCK.tryLock()) return Collections.emptyMap();
+            int gen = GUIDE_GEN.get();
+            try {
+                PlaylistParser.Want want = PlaylistParser.want(entries);
+                HttpURLConnection con = open(gUrl, 60000);
+                Map<String, List<PlaylistParser.Prog>> g;
+                try (InputStream raw = guard(con.getInputStream(), GUIDE_GEN, gen);
+                     InputStream in = new PlaylistParser.Capped(PlaylistParser.maybeGunzip(new PlaylistParser.Capped(raw, MAX_GUIDE_RAW)), MAX_GUIDE_XML)) {
+                    XmlPullParser xp = Xml.newPullParser();
+                    try { xp.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false); } catch (Exception ignored) {}
+                    try { xp.setFeature("http://xmlpull.org/v1/doc/features.html#relaxed", true); } catch (Exception ignored) {}
+                    xp.setInput(in, null);
+                    long nowSec = System.currentTimeMillis() / 1000;
+                    g = PlaylistParser.parseXmltv(xp, want, nowSec, nowSec + GUIDE_AHEAD_S, new String[] {null});
+                } finally {
+                    con.disconnect();
+                }
+                if (gen != GUIDE_GEN.get()) return Collections.emptyMap();
+                File tmp = guideTmp(c);
+                try (BufferedWriter w = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(tmp), StandardCharsets.UTF_8), 65536)) {
+                    PlaylistParser.writeGuide(g, w);
+                }
+                if (tmp.renameTo(f)) {
+                    p.edit().putString(P_ADDON_GUIDE_FP, fp).putLong(P_ADDON_GUIDE_AT, System.currentTimeMillis()).commit();
+                }
+            } catch (Throwable ignored) {
+                return Collections.emptyMap();
+            } finally {
+                GUIDE_LOCK.unlock();
+            }
+        }
+        if (!fp.equals(p.getString(P_ADDON_GUIDE_FP, "")) || !f.exists()) return Collections.emptyMap();
+        try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(f), StandardCharsets.UTF_8), 65536)) {
+            return PlaylistParser.readGuide(br, System.currentTimeMillis() / 1000, false);
+        } catch (IOException | OutOfMemoryError e) {
+            return Collections.emptyMap();
+        }
     }
 
     /** Returns null when the whole guide was read, or why it came up short (what was read is still kept). */

@@ -594,8 +594,6 @@ final class PhoneSetup {
                 } else if (playlistFailed) {
                     // it goes with the new playlist, not with the one that's still saved
                     errors.add(Tr.s(R.string.ps_err_guide_with));
-                } else if (!Playlist.configured(app) && !playlistSaved) {
-                    errors.add(Tr.s(R.string.ps_err_guide_first));
                 } else {
                     if (!norm.equals(Playlist.guideUrl(app))) Playlist.setGuideUrl(app, norm);
                     updated.add(Tr.s(R.string.ps_f_guide));
@@ -1062,8 +1060,8 @@ final class PhoneSetup {
                 + "xb.style.display=d.xmltv_set?'':'none';xcw.style.display=d.xmltv_set?'':'none';guideField();"
                 + "if(d.xmltv_set)xmltv.placeholder=T.replace;}"
                 // the guide link goes with a playlist: usable once one is saved or being pasted
-                + "function guideField(){xmltv.disabled=!plSet&&!pl.value.trim();"
-                + "if(xb.style.display==='none')xmltv.placeholder=xmltv.disabled?T.guideFirst:T.guideExample;}"
+                + "function guideField(){xmltv.disabled=false;"
+                + "if(xb.style.display==='none')xmltv.placeholder=T.guideExample;}"
                 + "async function clearGuide(){const m=document.getElementById('cmsg');m.className='msg';m.textContent=T.saving;"
                 + "try{const r=await fetch(B+'/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({xmltv_clear:true})});"
                 + "const d=await r.json();plState(d);if(!r.ok){m.className='msg err';m.textContent=d.error||T.failed;return;}"

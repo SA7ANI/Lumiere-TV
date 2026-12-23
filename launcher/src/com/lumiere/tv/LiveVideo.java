@@ -6,6 +6,7 @@ import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.net.Uri;
+import android.os.Build;
 import android.os.SystemClock;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
@@ -45,7 +46,7 @@ final class LiveVideo extends SurfaceView {
     private int state = IDLE, target = IDLE;
     private int videoW, videoH, surfaceW, surfaceH;
     private int focusGain = AudioManager.AUDIOFOCUS_GAIN;
-    private AudioFocusRequest focusRequest;
+    private Object focusRequest;
     private AudioAttributes attrs;
     private MediaPlayer.OnPreparedListener onPrepared;
     private MediaPlayer.OnInfoListener onInfo;
@@ -322,20 +323,31 @@ final class LiveVideo extends SurfaceView {
         return attrs;
     }
 
+    @SuppressWarnings("deprecation")
     private void requestAudioFocus() {
         if (focusGain == AudioManager.AUDIOFOCUS_NONE) return;
         AudioManager am = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
         if (am == null) return;
-        if (focusRequest == null) {
-            focusRequest = new AudioFocusRequest.Builder(focusGain).setAudioAttributes(attributes()).build();
+        if (Build.VERSION.SDK_INT >= 26) {
+            if (focusRequest == null) {
+                focusRequest = new AudioFocusRequest.Builder(focusGain).setAudioAttributes(attributes()).build();
+            }
+            am.requestAudioFocus((AudioFocusRequest) focusRequest);
+        } else {
+            am.requestAudioFocus(null, AudioManager.STREAM_MUSIC, focusGain);
         }
-        am.requestAudioFocus(focusRequest);
     }
 
+    @SuppressWarnings("deprecation")
     private void abandonAudioFocus() {
-        if (focusRequest == null || focusGain == AudioManager.AUDIOFOCUS_NONE) return;
+        if (focusGain == AudioManager.AUDIOFOCUS_NONE) return;
         AudioManager am = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
-        if (am != null) am.abandonAudioFocusRequest(focusRequest);
+        if (am == null) return;
+        if (Build.VERSION.SDK_INT >= 26) {
+            if (focusRequest != null) am.abandonAudioFocusRequest((AudioFocusRequest) focusRequest);
+        } else {
+            am.abandonAudioFocus(null);
+        }
     }
 
     @Override protected void onMeasure(int widthSpec, int heightSpec) {

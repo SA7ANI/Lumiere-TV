@@ -116,6 +116,7 @@ final class U {
     static final String P_DOCK_AUTOHIDE = "dock_autohide";
     static final String P_DOCK_CAPTION = "dock_caption";
     static final String P_SPOT_MINIMAL = "spot_minimal";
+    static final String P_CARD_BADGES = "card_badges";
     static final String P_PERF_HUD = "perf_hud";
     static final String P_PERF_TINY = "perf_hud_tiny";
     static final String P_PERF_MODE = "perf_hud_mode";
