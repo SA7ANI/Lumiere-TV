@@ -428,8 +428,10 @@ final class Backup {
                         new javax.crypto.spec.GCMParameterSpec(TAG_BITS, iv));
                 c.updateAAD(aad(iterations, salt, iv));
                 byte[] out = c.doFinal(plain.getBytes(StandardCharsets.UTF_8));
-                java.util.Base64.Encoder b = java.util.Base64.getEncoder();
-                return new Box(iterations, b.encodeToString(salt), b.encodeToString(iv), b.encodeToString(out));
+                return new Box(iterations,
+                        android.util.Base64.encodeToString(salt, android.util.Base64.NO_WRAP),
+                        android.util.Base64.encodeToString(iv, android.util.Base64.NO_WRAP),
+                        android.util.Base64.encodeToString(out, android.util.Base64.NO_WRAP));
             } finally {
                 Arrays.fill(key, (byte) 0);
             }
@@ -448,10 +450,9 @@ final class Backup {
             }
             byte[] salt, iv, data;
             try {
-                java.util.Base64.Decoder d = java.util.Base64.getDecoder();
-                salt = d.decode(box.salt);
-                iv = d.decode(box.iv);
-                data = d.decode(box.data);
+                salt = android.util.Base64.decode(box.salt, android.util.Base64.DEFAULT);
+                iv = android.util.Base64.decode(box.iv, android.util.Base64.DEFAULT);
+                data = android.util.Base64.decode(box.data, android.util.Base64.DEFAULT);
             } catch (RuntimeException e) {
                 throw new IllegalArgumentException(damaged);
             }
@@ -491,9 +492,9 @@ final class Backup {
         }
 
         private static byte[] aad(int iterations, byte[] salt, byte[] iv) {
-            java.util.Base64.Encoder b = java.util.Base64.getEncoder();
-            return ("lumiere-tv-backup/seal/1/" + KDF + "/" + iterations + "/" + b.encodeToString(salt) + "/"
-                    + b.encodeToString(iv)).getBytes(StandardCharsets.UTF_8);
+            return ("lumiere-tv-backup/seal/1/" + KDF + "/" + iterations + "/"
+                    + android.util.Base64.encodeToString(salt, android.util.Base64.NO_WRAP) + "/"
+                    + android.util.Base64.encodeToString(iv, android.util.Base64.NO_WRAP)).getBytes(StandardCharsets.UTF_8);
         }
     }
 

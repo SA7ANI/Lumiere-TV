@@ -487,4 +487,15 @@ final class U {
 
     static void gone(View v, boolean gone) { if (v != null) v.setVisibility(gone ? View.GONE : View.VISIBLE); }
 
+    /** Reads a small local file as UTF-8 without java.nio.file.Files (which requires API 26+). */
+    static String readUtf8(java.io.File f) throws java.io.IOException {
+        try (java.io.FileInputStream in = new java.io.FileInputStream(f);
+             java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream((int) Math.min(Math.max(f.length(), 64), 65536))) {
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+            return out.toString("UTF-8");
+        }
+    }
+
 }

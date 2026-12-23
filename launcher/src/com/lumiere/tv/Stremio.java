@@ -154,15 +154,39 @@ final class Stremio {
             long n = Long.parseLong(s);
             return n > 100_000_000_000L ? n / 1000 : n;
         }
+        // API 25-safe ISO 8601 parsing (avoids java.time.*, which requires API 26+)
         try {
-            return java.time.OffsetDateTime.parse(s).toEpochSecond();
-        } catch (Throwable ignored) {}
-        try {
-            return java.time.Instant.parse(s).getEpochSecond();
-        } catch (Throwable ignored) {}
-        try {
-            // a local time with no zone ("2026-12-10T05:00:00"): read as UTC, as Stremio's own times are
-            return java.time.LocalDateTime.parse(s).toEpochSecond(java.time.ZoneOffset.UTC);
+            String iso = s;
+            int tzOffsetSec = 0;
+            if (iso.endsWith("Z") || iso.endsWith("z")) {
+                iso = iso.substring(0, iso.length() - 1);
+            } else {
+                int tIdx = iso.indexOf('T');
+                if (tIdx >= 0) {
+                    int plus = iso.indexOf('+', tIdx);
+                    int minus = iso.indexOf('-', tIdx);
+                    int zIdx = plus >= 0 ? plus : minus;
+                    if (zIdx > tIdx) {
+                        String z = iso.substring(zIdx);
+                        iso = iso.substring(0, zIdx);
+                        int sign = z.charAt(0) == '-' ? -1 : 1;
+                        String zn = z.substring(1).replace(":", "");
+                        if (zn.length() >= 2) {
+                            int zh = Integer.parseInt(zn.substring(0, 2));
+                            int zm = zn.length() >= 4 ? Integer.parseInt(zn.substring(2, 4)) : 0;
+                            tzOffsetSec = sign * (zh * 3600 + zm * 60);
+                        }
+                    }
+                }
+            }
+            int dot = iso.indexOf('.');
+            if (dot >= 0) iso = iso.substring(0, dot);
+            java.text.SimpleDateFormat fmt = new java.text.SimpleDateFormat(
+                    iso.length() > 16 ? "yyyy-MM-dd'T'HH:mm:ss" : "yyyy-MM-dd'T'HH:mm", Locale.US);
+            fmt.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+            fmt.setLenient(false);
+            java.util.Date parsed = fmt.parse(iso);
+            if (parsed != null) return (parsed.getTime() / 1000L) - tzOffsetSec;
         } catch (Throwable ignored) {}
         return -1;
     }

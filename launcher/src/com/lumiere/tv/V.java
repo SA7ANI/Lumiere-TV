@@ -196,12 +196,15 @@ final class V {
     static Typeface font(Context c, int weight) {
         Typeface t = fonts.get(weight);
         if (t != null) return t;
-        try {
-            t = new Typeface.Builder(c.getAssets(), "manrope.ttf")
-                    .setFontVariationSettings("'wght' " + weight)
-                    .setWeight(weight)
-                    .build();
-        } catch (Throwable e) {
+        if (android.os.Build.VERSION.SDK_INT >= 26) {
+            try {
+                t = new Typeface.Builder(c.getAssets(), "manrope.ttf")
+                        .setFontVariationSettings("'wght' " + weight)
+                        .setWeight(weight)
+                        .build();
+            } catch (Throwable ignored) {}
+        }
+        if (t == null) {
             t = Typeface.create("sans-serif", weight >= 600 ? Typeface.BOLD : Typeface.NORMAL);
         }
         fonts.put(weight, t);

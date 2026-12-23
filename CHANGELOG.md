@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.4.4](#v144) | 24 Dec 2026 | Fixed Android 7.1 / Fire OS 6 (API 25) startup crash (`java.time` & `java.nio.file`) and added "See all" grid view for Streaming Platforms & Catalogs |
 | [v1.4.3](#v143) | 23 Dec 2026 | Fixed Card badges toggle not refreshing Home cards immediately |
 | [v1.4.2](#v142) | 23 Dec 2026 | Matched Continue watching & Streaming services cards to Liquid Glass theme/tint, and removed Android 8–12 `drawVertices` mesh artifacts causing box outlines |
 | [v1.4.1](#v141) | 23 Dec 2026 | Fixed Liquid Glass rendering on Android 8–12 TVs (full blurred glass body + Clear-to-Tinted slider instead of transparent Crystal fallback) |
@@ -47,6 +48,12 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+<a id="v144"></a>
+## v1.4.4 — 24 Dec 2026
+
+- **Android 7.1 / Fire OS 6 (API 25) Startup Fix**: Replaced all remaining `java.time.*`, `java.nio.file.Files`, `java.util.Base64`, and unguarded `Typeface.Builder` calls with API 25-compatible implementations (`Dates.Day`, `SimpleDateFormat`, `U.readUtf8`, `android.util.Base64`) so Lumiere TV launches cleanly on Fire TV Stick 1st Gen and Android 7.1 devices.
+- **"See all" Grid View**: Added a **See all** tile at the end of Streaming Platform rows (`ServiceActivity`) and Add-on Catalog rows (`HomeActivity`) that opens a full-screen 6-column Liquid Glass grid view (`CatalogGridSheet`) and loads additional pages in the background.
 
 <a id="v143"></a>
 ## v1.4.3 — 23 Dec 2026

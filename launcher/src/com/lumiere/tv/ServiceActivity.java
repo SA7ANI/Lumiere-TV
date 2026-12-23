@@ -45,6 +45,7 @@ public class ServiceActivity extends Activity {
     private ScrollView scroll;
     private DetailsSheet details;
     private GlassMenu glassMenu;
+    private CatalogGridSheet gridSheet;
     private View lastFocusedCard;
     private List<Nuvio.Item> items = new ArrayList<>();
     private List<Streaming.Row> rows = new ArrayList<>();
@@ -170,6 +171,7 @@ public class ServiceActivity extends Activity {
             if (lastFocusedCard != null) lastFocusedCard.post(lastFocusedCard::requestFocus);
         });
         glassMenu = new GlassMenu(this, root);
+        gridSheet = new CatalogGridSheet(this, root, details, glassMenu);
 
         setContentView(root);
         V.unclipAll(grid);
@@ -204,6 +206,7 @@ public class ServiceActivity extends Activity {
     @Override public void onBackPressed() {
         if (glassMenu != null && glassMenu.handleBack()) return;
         if (details != null && details.handleBack()) return;
+        if (gridSheet != null && gridSheet.handleBack()) return;
         super.onBackPressed();
     }
 
@@ -241,16 +244,16 @@ public class ServiceActivity extends Activity {
             List<Integer> idx = new ArrayList<>();
             for (int k = 0; k < r.items.size(); k++) idx.add(base + k);
             base += r.items.size();
-            View first = section(r.title, idx);
+            View first = section(r, idx);
             if (f == null) f = first;
         }
         V.unclip(grid);
         if (f != null) { final View ff = f; ff.post(ff::requestFocus); }
     }
 
-    private View section(String title, List<Integer> idx) {
+    private View section(final Streaming.Row sr, List<Integer> idx) {
         if (idx.isEmpty()) return null;
-        TextView h = V.text(this, title, 12, 700, V.TEXT);
+        TextView h = V.text(this, sr.title, 12, 700, V.TEXT);
         h.setShadowLayer(V.dpf(8), 0, V.dpf(1.5f), 0xB3000000);
         LinearLayout.LayoutParams hp = lpm(U.WRAP, U.WRAP, 0, grid.getChildCount() == 0 ? 0 : 12, 0, 0);
         hp.leftMargin = V.px(EDGE);
@@ -311,7 +314,7 @@ public class ServiceActivity extends Activity {
             });
             if (captionBox == null) {
                 LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(pw + pad * 2, ph + pad * 2);
-                cp.rightMargin = k == idx.size() - 1 ? 0 : V.dp(7);
+                cp.rightMargin = V.dp(7);
                 row.addView(card, cp);
             } else {
                 LinearLayout col = U.col(this);
@@ -320,11 +323,16 @@ public class ServiceActivity extends Activity {
                 col.addView(card, new LinearLayout.LayoutParams(pw + pad * 2, ph + pad * 2));
                 col.addView(captionBox, lpm(pw + pad * 2, U.WRAP, 0, 4, 0, 0));
                 LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
-                cp.rightMargin = k == idx.size() - 1 ? 0 : V.dp(7);
+                cp.rightMargin = V.dp(7);
                 row.addView(col, cp);
             }
             if (first == null) first = card;
             last = card;
+        }
+        if (sr.moreUrl != null || idx.size() >= 10) {
+            View more = seeAllCard(sr, pw, ph, pad, lblMode);
+            last = more;
+            row.addView(more);
         }
         if (first != null) {
             first.setId(View.generateViewId());
@@ -335,6 +343,61 @@ public class ServiceActivity extends Activity {
             last.setNextFocusRightId(last.getId());
         }
         return first;
+    }
+
+    private View seeAllCard(final Streaming.Row sr, int w, int h, int pad, int lblMode) {
+        final FrameLayout wrap = new FrameLayout(this);
+        wrap.setFocusable(true);
+        wrap.setFocusableInTouchMode(true);
+        wrap.setClipChildren(false);
+        wrap.setClipToPadding(false);
+
+        final FrameLayout card = new FrameLayout(this);
+        GradientDrawable bg = V.shape(0x26FFFFFF, 10, 0);
+        bg.setStroke(Math.max(1, V.dp(1f)), 0x44FFFFFF);
+        card.setBackground(Finish.onPicture(card, V.dpf(10), false, bg));
+        V.round(card, 10);
+
+        LinearLayout inner = U.col(this);
+        inner.setGravity(Gravity.CENTER);
+        TextView plus = V.text(this, "+", 24, 500, V.TEXT);
+        inner.addView(plus, new LinearLayout.LayoutParams(U.WRAP, U.WRAP));
+        TextView lbl = V.text(this, Tr.s(R.string.see_all), 11, 700, V.TEXT);
+        lbl.setGravity(Gravity.CENTER);
+        inner.addView(lbl, lpm(U.WRAP, U.WRAP, 4, 4, 4, 0));
+        card.addView(inner, new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.CENTER));
+        wrap.addView(card, new FrameLayout.LayoutParams(w, h, Gravity.CENTER));
+
+        final View ring = new View(this);
+        GradientDrawable rg = V.shape(0, 13, 0);
+        rg.setStroke(V.dp(1.5f), V.FOCUS);
+        ring.setBackground(rg);
+        ring.setAlpha(0f);
+        wrap.addView(ring, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+
+        wrap.setContentDescription(Tr.s(R.string.see_all));
+        wrap.setOnFocusChangeListener((v, has) -> {
+            v.animate().scaleX(has ? 1.07f : 1f).scaleY(has ? 1.07f : 1f).setDuration(V.FOCUS_MS)
+                    .setInterpolator(new DecelerateInterpolator()).start();
+            ring.animate().alpha(has ? 1f : 0f).setDuration(V.FOCUS_MS).start();
+        });
+        wrap.setOnClickListener(v -> {
+            if (gridSheet == null) return;
+            lastFocusedCard = wrap;
+            CatalogGridSheet.MoreLoader loader = sr.moreUrl == null ? null : cb ->
+                    U.IO.execute(() -> cb.onItems(Streaming.loadMorePages(this, sr, 5)));
+            gridSheet.show(sr.title, svc.name, sr.items, loader, wrap);
+        });
+        if (lblMode == 0) {
+            wrap.setLayoutParams(new LinearLayout.LayoutParams(w + pad * 2, h + pad * 2));
+            return wrap;
+        }
+        LinearLayout col = U.col(this);
+        col.setClipChildren(false);
+        col.setClipToPadding(false);
+        col.addView(wrap, new LinearLayout.LayoutParams(w + pad * 2, h + pad * 2));
+        col.setLayoutParams(new LinearLayout.LayoutParams(U.WRAP, U.WRAP));
+        return col;
     }
 
     private LinearLayout buildPosterCaption(Nuvio.Item it, int widthPx, int lblMode) {

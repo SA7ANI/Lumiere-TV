@@ -52,7 +52,15 @@ final class Streaming {
     static final class Row {
         final String title;
         final List<Nuvio.Item> items;
+        String moreUrl, moreType;
+        Service moreService;
         Row(String title, List<Nuvio.Item> items) { this.title = title; this.items = items; }
+        Row withMore(String url, String type, Service svc) {
+            this.moreUrl = url;
+            this.moreType = type;
+            this.moreService = svc;
+            return this;
+        }
     }
 
     static final Service[] ALL = {
@@ -713,16 +721,31 @@ final class Streaming {
             }
         }
         List<Row> rows = new ArrayList<>();
-        add(rows, Tr.s(R.string.st_row_popular_series), parseTmdb(res[0], "series", s));
-        add(rows, Tr.s(R.string.st_row_popular_movies), parseTmdb(res[1], "movie", s));
-        add(rows, Tr.s(R.string.st_row_new_series), parseTmdb(res[2], "series", s));
-        add(rows, Tr.s(R.string.st_row_new_movies), parseTmdb(res[3], "movie", s));
-        add(rows, Tr.s(R.string.st_row_top_rated), parseTmdb(res[4], "movie", s));
+        add(rows, Tr.s(R.string.st_row_popular_series), parseTmdb(res[0], "series", s), urls[0], "series", s);
+        add(rows, Tr.s(R.string.st_row_popular_movies), parseTmdb(res[1], "movie", s), urls[1], "movie", s);
+        add(rows, Tr.s(R.string.st_row_new_series), parseTmdb(res[2], "series", s), urls[2], "series", s);
+        add(rows, Tr.s(R.string.st_row_new_movies), parseTmdb(res[3], "movie", s), urls[3], "movie", s);
+        add(rows, Tr.s(R.string.st_row_top_rated), parseTmdb(res[4], "movie", s), urls[4], "movie", s);
         return rows;
     }
 
     private static void add(List<Row> rows, String title, List<Nuvio.Item> items) {
         if (!items.isEmpty()) rows.add(new Row(title, items));
+    }
+
+    private static void add(List<Row> rows, String title, List<Nuvio.Item> items, String moreUrl, String moreType, Service s) {
+        if (!items.isEmpty()) rows.add(new Row(title, items).withMore(moreUrl, moreType, s));
+    }
+
+    /** Fetches extra TMDB pages (2..maxPage) for a "See all" grid view. */
+    static List<Nuvio.Item> loadMorePages(Context c, Row r, int maxPage) {
+        List<Nuvio.Item> out = new ArrayList<>();
+        if (r == null || TextUtils.isEmpty(r.moreUrl)) return out;
+        String[] urls = new String[Math.max(0, maxPage - 1)];
+        for (int p = 2; p <= maxPage; p++) urls[p - 2] = r.moreUrl + "&page=" + p;
+        JSONArray[] pages = cachedGetAll(c, urls, "results");
+        for (JSONArray arr : pages) out.addAll(parseTmdb(arr, r.moreType, r.moreService));
+        return out;
     }
 
     private static List<Nuvio.Item> parseTmdb(JSONArray arr, String fallbackType, Service s) {
@@ -999,7 +1022,7 @@ final class Streaming {
 
         /** The first day "New at home" looks at: HOME_DAYS before {@code to}; {@code from} if {@code to} isn't a date. */
         static String homeFrom(String to, String from) {
-            java.time.LocalDate t = Dates.parse(to);
+            Dates.Day t = Dates.parse(to);
             return t == null ? from : t.minusDays(HOME_DAYS).toString();
         }
 
@@ -1545,7 +1568,7 @@ final class Streaming {
             List<Integer> dated = new ArrayList<>(), undated = new ArrayList<>();
             if (ids == null) return dated;
             java.util.Set<Long> seen = new java.util.HashSet<>();
-            final java.time.LocalDate[] when = new java.time.LocalDate[ids.length];
+            final Dates.Day[] when = new Dates.Day[ids.length];
             for (int i = 0; i < ids.length; i++) {
                 if (ids[i] <= 0 || ids[i] == currentId || !seen.add(ids[i])) continue;
                 when[i] = dates == null || i >= dates.length ? null : Dates.parse(dates[i]);
@@ -1560,8 +1583,8 @@ final class Streaming {
         }
 
         /** Under a film that isn't out yet: its year, or "Announced" without a date; null for a released film. */
-        static String upcoming(String date, java.time.LocalDate today) {
-            java.time.LocalDate d = Dates.parse(date);
+        static String upcoming(String date, Dates.Day today) {
+            Dates.Day d = Dates.parse(date);
             if (d == null) return Tr.s(R.string.st_announced);
             return d.isAfter(today) ? String.valueOf(d.getYear()) : null;
         }
@@ -1625,7 +1648,7 @@ final class Streaming {
         Collection col = new Collection();
         String n = o.optString("name", "");
         col.heading = Franchise.heading(n.isEmpty() ? name : n);
-        java.time.LocalDate today = java.time.LocalDate.now();
+        Dates.Day today = Dates.Day.today();
         for (int i : Franchise.order(ids, dates, currentId)) {
             List<Nuvio.Item> one = parseTmdb(new JSONArray().put(parts.optJSONObject(i)), "movie", null);
             if (one.isEmpty()) continue;
@@ -1669,7 +1692,7 @@ final class Streaming {
             }
         }
         d.ageRating = Ratings.shown(Ratings.pick(ratings, contentRegion(c)));
-        java.time.LocalDate today = java.time.LocalDate.now();
+        Dates.Day today = Dates.Day.today();
         if (series) {
             JSONObject next = o.optJSONObject("next_episode_to_air"), last = o.optJSONObject("last_episode_to_air");
             d.dateNote = Dates.series(o.optString("status", ""), o.optString("first_air_date", ""),

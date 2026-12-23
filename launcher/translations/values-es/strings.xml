@@ -4730,4 +4730,13 @@
 
     <!-- en: Close app -->
     <string name="rec_close_app">Cerrar app</string>
+
+    <!-- en: See all -->
+    <string name="see_all">Ver todo</string>
+
+    <!-- en: %d titles -->
+    <string name="see_all_count">%d títulos</string>
+
+    <!-- en: Loading more… -->
+    <string name="see_all_loading">Cargando más…</string>
 </resources>

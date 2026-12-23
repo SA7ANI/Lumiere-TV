@@ -35,7 +35,6 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -175,17 +174,17 @@ public class GuideActivity extends Activity {
             long nowMs = System.currentTimeMillis();
             String chJson = null, nowJson = null;
             if (fc.exists() && nowMs - fc.lastModified() < 12L * 3600_000L) {
-                chJson = new String(Files.readAllBytes(fc.toPath()), StandardCharsets.UTF_8);
+                chJson = U.readUtf8(fc);
             }
             if (fn.exists() && nowMs - fn.lastModified() < 10L * 60_000L) {
-                nowJson = new String(Files.readAllBytes(fn.toPath()), StandardCharsets.UTF_8);
+                nowJson = U.readUtf8(fn);
             }
             if (TextUtils.isEmpty(chJson)) {
                 try {
                     chJson = Http.get(RAW + "c/" + cc + ".json");
                     if (!TextUtils.isEmpty(chJson)) write(fc, chJson);
                 } catch (Throwable ignored) {
-                    if (fc.exists()) chJson = new String(Files.readAllBytes(fc.toPath()), StandardCharsets.UTF_8);
+                    if (fc.exists()) chJson = U.readUtf8(fc);
                 }
             }
             if (TextUtils.isEmpty(nowJson)) {
@@ -193,7 +192,7 @@ public class GuideActivity extends Activity {
                     nowJson = Http.get(RAW + "now/" + cc + ".json");
                     if (!TextUtils.isEmpty(nowJson)) write(fn, nowJson);
                 } catch (Throwable ignored) {
-                    if (fn.exists()) nowJson = new String(Files.readAllBytes(fn.toPath()), StandardCharsets.UTF_8);
+                    if (fn.exists()) nowJson = U.readUtf8(fn);
                 }
             }
             if (TextUtils.isEmpty(chJson) || TextUtils.isEmpty(nowJson)) return null;
@@ -950,8 +949,8 @@ public class GuideActivity extends Activity {
         File fc = cacheFile("c_" + cc), fn = cacheFile("now_" + cc);
         try {
             if (fc.exists()) {
-                final String c1 = new String(Files.readAllBytes(fc.toPath()), StandardCharsets.UTF_8);
-                final String n1 = fn.exists() ? new String(Files.readAllBytes(fn.toPath()), StandardCharsets.UTF_8) : null;
+                final String c1 = U.readUtf8(fc);
+                final String n1 = fn.exists() ? U.readUtf8(fn) : null;
                 U.MAIN.post(() -> { if (token == loadToken) apply(cc, c1, n1); });
             }
         } catch (Exception ignored) {}
@@ -1153,7 +1152,7 @@ public class GuideActivity extends Activity {
         int savedCount = 0;
         try {
             if (f.exists()) {
-                final List<Ch> saved = addonChannels(t, new JSONArray(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8)));
+                final List<Ch> saved = addonChannels(t, new JSONArray(U.readUtf8(f)));
                 savedCount = saved.size();
                 U.MAIN.post(() -> { if (token == loadToken) setChannels(cc, saved); });
             }

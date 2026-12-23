@@ -4796,4 +4796,13 @@
 
     <!-- en: Close app -->
     <string name="rec_close_app">Zamknij aplikację</string>
+
+    <!-- en: See all -->
+    <string name="see_all">Zobacz wszystko</string>
+
+    <!-- en: %d titles -->
+    <string name="see_all_count">%d tytułów</string>
+
+    <!-- en: Loading more… -->
+    <string name="see_all_loading">Ładowanie…</string>
 </resources>

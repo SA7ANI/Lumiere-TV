@@ -10,7 +10,6 @@ import org.json.JSONObject;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -176,7 +175,7 @@ final class Addons {
         long at = 0; // no copy, or a broken one: remembered as such (a reload or refreshStale brings a new one)
         try {
             if (f.exists()) {
-                m = Stremio.parseManifest(new JSONObject(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8)));
+                m = Stremio.parseManifest(new JSONObject(U.readUtf8(f)));
                 at = f.lastModified();
             }
         } catch (Throwable e) {
@@ -951,7 +950,7 @@ final class Addons {
         final int reload = RELOADS.count(addonFp); // before asking: see Reloads
         try {
             if (f.exists() && (!network || (RELOADS.current(f.getName(), addonFp) && shelfFresh(f.lastModified(), System.currentTimeMillis())))) {
-                body = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
+                body = U.readUtf8(f);
             }
         } catch (Throwable ignored) {}
         if (body == null && network) {
@@ -972,7 +971,7 @@ final class Addons {
                 RELOADS.save(tmp, f, addonFp, reload);
             } catch (Throwable e) {
                 try {
-                    if (f.exists()) body = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
+                    if (f.exists()) body = U.readUtf8(f);
                 } catch (Throwable ignored) {}
             }
         }
@@ -983,6 +982,31 @@ final class Addons {
             for (int i = 0; i < a.length() && out.size() < SHELF_ITEMS; i++) {
                 Nuvio.Item it = shelfItem(a.optJSONObject(i), h);
                 if (it != null) out.add(it);
+            }
+        } catch (Throwable ignored) {}
+        return out;
+    }
+
+    /** Full catalog items (up to 120, including skip pages if supported) for "See all" grid view. */
+    static List<Nuvio.Item> shelfItemsAll(Context c, HomeList h) {
+        List<Nuvio.Item> out = new ArrayList<>();
+        if (c == null || h == null || h.catalog == null) return out;
+        try {
+            JSONArray arr = Stremio.catalogPage(h.base, h.catalog, null, 0);
+            if (arr != null) {
+                for (int i = 0; i < arr.length() && out.size() < 120; i++) {
+                    Nuvio.Item it = shelfItem(arr.optJSONObject(i), h);
+                    if (it != null) out.add(it);
+                }
+            }
+            if (out.size() >= 15 && out.size() < 100 && h.catalog.skip) {
+                JSONArray arr2 = Stremio.catalogPage(h.base, h.catalog, null, out.size());
+                if (arr2 != null) {
+                    for (int i = 0; i < arr2.length() && out.size() < 120; i++) {
+                        Nuvio.Item it = shelfItem(arr2.optJSONObject(i), h);
+                        if (it != null) out.add(it);
+                    }
+                }
             }
         } catch (Throwable ignored) {}
         return out;

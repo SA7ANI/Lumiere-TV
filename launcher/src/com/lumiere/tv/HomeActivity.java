@@ -180,6 +180,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private SearchSheet searchSheet;
     private ControlCenterSheet controlCenter;
     private GlassMenu glassMenu;
+    private CatalogGridSheet catalogGrid;
     private long lastAutoBoostAt;
     private View searchBtn, lastDetailsFocus, heroGap;
     /**
@@ -879,6 +880,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // Details opens on top of Search (a result, a person), so it closes first and Search stays with its results.
         if (controlCenter != null && controlCenter.handleBack()) return;
         if (detailsSheet != null && detailsSheet.handleBack()) return;
+        if (catalogGrid != null && catalogGrid.handleBack()) return;
         if (searchSheet != null && searchSheet.handleBack()) return;
         if (ambient) { exitAmbient(true); return; }
         if (cinemaDock && shelvesOpen) { setShelvesOpen(false, true); return; }
@@ -1564,6 +1566,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             @Override public void onControlCenterClosed() { updateAtmospherePause(); updatePerfHudText(true); }
         });
         glassMenu = new GlassMenu(this, root, this::menuChanged);
+        catalogGrid = new CatalogGridSheet(this, root, detailsSheet, glassMenu);
         profileOverlay = new ProfileOverlay(this, root, new ProfileOverlay.Listener() {
             @Override public void onSelected(Profiles.Profile profile, boolean changed) {
                 updateAtmospherePause();
@@ -4305,10 +4308,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     addToRow(wlRow, wrap);
                 }
             } else if (aoList != null) {
-                for (final Nuvio.Item it : aoItems.get(aoList.key)) {
+                List<Nuvio.Item> items = aoItems.get(aoList.key);
+                for (final Nuvio.Item it : items) {
                     FrameLayout wrap = makeTitleCard(it, aoList.name, 0f, () -> showAddonItemMenu(it), this::applyFyPendingOnLeave);
                     wrap.setTag("ao:" + aoItemKey(it));
                     addToRow(wlRow, wrap);
+                }
+                if (items.size() >= 10) {
+                    addToRow(wlRow, makeSeeAllCard(aoList, items));
                 }
             } else {
                 for (final Nuvio.Item it : saved) {
@@ -4344,6 +4351,50 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         } finally {
             releaseFocus(held); // only acts if nothing above took focus
         }
+    }
+
+    /** "See all" tile at the end of an add-on catalog row to open the full multi-column grid view. */
+    private FrameLayout makeSeeAllCard(final Addons.HomeList aoList, final List<Nuvio.Item> initial) {
+        int tw = tileW(), th = tileH(), pad = V.dp(CARD_PAD);
+        final FrameLayout wrap = new FrameLayout(this);
+        wrap.setFocusable(true);
+        wrap.setFocusableInTouchMode(true);
+        wrap.setClipChildren(false);
+        wrap.setClipToPadding(false);
+        wrap.setTag("ao:see_all:" + aoList.key);
+        wrap.setLayoutParams(new LinearLayout.LayoutParams(tw + pad * 2, th + pad * 2));
+
+        LinearLayout t = U.col(this);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(V.dp(8), V.dp(4), V.dp(8), V.dp(4));
+        t.setBackground(Finish.card(t, V.dpf(14), false, V.shape(0x18FFFFFF, 14, V.LINE)));
+        TextView plus = V.text(this, "+", 20, 500, V.accent());
+        t.addView(plus, new LinearLayout.LayoutParams(U.WRAP, U.WRAP));
+        TextView label = V.text(this, Tr.s(R.string.see_all), 10f, 700, V.TEXT);
+        label.setGravity(Gravity.CENTER);
+        t.addView(label, lp(U.WRAP, U.WRAP, 0, 2, 0, 0));
+        wrap.addView(t, new FrameLayout.LayoutParams(tw, th, Gravity.CENTER));
+
+        final View ring = new View(this);
+        GradientDrawable rg = V.shape(0, 16, 0);
+        rg.setStroke(V.dp(1.5f), V.FOCUS);
+        ring.setBackground(rg);
+        ring.setAlpha(0f);
+        wrap.addView(ring, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+
+        wrap.setContentDescription(Tr.s(R.string.see_all));
+        wrap.setOnFocusChangeListener((v, has) -> {
+            v.animate().scaleX(has ? 1.07f : 1f).scaleY(has ? 1.07f : 1f).setDuration(V.FOCUS_MS)
+                    .setInterpolator(new DecelerateInterpolator()).start();
+            ring.animate().alpha(has ? 1f : 0f).setDuration(V.FOCUS_MS).start();
+        });
+        wrap.setOnClickListener(v -> {
+            if (catalogGrid == null) return;
+            CatalogGridSheet.MoreLoader loader = cb ->
+                    U.IO.execute(() -> cb.onItems(Addons.shelfItemsAll(getApplicationContext(), aoList)));
+            catalogGrid.show(aoList.name, Tr.s(R.string.hm_from_addon, aoList.addonName), initial, loader, wrap);
+        });
+        return wrap;
     }
 
     /** An add-on title's card tag: its IMDb (or TMDB) id, else its name. */

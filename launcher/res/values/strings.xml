@@ -1892,4 +1892,7 @@
     <string name="rec_empty">No recent apps found</string>
     <string name="rec_open">Open</string>
     <string name="rec_close_app">Close app</string>
+    <string name="see_all">See all</string>
+    <string name="see_all_count">%d titles</string>
+    <string name="see_all_loading">Loading more…</string>
 </resources>
