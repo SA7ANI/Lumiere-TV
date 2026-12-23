@@ -590,6 +590,10 @@ final class Finish {
             if (kind == LIQUID_GLASS && hw && look != CAP && look != CARD && drawLiquidShader(c)) {
                 return;
             }
+            if (kind == LIQUID_GLASS && look != CAP && look != CARD && look != RIM) {
+                drawLiquidFallback(c, hw);
+                return;
+            }
             if (look == PANEL || look == RIM) {
                 Bitmap art = homeBehind(host.getContext()) ? Glass.soft() : null;
                 if (art != null) {
@@ -754,6 +758,46 @@ final class Finish {
         private BitmapShader shaderArtRef, shaderBlurRef;
         private int shaderLocX = Integer.MIN_VALUE, shaderLocY = Integer.MIN_VALUE;
         private float shaderScaleX = -1f, shaderScaleY = -1f;
+
+        private void drawLiquidFallback(Canvas c, boolean hw) {
+            Bitmap art = homeBehind(host.getContext())
+                    ? (glassTint >= 25 ? Glass.latestBlurred() : Glass.soft()) : null;
+            if (art == null || art.isRecycled()) art = Glass.latestBlurred();
+            if (art != null && !art.isRecycled()) {
+                if (shaderArt != art || shaderArtRef == null) {
+                    shaderArt = art;
+                    shaderArtRef = new BitmapShader(art, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+                }
+                toHost(m, U.W / (float) art.getWidth(), U.H / (float) art.getHeight());
+                shaderArtRef.setLocalMatrix(m);
+                fill.setShader(shaderArtRef);
+                c.drawRoundRect(box, r, r, fill);
+                float t = clampTint(glassTint) / 100f;
+                float clearDim = look == PANEL ? 0.18f : 0.14f;
+                float tintedDim = look == PANEL ? 0.56f : 0.48f;
+                float dim = clearDim + (tintedDim - clearDim) * t;
+                flat.setShader(null);
+                flat.setColor((Math.round(255 * dim) << 24) | 0x0A0E16);
+                c.drawRoundRect(box, r, r, flat);
+            } else {
+                flat.setShader(null);
+                flat.setColor(look == PANEL ? 0xE6101520 : 0xB80E131D);
+                c.drawRoundRect(box, r, r, flat);
+            }
+            if (lens != null && hw) bend(c);
+            flat.setShader(sheen);
+            flat.setColor(look == FOCUSED ? 0xFFFFFFFF : 0xB8FFFFFF);
+            c.drawRoundRect(box, r, r, flat);
+            if (light != null && hw) {
+                mesh.setShader(null);
+                mesh.setColorFilter(null);
+                mesh.setAlpha(255);
+                light.draw(c, mesh);
+            }
+            if (look != FOCUSED && !ring) {
+                stroke(c, Math.max(1.5f, V.dpf(0.95f)), rimLight, 0xD8FFFFFF);
+            }
+        }
 
         private boolean drawLiquidShader(Canvas c) {
             if (Build.VERSION.SDK_INT < 33 || shaderBroken) return false;
