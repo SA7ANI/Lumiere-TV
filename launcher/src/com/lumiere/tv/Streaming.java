@@ -699,25 +699,28 @@ final class Streaming {
         JSONArray[] res = cachedGetAll(c, urls, "results");
         if (madeHere != null) {
             List<Nuvio.Item> tv = parseTmdb(res[5], "series", s), films = parseTmdb(res[6], "movie", s);
+            String tvUrl = urls[5], filmUrl = urls[6];
             String tvTitle = LocaleCfg.madeHereTitle("series", region), filmTitle = LocaleCfg.madeHereTitle("movie", region);
             if (madeHereLang != null) {
                 // the picked language first; with too few titles in it, all of the region's languages as with Auto
                 List<Nuvio.Item> tvIn = parseTmdb(res[7], "series", s), filmsIn = parseTmdb(res[8], "movie", s);
                 if (tvIn.size() >= LocaleCfg.MADE_HERE_MIN) {
                     tv = tvIn;
+                    tvUrl = urls[7];
                     tvTitle = LocaleCfg.madeHereTitle("series", region, madeHereLang);
                 }
                 if (filmsIn.size() >= LocaleCfg.MADE_HERE_MIN) {
                     films = filmsIn;
+                    filmUrl = urls[8];
                     filmTitle = LocaleCfg.madeHereTitle("movie", region, madeHereLang);
                 }
             }
-            if (tv.size() >= LocaleCfg.MADE_HERE_MIN) madeHere.add(new Row(tvTitle, tv));
-            if (films.size() >= LocaleCfg.MADE_HERE_MIN) madeHere.add(new Row(filmTitle, films));
+            if (tv.size() >= LocaleCfg.MADE_HERE_MIN) madeHere.add(new Row(tvTitle, tv).withMore(tvUrl, "series", s));
+            if (films.size() >= LocaleCfg.MADE_HERE_MIN) madeHere.add(new Row(filmTitle, films).withMore(filmUrl, "movie", s));
             if (also) { // the second country's, after the region's
                 List<Nuvio.Item> tv2 = parseTmdb(res[9], "series", s), films2 = parseTmdb(res[10], "movie", s);
-                if (tv2.size() >= LocaleCfg.MADE_HERE_MIN) madeHere.add(new Row(LocaleCfg.madeHereTitle("series", second), tv2));
-                if (films2.size() >= LocaleCfg.MADE_HERE_MIN) madeHere.add(new Row(LocaleCfg.madeHereTitle("movie", second), films2));
+                if (tv2.size() >= LocaleCfg.MADE_HERE_MIN) madeHere.add(new Row(LocaleCfg.madeHereTitle("series", second), tv2).withMore(urls[9], "series", s));
+                if (films2.size() >= LocaleCfg.MADE_HERE_MIN) madeHere.add(new Row(LocaleCfg.madeHereTitle("movie", second), films2).withMore(urls[10], "movie", s));
             }
         }
         List<Row> rows = new ArrayList<>();

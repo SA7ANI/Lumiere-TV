@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.4.6](#v146) | 24 Dec 2026 | Enabled full multi-page loading in "See all" grid view for local/made-here Streaming Platform rows (e.g., Series/Movies from India) |
 | [v1.4.5](#v145) | 24 Dec 2026 | Fixed "See all" card double border & alignment, and disabled overscroll bounce across the entire app |
 | [v1.4.4](#v144) | 24 Dec 2026 | Fixed Android 7.1 / Fire OS 6 (API 25) startup crash (`java.time` & `java.nio.file`) and added "See all" grid view for Streaming Platforms & Catalogs |
 | [v1.4.3](#v143) | 23 Dec 2026 | Fixed Card badges toggle not refreshing Home cards immediately |
@@ -49,6 +50,11 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+<a id="v146"></a>
+## v1.4.6 — 24 Dec 2026
+
+- **"See all" Full Catalog Pagination**: Wired TMDB multi-page loading (up to 120 titles) into all local/made-here rows (`Series from …`, `Movies from …`, and second-region rows) in `Streaming.java` so **See all** loads the full catalog instead of stopping at the first 20 titles.
 
 <a id="v145"></a>
 ## v1.4.5 — 24 Dec 2026

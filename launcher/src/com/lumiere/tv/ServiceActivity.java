@@ -383,7 +383,7 @@ public class ServiceActivity extends Activity {
             if (gridSheet == null) return;
             lastFocusedCard = wrap;
             CatalogGridSheet.MoreLoader loader = sr.moreUrl == null ? null : cb ->
-                    U.IO.execute(() -> cb.onItems(Streaming.loadMorePages(this, sr, 5)));
+                    U.IO.execute(() -> cb.onItems(Streaming.loadMorePages(this, sr, 6)));
             gridSheet.show(sr.title, svc.name, sr.items, loader, wrap);
         });
         if (lblMode == 0) {
