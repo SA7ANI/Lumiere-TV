@@ -464,7 +464,6 @@ final class Finish {
             line.setStyle(Paint.Style.STROKE);
             mesh.setColor(0xFFFFFFFF);
             if (isGlass() && look != CAP && look != CARD) Glass.registerOnce(host); // redrawn as the picture moves
-            if (kind == LIQUID_GLASS && (look == DOCK || look == PANEL)) host.setClipToOutline(true);
         }
 
         void setRing(boolean ring) {
@@ -742,8 +741,8 @@ final class Finish {
                 + "    float glowIn = clamp((-d - 1.2) / 2.0, 0.0, 1.0);\n"
                 + "    float gT = clamp(1.0 - (-d - 2.2) / bandW, 0.0, 1.0);\n"
                 + "    float glow = glowIn * gT * gT * cov;\n"
-                + "    float hair = clamp(1.0 - abs(d + 0.7) / 0.85, 0.0, 1.0) * cov;\n"
-                + "    float rimStrength = 0.26 + 0.42 * max(lobeF, lobeB);\n"
+                + "    float hair = clamp(1.0 - abs(d + 1.1) / 1.0, 0.0, 1.0) * cov;\n"
+                + "    float rimStrength = 0.38 + 0.42 * max(lobeF, lobeB);\n"
                 + "    col += float3(glow * (0.04 + 0.12 * lobeF + 0.05 * lobeB));\n"
                 + "    col = mix(col, float3(1.0), hair * rimStrength);\n"
                 + "    col = clamp(col, float3(0.0), float3(1.0));\n"
