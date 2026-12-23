@@ -337,6 +337,8 @@ final class SettingsIndex {
             R.string.set_backup_auto_update_help, R.string.set_backup_auto_update_words);
     static final Def WHATS_NEW = def("backup.whats_new", "backup", R.string.set_backup_whats_new,
             R.string.set_backup_whats_new_help, R.string.set_backup_whats_new_words);
+    static final Def CHANGELOG = def("backup.changelog", "backup", R.string.set_backup_changelog,
+            R.string.set_backup_changelog_help, R.string.set_backup_changelog_words);
     static final Def DIAGNOSTICS = def("backup.diagnostics", "backup", R.string.set_backup_diag,
             R.string.set_backup_diag_help, R.string.set_backup_diag_words);
     static final Def ABOUT = def("backup.about", "backup", R.string.set_backup_about, 0, R.string.set_backup_about_words);

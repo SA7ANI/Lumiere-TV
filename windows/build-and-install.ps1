@@ -46,6 +46,7 @@ try {
     New-Item -ItemType Directory -Force -Path build\res, build\gen, build\classes, build\dex, build\test-classes, build\assets\licenses | Out-Null
     Copy-Item -Recurse -Force assets\* build\assets\
     Copy-Item -Force ..\LICENSE, ..\NOTICE build\assets\licenses\
+    Copy-Item -Force ..\CHANGELOG.md build\assets\changelog.md
 
     & "$BT\aapt2.exe" compile --dir res -o build\res\res.zip
     $langs = (python strings_check.py --offered).Trim()

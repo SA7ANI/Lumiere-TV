@@ -533,6 +533,7 @@ public class SettingsActivity extends Activity {
 
     /** "What's new" on demand (Home shows it once after an update). */
     private WhatsNew.Card whatsNew;
+    private WhatsNew.ChangelogCard changelogCard;
 
     private void showDiagnostics() {
         say(Tr.s(R.string.diag_checking), Toast.LENGTH_SHORT);
@@ -598,8 +599,18 @@ public class SettingsActivity extends Activity {
         whatsNew.show();
     }
 
+    private void showChangelog() {
+        if (changelogCard != null && changelogCard.isOpen()) return;
+        final View back = getCurrentFocus();
+        changelogCard = new WhatsNew.ChangelogCard(this, rootView, () -> {
+            if (back != null && back.isAttachedToWindow()) back.requestFocus();
+        });
+        changelogCard.show();
+    }
+
     @Override public void onBackPressed() {
         cancelPendingFocus(); // Back wins over focus still on its way (say a search jump's)
+        if (changelogCard != null && changelogCard.handleBack()) return;
         if (whatsNew != null && whatsNew.handleBack()) return;
         if (avatarOverlay != null) { closeAvatarOverlay(); return; }
         if (phoneOverlay != null) { closePhoneSetup(); return; }
@@ -2409,6 +2420,7 @@ public class SettingsActivity extends Activity {
         toggle(SettingsIndex.AUTO_UPDATE, U.P_AUTO_UPD_CHECK, true);
         action(SettingsIndex.WHATS_NEW.title(), Tr.s(R.string.whats_new_help, WhatsNew.RELEASE),
                 () -> "v" + WhatsNew.RELEASE + "  \u203a", this::showWhatsNew);
+        action(SettingsIndex.CHANGELOG, () -> "\u203a", this::showChangelog);
         action(SettingsIndex.DIAGNOSTICS, () -> Tr.s(R.string.diag_run), this::showDiagnostics);
         // TMDB's API terms ask every app that uses it to show this notice (in the row's help).
         final LinearLayout aboutRow = action(SettingsIndex.ABOUT.title(), aboutSubtitle(), this::aboutValue, this::onAboutClick);

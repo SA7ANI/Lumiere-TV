@@ -4739,4 +4739,13 @@
 
     <!-- en: Loading more… -->
     <string name="see_all_loading">Caricamento…</string>
+
+    <!-- en: Changelog -->
+    <string name="set_backup_changelog">Cronologia modifiche</string>
+
+    <!-- en: Full version history and release notes -->
+    <string name="set_backup_changelog_help">Cronologia completa delle versioni e note</string>
+
+    <!-- en: changelog version history updates -->
+    <string name="set_backup_changelog_words">changelog cronologia versioni aggiornamenti</string>
 </resources>

@@ -1895,4 +1895,7 @@
     <string name="see_all">See all</string>
     <string name="see_all_count">%d titles</string>
     <string name="see_all_loading">Loading more…</string>
+    <string name="set_backup_changelog">Changelog</string>
+    <string name="set_backup_changelog_help">Full version history and release notes</string>
+    <string name="set_backup_changelog_words">changelog version history updates</string>
 </resources>

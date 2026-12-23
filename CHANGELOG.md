@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.4.10](#v1410) | 24 Dec 2026 | Added in-app **Changelog** viewer in Settings → Backup & updates |
 | [v1.4.9](#v149) | 24 Dec 2026 | Fixed false "Download failed integrity check" errors when updating from the mutable `latest` release tag |
 | [v1.4.8](#v148) | 24 Dec 2026 | Trapped D-pad focus inside "See all" grid view (`CatalogGridSheet`) and smoothed vertical scroll delta so selector never bounces outside |
 | [v1.4.7](#v147) | 24 Dec 2026 | Fixed left-edge focus ring clipping & focus restore inside "See all" grid view (`CatalogGridSheet`) |
@@ -53,6 +54,11 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+<a id="v1410"></a>
+## v1.4.10 — 24 Dec 2026
+
+- **In-App Changelog**: Added a **Changelog** row under **Settings → Backup & updates** that opens a full-screen Liquid Glass version history viewer (`WhatsNew.ChangelogCard`) bundled directly from `CHANGELOG.md`.
 
 <a id="v149"></a>
 ## v1.4.9 — 24 Dec 2026

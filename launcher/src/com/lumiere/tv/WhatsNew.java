@@ -40,7 +40,7 @@ final class WhatsNew {
     }
 
     /** The release these notes are for: Home shows them once per TV for this name. */
-    static final String RELEASE = "1.4.9";
+    static final String RELEASE = "1.4.10";
 
     /**
      * At most {@link #MAX_ITEMS}, so the card fits a TV screen as it is (it scrolls on a smaller one). The badges
@@ -358,10 +358,134 @@ final class WhatsNew {
             savedFocus.clear();
         }
 
+        private static LinearLayout.LayoutParams lp(int w, float l, float t, float r, float b) {
+            return lp(w, U.WRAP, l, t, r, b);
+        }
+
         private static LinearLayout.LayoutParams lp(int w, int h, float l, float t, float r, float b) {
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(w < 0 ? w : V.dp(w), h < 0 ? h : V.dp(h));
             p.setMargins(V.dp(l), V.dp(t), V.dp(r), V.dp(b));
             return p;
+        }
+    }
+
+    /** Full-screen Liquid Glass Changelog viewer reading bundled assets/changelog.md. */
+    static final class ChangelogCard {
+        private final Activity act;
+        private final ViewGroup host;
+        private final Runnable onClosed;
+        private FrameLayout scrim;
+
+        ChangelogCard(Activity act, ViewGroup host, Runnable onClosed) {
+            this.act = act;
+            this.host = host;
+            this.onClosed = onClosed;
+        }
+
+        boolean isOpen() { return scrim != null; }
+
+        boolean handleBack() {
+            if (!isOpen()) return false;
+            dismiss();
+            return true;
+        }
+
+        void dismiss() {
+            if (scrim != null) {
+                ViewGroup p = (ViewGroup) scrim.getParent();
+                if (p != null) p.removeView(scrim);
+                scrim = null;
+            }
+            if (onClosed != null) onClosed.run();
+        }
+
+        void show() {
+            if (scrim != null) return;
+            scrim = new FrameLayout(act);
+            scrim.setBackgroundColor(0xEB070A10);
+            scrim.setClickable(true);
+            scrim.setFocusable(true);
+            scrim.setOnKeyListener((v, code, ev) -> {
+                if (ev.getAction() == KeyEvent.ACTION_UP && code == KeyEvent.KEYCODE_BACK) {
+                    dismiss();
+                    return true;
+                }
+                return false;
+            });
+
+            LinearLayout shell = U.col(act);
+            shell.setPadding(V.px(56), V.dp(32), V.px(56), V.dp(28));
+            scrim.addView(shell, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+
+            LinearLayout head = U.row(act);
+            head.setGravity(Gravity.CENTER_VERTICAL);
+            TextView title = V.text(act, Tr.s(R.string.set_backup_changelog), 22, 700, V.TEXT);
+            head.addView(title, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
+
+            TextView close = V.text(act, Tr.s(R.string.ds_back), 11, 600, V.TEXT);
+            close.setPadding(V.dp(14), V.dp(7), V.dp(14), V.dp(7));
+            GradientDrawable cbg = V.shape(0x22FFFFFF, 16, 0);
+            cbg.setStroke(Math.max(1, V.dp(1f)), 0x44FFFFFF);
+            close.setBackground(cbg);
+            close.setFocusable(true);
+            close.setOnFocusChangeListener((v, has) -> {
+                GradientDrawable g = V.shape(has ? 0x38FFFFFF : 0x22FFFFFF, 16, 0);
+                g.setStroke(Math.max(1, V.dp(has ? 1.5f : 1f)), has ? V.FOCUS : 0x44FFFFFF);
+                v.setBackground(g);
+            });
+            close.setOnClickListener(v -> dismiss());
+            head.addView(close);
+            LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
+            hp.bottomMargin = V.dp(14);
+            shell.addView(head, hp);
+
+            ScrollView sv = new ScrollView(act);
+            sv.setOverScrollMode(View.OVER_SCROLL_NEVER);
+            sv.setVerticalScrollBarEnabled(false);
+            sv.setFocusable(true);
+            LinearLayout box = U.col(act);
+            box.setPadding(0, V.dp(4), 0, V.dp(24));
+            sv.addView(box, new FrameLayout.LayoutParams(U.MATCH, U.WRAP));
+            shell.addView(sv, new LinearLayout.LayoutParams(U.MATCH, 0, 1f));
+
+            renderMarkdown(box, readAsset());
+            host.addView(scrim, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+            sv.post(sv::requestFocus);
+        }
+
+        private String readAsset() {
+            try (java.io.InputStream in = act.getAssets().open("changelog.md");
+                 java.io.BufferedReader br = new java.io.BufferedReader(new java.io.InputStreamReader(in, "UTF-8"))) {
+                StringBuilder sb = new StringBuilder();
+                String line;
+                while ((line = br.readLine()) != null) sb.append(line).append('\n');
+                return sb.toString();
+            } catch (Throwable e) {
+                return "";
+            }
+        }
+
+        private void renderMarkdown(LinearLayout box, String md) {
+            boolean started = false;
+            for (String raw : md.split("\n")) {
+                String line = raw.trim();
+                if (line.startsWith("## ")) {
+                    started = true;
+                    String h = line.substring(3).trim();
+                    TextView tv = V.text(act, h, 14, 700, V.accent());
+                    LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
+                    p.topMargin = box.getChildCount() == 0 ? 0 : V.dp(16);
+                    p.bottomMargin = V.dp(6);
+                    box.addView(tv, p);
+                } else if (started && line.startsWith("- ")) {
+                    String clean = line.substring(2).replace("**", "").replace("`", "");
+                    TextView tv = V.text(act, "\u2022  " + clean, 11.5f, 400, U.alpha(V.TEXT, 0.90f));
+                    tv.setLineSpacing(V.dpf(3), 1f);
+                    LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
+                    p.bottomMargin = V.dp(4);
+                    box.addView(tv, p);
+                }
+            }
         }
     }
 }
