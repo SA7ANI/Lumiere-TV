@@ -1861,8 +1861,8 @@
     <string name="now_playing_page_title">Allow it in the TV’s settings</string>
     <string name="now_playing_page">Lumiere can’t switch it on from here. The TV’s Notification access page opens next: choose Lumiere TV, allow it, then press Back. Until it’s allowed, the song stays off. If the TV calls it a restricted setting, setting up the Home button (with Phone setup or the computer script) may unlock it.</string>
     <string name="now_playing_page_open">Open Notification access</string>
-    <string name="set_look_ui_sounds">Subtle UI sounds</string>
-    <string name="set_look_ui_sounds_help">Play a gentle click when navigating with the remote on Home</string>
+    <string name="set_look_ui_sounds">Remote click sounds</string>
+    <string name="set_look_ui_sounds_help">Play a soft click when navigating with your remote</string>
     <string name="set_look_ui_sounds_words">ui sounds click audio navigation remote feedback</string>
     <string name="set_dock_shelf_cw">Show Continue watching shelf</string>
     <string name="set_dock_shelf_cw_help">Show or hide the Continue watching shelf below Home</string>

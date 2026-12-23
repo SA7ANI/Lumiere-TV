@@ -6777,10 +6777,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         spotTrailerBtn.setVisibility(show ? View.VISIBLE : View.GONE);
     }
 
+    private static android.media.AudioTrack uiClickTrack;
+
     private void playUiTick(int keyCode) {
         try {
-            android.media.AudioManager am = (android.media.AudioManager) getSystemService(Context.AUDIO_SERVICE);
-            if (am == null) return;
             int fx = -1;
             if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) fx = android.media.AudioManager.FX_FOCUS_NAVIGATION_LEFT;
             else if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) fx = android.media.AudioManager.FX_FOCUS_NAVIGATION_RIGHT;
@@ -6789,8 +6789,50 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             else if (keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER) {
                 fx = android.media.AudioManager.FX_KEY_CLICK;
             }
-            if (fx >= 0) am.playSoundEffect(fx, 0.35f);
+            if (fx < 0) return;
+            boolean sysOn = android.provider.Settings.System.getInt(getContentResolver(),
+                    android.provider.Settings.System.SOUND_EFFECTS_ENABLED, 1) != 0;
+            if (sysOn) {
+                android.media.AudioManager am = (android.media.AudioManager) getSystemService(Context.AUDIO_SERVICE);
+                if (am != null) { am.playSoundEffect(fx, 0.85f); return; }
+            }
+            playSoftClick(this);
         } catch (Throwable ignored) {}
+    }
+
+    static void playSoftClick(Context c) {
+        U.IO.execute(() -> {
+            try {
+                if (uiClickTrack == null) {
+                    int sr = 48000, n = 480; // 10ms soft cinema tick
+                    short[] pcm = new short[n];
+                    for (int i = 0; i < n; i++) {
+                        double t = i / (double) sr;
+                        double env = Math.exp(-i / 90.0) * (1.0 - i / (double) n);
+                        pcm[i] = (short) (Math.sin(2.0 * Math.PI * 1050.0 * t) * env * 9000.0);
+                    }
+                    android.media.AudioTrack at = new android.media.AudioTrack(
+                            new android.media.AudioAttributes.Builder()
+                                    .setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                    .build(),
+                            new android.media.AudioFormat.Builder()
+                                    .setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT)
+                                    .setSampleRate(sr)
+                                    .setChannelMask(android.media.AudioFormat.CHANNEL_OUT_MONO)
+                                    .build(),
+                            n * 2, android.media.AudioTrack.MODE_STATIC,
+                            android.media.AudioManager.AUDIO_SESSION_ID_GENERATE);
+                    at.write(pcm, 0, n);
+                    uiClickTrack = at;
+                }
+                if (uiClickTrack.getState() == android.media.AudioTrack.STATE_INITIALIZED) {
+                    uiClickTrack.stop();
+                    uiClickTrack.reloadStaticData();
+                    uiClickTrack.play();
+                }
+            } catch (Throwable ignored) {}
+        });
     }
 
     private void updateSpotDots() {

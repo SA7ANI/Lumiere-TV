@@ -293,7 +293,7 @@ public class SettingsActivity extends Activity {
         railScroll.setFocusable(false);
         railScroll.setVerticalScrollBarEnabled(false);
         railScroll.setVerticalFadingEdgeEnabled(true);
-        railScroll.setFadingEdgeLength(U.s(26));
+        railScroll.setFadingEdgeLength(U.s(8));
         railScroll.setClipToPadding(false);
         railList = U.col(this);
         railList.setPadding(V.dp(10), V.dp(V.still(8)), V.dp(10), V.dp(V.still(10)));
@@ -375,7 +375,7 @@ public class SettingsActivity extends Activity {
         sv.setVerticalScrollBarEnabled(true);
         sv.setScrollbarFadingEnabled(false);
         sv.setVerticalFadingEdgeEnabled(true);
-        sv.setFadingEdgeLength(U.s(32));
+        sv.setFadingEdgeLength(U.s(8));
         sv.setClipToPadding(false);
         list = U.col(this);
         list.setPadding(V.dp(22), V.dp(12), V.dp(22), V.dp(14));

@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.3.10](#v1310) | 23 Dec 2026 | Fixed Remote click sounds (works even when system TV sound effects are off), renamed from Subtle UI sounds, and fixed Settings top scroll fade clipping |
 | [v1.3.9](#v139) | 23 Dec 2026 | Fixed Control Center height stretching, smoother backdrop blur throttling, updated What's New highlights, and cleaner `LumiereTV-v1.3.9.apk` release naming |
 | [v1.3.8](#v138) | 23 Dec 2026 | Enabled the live backdrop behind the floating Liquid Glass sheet across all Settings tabs |
 | [v1.3.7](#v137) | 23 Dec 2026 | Versioned release APK filename (`LumiereTV-v1.3.7-Android-TV.apk`) and flexible in-app updater asset matching |
@@ -42,6 +43,12 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+<a id="v1310"></a>
+## v1.3.10 — 23 Dec 2026
+
+- **Remote Click Sounds**: Renamed *Subtle UI sounds* to **Remote click sounds** and added an `AudioTrack` soft-click fallback so remote navigation clicks play reliably even when Android TV's system sound effects are disabled.
+- **Settings Scroll Fade Fix**: Reduced the top/bottom scroll fading edge from `32dp` to `8dp` so scrolled Settings rows aren't clipped or blurred near the header.
 
 <a id="v139"></a>
 ## v1.3.9 — 23 Dec 2026

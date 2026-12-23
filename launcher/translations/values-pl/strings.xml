@@ -4704,10 +4704,10 @@
     <!-- en: Open Notification access -->
     <string name="now_playing_page_open">Otwórz „Dostęp do powiadomień”</string>
 
-    <!-- en: Subtle UI sounds -->
+    <!-- en: Remote click sounds -->
     <string name="set_look_ui_sounds">Subtelne dźwięki interfejsu</string>
 
-    <!-- en: Play a gentle click when navigating with the remote on Home -->
+    <!-- en: Play a soft click when navigating with your remote -->
     <string name="set_look_ui_sounds_help">Odtwarza delikatne kliknięcie podczas nawigacji na ekranie głównym</string>
 
     <!-- en: ui sounds click audio navigation remote feedback -->

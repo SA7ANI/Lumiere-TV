@@ -4638,10 +4638,10 @@
     <!-- en: Open Notification access -->
     <string name="now_playing_page_open">Toegang tot meldingen openen</string>
 
-    <!-- en: Subtle UI sounds -->
+    <!-- en: Remote click sounds -->
     <string name="set_look_ui_sounds">Subtiele UI-geluiden</string>
 
-    <!-- en: Play a gentle click when navigating with the remote on Home -->
+    <!-- en: Play a soft click when navigating with your remote -->
     <string name="set_look_ui_sounds_help">Speelt een zachte klik bij navigeren op het startscherm</string>
 
     <!-- en: ui sounds click audio navigation remote feedback -->
