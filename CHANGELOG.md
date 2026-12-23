@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.4.2](#v142) | 23 Dec 2026 | Matched Continue watching & Streaming services cards to Liquid Glass theme/tint, and removed Android 8–12 `drawVertices` mesh artifacts causing box outlines |
 | [v1.4.1](#v141) | 23 Dec 2026 | Fixed Liquid Glass rendering on Android 8–12 TVs (full blurred glass body + Clear-to-Tinted slider instead of transparent Crystal fallback) |
 | [v1.4.0](#v140) | 23 Dec 2026 | Lumiere TV v1.4.0: Cinema startup splash, 60fps GPU-cached Liquid Glass across all Settings tabs, Control Center & Remote click sounds fixes, API 25 & XMLTV EPG, and dual-asset release fixing HTTP 404 for older in-app updaters |
 | [v1.3.10](#v1310) | 23 Dec 2026 | Fixed Remote click sounds (works even when system TV sound effects are off), renamed from Subtle UI sounds, and fixed Settings top scroll fade clipping |
@@ -45,6 +46,12 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+<a id="v142"></a>
+## v1.4.2 — 23 Dec 2026
+
+- **Continue Watching & Streaming Services Glass Match**: Rendered all shelf cards (`Continue watching` and `Streaming services`) with per-card cached blurred Liquid Glass matching the active Clear-to-Tinted slider instead of opaque dark boxes.
+- **Clean Corners on Android 8–12 TVs**: Removed `bend()` / `light` `drawVertices` mesh overlays from `drawLiquidFallback` to eliminate rectangular corner box artifacts across Sony, Shield, Fire TV, and Android TV 8–12 devices.
 
 <a id="v141"></a>
 ## v1.4.1 — 23 Dec 2026
