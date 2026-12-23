@@ -11,14 +11,14 @@ No ads, no tracking, no accounts — just your films, shows, Live TV, and apps.
 
 <br>
 
-[![Release v1.3.10](https://img.shields.io/badge/Release-v1.3.10-E8B47B?style=flat&labelColor=0D1117)](https://github.com/SA7ANI/Lumiere-TV/releases/latest)
+[![Release v1.4.0](https://img.shields.io/badge/Release-v1.4.0-E8B47B?style=flat&labelColor=0D1117)](https://github.com/SA7ANI/Lumiere-TV/releases/latest)
 [![Android TV 7.1+](https://img.shields.io/badge/Android%20TV-7.1%2B-34D399?style=flat&labelColor=0D1117)](#what-works-on-each-tv)
 [![Stars](https://img.shields.io/github/stars/SA7ANI/Lumiere-TV?style=flat&label=Stars&color=FBBF24&labelColor=0D1117)](https://github.com/SA7ANI/Lumiere-TV/stargazers)
 [![License: GPL-3.0](https://img.shields.io/github/license/SA7ANI/Lumiere-TV?style=flat&label=License&color=94A3B8&labelColor=0D1117)](LICENSE)
 
 <br>
 
-[**Download `LumiereTV-v1.3.10.apk`**](https://github.com/SA7ANI/Lumiere-TV/releases/latest)
+[**Download `LumiereTV-v1.4.0.apk`**](https://github.com/SA7ANI/Lumiere-TV/releases/latest)
 
 <sub>
   <a href="https://raw.githubusercontent.com/SA7ANI/Lumiere-TV/main/screenshots/lumiere-1.6.0.mp4">Watch 1-min Demo</a> &nbsp;·&nbsp;

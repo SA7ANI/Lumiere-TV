@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.4.0](#v140) | 23 Dec 2026 | Lumiere TV v1.4.0: Cinema startup splash, 60fps GPU-cached Liquid Glass across all Settings tabs, Control Center & Remote click sounds fixes, API 25 & XMLTV EPG, and dual-asset release fixing HTTP 404 for older in-app updaters |
 | [v1.3.10](#v1310) | 23 Dec 2026 | Fixed Remote click sounds (works even when system TV sound effects are off), renamed from Subtle UI sounds, and fixed Settings top scroll fade clipping |
 | [v1.3.9](#v139) | 23 Dec 2026 | Fixed Control Center height stretching, smoother backdrop blur throttling, updated What's New highlights, and cleaner `LumiereTV-v1.3.9.apk` release naming |
 | [v1.3.8](#v138) | 23 Dec 2026 | Enabled the live backdrop behind the floating Liquid Glass sheet across all Settings tabs |
@@ -43,6 +44,14 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+<a id="v140"></a>
+## v1.4.0 — 23 Dec 2026
+
+- **New Lumiere TV Cinema Splash**: Dedicated obsidian cinema stage with anamorphic light beam, aperture ring, and `LUMIERE / TV` wordmark.
+- **Liquid Glass & UI Polish**: Seamless Liquid Glass without inner bevel seams, clean rounded borders, live Home backdrop across all Settings tabs, Control Center height fix, and crisp 8dp Settings scroll fade.
+- **60fps Performance & Low-End TVs**: GPU-cached Liquid Glass leaf layers for Dock, Control Center, and Settings, low-RAM fast paths, and throttled blur updates.
+- **Audio, EPG & Compatibility**: Fixed **Remote click sounds** with `AudioTrack` fallback, Android 7.1 (API 25 / Fire TV Stick 1st Gen) support, external XMLTV EPG for add-ons, universal Live TV favourites, on-screen update popup, and dual release assets (`LumiereTV-v1.4.0.apk` + `LumiereTV.apk`) so older versions update without HTTP 404.
 
 <a id="v1310"></a>
 ## v1.3.10 — 23 Dec 2026
