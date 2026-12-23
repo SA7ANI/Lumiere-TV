@@ -3,7 +3,7 @@
 Use this template whenever publishing or updating the `latest` GitHub release (`Lumiere TV v<VERSION>`) with `LumiereTV.apk`.
 
 ```markdown
-<img src="https://raw.githubusercontent.com/SA7ANI/Lumiere-TV/main/screenshots/lumiere-spotlight.png" alt="Lumiere TV full-bleed film artwork above the Liquid Glass Cinema Dock" width="100%">
+<img src="https://raw.githubusercontent.com/SA7ANI/Lumiere-TV/main/screenshots/lumiere-spotlight-v1.4.png" alt="Lumiere TV full-bleed film artwork above the Liquid Glass Cinema Dock" width="100%">
 
 **<Headline tagline>.** <1-2 sentence summary of the release.>
 
