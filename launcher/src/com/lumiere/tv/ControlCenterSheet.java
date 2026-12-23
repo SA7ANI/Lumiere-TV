@@ -75,7 +75,10 @@ final class ControlCenterSheet {
         scrim.setOnClickListener(v -> hide());
 
         sheet = new FrameLayout(act);
-        sheet.setBackground(Finish.dock(sheet, V.dpf(26), new Glass.Panel(sheet, V.dp(26) / U.k, 0x780C1018, 210)));
+        final View glassBg = new View(act);
+        glassBg.setBackground(Finish.dock(glassBg, V.dpf(26), new Glass.Panel(glassBg, V.dp(26) / U.k, 0x780C1018, 210)));
+        if (Finish.kind == Finish.LIQUID_GLASS) glassBg.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        sheet.addView(glassBg, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         sheet.setElevation(0f);
         sheet.setClipChildren(false);
         sheet.setClipToPadding(false);

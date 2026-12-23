@@ -3291,13 +3291,26 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         dockWrap.setClipToPadding(false);
 
         final float dockRDp = dockRadiusDp();
+        final View dockGlassBg = new View(this);
+        dockGlassBg.setBackground(Finish.dock(dockGlassBg, V.dpf(dockRDp), new Glass.Panel(dockGlassBg, V.dp(dockRDp) / U.k, 0x0A0C121A, 34)));
+        if (Finish.kind == Finish.LIQUID_GLASS) dockGlassBg.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        dockWrap.addView(dockGlassBg, new FrameLayout.LayoutParams(0, 0));
+
         LinearLayout dockPill = U.row(this);
         dockPill.setGravity(Gravity.CENTER_VERTICAL);
         dockPill.setPadding(V.dp(12), V.dp(10), V.dp(12), V.dp(10));
-        dockPill.setBackground(Finish.dock(dockPill, V.dpf(dockRDp), new Glass.Panel(dockPill, V.dp(dockRDp) / U.k, 0x0A0C121A, 34)));
         dockPill.setElevation(0f);
         dockPill.setClipChildren(false);
         dockPill.setClipToPadding(false);
+        dockPill.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            int nw = r - l, nh = b - t;
+            ViewGroup.LayoutParams lp = dockGlassBg.getLayoutParams();
+            if (lp.width != nw || lp.height != nh) {
+                lp.width = nw;
+                lp.height = nh;
+                dockGlassBg.setLayoutParams(lp);
+            }
+        });
 
         dockRow = U.row(this);
         dockRow.setGravity(Gravity.CENTER_VERTICAL);

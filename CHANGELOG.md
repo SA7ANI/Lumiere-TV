@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.3.6](#v136) | 23 Dec 2026 | GPU-cached Liquid Glass leaf layers for Dock, Control Center, and Settings, plus faster shader sampling and card focus rendering |
 | [v1.3.5](#v135) | 23 Dec 2026 | Fixed clipped/uneven Liquid Glass borders on capsules and panels |
 | [v1.3.4](#v134) | 23 Dec 2026 | New Lumiere TV cinema startup splash, seamless Liquid Glass shader & rounded-corner clipping, API 25 (Fire Stick 1st Gen) support, external XMLTV EPG, universal Live TV favorites, on-screen update prompt, and low-end TV GPU optimizations |
 | [v1.3.3](#v133) | 22 Dec 2026 | D-pad focus trapping inside Control Center, Profile Switcher, Search, and Settings panes, plus disabling elastic overscroll bounce app-wide |
@@ -38,6 +39,12 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+<a id="v136"></a>
+## v1.3.6 — 23 Dec 2026
+
+- **60fps Liquid Glass Layer Caching**: Moved Liquid Glass backgrounds onto dedicated GPU-cached (`LAYER_TYPE_HARDWARE`) leaf views behind the Cinema Dock, Control Center, and Settings panels so D-pad navigation, scrolling, and focus animations never re-run the AGSL shader.
+- **Shader & Card Fast Paths**: Skipped `RuntimeShader` behind focused poster cards (`look == CARD`) and skipped redundant `content.eval` lookups in `LIQUID_GLASS_AGSL` when `blurMix >= 0.90`.
 
 <a id="v135"></a>
 ## v1.3.5 — 23 Dec 2026

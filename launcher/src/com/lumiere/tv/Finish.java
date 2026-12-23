@@ -587,7 +587,7 @@ final class Finish {
         private void glass(Canvas c) {
             boolean hw = c.isHardwareAccelerated();
             host.getLocationInWindow(loc);
-            if (kind == LIQUID_GLASS && hw && look != CAP && (look != CARD || ring) && drawLiquidShader(c)) {
+            if (kind == LIQUID_GLASS && hw && look != CAP && look != CARD && drawLiquidShader(c)) {
                 return;
             }
             if (look == PANEL || look == RIM) {
@@ -698,11 +698,11 @@ final class Finish {
                 + "    float3 col;\n"
                 + "    float lum;\n"
                 + "    if (d < -bevel) {\n"
-                + "        float3 clearCol = content.eval(coord).rgb;\n"
-                + "        if (blurMix > 0.01) {\n"
-                + "            col = mix(clearCol, blurred.eval(coord).rgb, blurMix);\n"
+                + "        if (blurMix >= 0.90) {\n"
+                + "            col = blurred.eval(coord).rgb;\n"
                 + "        } else {\n"
-                + "            col = clearCol;\n"
+                + "            float3 clearCol = content.eval(coord).rgb;\n"
+                + "            col = (blurMix > 0.01) ? mix(clearCol, blurred.eval(coord).rgb, blurMix) : clearCol;\n"
                 + "        }\n"
                 + "        lum = dot(col, float3(0.2126, 0.7152, 0.0722));\n"
                 + "        col = clamp(mix(float3(lum), col, 1.18), float3(0.0), float3(1.0));\n"

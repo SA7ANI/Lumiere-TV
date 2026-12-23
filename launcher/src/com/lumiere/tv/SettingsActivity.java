@@ -204,7 +204,7 @@ public class SettingsActivity extends Activity {
     // True while the rail or the detail pane is being rebuilt: focus that lands on a rail row then is only parked.
     private boolean rebuilding;
     private TextView drawerTitle, detailSubtitle, peekBadge, helpText, paneHint, connectionLabel, statusValue, railSleepVal;
-    private View closeButton;
+    private View closeButton, sheetGlassBg;
     private Glass.Panel drawerGlass;
     private final Map<View, String> rowHelp = new HashMap<>();
     private boolean connectionReady, connectionLoading;
@@ -228,9 +228,13 @@ public class SettingsActivity extends Activity {
         Glass.register(behind); // a new blurred copy redraws it
 
         // Floating two-panel Liquid Glass sheet: leaves live Home artwork & dock softly breathing around the edges.
+        sheetGlassBg = new View(this);
+        drawerGlass = new Glass.Panel(sheetGlassBg, 22f, glassTint(false), 235);
+        sheetGlassBg.setBackground(Finish.dock(sheetGlassBg, U.f(22f), drawerGlass));
+        if (Finish.kind == Finish.LIQUID_GLASS) sheetGlassBg.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        root.addView(sheetGlassBg, U.flp(V.panel(824), U.MATCH, Gravity.CENTER, 0, 28, 0, 28));
+
         sheet = U.row(this);
-        drawerGlass = new Glass.Panel(sheet, 22f, glassTint(false), 235);
-        sheet.setBackground(Finish.dock(sheet, U.f(22f), drawerGlass));
         sheet.setElevation(0f);
         sheet.setClipChildren(false);
         sheet.setClipToPadding(false);
@@ -1266,6 +1270,7 @@ public class SettingsActivity extends Activity {
         peekBadge.setVisibility(wantPeek ? View.VISIBLE : View.GONE);
         // Only the glass gets lighter: moving the whole sheet made it jump sideways every time the rail passed Look.
         drawerGlass.setGlassTint(glassTint(wantPeek));
+        if (sheetGlassBg != null) sheetGlassBg.invalidate();
         // and the blurred Home behind steps aside, or "Live preview" would show nothing live (1.7.0)
         if (behind != null) behind.preview(wantPeek, prefs.getBoolean(U.P_REDUCED_MOTION, false));
     }
@@ -1432,7 +1437,7 @@ public class SettingsActivity extends Activity {
             sliderRow.addView(tintedLbl, U.llp(U.WRAP, U.WRAP, 10, 0, 0, 0));
             final Runnable applyTint = () -> {
                 bar.invalidate();
-                sheet.invalidate();
+                if (sheetGlassBg != null) sheetGlassBg.invalidate();
                 finVal.setText(Finish.NAMES[Finish.LIQUID_GLASS] + " · " + Finish.glassTint + "%");
             };
             sliderRow.setOnFocusChangeListener((v, has) -> {
