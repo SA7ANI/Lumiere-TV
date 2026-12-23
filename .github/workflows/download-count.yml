@@ -1,0 +1,71 @@
+name: Update Download Counter
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  release:
+    types: [published, edited, released]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-count:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update cumulative download count
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - << 'EOF'
+          import json, os, urllib.request
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          token = os.environ["GH_TOKEN"]
+          req = urllib.request.Request(
+              f"https://api.github.com/repos/{repo}/releases/tags/latest",
+              headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
+          )
+          rel = json.loads(urllib.request.urlopen(req).read().decode())
+          asset = next((a for a in rel.get("assets", []) if a["name"] == "LumiereTV.apk"), None)
+          if not asset:
+              raise SystemExit(0)
+
+          path = ".github/downloads.json"
+          with open(path, "r", encoding="utf-8") as f:
+              data = json.load(f)
+
+          base = int(data.get("base", 0))
+          last_id = int(data.get("last_asset_id", 0))
+          last_cnt = int(data.get("last_count", 0))
+          cur_id = int(asset["id"])
+          cur_cnt = int(asset["download_count"])
+
+          if last_id != 0 and cur_id != last_id:
+              base += last_cnt
+          elif cur_cnt < last_cnt:
+              base += last_cnt
+
+          total = base + cur_cnt
+          new_data = {
+              "schemaVersion": 1,
+              "label": "Downloads",
+              "message": f"{total:,}",
+              "base": base,
+              "last_asset_id": cur_id,
+              "last_count": cur_cnt,
+          }
+          if new_data != data:
+              with open(path, "w", encoding="utf-8") as f:
+                  json.dump(new_data, f, indent=2)
+                  f.write("\n")
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .github/downloads.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update cumulative download count [skip ci]"
+            git push
+          fi
