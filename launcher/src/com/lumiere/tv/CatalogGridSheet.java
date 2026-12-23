@@ -1,11 +1,14 @@
 package com.lumiere.tv;
 
 import android.app.Activity;
+import android.graphics.Rect;
 import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
+import android.view.FocusFinder;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -88,7 +91,24 @@ final class CatalogGridSheet {
         shown.clear();
         seenKeys.clear();
 
-        overlay = new FrameLayout(host);
+        overlay = new FrameLayout(host) {
+            @Override public View focusSearch(View focused, int direction) {
+                View next = FocusFinder.getInstance().findNextFocus(this, focused, direction);
+                if (next != null) return next;
+                if (direction == View.FOCUS_DOWN && rowsBox != null && rowsBox.getChildCount() >= 2) {
+                    View lastRowV = rowsBox.getChildAt(rowsBox.getChildCount() - 1);
+                    if (lastRowV instanceof LinearLayout) {
+                        LinearLayout lastRow = (LinearLayout) lastRowV;
+                        if (lastRow.getChildCount() > 0 && lastRow.getChildAt(lastRow.getChildCount() - 1) instanceof LinearLayout) {
+                            LinearLayout lastCol = (LinearLayout) lastRow.getChildAt(lastRow.getChildCount() - 1);
+                            if (lastCol.getChildCount() > 0) return lastCol.getChildAt(0);
+                        }
+                    }
+                }
+                return focused != null ? focused : super.focusSearch(null, direction);
+            }
+        };
+        overlay.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
         overlay.setBackgroundColor(0xEB070A10);
         overlay.setClickable(true);
         overlay.setFocusable(true);
@@ -135,7 +155,20 @@ final class CatalogGridSheet {
         head.addView(closeBtn);
         shell.addView(head, lp(U.MATCH, U.WRAP, 0, 0, 0, 14));
 
-        scroll = new ScrollView(host);
+        scroll = new ScrollView(host) {
+            @Override protected int computeScrollDeltaToGetChildRectOnScreen(Rect r) {
+                if (getChildCount() == 0) return 0;
+                int max = Math.max(0, getChildAt(0).getHeight() - getHeight());
+                int topPad = V.dp(24), botPad = V.dp(32);
+                int cur = getScrollY();
+                int target = cur;
+                if (r.bottom + botPad > cur + getHeight()) target = r.bottom + botPad - getHeight();
+                if (r.top - topPad < cur) target = r.top - topPad;
+                target = Math.max(0, Math.min(max, target));
+                return target - cur;
+            }
+        };
+        scroll.setSmoothScrollingEnabled(true);
         scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setClipChildren(false);
