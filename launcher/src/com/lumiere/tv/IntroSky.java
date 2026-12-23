@@ -643,70 +643,47 @@ final class IntroSky {
             c.drawColor(alpha(0xFF000000, all));
             c.save();
             c.scale(f.scale, f.scale, s.cx, s.cy);
+            // Cinema stage backdrop: deep obsidian with subtle ambient bokeh (no Vesper constellations/horizon)
             skyPaint.setAlpha(Math.round(255 * f.sky * all));
             c.drawRect(-s.w * 0.1f, -s.h * 0.1f, s.w * 1.1f, s.h * 1.1f, skyPaint);
-            glowPaint.setAlpha(Math.round(255 * f.horizon * all));
-            c.drawRect(-s.w * 0.1f, s.h * 0.3f, s.w * 1.1f, s.h * 1.1f, glowPaint);
 
             fill.setStyle(Paint.Style.FILL);
-            for (int i = 0; i < s.nd; i++) {
-                float a = f.dA[i] * all;
+            for (int i = 0; i < s.nd; i += 2) {
+                float a = f.dA[i] * 0.55f * all;
                 if (a <= 0.01f) continue;
-                fill.setColor(alpha(s.dColor[i], a));
-                c.drawCircle(s.dx[i], s.dy[i], s.dr[i], fill);
-            }
-            if (f.shootA > 0f) {
-                float tx = f.sx2 - f.sx1, ty = f.sy2 - f.sy1;
-                trailAt.setScale(Math.max(1f, (float) Math.hypot(tx, ty)), 1f);
-                trailAt.postRotate((float) Math.toDegrees(Math.atan2(ty, tx)));
-                trailAt.postTranslate(f.sx1, f.sy1);
-                trail.setLocalMatrix(trailAt);
-                line.setShader(trail);
-                line.setColor(WARM_WHITE);
-                line.setAlpha(Math.round(255 * clamp01(0.95f * f.shootA * all)));
-                line.setStrokeWidth(s.h * 0.003f);
-                c.drawLine(f.sx1, f.sy1, f.sx2, f.sy2, line);
-                line.setShader(null);
-                fill.setColor(alpha(WARM_WHITE, f.shootA * all));
-                c.drawCircle(f.sx2, f.sy2, s.h * 0.0026f, fill);
-            }
-            line.setStrokeWidth(Math.max(1f, s.h * 0.0012f));
-            for (int i = 0; i < s.nl; i++) {
-                float p = f.lP[i];
-                if (p <= 0f) continue;
-                int a = s.la[i], b = s.lb[i];
-                line.setColor(alpha(HUES[s.sHue[a]], 0.24f * p * all));
-                c.drawLine(s.sx[a], s.sy[a], s.sx[a] + (s.sx[b] - s.sx[a]) * p, s.sy[a] + (s.sy[b] - s.sy[a]) * p, line);
-            }
-            for (int i = 0; i < s.nc; i++) {
-                float a = f.sA[i] * all, k = f.sS[i];
-                if (a <= 0.01f || k <= 0f) continue;
-                drawColourStar(c, s.sx[i], s.sy[i], s.sr[i] * k, s.sHue[i], s.sStyle[i], a);
+                fill.setColor(alpha(i % 4 == 0 ? AMBER : 0xFF7DD3FC, a));
+                c.drawCircle(s.dx[i], s.dy[i], s.dr[i] * 1.15f, fill);
             }
 
-            // the evening star's glow, its rings and the coloured dots going round
+            // Soft volumetric cinema aura + anamorphic horizontal light beam
             float ha = f.haloA * all;
             if (ha > 0f) {
-                haloPaint.setAlpha(Math.round(255 * clamp01(ha)));
+                haloPaint.setAlpha(Math.round(255 * clamp01(ha * 1.15f)));
                 c.save();
                 c.translate(s.cx, s.cy);
-                c.scale(s.halo, s.halo);
+                c.scale(s.halo * 1.15f, s.halo * 0.85f);
                 c.drawCircle(0, 0, 1f, haloPaint);
                 c.restore();
             }
             if (f.rings > 0f) {
-                line.setColor(alpha(0xFFFFFFFF, 0.08f * f.rings * all));
-                line.setStrokeWidth(s.ringW);
-                c.drawCircle(s.cx, s.cy, s.ring1 * f.ringScale, line);
-                c.drawCircle(s.cx, s.cy, s.ring2 * f.ringScale, line);
-            }
-            for (int i = 0; i < HUES.length; i++) {
-                float a = f.dotA[i] * all;
-                if (a <= 0.01f) continue;
-                drawColourStar(c, f.dotX[i], f.dotY[i], s.dotR, i, DOT, a * 0.92f);
+                float beamW = s.w * 0.42f * f.ringScale;
+                float beamA = f.rings * all;
+                trailAt.setScale(Math.max(1f, beamW * 2f), 1f);
+                trailAt.postTranslate(s.cx - beamW, s.cy);
+                trail.setLocalMatrix(trailAt);
+                line.setShader(trail);
+                line.setColor(WARM_WHITE);
+                line.setAlpha(Math.round(255 * clamp01(0.28f * beamA)));
+                line.setStrokeWidth(Math.max(2f, s.h * 0.004f));
+                c.drawLine(s.cx - beamW, s.cy, s.cx + beamW, s.cy, line);
+                line.setShader(null);
+                // Crisp single cinema aperture ring
+                line.setColor(alpha(WARM_WHITE, 0.14f * beamA));
+                line.setStrokeWidth(s.ringW * 1.2f);
+                c.drawCircle(s.cx, s.cy, s.ring1 * 1.12f * f.ringScale, line);
             }
             if (f.mark > 0f && f.markScale > 0f) {
-                markGlow.setAlpha(Math.round(255 * clamp01(f.haloA * all)));
+                markGlow.setAlpha(Math.round(255 * clamp01(f.haloA * 1.2f * all)));
                 c.save();
                 c.translate(s.cx, s.cy);
                 float g = s.markHalf * MARK_GLOW_R * f.markScale;
@@ -723,25 +700,17 @@ final class IntroSky {
                 c.restore();
             }
 
-            // "lumiere" and "HOME"
+            // "LUMIERE" and "TV"
             if (f.word > 0f) {
                 word.setColor(alpha(WARM_WHITE, f.word * all));
-                c.drawText("lumiere", s.cx, s.wordY + f.wordDy, word);
+                word.setLetterSpacing(0.24f);
+                c.drawText("LUMIERE", s.cx, s.wordY + f.wordDy, word);
             }
             if (f.home > 0f) {
-                home.setColor(alpha(AMBER, 0.85f * f.home * all));
-                c.drawText("HOME", s.cx, s.homeY, home);
+                home.setColor(alpha(AMBER, 0.90f * f.home * all));
+                home.setLetterSpacing(0.65f);
+                c.drawText("TV", s.cx, s.homeY, home);
             }
-
-            // the ground and the horizon line
-            groundPaint.setAlpha(Math.round(255 * 0.92f * f.horizon * all));
-            c.drawPath(ground, groundPaint);
-            line.setColor(alpha(HORIZON, 0.12f * f.horizon * all));
-            line.setStrokeWidth(s.horizonW * 5f);
-            c.drawPath(horizon, line);
-            line.setColor(alpha(HORIZON, 0.7f * f.horizon * all));
-            line.setStrokeWidth(s.horizonW);
-            c.drawPath(horizon, line);
             c.restore();
         }
 

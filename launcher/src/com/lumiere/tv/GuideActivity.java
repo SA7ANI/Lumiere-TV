@@ -854,8 +854,8 @@ public class GuideActivity extends Activity {
         // context menu
         menu = new LinearLayout(this);
         menu.setOrientation(LinearLayout.VERTICAL);
-        menu.setPadding(V.dp(10), V.dp(10), V.dp(10), V.dp(10));
-        menu.setBackground(Finish.panel(menu, V.dpf(16), V.shape(0xF2181A20, 16, 0)));
+        menu.setPadding(V.dp(12), V.dp(12), V.dp(12), V.dp(12));
+        menu.setBackground(Finish.dock(menu, V.dpf(22), new Glass.Panel(menu, V.dp(22) / U.k, 0x780C1018, 210)));
         menu.setVisibility(View.GONE);
         root.addView(menu, new FrameLayout.LayoutParams(V.dp(300), -2, Gravity.CENTER));
 
@@ -1563,13 +1563,12 @@ public class GuideActivity extends Activity {
         final TextView t = V.text(this, "", 11.5f, 700, V.TEXT);
         t.setPadding(V.dp(13), V.dp(7), V.dp(13), V.dp(7));
         t.setFocusable(true);
-        final GradientDrawable idle = V.shape(0x16FFFFFF, 16, 0);
-        idle.setStroke(Math.max(1, V.dp(0.85f)), 0x36FFFFFF);
+        final GradientDrawable idle = V.shape(0x38000000, 99, 0x36FFFFFF);
         t.setBackground(idle);
         t.setOnFocusChangeListener((v, has) -> {
-            t.setBackground(has ? V.shape(V.TEXT, 16, 0) : idle);
+            t.setBackground(has ? V.shape(V.TEXT, 99, 0) : idle);
             t.setTextColor(has ? V.INK : V.TEXT);
-            t.animate().scaleX(has ? 1.04f : 1f).scaleY(has ? 1.04f : 1f).setDuration(140).start();
+            t.animate().scaleX(has ? 1.05f : 1f).scaleY(has ? 1.05f : 1f).setDuration(140).start();
         });
         t.setOnClickListener(v -> openDrop(t));
         return t;

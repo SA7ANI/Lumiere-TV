@@ -230,8 +230,8 @@ public class SettingsActivity extends Activity {
         // Floating two-panel Liquid Glass sheet: leaves live Home artwork & dock softly breathing around the edges.
         sheet = U.row(this);
         drawerGlass = new Glass.Panel(sheet, 22f, glassTint(false), 235);
-        sheet.setBackground(Finish.panel(sheet, U.f(22f), drawerGlass));
-        sheet.setElevation(U.f(16));
+        sheet.setBackground(Finish.dock(sheet, U.f(22f), drawerGlass));
+        sheet.setElevation(0f);
         sheet.setClipChildren(false);
         sheet.setClipToPadding(false);
         root.addView(sheet, U.flp(V.panel(824), U.MATCH, Gravity.CENTER, 0, 28, 0, 28));
@@ -239,7 +239,7 @@ public class SettingsActivity extends Activity {
         // -------- Left Navigation Rail --------
         railCol = U.col(this);
         GradientDrawable railBg = new GradientDrawable();
-        railBg.setColor(0x4606090F);
+        railBg.setColor(0x1806090F);
         float rPx = V.dpf(22f);
         railBg.setCornerRadii(new float[] {rPx, rPx, 0, 0, 0, 0, rPx, rPx});
         railCol.setBackground(railBg);
@@ -389,7 +389,7 @@ public class SettingsActivity extends Activity {
         helpBar.setGravity(Gravity.CENTER_VERTICAL);
         helpBar.setPadding(V.dp(24), V.dp(6), V.dp(18), V.dp(6));
         GradientDrawable helpBg = new GradientDrawable();
-        helpBg.setColor(0x28000000);
+        helpBg.setColor(0x12000000);
         helpBg.setCornerRadii(new float[] {0, 0, 0, 0, rPx, rPx, 0, 0});
         helpBar.setBackground(helpBg);
         helpText = V.text(this, "", 9.2f, 400, U.alpha(V.TEXT, 0.74f));
@@ -1773,19 +1773,19 @@ public class SettingsActivity extends Activity {
         boolean foc = pill.hasFocus();
         pill.setSelected(sel); // Search settings jumps to the one in use
         if (sel && foc) {
-            GradientDrawable g = V.shape(accent, 10, 0xFFFFFFFF);
+            GradientDrawable g = V.shape(accent, 99, 0xFFFFFFFF);
             g.setStroke(Math.max(2, V.dp(1.8f)), 0xFFFFFFFF);
             pill.setBackground(g);
             pill.setTextColor(V.INK);
         } else if (sel) {
-            pill.setBackground(V.shape(accent, 10, accent));
+            pill.setBackground(V.shape(accent, 99, accent));
             pill.setTextColor(V.INK);
         } else if (foc) {
-            pill.setBackground(V.cinemaSurface(true, 10));
+            pill.setBackground(V.cinemaSurface(true, 99));
             pill.setTextColor(0xFFFFFFFF);
         } else {
-            pill.setBackground(V.shape(0x0EFFFFFF, 10, 0x1AFFFFFF));
-            pill.setTextColor(U.alpha(V.TEXT, 0.80f));
+            pill.setBackground(V.shape(0x12FFFFFF, 99, 0x22FFFFFF));
+            pill.setTextColor(U.alpha(V.TEXT, 0.84f));
         }
     }
 
@@ -3402,18 +3402,19 @@ public class SettingsActivity extends Activity {
     private void epgSourceMenu() {
         String cur = Playlist.guideUrl(this);
         if (cur.isEmpty()) {
-            promptEpgUrl();
+            showPhoneSetup();
             return;
         }
-        String[] opts = {"Change EPG URL", "Clear EPG URL", Tr.s(R.string.pl_change_link_phone)};
-        glassMenu.show("EPG / XMLTV source", "External XMLTV guide URL is active.", opts, 1, which -> {
-            if (which == 0) promptEpgUrl();
-            else if (which == 1) {
+        String[] opts = {Tr.s(R.string.pl_change_link_phone), "Type EPG URL on TV", "Clear EPG URL"};
+        glassMenu.show("EPG / XMLTV source", "External XMLTV guide URL is active.", opts, 0, which -> {
+            if (which == 0) showPhoneSetup();
+            else if (which == 1) promptEpgUrl();
+            else {
                 Playlist.setGuideUrl(getApplicationContext(), "");
                 if (Playlist.configured(this)) Playlist.refreshLater(getApplicationContext());
                 say("EPG source cleared", Toast.LENGTH_SHORT);
                 for (Runnable r : refreshers) r.run();
-            } else showPhoneSetup();
+            }
         });
     }
 
@@ -4096,7 +4097,8 @@ public class SettingsActivity extends Activity {
             sb.append(fn != null ? fn.of(v, labels[idx]) : labels[idx]);
             sb.append("  \u203a");
             val.setText(sb);
-            val.setBackground(null);
+            val.setPadding(U.s(10), U.s(4), U.s(10), U.s(4));
+            val.setBackground(V.shape(focused ? 0x28FFFFFF : 0x12FFFFFF, 99, focused ? 0x55FFFFFF : 0x1EFFFFFF));
             val.setTextColor(focused ? 0xFFFFFFFF : 0xCCFFFFFF);
         };
         refreshers.add(refresh);
@@ -4123,6 +4125,8 @@ public class SettingsActivity extends Activity {
         final Runnable refresh = () -> {
             boolean on = prefs.getBoolean(key, def);
             boolean focused = row.hasFocus();
+            val.setPadding(U.s(10), U.s(4), U.s(10), U.s(4));
+            val.setBackground(V.shape(focused ? 0x28FFFFFF : 0x12FFFFFF, 99, focused ? 0x55FFFFFF : 0x1EFFFFFF));
             val.setText((on ? onLabel : offLabel) + "  \u203a");
             val.setTextColor(focused ? 0xFFFFFFFF : 0xCCFFFFFF);
         };
@@ -4170,11 +4174,12 @@ public class SettingsActivity extends Activity {
             boolean on = isOn.get();
             // On: filled with a clear colour (see V.switchOn), a dark knob on the right. Off: an empty outline and a
             // dim knob on the left. So it reads from across the room by colour, fill and knob alike.
-            android.graphics.drawable.GradientDrawable t = U.round(on ? switchFill() : 0x14FFFFFF, 12);
-            if (!on) t.setStroke(Math.max(1, U.s(1.5f)), 0x73FFFFFF);
+            android.graphics.drawable.GradientDrawable t = U.round(on ? switchFill() : 0x18FFFFFF, 99);
+            if (!on) t.setStroke(Math.max(1, U.s(1.2f)), 0x48FFFFFF);
             sw.setBackground(t);
-            knob.setBackground(U.round(on ? V.INK : 0xA6FFFFFF, 9));
-            knob.animate().translationX(on ? U.f(20) : 0).setDuration(150).start();
+            knob.setBackground(U.round(on ? 0xFFFFFFFF : 0xC8FFFFFF, 99));
+            knob.animate().translationX(on ? U.f(20) : 0).setDuration(160)
+                    .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
         };
         refreshers.add(refresh);
         focusStyle(row, null);

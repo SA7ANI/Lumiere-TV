@@ -38,15 +38,21 @@ final class Glass {
     /** Crystal only: the same copy, only softened (its panels show the picture behind them). */
     private static Bitmap soft, softSpare;
     private static Canvas workCanvas;
-    private static int[] px, tmp;
+    private static int[] px, tmp, clearBuf;
     private static boolean running;
     private static boolean enabled = true;
     private static boolean inFlight;
     private static boolean dirty = true;
     private static boolean fastPending;
+    private static boolean lowRam;
     private static long lastCaptureAt;
     private static final List<WeakReference<View>> hosts = new ArrayList<>();
     private static int periodMs = 250;
+
+    static void setLowRam(boolean low) {
+        lowRam = low;
+        if (low && periodMs < 450) periodMs = 450;
+    }
 
     private static final Runnable fastTick = () -> {
         fastPending = false;
@@ -67,10 +73,11 @@ final class Glass {
     static void markDirty() {
         dirty = true;
         if (!running || !enabled || inFlight || fastPending) return;
+        long minGap = lowRam ? 110L : 64L;
         long elapsed = android.os.SystemClock.uptimeMillis() - lastCaptureAt;
         fastPending = true;
-        if (elapsed >= 16L) U.MAIN.post(fastTick);
-        else U.MAIN.postDelayed(fastTick, 16L - elapsed);
+        if (elapsed >= minGap) U.MAIN.post(fastTick);
+        else U.MAIN.postDelayed(fastTick, minGap - elapsed);
     }
 
     static Bitmap latestBlurred() { return blurred; }
@@ -100,7 +107,7 @@ final class Glass {
     }
 
     /** Slow down while nothing glassy is on screen (ambient mode). */
-    static void setPeriod(int ms) { periodMs = ms; }
+    static void setPeriod(int ms) { periodMs = lowRam ? Math.max(450, ms) : ms; }
 
     static void update() {
         if (source == null || !enabled || inFlight || (!dirty && blurred != null)) return;
@@ -122,7 +129,15 @@ final class Glass {
         lastCaptureAt = android.os.SystemClock.uptimeMillis();
         work.getPixels(px, 0, BW, 0, 0, BW, BH);
         final int[] p = px, t = tmp;
-        final int[] clear = Finish.isGlass() ? px.clone() : null;
+        final boolean needSoft = Finish.isGlass() && !(lowRam && Finish.kind == Finish.LIQUID_GLASS);
+        final int[] clear;
+        if (needSoft) {
+            if (clearBuf == null || clearBuf.length != px.length) clearBuf = new int[px.length];
+            System.arraycopy(px, 0, clearBuf, 0, px.length);
+            clear = clearBuf;
+        } else {
+            clear = null;
+        }
         final boolean skipBlur = Finish.kind == Finish.LIQUID_GLASS && Finish.glassTint == 0;
         U.BLUR.execute(() -> {
             if (clear != null) {

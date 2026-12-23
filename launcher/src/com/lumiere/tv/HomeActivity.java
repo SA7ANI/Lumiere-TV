@@ -495,6 +495,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         V.init(this);
         initWallWidth();
         Img.fitTo(U.lowRam(this), U.midRam(this));
+        Glass.setLowRam(U.lowRam(this));
         prefs = U.prefs(this);
         if (!prefs.getBoolean("v4_ambient_off", false)) {
             prefs.edit().putInt(U.P_AMBIENT_MIN, 0).putBoolean("v4_ambient_off", true).apply();
@@ -4353,23 +4354,24 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
         LinearLayout t = U.col(this);
         t.setGravity(Gravity.CENTER);
-        t.setPadding(V.dp(6), 0, V.dp(6), 0);
-        t.setBackground(V.shape(0x24FFFFFF, 11, V.LINE));
-        int ic = V.dp(17);
+        t.setPadding(V.dp(8), V.dp(4), V.dp(8), V.dp(4));
+        t.setBackground(Finish.card(t, V.dpf(14), false, V.shape(0x18FFFFFF, 14, V.LINE)));
+        int ic = V.dp(13);
         ImageView icon = new ImageView(this);
         icon.setImageDrawable(SIDE_FY.equals(toSide) ? Glyphs.sparkle(ic, V.accent())
                 : SIDE_WL.equals(toSide) ? Glyphs.bookmark(ic, V.accent()) : Glyphs.poster(ic, V.accent()));
         t.addView(icon, new LinearLayout.LayoutParams(U.WRAP, ic));
         final String name = sideName(toSide);
-        TextView label = V.text(this, name, 10.5f, 700, V.TEXT);
+        TextView label = V.text(this, name, 9.5f, 700, V.TEXT);
         label.setGravity(Gravity.CENTER);
+        label.setLineSpacing(0, 0.92f);
         // an add-on list's name can be long: two lines, then "…"
         label.setMaxLines(2);
         label.setEllipsize(TextUtils.TruncateAt.END);
-        t.addView(label, lp(U.WRAP, U.WRAP, 0, 5, 0, 0));
-        TextView hint = V.text(this, Tr.s(R.string.hm_ok_switch), 8.5f, 600, U.alpha(V.TEXT, EXTRA_ALPHA));
+        t.addView(label, lp(U.WRAP, U.WRAP, 0, 3, 0, 0));
+        TextView hint = V.text(this, Tr.s(R.string.hm_ok_switch), 7.8f, 600, U.alpha(V.TEXT, EXTRA_ALPHA));
         hint.setSingleLine(true);
-        t.addView(hint, lp(U.WRAP, U.WRAP, 0, 2, 0, 0));
+        t.addView(hint, lp(U.WRAP, U.WRAP, 0, 1, 0, 0));
         wrap.addView(t, new FrameLayout.LayoutParams(tw, th, Gravity.CENTER));
 
         final View ring = new View(this);

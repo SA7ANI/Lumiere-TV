@@ -200,15 +200,16 @@ final class Playlist {
 
     /** Sets the guide link, or with "" goes back to the guide named inside the playlist. */
     static void setGuideUrl(Context c, String url) {
-        synchronized (CH_LOCK) {
-            U.prefs(c).edit().putString(P_GUIDE, url == null ? "" : url).putLong(P_GUIDE_AT, 0).putString(P_GUIDE_FP, "")
-                    .remove(P_GUIDE_N).remove(P_GUIDE_ERR).remove(P_GUIDE_TRY)
-                    .remove(P_ADDON_GUIDE_FP).remove(P_ADDON_GUIDE_AT).commit();
-            GUIDE_GEN.incrementAndGet();
-            guideFailAt = 0;
-            guideFile(c).delete();
-            addonGuideFile(c).delete();
-        }
+        final Context app = c.getApplicationContext();
+        GUIDE_GEN.incrementAndGet();
+        guideFailAt = 0;
+        U.prefs(app).edit().putString(P_GUIDE, url == null ? "" : url).putLong(P_GUIDE_AT, 0).putString(P_GUIDE_FP, "")
+                .remove(P_GUIDE_N).remove(P_GUIDE_ERR).remove(P_GUIDE_TRY)
+                .remove(P_ADDON_GUIDE_FP).remove(P_ADDON_GUIDE_AT).apply();
+        BG.execute(() -> {
+            guideFile(app).delete();
+            addonGuideFile(app).delete();
+        });
     }
 
     /**

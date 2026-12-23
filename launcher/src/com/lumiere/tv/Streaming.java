@@ -131,11 +131,11 @@ final class Streaming {
                     if (posters.isEmpty()) return;
                     List<android.graphics.Bitmap> bms = new ArrayList<>();
                     for (String pu : posters) {
-                        android.graphics.Bitmap bm = Img.loadSync(app, pu, 240);
+                        android.graphics.Bitmap bm = Img.loadSync(app, pu, 180);
                         if (bm != null) bms.add(bm);
                     }
                     if (bms.isEmpty()) return;
-                    int W = 1280, H = 720;
+                    int W = 960, H = 540;
                     android.graphics.Bitmap canvasBm = android.graphics.Bitmap.createBitmap(W, H, android.graphics.Bitmap.Config.ARGB_8888);
                     android.graphics.Canvas cv = new android.graphics.Canvas(canvasBm);
                     android.graphics.Paint bgPaint = new android.graphics.Paint();
@@ -146,15 +146,15 @@ final class Streaming {
                     cv.save();
                     cv.rotate(-10f, W * 0.58f, H * 0.5f);
                     int cols = 7, rowsN = 4;
-                    float pw = 156f, ph = 232f, gap = 8f;
-                    float startX = W * 0.14f, startY = -140f;
+                    float pw = 117f, ph = 174f, gap = 6f;
+                    float startX = W * 0.14f, startY = -105f;
                     android.graphics.Paint bmpPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG | android.graphics.Paint.FILTER_BITMAP_FLAG);
                     android.graphics.Rect src = new android.graphics.Rect();
                     android.graphics.RectF dst = new android.graphics.RectF();
                     android.graphics.Path clip = new android.graphics.Path();
                     int idx = 0;
                     for (int cl = 0; cl < cols; cl++) {
-                        float colShift = (cl % 2 == 1) ? -86f : 0f;
+                        float colShift = (cl % 2 == 1) ? -65f : 0f;
                         for (int r = 0; r < rowsN; r++) {
                             android.graphics.Bitmap bm = bms.get(idx % bms.size());
                             idx++;
@@ -206,6 +206,7 @@ final class Streaming {
                         final String uri = Uri.fromFile(out).toString();
                         U.MAIN.post(() -> onReady.accept(uri));
                     }
+                } catch (Throwable ignored) {
                 } finally {
                     synchronized (heroGenerating) { heroGenerating.remove(sv.key); }
                 }

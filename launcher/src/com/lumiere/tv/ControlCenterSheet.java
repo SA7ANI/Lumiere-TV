@@ -47,6 +47,7 @@ final class ControlCenterSheet {
     private boolean open;
 
     private TextView ramSub, eveningSub, focusHint;
+    private View ramFillBar;
 
     ControlCenterSheet(Activity act, FrameLayout root, Host host) {
         this.act = act;
@@ -68,12 +69,14 @@ final class ControlCenterSheet {
             }
         };
         scrim.setBackgroundColor(0x00000000);
+        scrim.setClipChildren(false);
+        scrim.setClipToPadding(false);
         scrim.setAlpha(0f);
         scrim.setOnClickListener(v -> hide());
 
         sheet = new FrameLayout(act);
         sheet.setBackground(Finish.dock(sheet, V.dpf(26), new Glass.Panel(sheet, V.dp(26) / U.k, 0x780C1018, 210)));
-        sheet.setElevation(V.dpf(22));
+        sheet.setElevation(0f);
         sheet.setClipChildren(false);
         sheet.setClipToPadding(false);
 
@@ -131,13 +134,25 @@ final class ControlCenterSheet {
             act.startActivity(new Intent(act, RecentsActivity.class));
         });
         ramSub = ramOut[0];
-        midRow.addView(recentsTile, new LinearLayout.LayoutParams(0, V.dp(58), 1f));
+        if (ramSub != null && ramSub.getParent() instanceof LinearLayout) {
+            LinearLayout tx = (LinearLayout) ramSub.getParent();
+            FrameLayout track = new FrameLayout(act);
+            track.setBackground(V.shape(0x28FFFFFF, 2, 0));
+            ramFillBar = new View(act);
+            ramFillBar.setPivotX(0);
+            track.addView(ramFillBar, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+            LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(U.MATCH, V.dp(3));
+            tp.topMargin = V.dp(3);
+            tx.addView(track, tp);
+            refreshRam();
+        }
+        midRow.addView(recentsTile, new LinearLayout.LayoutParams(0, V.dp(62), 1f));
 
         View sleepTile = wideTile(Icon.MOON, 0xFF2DD4BF, Tr.s(R.string.hm_sleep_timer), sleepSummary(), null, () -> {
             hide();
             host.openSleepMenu();
         });
-        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0, V.dp(58), 1f);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0, V.dp(62), 1f);
         slp.leftMargin = V.dp(10);
         midRow.addView(sleepTile, slp);
 
@@ -229,6 +244,7 @@ final class ControlCenterSheet {
         scrim = null;
         sheet = null;
         focusHint = null;
+        ramFillBar = null;
         if (s != null) {
             s.animate().alpha(0f).setDuration(140).withEndAction(() -> root.removeView(s)).start();
         }
@@ -241,7 +257,7 @@ final class ControlCenterSheet {
         t.setGravity(Gravity.CENTER);
         t.setFocusable(true);
         t.setFocusableInTouchMode(true);
-        t.setBackground(V.shape(0x38000000, 18, 0x28FFFFFF));
+        t.setBackground(V.shape(0x2A000000, 18, 0x28FFFFFF));
 
         PowerGlyph pg = new PowerGlyph(act);
         t.addView(pg, new LinearLayout.LayoutParams(V.dp(50), V.dp(50)));
@@ -252,7 +268,7 @@ final class ControlCenterSheet {
         t.addView(tv, tp);
 
         t.setOnFocusChangeListener((v, has) -> {
-            t.setBackground(V.shape(has ? 0x52000000 : 0x38000000, 18, has ? 0xB8FFFFFF : 0x28FFFFFF));
+            t.setBackground(V.shape(has ? 0x44000000 : 0x2A000000, 18, has ? 0xB8FFFFFF : 0x28FFFFFF));
             t.animate().scaleX(has ? 1.04f : 1f).scaleY(has ? 1.04f : 1f).setDuration(V.FOCUS_MS).start();
             if (has) setBottomHint(null);
         });
@@ -275,7 +291,7 @@ final class ControlCenterSheet {
         t.setFocusable(true);
         t.setFocusableInTouchMode(true);
         t.setPadding(V.dp(12), V.dp(8), V.dp(12), V.dp(8));
-        t.setBackground(V.shape(0x38000000, 18, 0x28FFFFFF));
+        t.setBackground(V.shape(0x2A000000, 18, 0x28FFFFFF));
 
         FrameLayout badge = new FrameLayout(act);
         badge.setBackground(V.shape(U.alpha(iconTint, 0.22f), 14, 0));
@@ -299,7 +315,7 @@ final class ControlCenterSheet {
         t.addView(tx, txp);
 
         t.setOnFocusChangeListener((v, has) -> {
-            t.setBackground(V.shape(has ? 0x52000000 : 0x38000000, 18, has ? 0xB8FFFFFF : 0x28FFFFFF));
+            t.setBackground(V.shape(has ? 0x44000000 : 0x2A000000, 18, has ? 0xB8FFFFFF : 0x28FFFFFF));
             t.animate().scaleX(has ? 1.04f : 1f).scaleY(has ? 1.04f : 1f).setDuration(V.FOCUS_MS).start();
             if (has) setBottomHint(null);
         });
@@ -328,14 +344,14 @@ final class ControlCenterSheet {
         t.setFocusable(true);
         t.setFocusableInTouchMode(true);
         t.setContentDescription(label);
-        t.setBackground(V.shape(0x38000000, 18, 0x28FFFFFF));
+        t.setBackground(V.shape(0x2A000000, 18, 0x28FFFFFF));
 
         FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(V.dp(22), V.dp(22));
         ip.gravity = Gravity.CENTER;
         t.addView(ic, ip);
 
         t.setOnFocusChangeListener((v, has) -> {
-            t.setBackground(V.shape(has ? 0x52000000 : 0x38000000, 18, has ? 0xB8FFFFFF : 0x28FFFFFF));
+            t.setBackground(V.shape(has ? 0x44000000 : 0x2A000000, 18, has ? 0xB8FFFFFF : 0x28FFFFFF));
             t.animate().scaleX(has ? 1.06f : 1f).scaleY(has ? 1.06f : 1f).setDuration(V.FOCUS_MS).start();
             if (has) setBottomHint(label);
         });
@@ -434,7 +450,13 @@ final class ControlCenterSheet {
     }
 
     void refreshRam() {
+        MemStats.Snapshot s = MemStats.snap(act, false);
         if (ramSub != null) ramSub.setText(ramSummary());
+        if (ramFillBar != null) {
+            int barColor = s.pct >= 85 ? 0xFFFF5A5F : (s.pct >= 65 ? 0xFFF5A623 : 0xFF34D399);
+            ramFillBar.setBackground(V.shape(barColor, 2, 0));
+            ramFillBar.setScaleX(Math.max(0.03f, Math.min(1f, s.pct / 100f)));
+        }
     }
 
     private String ramSummary() {

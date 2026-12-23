@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.3.4](#v134) | 23 Dec 2026 | New Lumiere TV cinema startup splash, seamless Liquid Glass shader & rounded-corner clipping, API 25 (Fire Stick 1st Gen) support, external XMLTV EPG, universal Live TV favorites, on-screen update prompt, and low-end TV GPU optimizations |
 | [v1.3.3](#v133) | 22 Dec 2026 | D-pad focus trapping inside Control Center, Profile Switcher, Search, and Settings panes, plus disabling elastic overscroll bounce app-wide |
 | [v1.3.2](#v132) | 22 Dec 2026 | Dynamic Netflix/Prime-style 7×4 tilted poster collage hero backdrops for Indian OTTs with 2:3 titled posters, left brand glow, cinematic vignette, and Lionsgate+ dark-ink logo fix |
 | [v1.3.1](#v131) | 22 Dec 2026 | 7 Indian OTTs (JioHotstar, SonyLIV, ZEE5, Sun NXT, Hoichoi, MX Player, Lionsgate Play) with official logos & dynamic region-based ordering, live Wi-Fi & Sound in Control Center, gliding tvOS top-bar focus pill, and Recents Lock app + upward dismiss animation |
@@ -36,6 +37,14 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+<a id="v134"></a>
+## v1.3.4 — 23 Dec 2026
+
+- **New Lumiere TV Cinema Splash**: Replaced the Vesper Home star/constellation startup screen with a dedicated **Lumiere TV** cinema stage featuring an anamorphic light beam, aperture ring, and `LUMIERE / TV` wordmark.
+- **Seamless Liquid Glass & UI Polish**: Eliminated the inner bevel brightness seam in `LIQUID_GLASS_AGSL`, enabled hardware rounded-outline clipping (`setClipToOutline`) on Liquid Glass docks and panels, matched the airy dock tint across Control Center and Settings, and refined 99dp Apple-style pills and switches.
+- **Low-End TV & Performance Optimizations**: Fixed per-surface `BitmapShader` contention in `Finish.java`, throttled background blur updates (`64ms` / `110ms` on low-RAM devices), skipped redundant offscreen scrim draws in `LIQUID_GLASS`, and removed `.withLayer()` animation hitches.
+- **Compatibility & Features**: Added Android 7.1 (API 25 / Fire TV Stick 1st Gen) support, external XMLTV EPG source in Phone Setup & Live TV Guide, universal Live TV favorites, optional card badges, and an on-screen update popup (`Install now` / `Ignore`).
 
 <a id="v133"></a>
 ## v1.3.3
