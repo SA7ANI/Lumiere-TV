@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.4.3](#v143) | 23 Dec 2026 | Fixed Card badges toggle not refreshing Home cards immediately |
 | [v1.4.2](#v142) | 23 Dec 2026 | Matched Continue watching & Streaming services cards to Liquid Glass theme/tint, and removed Android 8–12 `drawVertices` mesh artifacts causing box outlines |
 | [v1.4.1](#v141) | 23 Dec 2026 | Fixed Liquid Glass rendering on Android 8–12 TVs (full blurred glass body + Clear-to-Tinted slider instead of transparent Crystal fallback) |
 | [v1.4.0](#v140) | 23 Dec 2026 | Lumiere TV v1.4.0: Cinema startup splash, 60fps GPU-cached Liquid Glass across all Settings tabs, Control Center & Remote click sounds fixes, API 25 & XMLTV EPG, and dual-asset release fixing HTTP 404 for older in-app updaters |
@@ -46,6 +47,11 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+<a id="v143"></a>
+## v1.4.3 — 23 Dec 2026
+
+- **Card Badges Fix**: Wired `P_CARD_BADGES` into `HomeActivity.onSharedPreferenceChanged` so toggling **Card badges** in Settings immediately shows or hides the rating/type pills on Home shelf cards.
 
 <a id="v142"></a>
 ## v1.4.2 — 23 Dec 2026

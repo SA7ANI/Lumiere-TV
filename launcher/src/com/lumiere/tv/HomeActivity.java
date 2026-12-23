@@ -1148,7 +1148,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 || U.P_DOCK_SHAPE.equals(key) || U.P_DOCK_SIZE.equals(key) || U.P_DOCK_DIVIDER.equals(key)
                 || U.P_DOCK_CARDS.equals(key) || U.P_DOCK_LIMIT.equals(key) || U.P_SPOT_MINIMAL.equals(key)
                 || "theme".equals(key) || "art_colours".equals(key)
-                || U.P_ONE_SHELF.equals(key)
+                || U.P_ONE_SHELF.equals(key) || U.P_CARD_BADGES.equals(key)
                 || U.P_APPS_FIRST.equals(key) || U.P_CINEMA_DOCK.equals(key) || U.P_HDMI_BUTTON.equals(key)) {
             V.loadTheme(this);
             build(true);
