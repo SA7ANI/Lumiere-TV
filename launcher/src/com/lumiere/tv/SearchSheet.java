@@ -312,6 +312,7 @@ final class SearchSheet {
             }
         };
         hs.setSmoothScrollingEnabled(true);
+        hs.setOverScrollMode(View.OVER_SCROLL_NEVER);
         hs.setHorizontalScrollBarEnabled(false);
         hs.setHorizontalFadingEdgeEnabled(false); // it ended before the panel does: a hard strip after the fade
         hs.setClipChildren(false);

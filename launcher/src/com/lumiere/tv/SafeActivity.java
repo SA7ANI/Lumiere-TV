@@ -58,6 +58,7 @@ public class SafeActivity extends Activity {
         density = getResources().getDisplayMetrics().density;
 
         ScrollView scroll = new ScrollView(this);
+        scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         scroll.setBackgroundColor(BG);
         scroll.setFillViewport(true);
         scroll.setVerticalScrollBarEnabled(false);

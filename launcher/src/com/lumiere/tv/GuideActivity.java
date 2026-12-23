@@ -843,6 +843,7 @@ public class GuideActivity extends Activity {
         drop.setOrientation(LinearLayout.VERTICAL);
         drop.setPadding(V.dp(8), V.dp(8), V.dp(8), V.dp(8));
         dropScroll = new android.widget.ScrollView(this);
+        dropScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         dropScroll.setVerticalScrollBarEnabled(false);
         dropScroll.setBackground(Finish.panel(dropScroll, V.dpf(14), V.shape(0xF71A1C22, 14, 0)));
         dropScroll.setElevation(V.dpf(12));

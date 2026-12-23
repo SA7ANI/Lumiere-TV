@@ -4367,7 +4367,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         LinearLayout t = U.col(this);
         t.setGravity(Gravity.CENTER);
         t.setPadding(V.dp(8), V.dp(4), V.dp(8), V.dp(4));
-        t.setBackground(Finish.card(t, V.dpf(14), false, V.shape(0x18FFFFFF, 14, V.LINE)));
+        t.setBackground(Finish.card(t, V.dpf(14), false, V.shape(0x1EFFFFFF, 14, 0)));
         TextView plus = V.text(this, "+", 20, 500, V.accent());
         t.addView(plus, new LinearLayout.LayoutParams(U.WRAP, U.WRAP));
         TextView label = V.text(this, Tr.s(R.string.see_all), 10f, 700, V.TEXT);
@@ -4419,7 +4419,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         LinearLayout t = U.col(this);
         t.setGravity(Gravity.CENTER);
         t.setPadding(V.dp(8), V.dp(4), V.dp(8), V.dp(4));
-        t.setBackground(Finish.card(t, V.dpf(14), false, V.shape(0x18FFFFFF, 14, V.LINE)));
+        t.setBackground(Finish.card(t, V.dpf(14), false, V.shape(0x1EFFFFFF, 14, 0)));
         int ic = V.dp(13);
         ImageView icon = new ImageView(this);
         icon.setImageDrawable(SIDE_FY.equals(toSide) ? Glyphs.sparkle(ic, V.accent())
@@ -7745,7 +7745,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         private int restoreScrollX;
         private java.util.function.BooleanSupplier restoreAllowed;
         private boolean restoringFocus;
-        AnchoredRow(Context c) { super(c); setSmoothScrollingEnabled(true); }
+        AnchoredRow(Context c) { super(c); setSmoothScrollingEnabled(true); setOverScrollMode(View.OVER_SCROLL_NEVER); }
 
         /** Run once the row stops scrolling (cards that came on screen get their pictures). */
         Runnable onSettled;

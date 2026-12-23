@@ -330,9 +330,9 @@ public class ServiceActivity extends Activity {
             last = card;
         }
         if (sr.moreUrl != null || idx.size() >= 10) {
-            View more = seeAllCard(sr, pw, ph, pad, lblMode);
-            last = more;
-            row.addView(more);
+            View[] more = seeAllCard(sr, pw, ph, pad, lblMode);
+            last = more[1];
+            row.addView(more[0]);
         }
         if (first != null) {
             first.setId(View.generateViewId());
@@ -345,7 +345,7 @@ public class ServiceActivity extends Activity {
         return first;
     }
 
-    private View seeAllCard(final Streaming.Row sr, int w, int h, int pad, int lblMode) {
+    private View[] seeAllCard(final Streaming.Row sr, int w, int h, int pad, int lblMode) {
         final FrameLayout wrap = new FrameLayout(this);
         wrap.setFocusable(true);
         wrap.setFocusableInTouchMode(true);
@@ -353,14 +353,12 @@ public class ServiceActivity extends Activity {
         wrap.setClipToPadding(false);
 
         final FrameLayout card = new FrameLayout(this);
-        GradientDrawable bg = V.shape(0x26FFFFFF, 10, 0);
-        bg.setStroke(Math.max(1, V.dp(1f)), 0x44FFFFFF);
-        card.setBackground(Finish.onPicture(card, V.dpf(10), false, bg));
+        card.setBackground(Finish.card(card, V.dpf(10), false, V.shape(0x1EFFFFFF, 10, 0)));
         V.round(card, 10);
 
         LinearLayout inner = U.col(this);
         inner.setGravity(Gravity.CENTER);
-        TextView plus = V.text(this, "+", 24, 500, V.TEXT);
+        TextView plus = V.text(this, "+", 22, 500, V.TEXT);
         inner.addView(plus, new LinearLayout.LayoutParams(U.WRAP, U.WRAP));
         TextView lbl = V.text(this, Tr.s(R.string.see_all), 11, 700, V.TEXT);
         lbl.setGravity(Gravity.CENTER);
@@ -390,14 +388,16 @@ public class ServiceActivity extends Activity {
         });
         if (lblMode == 0) {
             wrap.setLayoutParams(new LinearLayout.LayoutParams(w + pad * 2, h + pad * 2));
-            return wrap;
+            return new View[] {wrap, wrap};
         }
         LinearLayout col = U.col(this);
         col.setClipChildren(false);
         col.setClipToPadding(false);
         col.addView(wrap, new LinearLayout.LayoutParams(w + pad * 2, h + pad * 2));
+        TextView sp = V.text(this, " ", 10, 600, 0x00000000);
+        col.addView(sp, lpm(w + pad * 2, U.WRAP, 0, 4, 0, 0));
         col.setLayoutParams(new LinearLayout.LayoutParams(U.WRAP, U.WRAP));
-        return col;
+        return new View[] {col, wrap};
     }
 
     private LinearLayout buildPosterCaption(Nuvio.Item it, int widthPx, int lblMode) {
@@ -547,7 +547,7 @@ public class ServiceActivity extends Activity {
 
     /** Vertical scroller that keeps the focused row's title at the top of the rows area. */
     static final class AnchoredScroll extends ScrollView {
-        AnchoredScroll(Context c) { super(c); }
+        AnchoredScroll(Context c) { super(c); setOverScrollMode(View.OVER_SCROLL_NEVER); }
         @Override public boolean arrowScroll(int direction) {
             if ((direction == FOCUS_DOWN || direction == FOCUS_UP)
                     && android.view.FocusFinder.getInstance().findNextFocus(this, findFocus(), direction) == null) {

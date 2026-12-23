@@ -353,6 +353,7 @@ final class DetailsSheet {
         simCaps = V.caps(a, Tr.s(R.string.ds_more_like_this), 8.5f, U.alpha(V.TEXT, 0.6f));
         simCol.addView(simCaps);
         simScroll = new HorizontalScrollView(a);
+        simScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         simScroll.setHorizontalScrollBarEnabled(false);
         simScroll.setHorizontalFadingEdgeEnabled(false);
         simScroll.setClipChildren(false);
@@ -483,6 +484,7 @@ final class DetailsSheet {
             }
         };
         personCreditsScroll.setSmoothScrollingEnabled(true);
+        personCreditsScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         personCreditsScroll.setHorizontalScrollBarEnabled(false);
         personCreditsScroll.setHorizontalFadingEdgeEnabled(false); // it ended before the panel does: a hard strip after the fade
         personCreditsScroll.setClipChildren(false);
@@ -508,6 +510,7 @@ final class DetailsSheet {
         th.addView(textOverlayClose, lp(U.WRAP, V.dp(30), 12, 0, 0, 0));
         textOverlay.addView(th, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
         final ScrollView tsv = new ScrollView(a);
+        tsv.setOverScrollMode(View.OVER_SCROLL_NEVER);
         tsv.setVerticalScrollBarEnabled(true);
         tsv.setFocusable(true);
         tsv.setPadding(V.dp(14), V.dp(12), V.dp(14), V.dp(12));

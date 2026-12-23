@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.4.5](#v145) | 24 Dec 2026 | Fixed "See all" card double border & alignment, and disabled overscroll bounce across the entire app |
 | [v1.4.4](#v144) | 24 Dec 2026 | Fixed Android 7.1 / Fire OS 6 (API 25) startup crash (`java.time` & `java.nio.file`) and added "See all" grid view for Streaming Platforms & Catalogs |
 | [v1.4.3](#v143) | 23 Dec 2026 | Fixed Card badges toggle not refreshing Home cards immediately |
 | [v1.4.2](#v142) | 23 Dec 2026 | Matched Continue watching & Streaming services cards to Liquid Glass theme/tint, and removed Android 8–12 `drawVertices` mesh artifacts causing box outlines |
@@ -48,6 +49,12 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+<a id="v145"></a>
+## v1.4.5 — 24 Dec 2026
+
+- **"See all" Card Polish**: Removed the double border and fixed caption-row alignment on **See all** tiles in Streaming Platforms (`ServiceActivity`) and Add-on Catalogs (`HomeActivity`).
+- **No Scroll Bounce**: Set `OVER_SCROLL_NEVER` across all `ScrollView` and `HorizontalScrollView` containers (`HomeActivity`, `ServiceActivity`, `CatalogGridSheet`, `DetailsSheet`, `GlassMenu`, `GuideActivity`, `SearchSheet`, `SafeActivity`) to eliminate Android 12+ overscroll stretch/bounce.
 
 <a id="v144"></a>
 ## v1.4.4 — 24 Dec 2026

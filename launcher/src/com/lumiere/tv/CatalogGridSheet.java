@@ -133,6 +133,7 @@ final class CatalogGridSheet {
         shell.addView(head, lp(U.MATCH, U.WRAP, 0, 0, 0, 14));
 
         scroll = new ScrollView(host);
+        scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setClipToPadding(false);
         rowsBox = U.col(host);

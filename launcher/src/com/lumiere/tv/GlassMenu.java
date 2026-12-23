@@ -262,6 +262,7 @@ final class GlassMenu {
                 }
             };
             sv.setVerticalScrollBarEnabled(false);
+            sv.setOverScrollMode(View.OVER_SCROLL_NEVER);
             sv.setClipChildren(false);
             sv.setClipToPadding(false);
             sv.addView(listBox, new FrameLayout.LayoutParams(U.MATCH, U.WRAP));
