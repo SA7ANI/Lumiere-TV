@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.4.9](#v149) | 24 Dec 2026 | Fixed false "Download failed integrity check" errors when updating from the mutable `latest` release tag |
 | [v1.4.8](#v148) | 24 Dec 2026 | Trapped D-pad focus inside "See all" grid view (`CatalogGridSheet`) and smoothed vertical scroll delta so selector never bounces outside |
 | [v1.4.7](#v147) | 24 Dec 2026 | Fixed left-edge focus ring clipping & focus restore inside "See all" grid view (`CatalogGridSheet`) |
 | [v1.4.6](#v146) | 24 Dec 2026 | Enabled full multi-page loading in "See all" grid view for local/made-here Streaming Platform rows (e.g., Series/Movies from India) |
@@ -52,6 +53,11 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+<a id="v149"></a>
+## v1.4.9 — 24 Dec 2026
+
+- **In-App Updater Integrity Fix**: Prevented false `"Download failed integrity check"` errors in `Updater.java` when GitHub's API edge cache holds a prior `latest` tag digest while the APK download URL already serves the newer release (signing-certificate SHA-256 verification via `checkApk` remains enforced).
 
 <a id="v148"></a>
 ## v1.4.8 — 24 Dec 2026

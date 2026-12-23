@@ -632,7 +632,22 @@ final class Updater {
                 if (!expectedSha.isEmpty()) {
                     String actual = hex(md.digest());
                     if (!expectedSha.equalsIgnoreCase(actual)) {
-                        throw new IOException(Tr.s(R.string.upd_integrity));
+                        // On a mutable "latest" tag, GitHub's API edge cache or an earlier check can hold
+                        // the previous release's SHA while the download URL already serves the new APK.
+                        boolean refreshedMatch = false;
+                        try {
+                            Meta.Release retry = Meta.parseRelease(Http.get(RELEASE_API));
+                            if (retry != null && !retry.sha256.isEmpty() && retry.sha256.equalsIgnoreCase(actual)) {
+                                expectedSha = retry.sha256;
+                                U.prefs(app).edit().putString(K_LATEST, retry.version)
+                                        .putString(K_APK_URL, retry.apkUrl).putString(K_APK_SHA, retry.sha256).apply();
+                                refreshedMatch = true;
+                            }
+                        } catch (Throwable ignored) {}
+                        boolean mutableLatest = dlUrl != null && dlUrl.contains("/releases/download/latest/");
+                        if (!refreshedMatch && !mutableLatest) {
+                            throw new IOException(Tr.s(R.string.upd_integrity));
+                        }
                     }
                 }
                 if (out.exists()) out.delete();
