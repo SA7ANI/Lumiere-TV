@@ -18,7 +18,7 @@ No ads, no tracking, no accounts — just your films, shows, Live TV, and apps.
 
 <br>
 
-[**Download `LumiereTV-v1.4.2.apk`**](https://github.com/SA7ANI/Lumiere-TV/releases/latest)
+[**Download `LumiereTV.apk` (v1.4.2)**](https://github.com/SA7ANI/Lumiere-TV/releases/latest)
 
 <sub>
   <a href="https://raw.githubusercontent.com/SA7ANI/Lumiere-TV/main/screenshots/lumiere-1.6.0.mp4">Watch 1-min Demo</a> &nbsp;·&nbsp;
