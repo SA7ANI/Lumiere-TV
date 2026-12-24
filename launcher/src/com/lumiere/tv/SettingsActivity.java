@@ -4264,11 +4264,17 @@ public class SettingsActivity extends Activity {
             prefs.edit().putBoolean(key, !prefs.getBoolean(key, def)).apply();
             if ("art_colours".equals(key)) takeAccent();
             else if (U.P_HIGH_CONTRAST.equals(key)) {
+                int sy = scroll != null ? scroll.getScrollY() : 0;
                 V.loadTheme(this);
+                if (sheetGlassBg != null && drawerGlass != null) {
+                    sheetGlassBg.setBackground(Finish.dock(sheetGlassBg, U.f(22f), drawerGlass));
+                    sheetGlassBg.setLayerType(Finish.kind == Finish.LIQUID_GLASS ? View.LAYER_TYPE_HARDWARE : View.LAYER_TYPE_NONE, null);
+                }
                 takeAccent();
                 updatePeekMode();
                 selectCategory(page, false);
-                postFocus(list, () -> focusRow(SettingsIndex.HIGH_CONTRAST.tag()));
+                focusRow(SettingsIndex.HIGH_CONTRAST.tag());
+                if (scroll != null) scroll.post(() -> scroll.scrollTo(0, sy));
             }
             else for (Runnable r : refreshers) r.run();
         }, personal);
