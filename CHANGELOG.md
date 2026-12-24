@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.5.3](#v153) | 24 Dec 2026 | Stylized title wordmark fallback on all Landscape Banner grid cards without a TMDB PNG logo |
 | [v1.5.2](#v152) | 24 Dec 2026 | Official TMDB title logos overlaid on Landscape Banner cards in "See all" Grid View |
 | [v1.5.1](#v151) | 24 Dec 2026 | Fixed "See all" focus glow at row start (#1), added Poster / Banner (Landscape) Grid View option (#2), and fixed Grid View scroll clipping over header |
 | [v1.5.0](#v150) | 24 Dec 2026 | Redesigned Settings (2 categories &amp; collapsible Bento groups), Interactive What's new with animated previews, redesigned Phone setup page, 60fps Glass blur &amp; live RAM pill fixes, Control Center Bluetooth &amp; older TV Accessibility fixes |
@@ -61,6 +62,11 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+<a id="v153"></a>
+## v1.5.3 — 24 Dec 2026
+
+- **Complete Landscape Banner Titles:** Every "See all" **Banner (Landscape)** card now displays its official TMDB PNG logo when available, and automatically falls back to a crisp bold title wordmark when TMDB has no PNG logo for that title.
 
 <a id="v152"></a>
 ## v1.5.2 — 24 Dec 2026

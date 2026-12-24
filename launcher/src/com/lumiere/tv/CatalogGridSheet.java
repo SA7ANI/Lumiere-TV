@@ -340,11 +340,26 @@ final class CatalogGridSheet {
             lpLogo.setMargins(V.dp(10), 0, 0, V.dp(8));
             card.addView(logoIv, lpLogo);
 
+            final TextView fallbackLogo = V.text(host, it.title == null ? "" : it.title, 13f, 800, 0xF5FFFFFF);
+            fallbackLogo.setMaxLines(2);
+            fallbackLogo.setEllipsize(TextUtils.TruncateAt.END);
+            fallbackLogo.setLetterSpacing(-0.01f);
+            fallbackLogo.setShadowLayer(V.dpf(6), 0, V.dpf(1.5f), 0xE6000000);
+            fallbackLogo.setVisibility(View.GONE);
+            FrameLayout.LayoutParams lpFb = new FrameLayout.LayoutParams(Math.round(pw * 0.72f), U.WRAP, Gravity.BOTTOM | Gravity.START);
+            lpFb.setMargins(V.dp(10), 0, V.dp(10), V.dp(8));
+            card.addView(fallbackLogo, lpFb);
+
             final int logoW = Math.round(pw * 0.56f);
             final Img.Cb logoCb = bm -> {
-                if (bm == null || !key.equals(wrap.getTag())) return;
-                logoIv.setImageBitmap(bm);
-                logoIv.setVisibility(View.VISIBLE);
+                if (!key.equals(wrap.getTag())) return;
+                if (bm != null) {
+                    logoIv.setImageBitmap(bm);
+                    logoIv.setVisibility(View.VISIBLE);
+                    fallbackLogo.setVisibility(View.GONE);
+                } else {
+                    fallbackLogo.setVisibility(View.VISIBLE);
+                }
             };
             if (!TextUtils.isEmpty(it.logo)) {
                 Img.load(host, Img.sized(it.logo, "w300"), logoW, logoCb);
@@ -352,13 +367,18 @@ final class CatalogGridSheet {
                 final android.content.Context app = host.getApplicationContext();
                 U.IO.execute(() -> {
                     String l = Streaming.tmdbLogo(app, it);
-                    if (l != null) {
-                        it.logo = l;
-                        U.MAIN.post(() -> {
-                            if (key.equals(wrap.getTag())) Img.load(host, Img.sized(l, "w300"), logoW, logoCb);
-                        });
-                    }
+                    U.MAIN.post(() -> {
+                        if (!key.equals(wrap.getTag())) return;
+                        if (l != null) {
+                            it.logo = l;
+                            Img.load(host, Img.sized(l, "w300"), logoW, logoCb);
+                        } else {
+                            fallbackLogo.setVisibility(View.VISIBLE);
+                        }
+                    });
                 });
+            } else {
+                fallbackLogo.setVisibility(View.VISIBLE);
             }
         }
         wrap.addView(card, new FrameLayout.LayoutParams(pw, ph, Gravity.CENTER));
