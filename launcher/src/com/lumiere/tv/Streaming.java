@@ -850,6 +850,35 @@ final class Streaming {
         return Art.backdrop(FilmPictures.choose(list, first));
     }
 
+    /** Official 16:9 landscape poster with title artwork (non-null language backdrop from TMDB /images). */
+    static String tmdbLabeledBackdrop(Context c, Nuvio.Item it) {
+        String k = tmdbKey(c), title = it == null ? null : it.tmdbPath();
+        if (TextUtils.isEmpty(k) || title == null) return null;
+        String prefLang = LocaleCfg.langCode(contentLanguage(c));
+        JSONArray all = cachedGet(c, "https://api.themoviedb.org/3/" + title
+                + "/images?api_key=" + k + "&include_image_language=" + LocaleCfg.logoLanguages(prefLang), "backdrops");
+        if (all == null || all.length() == 0) return null;
+        String bestPath = null;
+        double bestScore = -1e9;
+        for (int i = 0; i < all.length(); i++) {
+            JSONObject o = all.optJSONObject(i);
+            if (o == null || o.isNull("iso_639_1")) continue;
+            String lang = o.optString("iso_639_1", "");
+            if (TextUtils.isEmpty(lang)) continue;
+            String path = o.optString("file_path", "");
+            if (TextUtils.isEmpty(path)) continue;
+            double ar = o.optDouble("aspect_ratio", 0);
+            int w = o.optInt("width", 0);
+            double vote = o.optDouble("vote_average", 0.0);
+            double score = (prefLang.equals(lang) ? 120.0 : ("en".equals(lang) ? 100.0 : 20.0))
+                    + (ar >= 1.6 && ar <= 1.9 ? 30.0 : 0.0)
+                    + (w >= 780 ? 15.0 : 0.0)
+                    + vote * 2.0 - i * 0.25;
+            if (score > bestScore) { bestScore = score; bestPath = path; }
+        }
+        return bestPath == null ? null : "https://image.tmdb.org/t/p/w780" + bestPath;
+    }
+
     // ---------------------------------------------------------------- Continue watching helpers
 
     /**

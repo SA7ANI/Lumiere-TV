@@ -327,7 +327,7 @@ final class CatalogGridSheet {
             }
         });
         if (banner) {
-            View scrim = new View(host);
+            final View scrim = new View(host);
             scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP,
                     new int[] {0xB8060910, 0x44060910, 0x00000000}));
             card.addView(scrim, new FrameLayout.LayoutParams(U.MATCH, Math.round(ph * 0.58f), Gravity.BOTTOM));
@@ -361,12 +361,27 @@ final class CatalogGridSheet {
                     fallbackLogo.setVisibility(View.VISIBLE);
                 }
             };
-            if (!TextUtils.isEmpty(it.logo)) {
-                Img.load(host, Img.sized(it.logo, "w300"), logoW, logoCb);
-            } else if (it.tmdbId > 0) {
+            if (it.tmdbId > 0) {
                 final android.content.Context app = host.getApplicationContext();
                 U.IO.execute(() -> {
-                    String l = Streaming.tmdbLogo(app, it);
+                    final String labeled = Streaming.tmdbLabeledBackdrop(app, it);
+                    if (labeled != null) {
+                        U.MAIN.post(() -> {
+                            if (!key.equals(wrap.getTag())) return;
+                            Img.load(host, labeled, pw, bm -> {
+                                if (!key.equals(wrap.getTag())) return;
+                                if (bm != null) {
+                                    iv.setImageBitmap(bm);
+                                    fb.setVisibility(View.GONE);
+                                    scrim.setVisibility(View.GONE);
+                                    logoIv.setVisibility(View.GONE);
+                                    fallbackLogo.setVisibility(View.GONE);
+                                }
+                            });
+                        });
+                        return;
+                    }
+                    String l = !TextUtils.isEmpty(it.logo) ? it.logo : Streaming.tmdbLogo(app, it);
                     U.MAIN.post(() -> {
                         if (!key.equals(wrap.getTag())) return;
                         if (l != null) {
@@ -377,6 +392,8 @@ final class CatalogGridSheet {
                         }
                     });
                 });
+            } else if (!TextUtils.isEmpty(it.logo)) {
+                Img.load(host, Img.sized(it.logo, "w300"), logoW, logoCb);
             } else {
                 fallbackLogo.setVisibility(View.VISIBLE);
             }
