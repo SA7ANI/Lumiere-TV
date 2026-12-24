@@ -3,8 +3,8 @@
      Every release bump must also update WhatsNew.RELEASE and WhatsNew.ITEMS in WhatsNew.java. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.lumiere.tv"
-    android:versionCode="105008"
-    android:versionName="1.5.8">
+    android:versionCode="105009"
+    android:versionName="1.5.9">
 
     <uses-sdk android:minSdkVersion="25" android:targetSdkVersion="35" />
 
@@ -36,6 +36,12 @@
         </intent>
         <intent>
             <action android:name="android.intent.action.VIEW" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.ACCESSIBILITY_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.SETTINGS" />
         </intent>
         <intent>
             <action android:name="android.speech.action.RECOGNIZE_SPEECH" />

@@ -3323,9 +3323,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         hs.onSettled = () -> refillRow(hs);
         hs.setSmoothScrollingEnabled(!reducedMotion);
         hs.setHorizontalScrollBarEnabled(false);
-        hs.setHorizontalFadingEdgeEnabled(true);
-        // The fade covers just the peek in the margin, so whole cards are never dimmed.
-        hs.setFadingEdgeLength(Math.max(V.dp(8), V.px(EDGE) - V.dp(SHELF_GAP)));
+        hs.setHorizontalFadingEdgeEnabled(false);
         hs.setFocusable(false);
         hs.setClipToPadding(false);
         LinearLayout r = U.row(this);

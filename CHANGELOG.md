@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.5.9](#v159) | 25 Dec 2026 | Removed Home &amp; Settings fading-edge `saveLayer` passes (fixing Android 11 scroll black-screen/crash) and fixed **Open Accessibility** on Android 11 TVs |
 | [v1.5.8](#v158) | 25 Dec 2026 | Faster D-pad &amp; animation responsiveness (dirty-rect FocusRing, tightened Glide &amp; hero transitions, Liquid Glass fallback, backdrop drift rest on input) and **Open Lumiere on TV restart** fix for Android 10+ |
 | [v1.5.7](#v157) | 25 Dec 2026 | Firestick 4K 1st Gen (API 25) startup fix, Icon Pack instant refresh, Control Center Sleep Timer &amp; in-app Changelog fixes (#6), Service page virtualization, focus contrast halo &amp; TalkBack accessibility |
 | [v1.5.6](#v156) | 24 Dec 2026 | Low-RAM &amp; GPU stress-test optimizations: auto-paused backdrop drift on <=2 GB devices, removed per-row fading-edge &amp; card hardware-layer thrashing |
@@ -67,6 +68,12 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+<a id="v159"></a>
+## v1.5.9 — 25 Dec 2026
+
+- **Android 11 Scroll Black-Screen & Stability Fix:** Disabled per-row `setHorizontalFadingEdgeEnabled(true)` `saveLayer` offscreen GPU passes in `HomeActivity` and `setVerticalFadingEdgeEnabled(true)` in `SettingsActivity`.
+- **Android 11 Open Accessibility Fix:** Added `ACCESSIBILITY_SETTINGS` / `SETTINGS` `<queries>` entries in `AndroidManifest.xml` and added `com.android.tv.settings.system.AccessibilityActivity`, `oemlink.AccessibilitySettingsActivity`, and `device.apps.AccessibilityActivity` fallbacks in `SettingsActivity.accessibilityPage()`.
 
 <a id="v158"></a>
 ## v1.5.8 — 25 Dec 2026

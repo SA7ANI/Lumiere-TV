@@ -295,7 +295,7 @@ public class SettingsActivity extends Activity {
         railScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         railScroll.setFocusable(false);
         railScroll.setVerticalScrollBarEnabled(false);
-        railScroll.setVerticalFadingEdgeEnabled(true);
+        railScroll.setVerticalFadingEdgeEnabled(false);
         railScroll.setFadingEdgeLength(U.s(8));
         railScroll.setClipToPadding(false);
         railList = U.col(this);
@@ -377,7 +377,7 @@ public class SettingsActivity extends Activity {
         sv.setFocusable(false);
         sv.setVerticalScrollBarEnabled(true);
         sv.setScrollbarFadingEnabled(false);
-        sv.setVerticalFadingEdgeEnabled(true);
+        sv.setVerticalFadingEdgeEnabled(false);
         sv.setFadingEdgeLength(U.s(8));
         sv.setClipToPadding(false);
         list = U.col(this);
@@ -2528,8 +2528,11 @@ public class SettingsActivity extends Activity {
     private void accessibilityPage() {
         Intent[] tries = new Intent[] {
                 new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS),
+                new Intent().setClassName("com.android.tv.settings", "com.android.tv.settings.system.AccessibilityActivity"),
                 new Intent().setClassName("com.android.tv.settings", "com.android.tv.settings.accessibility.AccessibilityActivity"),
                 new Intent().setClassName("com.android.tv.settings", "com.android.tv.settings.system.accessibility.AccessibilityActivity"),
+                new Intent().setClassName("com.android.tv.settings", "com.android.tv.settings.oemlink.AccessibilitySettingsActivity"),
+                new Intent().setClassName("com.android.tv.settings", "com.android.tv.settings.device.apps.AccessibilityActivity"),
                 new Intent().setClassName("com.android.settings", "com.android.settings.Settings$AccessibilitySettingsActivity"),
                 new Intent(Settings.ACTION_SETTINGS)
         };
