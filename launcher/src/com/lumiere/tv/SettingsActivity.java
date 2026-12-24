@@ -696,11 +696,14 @@ public class SettingsActivity extends Activity {
     private int builtSize, builtFinish;
     private static String reopenOn;
 
+    private int effectiveFinish() { return V.highContrast(this) ? Finish.BASALT : Finish.of(this); }
+
     /** Builds Settings again when it's no longer at the chosen size or finish; true when it does. Not under the phone setup card. */
     private boolean rebuilt() {
-        if ((builtSize == V.size(this) && builtFinish == Finish.of(this)) || phoneOverlay != null || isFinishing() || isDestroyed()) return false;
+        int wantFinish = effectiveFinish();
+        if ((builtSize == V.size(this) && builtFinish == wantFinish) || phoneOverlay != null || isFinishing() || isDestroyed()) return false;
         builtSize = V.size(this);
-        builtFinish = Finish.of(this);
+        builtFinish = wantFinish;
         View f = getCurrentFocus();
         if (isInDetail(f) && f.getTag() instanceof String) reopenOn = (String) f.getTag();
         Intent i = getIntent();
@@ -4266,6 +4269,7 @@ public class SettingsActivity extends Activity {
             else if (U.P_HIGH_CONTRAST.equals(key)) {
                 int sy = scroll != null ? scroll.getScrollY() : 0;
                 V.loadTheme(this);
+                builtFinish = Finish.kind;
                 if (sheetGlassBg != null && drawerGlass != null) {
                     sheetGlassBg.setBackground(Finish.dock(sheetGlassBg, U.f(22f), drawerGlass));
                     sheetGlassBg.setLayerType(Finish.kind == Finish.LIQUID_GLASS ? View.LAYER_TYPE_HARDWARE : View.LAYER_TYPE_NONE, null);
@@ -5574,6 +5578,7 @@ public class SettingsActivity extends Activity {
             acts.add(() -> withProfilePin(p, () -> {
                 if (Profiles.switchTo(this, p.id)) {
                     V.loadTheme(this);
+                builtFinish = Finish.kind;
                     V.artAccent = null;
                     accent = V.cinemaAccent();
                     drawerGlass.setGlassTint(glassTint(peekActive));
@@ -5626,6 +5631,7 @@ public class SettingsActivity extends Activity {
                     Tr.s(R.string.prof_delete_yes), () -> {
                         Profiles.delete(this, p.id);
                         V.loadTheme(this);
+                builtFinish = Finish.kind;
                         V.artAccent = null;
                         accent = V.cinemaAccent();
                         drawerGlass.setGlassTint(glassTint(peekActive));
