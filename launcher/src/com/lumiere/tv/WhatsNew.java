@@ -40,7 +40,7 @@ final class WhatsNew {
     }
 
     /** The release these notes are for: Home shows them once per TV for this name. */
-    static final String RELEASE = "1.4.12";
+    static final String RELEASE = "1.4.13";
 
     /**
      * At most {@link #MAX_ITEMS}, so the card fits a TV screen as it is (it scrolls on a smaller one). The badges
@@ -369,11 +369,13 @@ final class WhatsNew {
         }
     }
 
-    /** Full-screen Liquid Glass Changelog viewer reading bundled assets/changelog.md. */
+    /** Full-screen Liquid Glass Changelog viewer reading Lumiere TV entries from assets/changelog.md. */
     static final class ChangelogCard {
         private final Activity act;
         private final ViewGroup host;
         private final Runnable onClosed;
+        private final List<ViewGroup> blocked = new ArrayList<>();
+        private final List<Integer> savedFocus = new ArrayList<>();
         private FrameLayout scrim;
 
         ChangelogCard(Activity act, ViewGroup host, Runnable onClosed) {
@@ -391,66 +393,130 @@ final class WhatsNew {
         }
 
         void dismiss() {
+            restoreSiblings();
             if (scrim != null) {
-                ViewGroup p = (ViewGroup) scrim.getParent();
-                if (p != null) p.removeView(scrim);
+                final FrameLayout s = scrim;
                 scrim = null;
+                s.animate().alpha(0f).setDuration(150).withEndAction(() -> {
+                    ViewGroup p = (ViewGroup) s.getParent();
+                    if (p != null) p.removeView(s);
+                }).start();
             }
             if (onClosed != null) onClosed.run();
         }
 
         void show() {
             if (scrim != null) return;
-            scrim = new FrameLayout(act);
-            scrim.setBackgroundColor(0xEB070A10);
-            scrim.setClickable(true);
-            scrim.setFocusable(true);
-            scrim.setOnKeyListener((v, code, ev) -> {
-                if (ev.getAction() == KeyEvent.ACTION_UP && code == KeyEvent.KEYCODE_BACK) {
-                    dismiss();
-                    return true;
+            final int accent = V.accent();
+            scrim = new FrameLayout(act) {
+                @Override public boolean dispatchKeyEvent(KeyEvent e) {
+                    if (e.getAction() == KeyEvent.ACTION_UP && e.getKeyCode() == KeyEvent.KEYCODE_BACK) {
+                        dismiss();
+                        return true;
+                    }
+                    return super.dispatchKeyEvent(e);
                 }
-                return false;
-            });
+            };
+            scrim.setBackgroundColor(0xC8060910);
+            scrim.setClickable(true);
+            scrim.setFocusable(false);
+            scrim.setAlpha(0f);
 
-            LinearLayout shell = U.col(act);
-            shell.setPadding(V.px(56), V.dp(32), V.px(56), V.dp(28));
-            scrim.addView(shell, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+            final LinearLayout card = U.col(act);
+            card.setPadding(V.dp(28), V.dp(22), V.dp(28), V.dp(20));
+            card.setBackground(Finish.panel(card, U.f(22f),
+                    new Glass.Panel(card, 22f, U.alpha(U.mix(0xFF0B0F18, accent, 0.08f), 0.85f), 235)));
+            card.setElevation(U.f(16));
+            card.setClipChildren(false);
+            card.setClipToPadding(false);
 
-            LinearLayout head = U.row(act);
-            head.setGravity(Gravity.CENTER_VERTICAL);
-            TextView title = V.text(act, Tr.s(R.string.set_backup_changelog), 22, 700, V.TEXT);
-            head.addView(title, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
+            // Header matching What's new aesthetic
+            LinearLayout top = U.row(act);
+            top.setGravity(Gravity.CENTER_VERTICAL);
+            LinearLayout left = U.col(act);
 
-            TextView close = V.text(act, Tr.s(R.string.ds_back), 11, 600, V.TEXT);
-            close.setPadding(V.dp(14), V.dp(7), V.dp(14), V.dp(7));
-            GradientDrawable cbg = V.shape(0x22FFFFFF, 16, 0);
-            cbg.setStroke(Math.max(1, V.dp(1f)), 0x44FFFFFF);
-            close.setBackground(cbg);
+            LinearLayout brand = U.row(act);
+            brand.setGravity(Gravity.CENTER_VERTICAL);
+            Icon star = new Icon(act, Icon.LUMIERE_STAR);
+            star.setColor(accent);
+            star.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            brand.addView(star, lp(14, 14, 0, 0, 6, 0));
+            TextView word = V.caps(act, "Lumiere", 10f, 0xD9F4F5F7);
+            word.setLetterSpacing(0.24f);
+            brand.addView(word);
+            left.addView(brand, lp(U.WRAP, U.WRAP, 0, 0, 0, 4));
+
+            LinearLayout titleRow = U.row(act);
+            titleRow.setGravity(Gravity.CENTER_VERTICAL);
+            TextView title = V.text(act, Tr.s(R.string.set_backup_changelog), 24, 800, V.TEXT);
+            title.setLetterSpacing(-0.02f);
+            titleRow.addView(title);
+            TextView pill = V.text(act, "v" + RELEASE, 10.5f, 700, U.mix(accent, 0xFFFFFFFF, 0.38f));
+            pill.setPadding(V.dp(10), V.dp(4), V.dp(10), V.dp(4));
+            pill.setBackground(V.shape(U.alpha(accent, 0.20f), 10, U.alpha(accent, 0.34f)));
+            titleRow.addView(pill, lp(U.WRAP, U.WRAP, 10, 0, 0, 0));
+            left.addView(titleRow);
+            top.addView(left, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
+
+            final TextView close = V.text(act, Tr.s(R.string.ds_back), 11.5f, 600, V.TEXT);
+            close.setPadding(V.dp(16), V.dp(8), V.dp(16), V.dp(8));
+            final GradientDrawable cIdle = V.shape(0x1CFFFFFF, 16, 0x33FFFFFF);
+            final GradientDrawable cFocus = V.shape(0x38FFFFFF, 16, 0);
+            cFocus.setStroke(Math.max(1, V.dp(1.6f)), V.FOCUS);
+            close.setBackground(cIdle);
             close.setFocusable(true);
-            close.setOnFocusChangeListener((v, has) -> {
-                GradientDrawable g = V.shape(has ? 0x38FFFFFF : 0x22FFFFFF, 16, 0);
-                g.setStroke(Math.max(1, V.dp(has ? 1.5f : 1f)), has ? V.FOCUS : 0x44FFFFFF);
-                v.setBackground(g);
-            });
+            close.setFocusableInTouchMode(true);
+            close.setOnFocusChangeListener((v, has) -> v.setBackground(has ? cFocus : cIdle));
             close.setOnClickListener(v -> dismiss());
-            head.addView(close);
-            LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
-            hp.bottomMargin = V.dp(14);
-            shell.addView(head, hp);
+            top.addView(close);
 
-            ScrollView sv = new ScrollView(act);
+            LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
+            tp.bottomMargin = V.dp(14);
+            card.addView(top, tp);
+
+            final ScrollView sv = new ScrollView(act) {
+                @Override protected void dispatchDraw(Canvas c) {
+                    int save = c.save();
+                    c.clipRect(getScrollX(), getScrollY(), getScrollX() + getWidth(), getScrollY() + getHeight());
+                    super.dispatchDraw(c);
+                    c.restoreToCount(save);
+                }
+
+                @Override protected int computeScrollDeltaToGetChildRectOnScreen(android.graphics.Rect r) {
+                    if (getChildCount() == 0) return 0;
+                    int max = Math.max(0, getChildAt(0).getHeight() - getHeight());
+                    int topPad = V.dp(12), botPad = V.dp(16);
+                    int cur = getScrollY(), target = cur;
+                    if (r.bottom + botPad > cur + getHeight()) target = r.bottom + botPad - getHeight();
+                    if (r.top - topPad < cur) target = r.top - topPad;
+                    target = Math.max(0, Math.min(max, target));
+                    return target - cur;
+                }
+            };
+            sv.setSmoothScrollingEnabled(true);
             sv.setOverScrollMode(View.OVER_SCROLL_NEVER);
             sv.setVerticalScrollBarEnabled(false);
-            sv.setFocusable(true);
-            LinearLayout box = U.col(act);
-            box.setPadding(0, V.dp(4), 0, V.dp(24));
-            sv.addView(box, new FrameLayout.LayoutParams(U.MATCH, U.WRAP));
-            shell.addView(sv, new LinearLayout.LayoutParams(U.MATCH, 0, 1f));
+            sv.setClipChildren(false);
+            sv.setClipToPadding(false);
 
-            renderMarkdown(box, readAsset());
+            LinearLayout box = U.col(act);
+            box.setPadding(V.dp(2), V.dp(4), V.dp(2), V.dp(8));
+            box.setClipChildren(false);
+            box.setClipToPadding(false);
+            sv.addView(box, new FrameLayout.LayoutParams(U.MATCH, U.WRAP));
+            card.addView(sv, new LinearLayout.LayoutParams(U.MATCH, 0, 1f));
+
+            View firstItem = renderMarkdown(box, readAsset(), accent);
+            blockSiblings();
+            scrim.addView(card, new FrameLayout.LayoutParams(
+                    Math.min(V.dp(620), U.W - V.dp(80)),
+                    Math.min(V.dp(460), U.H - V.dp(64)),
+                    Gravity.CENTER));
             host.addView(scrim, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
-            sv.post(sv::requestFocus);
+            scrim.animate().alpha(1f).setDuration(180).setInterpolator(new DecelerateInterpolator()).start();
+
+            View target = firstItem != null ? firstItem : close;
+            target.post(target::requestFocus);
         }
 
         private String readAsset() {
@@ -465,27 +531,72 @@ final class WhatsNew {
             }
         }
 
-        private void renderMarkdown(LinearLayout box, String md) {
-            boolean started = false;
+        private View renderMarkdown(LinearLayout box, String md, int accent) {
+            LinearLayout currentCard = null;
+            View firstCard = null;
             for (String raw : md.split("\n")) {
                 String line = raw.trim();
                 if (line.startsWith("## ")) {
-                    started = true;
                     String h = line.substring(3).trim();
-                    TextView tv = V.text(act, h, 14, 700, V.accent());
-                    LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
-                    p.topMargin = box.getChildCount() == 0 ? 0 : V.dp(16);
-                    p.bottomMargin = V.dp(6);
-                    box.addView(tv, p);
-                } else if (started && line.startsWith("- ")) {
+                    // Stop before old Vesper Home entries (which begin at v1.8.2 after Lumiere's v1.3.0)
+                    if (h.startsWith("v1.8.") || h.startsWith("v1.7.") || h.startsWith("v1.6.") || h.startsWith("v1.5.")
+                            || h.startsWith("v1.2.") || h.startsWith("v1.1.") || h.startsWith("v1.0.")) {
+                        break;
+                    }
+                    currentCard = U.col(act);
+                    currentCard.setPadding(V.dp(16), V.dp(12), V.dp(16), V.dp(12));
+                    final GradientDrawable idle = V.shape(0x10FFFFFF, 14, 0x1EFFFFFF);
+                    final GradientDrawable foc = V.shape(0x20FFFFFF, 14, 0);
+                    foc.setStroke(Math.max(1, V.dp(1.6f)), V.FOCUS);
+                    currentCard.setBackground(idle);
+                    currentCard.setFocusable(true);
+                    currentCard.setFocusableInTouchMode(true);
+                    currentCard.setOnFocusChangeListener((v, has) -> v.setBackground(has ? foc : idle));
+
+                    TextView hv = V.text(act, h, 13.5f, 700, U.mix(accent, 0xFFFFFFFF, 0.35f));
+                    LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
+                    hp.bottomMargin = V.dp(6);
+                    currentCard.addView(hv, hp);
+
+                    LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
+                    cp.bottomMargin = V.dp(10);
+                    box.addView(currentCard, cp);
+                    if (firstCard == null) firstCard = currentCard;
+                } else if (currentCard != null && line.startsWith("- ")) {
                     String clean = line.substring(2).replace("**", "").replace("`", "");
-                    TextView tv = V.text(act, "\u2022  " + clean, 11.5f, 400, U.alpha(V.TEXT, 0.90f));
-                    tv.setLineSpacing(V.dpf(3), 1f);
+                    TextView tv = V.text(act, "\u2022  " + clean, 11.2f, 400, U.alpha(V.TEXT, 0.90f));
+                    tv.setLineSpacing(V.dpf(2.5f), 1f);
                     LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
                     p.bottomMargin = V.dp(4);
-                    box.addView(tv, p);
+                    currentCard.addView(tv, p);
                 }
             }
+            return firstCard;
+        }
+
+        private void blockSiblings() {
+            restoreSiblings();
+            for (int i = 0; i < host.getChildCount(); i++) {
+                View ch = host.getChildAt(i);
+                if (ch instanceof ViewGroup && ch != scrim) {
+                    ViewGroup vg = (ViewGroup) ch;
+                    blocked.add(vg);
+                    savedFocus.add(vg.getDescendantFocusability());
+                    vg.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+                }
+            }
+        }
+
+        private void restoreSiblings() {
+            for (int i = 0; i < blocked.size(); i++) blocked.get(i).setDescendantFocusability(savedFocus.get(i));
+            blocked.clear();
+            savedFocus.clear();
+        }
+
+        private static LinearLayout.LayoutParams lp(int w, int h, float l, float t, float r, float b) {
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(w < 0 ? w : V.dp(w), h < 0 ? h : V.dp(h));
+            p.setMargins(V.dp(l), V.dp(t), V.dp(r), V.dp(b));
+            return p;
         }
     }
 }

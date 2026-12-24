@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.4.13](#v1413) | 24 Dec 2026 | Redesigned in-app Changelog in Lumiere TV's Liquid Glass card style with working D-pad card scrolling and Lumiere-only history |
 | [v1.4.12](#v1412) | 24 Dec 2026 | Compact Continue Watching sizing (~4.5 cards visible) and **“See all” button position** setting (Beginning vs End of row) |
 | [v1.4.11](#v1411) | 24 Dec 2026 | Added CDN cache-busting to in-app updater downloads so rapid `latest` releases never serve the previous APK |
 | [v1.4.10](#v1410) | 24 Dec 2026 | Added in-app **Changelog** viewer in Settings → Backup & updates |
@@ -56,6 +57,11 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+<a id="v1413"></a>
+## v1.4.13 — 24 Dec 2026
+
+- **Liquid Glass In-App Changelog**: Redesigned `WhatsNew.ChangelogCard` in Lumiere TV's floating Liquid Glass panel style (matching **What's new**), with focusable per-release glass cards for smooth D-pad Up/Down scrolling, focus trapping, and Lumiere TV-only history (`v1.3.0` onward).
 
 <a id="v1412"></a>
 ## v1.4.12 — 24 Dec 2026
