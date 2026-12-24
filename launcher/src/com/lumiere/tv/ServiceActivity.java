@@ -3,6 +3,7 @@ package com.lumiere.tv;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Rect;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -266,6 +267,7 @@ public class ServiceActivity extends Activity {
         hs.setFocusable(false);
         hs.setClipToPadding(false);
         LinearLayout row = U.row(this);
+        row.setGravity(Gravity.TOP);
         row.setPadding(V.px(EDGE), V.dp(14), V.px(EDGE), V.dp(14));
         row.setClipChildren(false);
         row.setClipToPadding(false);
@@ -423,12 +425,11 @@ public class ServiceActivity extends Activity {
         title.setEllipsize(TextUtils.TruncateAt.END);
         title.setShadowLayer(V.dpf(6), 0, V.dpf(1), 0xCC000000);
         cap.addView(title, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
-        if (!TextUtils.isEmpty(it.year)) {
-            TextView yr = V.text(this, it.year, 8.5f, 400, U.alpha(V.TEXT, 0.65f));
-            yr.setSingleLine(true);
-            yr.setShadowLayer(V.dpf(5), 0, V.dpf(1), 0xCC000000);
-            cap.addView(yr, lpm(U.MATCH, U.WRAP, 0, 1, 0, 0));
-        }
+        TextView yr = V.text(this, TextUtils.isEmpty(it.year) ? " " : it.year, 8.5f, 400,
+                TextUtils.isEmpty(it.year) ? 0x00000000 : U.alpha(V.TEXT, 0.65f));
+        yr.setSingleLine(true);
+        yr.setShadowLayer(V.dpf(5), 0, V.dpf(1), TextUtils.isEmpty(it.year) ? 0 : 0xCC000000);
+        cap.addView(yr, lpm(U.MATCH, U.WRAP, 0, 1, 0, 0));
         return cap;
     }
 
@@ -559,9 +560,15 @@ public class ServiceActivity extends Activity {
         if (kicker != null) kicker.setTextColor(c != null ? ArtColor.asAccent(c) : V.accent());
     }
 
-    /** Vertical scroller that keeps the focused row's title at the top of the rows area. */
+    /** Vertical scroller that keeps the focused row's title at the top and clips rows cleanly. */
     static final class AnchoredScroll extends ScrollView {
         AnchoredScroll(Context c) { super(c); setOverScrollMode(View.OVER_SCROLL_NEVER); }
+        @Override protected void dispatchDraw(Canvas c) {
+            int save = c.save();
+            c.clipRect(getScrollX(), getScrollY(), getScrollX() + getWidth(), getScrollY() + getHeight());
+            super.dispatchDraw(c);
+            c.restoreToCount(save);
+        }
         @Override public boolean arrowScroll(int direction) {
             if ((direction == FOCUS_DOWN || direction == FOCUS_UP)
                     && android.view.FocusFinder.getInstance().findNextFocus(this, findFocus(), direction) == null) {

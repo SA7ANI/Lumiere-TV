@@ -40,7 +40,7 @@ final class WhatsNew {
     }
 
     /** The release these notes are for: Home shows them once per TV for this name. */
-    static final String RELEASE = "1.4.13";
+    static final String RELEASE = "1.4.14";
 
     /**
      * At most {@link #MAX_ITEMS}, so the card fits a TV screen as it is (it scrolls on a smaller one). The badges
@@ -500,7 +500,7 @@ final class WhatsNew {
             sv.setClipToPadding(false);
 
             LinearLayout box = U.col(act);
-            box.setPadding(V.dp(2), V.dp(4), V.dp(2), V.dp(8));
+            box.setPadding(V.dp(4), V.dp(8), V.dp(4), V.dp(12));
             box.setClipChildren(false);
             box.setClipToPadding(false);
             sv.addView(box, new FrameLayout.LayoutParams(U.MATCH, U.WRAP));
@@ -532,46 +532,59 @@ final class WhatsNew {
         }
 
         private View renderMarkdown(LinearLayout box, String md, int accent) {
+            String currentHeading = null;
             LinearLayout currentCard = null;
             View firstCard = null;
+            int bulletsInCard = 0;
             for (String raw : md.split("\n")) {
                 String line = raw.trim();
                 if (line.startsWith("## ")) {
                     String h = line.substring(3).trim();
-                    // Stop before old Vesper Home entries (which begin at v1.8.2 after Lumiere's v1.3.0)
                     if (h.startsWith("v1.8.") || h.startsWith("v1.7.") || h.startsWith("v1.6.") || h.startsWith("v1.5.")
                             || h.startsWith("v1.2.") || h.startsWith("v1.1.") || h.startsWith("v1.0.")) {
                         break;
                     }
-                    currentCard = U.col(act);
-                    currentCard.setPadding(V.dp(16), V.dp(12), V.dp(16), V.dp(12));
-                    final GradientDrawable idle = V.shape(0x10FFFFFF, 14, 0x1EFFFFFF);
-                    final GradientDrawable foc = V.shape(0x20FFFFFF, 14, 0);
-                    foc.setStroke(Math.max(1, V.dp(1.6f)), V.FOCUS);
-                    currentCard.setBackground(idle);
-                    currentCard.setFocusable(true);
-                    currentCard.setFocusableInTouchMode(true);
-                    currentCard.setOnFocusChangeListener((v, has) -> v.setBackground(has ? foc : idle));
-
-                    TextView hv = V.text(act, h, 13.5f, 700, U.mix(accent, 0xFFFFFFFF, 0.35f));
-                    LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
-                    hp.bottomMargin = V.dp(6);
-                    currentCard.addView(hv, hp);
-
-                    LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
-                    cp.bottomMargin = V.dp(10);
-                    box.addView(currentCard, cp);
+                    currentHeading = h;
+                    currentCard = makeReleaseCard(box, h, accent);
+                    bulletsInCard = 0;
                     if (firstCard == null) firstCard = currentCard;
-                } else if (currentCard != null && line.startsWith("- ")) {
-                    String clean = line.substring(2).replace("**", "").replace("`", "");
+                } else if (currentHeading != null && line.startsWith("- ")) {
+                    if (bulletsInCard >= 4) {
+                        currentCard = makeReleaseCard(box, currentHeading + " (cont.)", accent);
+                        bulletsInCard = 0;
+                    }
+                    String clean = line.substring(2).replace("**", "").replace("`", "").replace("*", "");
                     TextView tv = V.text(act, "\u2022  " + clean, 11.2f, 400, U.alpha(V.TEXT, 0.90f));
                     tv.setLineSpacing(V.dpf(2.5f), 1f);
                     LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
                     p.bottomMargin = V.dp(4);
                     currentCard.addView(tv, p);
+                    bulletsInCard++;
                 }
             }
             return firstCard;
+        }
+
+        private LinearLayout makeReleaseCard(LinearLayout box, String heading, int accent) {
+            LinearLayout c = U.col(act);
+            c.setPadding(V.dp(16), V.dp(12), V.dp(16), V.dp(12));
+            final GradientDrawable idle = V.shape(0x10FFFFFF, 14, 0x1EFFFFFF);
+            final GradientDrawable foc = V.shape(0x20FFFFFF, 14, 0);
+            foc.setStroke(Math.max(1, V.dp(1.6f)), V.FOCUS);
+            c.setBackground(idle);
+            c.setFocusable(true);
+            c.setFocusableInTouchMode(true);
+            c.setOnFocusChangeListener((v, has) -> v.setBackground(has ? foc : idle));
+
+            TextView hv = V.text(act, heading, 13.5f, 700, U.mix(accent, 0xFFFFFFFF, 0.35f));
+            LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
+            hp.bottomMargin = V.dp(6);
+            c.addView(hv, hp);
+
+            LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
+            cp.bottomMargin = V.dp(10);
+            box.addView(c, cp);
+            return c;
         }
 
         private void blockSiblings() {

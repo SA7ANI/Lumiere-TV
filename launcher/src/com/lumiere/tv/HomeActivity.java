@@ -1706,14 +1706,29 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         ((FrameLayout.LayoutParams) bar.getLayoutParams()).topMargin = V.px(26 + (EDGE - 48) / 2);
         bar.setPadding(V.px(EDGE), 0, V.px(EDGE), 0);
 
-        // Left: compact Apple-style liquid-glass capsule (clock + weather)
+        // Left: compact Apple-style liquid-glass capsule (clock + weather) — click opens quick clock/weather/song menu
         LinearLayout cap = U.row(this);
         cap.setGravity(Gravity.CENTER_VERTICAL);
         cap.setPadding(V.dp(13), 0, V.dp(CAP_END), 0);
         Glass.Panel capGlass = new Glass.Panel(cap, V.dp(barH / 2f) / U.k, TOP_GLASS, 34);
         capGlass.setEdge(TOP_BAR_EDGE);
-        cap.setBackground(Finish.dock(cap, V.dpf(barH / 2f), capGlass));
+        final Drawable capIdleBg = Finish.dock(cap, V.dpf(barH / 2f), capGlass);
+        cap.setBackground(capIdleBg);
         cap.setElevation(0f);
+        cap.setFocusable(true);
+        cap.setFocusableInTouchMode(true);
+        cap.setOnFocusChangeListener((v, has) -> {
+            v.animate().scaleX(has ? 1.04f : 1f).scaleY(has ? 1.04f : 1f).setDuration(focusMs()).start();
+            if (has) {
+                GradientDrawable fg = V.shape(0x28FFFFFF, barH / 2f, 0);
+                fg.setStroke(Math.max(1, V.dp(1.5f)), V.FOCUS);
+                v.setBackground(fg);
+            } else {
+                v.setBackground(capIdleBg);
+            }
+            topBarFocus(has);
+        });
+        cap.setOnClickListener(v -> showClockMenu());
         clock = V.text(this, "", 13.5f, 600, V.TEXT);
         clock.setLetterSpacing(0.01f);
         clock.setShadowLayer(V.dpf(3), 0, V.dpf(1), 0x80000000);
@@ -1854,6 +1869,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         searchBtn = capsuleIconButton(new Icon(this, Icon.SEARCH), Tr.s(R.string.search), btnDp, v -> {
             if (searchSheet != null) { searchSheet.show(); updateAtmospherePause(); }
         }, glidePill);
+        searchBtn.setOnLongClickListener(v -> { startVoiceSearch(); return true; });
         topBarBtns.add(searchBtn);
         searchBtn.setId(View.generateViewId());
         sleepChip.setNextFocusLeftId(sleepChip.getId());
@@ -1861,6 +1877,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // Always made, shown only where it belongs (1.9.0, GitHub #18): an HDMI input the TV registers later shows it
         // without building Home again, and the top bar's buttons keep their places for the highlight
         hdmiBtn = capsuleIconButton(new Icon(this, Icon.HDMI), "HDMI", btnDp, v -> openHdmi(), glidePill);
+        hdmiBtn.setOnLongClickListener(v -> {
+            String lastId = prefs.getString("last_hdmi_id", "");
+            if (!TextUtils.isEmpty(lastId)) openHdmiInput(lastId);
+            else openHdmi();
+            return true;
+        });
         hdmiBtn.setVisibility(showHdmi ? View.VISIBLE : View.GONE);
         topBarBtns.add(hdmiBtn);
         right.addView(hdmiBtn, lp(V.dp(btnDp), V.dp(btnDp), 6, 0, 0, 0));
@@ -1894,6 +1916,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         profileBtn = glassProfileButton(profileAvatarView, btnDp, v -> {
             if (profileOverlay != null) { profileOverlay.show(false); updateAtmospherePause(); }
         });
+        profileBtn.setOnLongClickListener(v -> { quickSwitchProfile(); return true; });
         profileBtn.setId(View.generateViewId());
         profileBtn.setNextFocusRightId(profileBtn.getId());
         topBarBtns.add(profileBtn);
@@ -5613,6 +5636,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         V.tint(all, V.TEXT);
         all.setTag("app:*all");
         all.setOnClickListener(v -> startActivity(new Intent(this, AllAppsActivity.class)));
+        all.setOnLongClickListener(v -> launchLastNonDockApp());
         addToRow(appsRow, all);
     }
 
@@ -5704,7 +5728,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         FrameLayout allItem = dockIconWrap(allInner, Tr.s(R.string.hm_all_apps), this::restoreSpotlightIfNeeded);
         allItem.setOnClickListener(v -> startActivity(new Intent(this, AllAppsActivity.class)));
-        allItem.setOnLongClickListener(v -> tileIconMenu(Apps.ICON_ALLAPPS, Tr.s(R.string.hm_all_apps)));
+        allItem.setOnLongClickListener(v -> Apps.hasCustomIcon(this, Apps.ICON_ALLAPPS)
+                ? tileIconMenu(Apps.ICON_ALLAPPS, Tr.s(R.string.hm_all_apps))
+                : launchLastNonDockApp());
         dockRow.addView(allItem);
         allItem.setTag(DOCK_TAG + "all");
 
@@ -7592,9 +7618,57 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     private void openHdmiInput(String id) {
+        if (prefs != null && !TextUtils.isEmpty(id)) prefs.edit().putString("last_hdmi_id", id).apply();
         if (!Apps.start(this, new Intent(Intent.ACTION_VIEW, TvContract.buildChannelUriForPassthroughInput(id)))) {
             Toast.makeText(this, Tr.s(R.string.hm_hdmi_failed), Toast.LENGTH_SHORT).show();
         }
+    }
+
+    private void showClockMenu() {
+        if (glassMenu == null || prefs == null) return;
+        boolean wx = prefs.getBoolean("weather", true);
+        boolean h24 = prefs.getBoolean(U.P_CLOCK_24H, true);
+        int songMode = prefs.getInt(U.P_SONG_TOP, NowPlaying.WORDS);
+        String[] opts = new String[] {
+                Tr.s(R.string.set_layout_clock_24h) + " · " + (h24 ? Tr.s(R.string.on) : Tr.s(R.string.off)),
+                Tr.s(R.string.set_layout_weather) + " · " + (wx ? Tr.s(R.string.on) : Tr.s(R.string.off)),
+                Tr.s(R.string.set_layout_now_playing) + " \u00b7 " + (songMode == NowPlaying.OFF ? Tr.s(R.string.off) : Tr.s(R.string.on))
+        };
+        glassMenu.show(clock != null ? clock.getText().toString() : "", opts, which -> {
+            if (which == 0) prefs.edit().putBoolean(U.P_CLOCK_24H, !h24).apply();
+            else if (which == 1) prefs.edit().putBoolean("weather", !wx).apply();
+            else prefs.edit().putInt(U.P_SONG_TOP, songMode == NowPlaying.OFF ? NowPlaying.WORDS : NowPlaying.OFF).apply();
+        });
+    }
+
+    private boolean quickSwitchProfile() {
+        List<Profiles.Profile> list = Profiles.list(this);
+        if (list.size() < 2) return false;
+        Profiles.Profile cur = Profiles.active(this);
+        for (int i = 0; i < list.size(); i++) {
+            if (cur != null && list.get(i).id.equals(cur.id)) {
+                Profiles.Profile next = list.get((i + 1) % list.size());
+                Profiles.switchTo(this, next.id);
+                handleProfileChange(true);
+                Toast.makeText(this, Tr.s(R.string.hm_switched_to, next.name), Toast.LENGTH_SHORT).show();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean launchLastNonDockApp() {
+        String lastPkg = prefs != null ? prefs.getString("last_non_dock_pkg", "") : "";
+        if (!TextUtils.isEmpty(lastPkg)) {
+            for (Apps.App a : Apps.load(this)) {
+                if (lastPkg.equals(a.pkg)) {
+                    Apps.launch(this, a);
+                    return true;
+                }
+            }
+        }
+        startActivity(new Intent(this, AllAppsActivity.class));
+        return true;
     }
 
     /**

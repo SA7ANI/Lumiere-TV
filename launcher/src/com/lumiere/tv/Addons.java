@@ -987,26 +987,22 @@ final class Addons {
         return out;
     }
 
-    /** Full catalog items (up to 120, including skip pages if supported) for "See all" grid view. */
+    /** Full catalog items (up to 500, paging via skip if supported) for "See all" grid view. */
     static List<Nuvio.Item> shelfItemsAll(Context c, HomeList h) {
         List<Nuvio.Item> out = new ArrayList<>();
         if (c == null || h == null || h.catalog == null) return out;
         try {
-            JSONArray arr = Stremio.catalogPage(h.base, h.catalog, null, 0);
-            if (arr != null) {
-                for (int i = 0; i < arr.length() && out.size() < 120; i++) {
+            int prev = -1;
+            while (out.size() < 500) {
+                JSONArray arr = Stremio.catalogPage(h.base, h.catalog, null, out.size());
+                if (arr == null || arr.length() == 0) break;
+                int before = out.size();
+                for (int i = 0; i < arr.length() && out.size() < 500; i++) {
                     Nuvio.Item it = shelfItem(arr.optJSONObject(i), h);
                     if (it != null) out.add(it);
                 }
-            }
-            if (out.size() >= 15 && out.size() < 100 && h.catalog.skip) {
-                JSONArray arr2 = Stremio.catalogPage(h.base, h.catalog, null, out.size());
-                if (arr2 != null) {
-                    for (int i = 0; i < arr2.length() && out.size() < 120; i++) {
-                        Nuvio.Item it = shelfItem(arr2.optJSONObject(i), h);
-                        if (it != null) out.add(it);
-                    }
-                }
+                if (!h.catalog.skip || out.size() == before || out.size() == prev || arr.length() < 15) break;
+                prev = out.size();
             }
         } catch (Throwable ignored) {}
         return out;

@@ -4976,7 +4976,8 @@ public class SettingsActivity extends Activity {
     // the biggest apps, each opening its App info.
 
     private static final class AppSize { String pkg, label; long app, data, total; }
-    private List<AppSize> bigApps;  // biggest apps first; null = not measured yet
+    private static List<AppSize> cachedBigApps;
+    private List<AppSize> bigApps = cachedBigApps;  // biggest apps first; null = not measured yet
     private long cacheBytes = -1;   // all apps' caches together; -1 = not measured yet
     private int measureTicket;      // newest scan; older in-flight results are dropped
     private int measuringTicket = -1; // the scan running (or done) for it: a redraw while it runs doesn't start another
@@ -5237,6 +5238,7 @@ public class SettingsActivity extends Activity {
             final long caches = cache;
             U.MAIN.post(() -> {
                 if (ticket != measureTicket) return;
+                cachedBigApps = top;
                 bigApps = top;
                 cacheBytes = caches;
                 redrawStorage();

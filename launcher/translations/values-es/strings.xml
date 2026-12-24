@@ -4036,25 +4036,25 @@
     <!-- en: Watch YouTube trailers right inside Lumiere TV with D-pad Play/Pause and 10s seek controls. -->
     <string name="wn_trailers">Mira tráileres de YouTube dentro de Lumiere TV con pausa y salto de 10 s desde el mando.</string>
 
-    <!-- en: Cinema Intro & Liquid Glass -->
+    <!-- en: “See all” Grid & 500+ Titles -->
     <string name="wn_ott_title">OTTs indias y orden regional</string>
 
-    <!-- en: New anamorphic cinema splash, seamless Liquid Glass without bevel seams, and live backdrop across all Settings tabs. -->
+    <!-- en: Every Streaming Platform and Catalogs row now opens a full 6-column grid view (configurable at row start or end). -->
     <string name="wn_ott">JioHotstar, SonyLIV, ZEE5, Sun NXT, Hoichoi, MX Player y Lionsgate Play con orden automático por región.</string>
 
     <!-- en: Bento Control Center with Turn off, Wi-Fi, Evening, Recent & RAM bar, Sleep, Boost, Ambient, Bluetooth & Settings. -->
     <string name="wn_cc">Centro de control bento con Wi-Fi en vivo, acceso a Sonido, RAM, Temporizador, Ambiente, Bluetooth y Ajustes.</string>
 
-    <!-- en: XMLTV EPG & API 25 Support -->
+    <!-- en: Hold OK & Interactive Clock -->
     <string name="wn_topbar_title">Barra tvOS y Perfiles</string>
 
-    <!-- en: Added Firestick 1st Gen (Android 7.1) support, external XMLTV EPG, universal Live TV favourites & update prompt. -->
+    <!-- en: Click the top-left Clock for quick toggles, or hold OK on Profile, Search, HDMI, and All apps for instant shortcuts. -->
     <string name="wn_topbar">Círculo de enfoque deslizante en Búsqueda y Centro de control, y selector circular con Gestionar perfiles.</string>
 
-    <!-- en: 60fps Glass & Low-End Speed -->
+    <!-- en: Compact CW, Changelog & API 25 -->
     <string name="wn_recents_title">Recientes tvOS y RAM</string>
 
-    <!-- en: GPU-cached Liquid Glass layers for Dock, Control Center & Settings, plus low-RAM fast paths for smoother scrolling. -->
+    <!-- en: Compact Mode fits ~4.5 Continue Watching cards, Liquid Glass in-app Changelog, and Android 7.1 / Fire OS 6 fixes. -->
     <string name="wn_recents">RAM sincronizada cada 1 s, animación hacia arriba al cerrar y bloqueo para mantener apps al limpiar.</string>
 
     <!-- en: Click & Hold remote -->

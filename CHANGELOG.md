@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.4.14](#v1414) | 24 Dec 2026 | Hold-OK shortcuts, interactive Clock menu, Service page scroll/alignment fixes, 500-title catalog paging, Changelog card polish & updated What's new |
 | [v1.4.13](#v1413) | 24 Dec 2026 | Redesigned in-app Changelog in Lumiere TV's Liquid Glass card style with working D-pad card scrolling and Lumiere-only history |
 | [v1.4.12](#v1412) | 24 Dec 2026 | Compact Continue Watching sizing (~4.5 cards visible) and **“See all” button position** setting (Beginning vs End of row) |
 | [v1.4.11](#v1411) | 24 Dec 2026 | Added CDN cache-busting to in-app updater downloads so rapid `latest` releases never serve the previous APK |
@@ -57,6 +58,14 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+<a id="v1414"></a>
+## v1.4.14 — 24 Dec 2026
+
+- **Hold OK Shortcuts & Interactive Clock**: Click the top-left Clock capsule for quick **24-hour clock**, **Weather**, and **Now playing song** toggles; hold **OK** on **Profile** (quick-switch profile), **Search** (voice search), **HDMI** (last HDMI input), and **All apps** (last non-dock app).
+- **Service Page Fixes**: Clipped `ServiceActivity` rows cleanly so they never overlap the title/logo when scrolling, and aligned posters without a release year.
+- **500-Title Add-on Paging & Faster Settings**: Expanded `Addons.shelfItemsAll` to page up to 500 titles and cached `Device & remote` app storage measurements across Settings visits.
+- **Changelog & What's New**: Polished `WhatsNew.ChangelogCard` scrolling (4 bullets per card, zero top-border clipping, stripped `*` markers) and updated **What's new** highlights.
 
 <a id="v1413"></a>
 ## v1.4.13 — 24 Dec 2026
