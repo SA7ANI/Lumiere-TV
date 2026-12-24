@@ -1,0 +1,43 @@
+name: Bug Report
+description: Report a crash, visual glitch, or unexpected behavior on your TV
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve **Lumiere TV**! Please fill in your device details so we can reproduce and fix the issue quickly.
+  - type: input
+    id: version
+    attributes:
+      label: Lumiere TV Version
+      description: Check **Settings -> Content & system -> Backup & updates -> About**.
+      placeholder: "e.g. v1.5.0"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: TV / Streaming Device Model
+      placeholder: "e.g. NVIDIA Shield TV Pro, Fire TV Stick 4K 1st Gen, Sony Bravia, Chromecast with Google TV"
+    validations:
+      required: true
+  - type: input
+    id: android_version
+    attributes:
+      label: Android TV / Fire OS Version
+      placeholder: "e.g. Android 14, Android 11, Fire OS 6 (API 25)"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue clearly, along with the steps to reproduce it.
+    validations:
+      required: true
+  - type: textarea
+    id: crash_line
+    attributes:
+      label: Bug report line / Screenshot (if applicable)
+      description: If you saw the "Lumiere TV kept stopping" screen, paste the `For a bug report:` line at the bottom, or drag-and-drop a screenshot/photo.

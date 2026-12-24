@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions & General Discussion
+    url: https://github.com/SA7ANI/Lumiere-TV/discussions
+    about: Ask setup questions, share screenshots, or discuss ideas with the community.
+  - name: Changelog & Release Notes
+    url: https://github.com/SA7ANI/Lumiere-TV/blob/main/CHANGELOG.md
+    about: Check what changed in the latest version before reporting an older issue.
