@@ -1915,6 +1915,7 @@ public class SettingsActivity extends Activity {
         choice(SettingsIndex.POSTER_LABELS, U.P_POSTER_LABELS, 1,
                 new int[] {0, 1, 2}, new String[] {Tr.s(R.string.off), Tr.s(R.string.labels_focused), Tr.s(R.string.labels_always)});
         boolChoice(SettingsIndex.SEE_ALL_POS, U.P_SEE_ALL_START, false, Tr.s(R.string.set_see_all_end), Tr.s(R.string.set_see_all_start));
+        boolChoice(SettingsIndex.GRID_STYLE, U.P_GRID_BANNER, false, Tr.s(R.string.set_grid_poster), Tr.s(R.string.set_grid_banner));
         choice(SettingsIndex.EDGE, "edge", 64, new int[] {48, 64, 80, 96},
                 new String[] {Tr.s(R.string.size_small), Tr.s(R.string.size_medium), Tr.s(R.string.size_large), Tr.s(R.string.size_extra_large)});
         if (HomeActivity.hasHdmiInput(this)) toggle(SettingsIndex.HDMI, U.P_HDMI_BUTTON, true); // 1.7.0

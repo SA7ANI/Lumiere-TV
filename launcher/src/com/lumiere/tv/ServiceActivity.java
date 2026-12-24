@@ -266,6 +266,7 @@ public class ServiceActivity extends Activity {
         hs.setHorizontalFadingEdgeEnabled(true);
         hs.setFadingEdgeLength(V.dp(24));
         hs.setFocusable(false);
+        hs.setClipChildren(false);
         hs.setClipToPadding(false);
         LinearLayout row = U.row(this);
         row.setGravity(Gravity.TOP);
@@ -282,7 +283,8 @@ public class ServiceActivity extends Activity {
         boolean hasSeeAll = sr.moreUrl != null || idx.size() >= 10;
         if (hasSeeAll && seeAllStart) {
             View[] more = seeAllCard(sr, pw, ph, pad, lblMode);
-            LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
+            LinearLayout.LayoutParams mp = (LinearLayout.LayoutParams) more[0].getLayoutParams();
+            if (mp == null) mp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
             mp.rightMargin = V.dp(7);
             more[0].setLayoutParams(mp);
             first = more[1];
@@ -386,6 +388,7 @@ public class ServiceActivity extends Activity {
         rg.setStroke(V.dp(1.5f), V.FOCUS);
         ring.setBackground(rg);
         ring.setAlpha(0f);
+        ring.setZ(2f);
         wrap.addView(ring, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
 
         wrap.setContentDescription(Tr.s(R.string.see_all));
@@ -461,6 +464,7 @@ public class ServiceActivity extends Activity {
         rg.setStroke(V.dp(1.5f), V.FOCUS);
         ring.setBackground(rg);
         ring.setAlpha(0f);
+        ring.setZ(2f);
         wrap.addView(ring, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
 
         wrap.setContentDescription(it.title);

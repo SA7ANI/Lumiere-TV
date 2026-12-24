@@ -34,7 +34,7 @@ final class CatalogGridSheet {
         void load(AppendCb cb);
     }
 
-    private static final int COLS = 6;
+    private static final int POSTER_COLS = 6, BANNER_COLS = 4;
     private static final float EDGE = 48f;
 
     private final Activity host;
@@ -43,7 +43,7 @@ final class CatalogGridSheet {
     private final GlassMenu glassMenu;
 
     private FrameLayout overlay;
-    private TextView titleView, subView;
+    private TextView titleView, subView, styleBtn;
     private LinearLayout rowsBox;
     private ScrollView scroll;
     private View returnFocus;
@@ -140,6 +140,28 @@ final class CatalogGridSheet {
         titles.addView(subView, lp(U.WRAP, U.WRAP, 0, 2, 0, 0));
         head.addView(titles, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
 
+        styleBtn = V.text(host, "", 11, 600, V.TEXT);
+        styleBtn.setPadding(V.dp(14), V.dp(7), V.dp(14), V.dp(7));
+        GradientDrawable sbg = V.shape(0x22FFFFFF, 16, 0);
+        sbg.setStroke(Math.max(1, V.dp(1f)), 0x44FFFFFF);
+        styleBtn.setBackground(sbg);
+        styleBtn.setFocusable(true);
+        styleBtn.setOnFocusChangeListener((v, has) -> {
+            GradientDrawable g = V.shape(has ? 0x38FFFFFF : 0x22FFFFFF, 16, 0);
+            g.setStroke(Math.max(1, V.dp(has ? 1.5f : 1f)), has ? V.FOCUS : 0x44FFFFFF);
+            v.setBackground(g);
+        });
+        styleBtn.setOnClickListener(v -> {
+            boolean next = !U.prefs(host).getBoolean(U.P_GRID_BANNER, false);
+            U.prefs(host).edit().putBoolean(U.P_GRID_BANNER, next).apply();
+            syncStyleBtn();
+            rebuildGrid();
+        });
+        syncStyleBtn();
+        LinearLayout.LayoutParams sbp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
+        sbp.rightMargin = V.dp(8);
+        head.addView(styleBtn, sbp);
+
         TextView closeBtn = V.text(host, Tr.s(android.R.string.cancel).equals("Cancel") ? "Close" : "Back", 11, 600, V.TEXT);
         closeBtn.setPadding(V.dp(14), V.dp(7), V.dp(14), V.dp(7));
         GradientDrawable cbg = V.shape(0x22FFFFFF, 16, 0);
@@ -224,15 +246,25 @@ final class CatalogGridSheet {
         subView.setText(fullSub);
     }
 
+    private void syncStyleBtn() {
+        if (styleBtn == null) return;
+        boolean banner = U.prefs(host).getBoolean(U.P_GRID_BANNER, false);
+        styleBtn.setText(banner ? Tr.s(R.string.set_grid_banner) : Tr.s(R.string.set_grid_poster));
+    }
+
     private void rebuildGrid() {
         View cur = host.getCurrentFocus();
         Object tag = cur != null ? cur.getTag() : null;
         rowsBox.removeAllViews();
 
-        int pw = V.dp(122), ph = V.dp(183), pad = V.dp(4), gap = V.dp(12);
+        boolean banner = U.prefs(host).getBoolean(U.P_GRID_BANNER, false);
+        int cols = banner ? BANNER_COLS : POSTER_COLS;
+        int pw = banner ? V.dp(189) : V.dp(122);
+        int ph = banner ? V.dp(106) : V.dp(183);
+        int pad = V.dp(4), gap = V.dp(12);
         LinearLayout row = null;
         for (int i = 0; i < shown.size(); i++) {
-            if (i % COLS == 0) {
+            if (i % cols == 0) {
                 row = U.row(host);
                 row.setClipChildren(false);
                 row.setClipToPadding(false);
@@ -242,9 +274,9 @@ final class CatalogGridSheet {
             }
             final Nuvio.Item it = shown.get(i);
             final String key = itemKey(it);
-            final LinearLayout cardCol = makePoster(it, key, pw, ph, pad);
+            final LinearLayout cardCol = makePoster(it, key, pw, ph, pad, banner);
             LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
-            cp.rightMargin = (i % COLS == COLS - 1) ? 0 : gap;
+            cp.rightMargin = (i % cols == cols - 1) ? 0 : gap;
             row.addView(cardCol, cp);
             if (tag != null && tag.equals(key) && cardCol.getChildCount() > 0) {
                 View fw = cardCol.getChildAt(0);
@@ -254,7 +286,7 @@ final class CatalogGridSheet {
         V.unclipAll(rowsBox);
     }
 
-    private LinearLayout makePoster(final Nuvio.Item it, String key, int pw, int ph, int pad) {
+    private LinearLayout makePoster(final Nuvio.Item it, String key, int pw, int ph, int pad, boolean banner) {
         LinearLayout col = U.col(host);
         col.setClipChildren(false);
         col.setClipToPadding(false);
@@ -278,7 +310,9 @@ final class CatalogGridSheet {
         fb.setMaxLines(3);
         card.addView(fb, U.flp(U.MATCH, U.WRAP, Gravity.CENTER, 6, 0, 6, 0));
 
-        String art = it.posterTall != null ? it.posterTall : it.cardArt();
+        String art = banner
+                ? (!TextUtils.isEmpty(it.cardArt()) ? Img.sized(it.cardArt(), "w780") : it.posterTall)
+                : (it.posterTall != null ? it.posterTall : it.cardArt());
         Img.load(host, art, pw, b -> {
             if (b != null) {
                 iv.setImageBitmap(b);

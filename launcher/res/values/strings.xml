@@ -1903,6 +1903,11 @@
     <string name="set_layout_see_all_words">see all grid view beginning end catalog position</string>
     <string name="set_see_all_end">End of row</string>
     <string name="set_see_all_start">Beginning of row</string>
+    <string name="set_layout_grid_style">“See all” grid card style</string>
+    <string name="set_layout_grid_style_help">Show vertical posters or wide landscape banners in the “See all” grid view</string>
+    <string name="set_layout_grid_style_words">see all grid view poster banner landscape style</string>
+    <string name="set_grid_poster">Poster</string>
+    <string name="set_grid_banner">Banner (Landscape)</string>
     <string name="set_spot_filters">Spotlight filters</string>
     <string name="set_spot_filters_help">Choose what appears in the Spotlight, minimum rating, rotation speed, and refresh interval</string>
     <string name="set_dock_appearance">Dock appearance &amp; behavior</string>

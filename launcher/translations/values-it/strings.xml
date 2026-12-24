@@ -4787,4 +4787,14 @@
 
     <!-- en: System -->
     <string name="rail_sec_system">Sistema</string>
+    <!-- en: “See all” grid card style -->
+    <string name="set_layout_grid_style">“See all” grid card style</string>
+    <!-- en: Show vertical posters or wide landscape banners in the “See all” grid view -->
+    <string name="set_layout_grid_style_help">Show vertical posters or wide landscape banners in the “See all” grid view</string>
+    <!-- en: see all grid view poster banner landscape style -->
+    <string name="set_layout_grid_style_words">see all grid view poster banner landscape style</string>
+    <!-- en: Poster -->
+    <string name="set_grid_poster">Poster</string>
+    <!-- en: Banner (Landscape) -->
+    <string name="set_grid_banner">Banner (Landscape)</string>
 </resources>
