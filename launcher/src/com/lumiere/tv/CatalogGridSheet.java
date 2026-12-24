@@ -330,6 +330,7 @@ final class CatalogGridSheet {
             final View scrim = new View(host);
             scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP,
                     new int[] {0xB8060910, 0x44060910, 0x00000000}));
+            scrim.setVisibility(View.GONE);
             card.addView(scrim, new FrameLayout.LayoutParams(U.MATCH, Math.round(ph * 0.58f), Gravity.BOTTOM));
 
             final ImageView logoIv = new ImageView(host);
@@ -340,62 +341,26 @@ final class CatalogGridSheet {
             lpLogo.setMargins(V.dp(10), 0, 0, V.dp(8));
             card.addView(logoIv, lpLogo);
 
-            final TextView fallbackLogo = V.text(host, it.title == null ? "" : it.title, 13f, 800, 0xF5FFFFFF);
-            fallbackLogo.setMaxLines(2);
-            fallbackLogo.setEllipsize(TextUtils.TruncateAt.END);
-            fallbackLogo.setLetterSpacing(-0.01f);
-            fallbackLogo.setShadowLayer(V.dpf(6), 0, V.dpf(1.5f), 0xE6000000);
-            fallbackLogo.setVisibility(View.GONE);
-            FrameLayout.LayoutParams lpFb = new FrameLayout.LayoutParams(Math.round(pw * 0.72f), U.WRAP, Gravity.BOTTOM | Gravity.START);
-            lpFb.setMargins(V.dp(10), 0, V.dp(10), V.dp(8));
-            card.addView(fallbackLogo, lpFb);
-
             final int logoW = Math.round(pw * 0.56f);
             final Img.Cb logoCb = bm -> {
-                if (!key.equals(wrap.getTag())) return;
-                if (bm != null) {
-                    logoIv.setImageBitmap(bm);
-                    logoIv.setVisibility(View.VISIBLE);
-                    fallbackLogo.setVisibility(View.GONE);
-                } else {
-                    fallbackLogo.setVisibility(View.VISIBLE);
-                }
+                if (bm == null || !key.equals(wrap.getTag())) return;
+                logoIv.setImageBitmap(bm);
+                logoIv.setVisibility(View.VISIBLE);
+                scrim.setVisibility(View.VISIBLE);
             };
-            if (it.tmdbId > 0) {
+            if (!TextUtils.isEmpty(it.logo)) {
+                Img.load(host, Img.sized(it.logo, "w300"), logoW, logoCb);
+            } else if (it.tmdbId > 0) {
                 final android.content.Context app = host.getApplicationContext();
                 U.IO.execute(() -> {
-                    final String labeled = Streaming.tmdbLabeledBackdrop(app, it);
-                    if (labeled != null) {
+                    String l = Streaming.tmdbLogo(app, it);
+                    if (l != null) {
+                        it.logo = l;
                         U.MAIN.post(() -> {
-                            if (!key.equals(wrap.getTag())) return;
-                            Img.load(host, labeled, pw, bm -> {
-                                if (!key.equals(wrap.getTag())) return;
-                                if (bm != null) {
-                                    iv.setImageBitmap(bm);
-                                    fb.setVisibility(View.GONE);
-                                    scrim.setVisibility(View.GONE);
-                                    logoIv.setVisibility(View.GONE);
-                                    fallbackLogo.setVisibility(View.GONE);
-                                }
-                            });
+                            if (key.equals(wrap.getTag())) Img.load(host, Img.sized(l, "w300"), logoW, logoCb);
                         });
-                        return;
                     }
-                    String l = !TextUtils.isEmpty(it.logo) ? it.logo : Streaming.tmdbLogo(app, it);
-                    U.MAIN.post(() -> {
-                        if (!key.equals(wrap.getTag())) return;
-                        if (l != null) {
-                            it.logo = l;
-                            Img.load(host, Img.sized(l, "w300"), logoW, logoCb);
-                        } else {
-                            fallbackLogo.setVisibility(View.VISIBLE);
-                        }
-                    });
                 });
-            } else if (!TextUtils.isEmpty(it.logo)) {
-                Img.load(host, Img.sized(it.logo, "w300"), logoW, logoCb);
-            } else {
-                fallbackLogo.setVisibility(View.VISIBLE);
             }
         }
         wrap.addView(card, new FrameLayout.LayoutParams(pw, ph, Gravity.CENTER));

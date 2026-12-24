@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.5.5](#v155) | 24 Dec 2026 | Restored official TMDB PNG logos on all supported Banner (Landscape) cards and removed duplicate text overlays |
 | [v1.5.4](#v154) | 24 Dec 2026 | Official TMDB 16:9 labeled landscape posters (with baked-in title artwork) in "See all" Banner Grid View |
 | [v1.5.3](#v153) | 24 Dec 2026 | Stylized title wordmark fallback on all Landscape Banner grid cards without a TMDB PNG logo |
 | [v1.5.2](#v152) | 24 Dec 2026 | Official TMDB title logos overlaid on Landscape Banner cards in "See all" Grid View |
@@ -63,6 +64,11 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+<a id="v155"></a>
+## v1.5.5 — 24 Dec 2026
+
+- **Clean Official Landscape Banner Logos:** Restored `LocaleCfg.logoLanguages` in `Streaming.tmdbLogo` so all supported shows reliably display their official TMDB PNG logo, and removed the redundant plain-text overlay inside landscape cards (keeping the clean title label below each card).
 
 <a id="v154"></a>
 ## v1.5.4 — 24 Dec 2026
