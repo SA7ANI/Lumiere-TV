@@ -106,9 +106,6 @@
     <!-- en: That\'s as many buttons as Lumiere keeps (%d). Give one back first. -->
     <string name="remote_full">Lumiere solo admite hasta %d botones. Libera uno primero.</string>
 
-    <!-- en: Change what it does -->
-    <string name="remote_change">Cambiar lo que hace</string>
-
     <!-- en: Give the button back -->
     <string name="remote_give_back">Liberar el botón</string>
 
@@ -175,20 +172,8 @@
     <!-- en: Control Center -->
     <string name="cc_title">Centro de control</string>
 
-    <!-- en: Nothing playing -->
-    <string name="cc_nothing_playing">Nada reproduciéndose</string>
-
-    <!-- en: Play music or video to control it here -->
-    <string name="cc_media_idle">Reproduce música o vídeo para controlarlo</string>
-
     <!-- en: Boost RAM -->
     <string name="cc_boost">Liberar RAM</string>
-
-    <!-- en: Free memory & trim cache -->
-    <string name="cc_boost_sub">Liberar memoria y caché</string>
-
-    <!-- en: Start screensaver -->
-    <string name="cc_ambient_sub">Iniciar protector de pantalla</string>
 
     <!-- en: Open TV settings -->
     <string name="cc_settings_sub">Abrir ajustes de TV</string>
@@ -211,12 +196,6 @@
     <!-- en: ram memory boost clean clear wake -->
     <string name="set_device_auto_boost_words">ram memoria limpiar liberar optimizar</string>
 
-    <!-- en: Finding trailer… -->
-    <string name="hm_trailer_loading">Buscando tráiler…</string>
-
-    <!-- en: No trailer found -->
-    <string name="hm_trailer_none">Tráiler no encontrado</string>
-
     <!-- en: Theme -->
     <string name="set_look_theme">Tema</string>
 
@@ -232,8 +211,8 @@
     <!-- en: Buttons and panels in dark glass (Frost), clear glass (Crystal) or dark stone (Basalt) -->
     <string name="set_look_finish_help">Botones y paneles de cristal oscuro (Frost), cristal transparente (Crystal) o piedra oscura (Basalt)</string>
 
-    <!-- en: Liquid Glass uses GPU shaders and extra memory for live refraction. On low-end TVs, use Frost or Basalt for smoother performance. -->
-    <string name="set_look_finish_liquid_help">Liquid Glass usa shaders de GPU y más memoria para refracción en vivo. En TVs modestos, usa Frost o Basalt para mayor fluidez.</string>
+    <!-- en: Liquid Glass uses GPU shaders and extra memory for live refraction. On low-end TVs, use Frost or Basalt for smoother performance -->
+    <string name="set_look_finish_liquid_help">Liquid Glass usa shaders de GPU y más memoria para refracción en vivo. En TVs modestos, usa Frost o Basalt para mayor fluidez</string>
 
     <!-- en: glass clear transparent liquid stone obsidian dark matte material texture surface style -->
     <string name="set_look_finish_words">cristal transparente claro líquido piedra obsidiana oscuro mate material textura superficie estilo</string>
@@ -2193,9 +2172,6 @@
     <!-- en: Series -->
     <string name="one_series">Serie</string>
 
-    <!-- en: Later -->
-    <string name="later">Más tarde</string>
-
     <!-- en: Hide from Home -->
     <string name="hide_from_home">Ocultar de la pantalla de inicio</string>
 
@@ -2958,9 +2934,6 @@
 
     <!-- en: The guide link wasn\'t saved either, as it goes with the new playlist. -->
     <string name="ps_err_guide_with">El enlace de la guía tampoco se ha guardado, porque va con la nueva lista de canales.</string>
-
-    <!-- en: Add a playlist link first; the guide link goes with it. -->
-    <string name="ps_err_guide_first">Añade primero el enlace de una lista de canales; el de la guía va con él.</string>
 
     <!-- en: Pick which of its lists show on the Watchlist shelf on your TV: %s. -->
     <string name="ps_addon_lists_note">Elige cuáles de sus listas aparecen en la fila de Mi lista de tu TV: %s.</string>
@@ -4012,62 +3985,26 @@
     <!-- en: Find this again under %s -->
     <string name="wn_find_again">Lo encontrarás de nuevo en %s</string>
 
-    <!-- en: Liquid Glass -->
-    <string name="wn_glass_title">Liquid Glass</string>
-
-    <!-- en: Choose Liquid Glass with a Clear to Tinted slider under Settings › Look & feel. -->
-    <string name="wn_glass">Elige Liquid Glass con el control de Claro a Tintado en Ajustes › Aspecto y estilo.</string>
-
-    <!-- en: Cinema Dock -->
-    <string name="wn_dock_title">Cinema Dock</string>
-
-    <!-- en: Switch between Icons or Banners, pick dock shapes, auto-hide when idle, and tune your app grid. -->
-    <string name="wn_dock">Elige entre iconos o banners, formas del dock, ocultación automática y columnas de apps.</string>
-
-    <!-- en: All shelves together -->
-    <string name="wn_shelves_title">Todas las filas juntas</string>
-
-    <!-- en: Prefer every shelf at once, as before? Turn off One shelf at a time in Settings › Home & ambient. -->
-    <string name="wn_shelves">¿Prefieres todas las filas a la vez, como antes? Desactiva Una fila cada vez en Ajustes › Inicio y Ambient.</string>
-
-    <!-- en: In-app trailers -->
-    <string name="wn_trailers_title">Tráileres en la app</string>
-
-    <!-- en: Watch YouTube trailers right inside Lumiere TV with D-pad Play/Pause and 10s seek controls. -->
-    <string name="wn_trailers">Mira tráileres de YouTube dentro de Lumiere TV con pausa y salto de 10 s desde el mando.</string>
-
     <!-- en: Redesigned Settings & Groups -->
     <string name="wn_ott_title">OTTs indias y orden regional</string>
 
-    <!-- en: 2 clean categories (Appearance, Content & system), collapsible Bento groups, and an Apple-style floating Liquid Glass sheet. -->
+    <!-- en: Two clean categories (Appearance, Content & system), collapsible groups, and a floating Liquid Glass sheet. -->
     <string name="wn_ott">JioHotstar, SonyLIV, ZEE5, Sun NXT, Hoichoi, MX Player y Lionsgate Play con orden automático por región.</string>
 
     <!-- en: Working Android TV Bluetooth shortcut, live Wi-Fi & Evening tiles, RAM bar, Sleep timer, Boost & Ambient. -->
     <string name="wn_cc">Centro de control bento con Wi-Fi en vivo, acceso a Sonido, RAM, Temporizador, Ambiente, Bluetooth y Ajustes.</string>
 
-    <!-- en: Interactive What’s New & Phone Setup -->
+    <!-- en: What’s New & Phone Setup -->
     <string name="wn_topbar_title">Barra tvOS y Perfiles</string>
 
-    <!-- en: Step-by-step Liquid Glass What’s new with animated previews, plus a frosted-glass Phone Setup page with quick-jump tabs. -->
+    <!-- en: Step-by-step Liquid Glass What’s new with animated previews, plus a frosted-glass Phone Setup page with quick tabs. -->
     <string name="wn_topbar">Círculo de enfoque deslizante en Búsqueda y Centro de control, y selector circular con Gestionar perfiles.</string>
 
     <!-- en: 60fps Smoothness & Fixes -->
     <string name="wn_recents_title">Recientes tvOS y RAM</string>
 
-    <!-- en: Stopped background Glass blur thrashing, isolated UI click sounds, fixed live RAM pill updates, and older TV Accessibility. -->
+    <!-- en: Stopped background Glass blur thrashing, isolated UI click sounds, live RAM pill updates, and older TV Accessibility. -->
     <string name="wn_recents">RAM sincronizada cada 1 s, animación hacia arriba al cerrar y bloqueo para mantener apps al limpiar.</string>
-
-    <!-- en: Click & Hold remote -->
-    <string name="wn_remote_title">Pulsar y mantener</string>
-
-    <!-- en: Map separate Click and Hold actions per remote button across 16 shortcuts in Settings › Device & remote. -->
-    <string name="wn_remote">Asigna acciones distintas al pulsar o mantener cada botón entre 16 accesos directos.</string>
-
-    <!-- en: Dock-Matched Glass & Frost -->
-    <string name="wn_glass60_title">Cristal tipo dock y Frost</string>
-
-    <!-- en: Clearer dock-style Liquid Glass across Top Bar, Control Center, and Recents, plus crisp Frost blur readability. -->
-    <string name="wn_glass60">Liquid Glass más claro a juego con el dock en barra superior, Centro de control y Recientes, y mejor Frost.</string>
 
     <!-- en: OK to open -->
     <string name="aa_ok_open">OK para abrir</string>
@@ -4087,20 +4024,8 @@
     <!-- en: Tools -->
     <string name="aa_tools">Herramientas</string>
 
-    <!-- en: Everything else -->
-    <string name="aa_other">Todo lo demás</string>
-
     <!-- en: Move to %s -->
     <string name="aa_move_to">Mover a %s</string>
-
-    <!-- en: Cinema Dock Order -->
-    <string name="aa_dock_order">Orden del Cinema Dock</string>
-
-    <!-- en: Press OK on an icon to move it left or right -->
-    <string name="aa_move_hint">Pulsa OK en un icono para moverlo a la izquierda o a la derecha</string>
-
-    <!-- en: Use Left / Right to reorder -->
-    <string name="aa_reorder">Usa Izquierda / Derecha para reordenar</string>
 
     <!-- en: OK to drop -->
     <string name="aa_ok_drop">OK para soltar</string>
@@ -4569,18 +4494,6 @@
     <!-- en: dock caption hint label -->
     <string name="set_dock_caption_words">dock subtítulo pista etiqueta</string>
 
-    <!-- en: Cinema Dock order -->
-    <string name="set_dock_order">Orden del Cinema Dock</string>
-
-    <!-- en: Open the dock reorder bar in All apps to move pinned apps left or right -->
-    <string name="set_dock_order_help">Abre la barra de orden en Todas las apps para mover las apps fijadas</string>
-
-    <!-- en: cinema dock order arrange move pinned apps -->
-    <string name="set_dock_order_words">cinema dock orden mover organizar apps</string>
-
-    <!-- en: Reorder -->
-    <string name="dock_order_open">Reordenar</string>
-
     <!-- en: Minimal spotlight -->
     <string name="set_spotlight_minimal">Spotlight minimalista</string>
 
@@ -4713,12 +4626,6 @@
     <!-- en: Freed %s of RAM -->
     <string name="rec_freed">%s de RAM liberados</string>
 
-    <!-- en: RAM: %1$s used / %2$s total -->
-    <string name="rec_ram_line">RAM: %1$s usados / %2$s total</string>
-
-    <!-- en: %1$s free · %2$d%% used -->
-    <string name="rec_ram_free">%1$s libres · %2$d%% usado</string>
-
     <!-- en: Recent -->
     <string name="rec_recent_tag">Reciente</string>
 
@@ -4784,9 +4691,6 @@
 
     <!-- en: Content & system -->
     <string name="rail_sec_content">Contenido y sistema</string>
-
-    <!-- en: System -->
-    <string name="rail_sec_system">Sistema</string>
     <!-- en: “See all” grid card style -->
     <string name="set_layout_grid_style">“See all” grid card style</string>
     <!-- en: Show vertical posters or wide landscape banners in the “See all” grid view -->
@@ -4797,4 +4701,44 @@
     <string name="set_grid_poster">Poster</string>
     <!-- en: Banner (Landscape) -->
     <string name="set_grid_banner">Banner (Landscape)</string>
+    <!-- en: Next › -->
+    <string name="wn_next">Siguiente &#8250;</string>
+    <!-- en: Retry -->
+    <string name="retry">Reintentar</string>
+    <!-- en: Open Phone Setup -->
+    <string name="open_phone_setup">Abrir configuración desde el teléfono</string>
+    <!-- en: Expanded -->
+    <string name="a11y_expanded">Expandido</string>
+    <!-- en: Collapsed -->
+    <string name="a11y_collapsed">Contraído</string>
+    <!-- en: Card badges -->
+    <string name="set_card_badges">Insignias de tarjetas</string>
+    <!-- en: Show a subtle rating or media type pill on Home cards (off by default) -->
+    <string name="set_card_badges_help">Mostrar una sutil insignia de valoración o tipo en las tarjetas (desactivado por defecto)</string>
+    <!-- en: EPG / XMLTV source -->
+    <string name="set_epg_source">Fuente EPG / XMLTV</string>
+    <!-- en: Add an external XMLTV guide URL for Live TV channels and add-ons -->
+    <string name="set_epg_source_help">Añadir una URL de guía XMLTV externa para canales de TV en vivo y complementos</string>
+    <!-- en: Set -->
+    <string name="set_epg_set">Configurado</string>
+    <!-- en: Type EPG URL on TV -->
+    <string name="set_epg_type">Escribir URL EPG en la TV</string>
+    <!-- en: Clear EPG URL -->
+    <string name="set_epg_clear">Borrar URL EPG</string>
+    <!-- en: External XMLTV guide URL is active. -->
+    <string name="set_epg_active">La URL de guía XMLTV externa está activa.</string>
+    <!-- en: EPG source cleared -->
+    <string name="set_epg_cleared">Fuente EPG borrada</string>
+    <!-- en: EPG source saved -->
+    <string name="set_epg_saved">Fuente EPG guardada</string>
+    <!-- en: Ignore -->
+    <string name="ignore">Ignorar</string>
+    <!-- en: TV Connected -->
+    <string name="ps_tv_connected">TV conectada</string>
+    <!-- en: High contrast -->
+    <string name="set_look_high_contrast">Alto contraste</string>
+    <!-- en: Use solid dark surfaces, crisp borders, and stronger focus rings instead of translucent glass -->
+    <string name="set_look_high_contrast_help">Usar superficies oscuras sólidas, bordes nítidos y anillos de enfoque más marcados en lugar de cristal translúcido</string>
+    <!-- en: contrast accessibility solid opaque glass borders focus -->
+    <string name="set_look_high_contrast_words">contraste accesibilidad sólido opaco cristal bordes enfoque</string>
 </resources>

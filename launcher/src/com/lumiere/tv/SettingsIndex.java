@@ -179,6 +179,8 @@ final class SettingsIndex {
             R.string.set_sources_icon_pack_help, R.string.set_sources_icon_pack_words);
     static final Def REDUCED_MOTION = def("look.reduced_motion", "look", R.string.set_look_reduced_motion,
             R.string.set_look_reduced_motion_help, R.string.set_look_reduced_motion_words);
+    static final Def HIGH_CONTRAST = def("look.high_contrast", "look", R.string.set_look_high_contrast,
+            R.string.set_look_high_contrast_help, R.string.set_look_high_contrast_words);
     static final Def UI_SOUNDS = def("look.ui_sounds", "look", R.string.set_look_ui_sounds,
             R.string.set_look_ui_sounds_help, R.string.set_look_ui_sounds_words);
     static final Def INTRO = def("layout.intro", "look", R.string.set_layout_intro,

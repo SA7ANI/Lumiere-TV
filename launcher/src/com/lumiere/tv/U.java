@@ -102,6 +102,8 @@ final class U {
     static final String P_SPOT_MIX_FY = "spot_mix_fy";
     /** Reduced motion (1.6.0, per profile): no gliding ring, card zoom, sliding shelves, smooth row scrolling or drifting backdrop. */
     static final String P_REDUCED_MOTION = "reduced_motion";
+    /** High contrast (accessibility, per profile): solid dark surfaces, crisp borders, and stronger focus rings. */
+    static final String P_HIGH_CONTRAST = "high_contrast";
     static final String P_CLOCK_24H = "clock_24h";
     /** The welcome when the TV starts (1.6.0, IntroSky). Shared by every profile: it shows before one is picked. */
     static final String P_INTRO = "intro_on";

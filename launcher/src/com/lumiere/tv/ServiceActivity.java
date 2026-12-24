@@ -2,6 +2,7 @@ package com.lumiere.tv;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Rect;
@@ -41,9 +42,10 @@ public class ServiceActivity extends Activity {
     private FrameLayout root;
     private HeroWall wall;
     private Shade shade;
-    private LinearLayout info, grid;
+    private LinearLayout info, grid, emptyActions;
+    private View retryBtn, setupBtn;
     private ImageView titleLogo;
-    private TextView kicker, titleText, meta, status;
+    private TextView kicker, titleText, meta, status, badgeSub;
     private ScrollView scroll;
     private DetailsSheet details;
     private GlassMenu glassMenu;
@@ -51,6 +53,7 @@ public class ServiceActivity extends Activity {
     private View lastFocusedCard;
     private List<Nuvio.Item> items = new ArrayList<>();
     private List<Streaming.Row> rows = new ArrayList<>();
+    private final List<Runnable> pendingRowMaterializers = new ArrayList<>();
     private int shown = -1, pending = -1;
     private final Runnable showPending = () -> { if (pending >= 0) show(pending); };
 
@@ -110,7 +113,7 @@ public class ServiceActivity extends Activity {
         sep.setBackgroundColor(0x3DFFFFFF);
         badge.addView(sep, lpm(Math.max(1, V.dp(1)), V.dp(11), 9, 0, 9, 0));
 
-        final TextView badgeSub = V.caps(this, Tr.s(R.string.sv_on, U.playerLabel(this, U.playerPkg(this))), 8, U.alpha(V.TEXT, 0.72f));
+        badgeSub = V.caps(this, Tr.s(R.string.sv_on, U.playerLabel(this, U.playerPkg(this))), 8, U.alpha(V.TEXT, 0.72f));
         badge.addView(badgeSub);
 
         FrameLayout.LayoutParams bp = U.flp(U.WRAP, V.dp(28), Gravity.TOP | Gravity.START);
@@ -169,6 +172,36 @@ public class ServiceActivity extends Activity {
         stp.topMargin = V.dp(V.still(TOP_H + 20));
         root.addView(status, stp);
 
+        emptyActions = U.row(this);
+        emptyActions.setGravity(Gravity.CENTER_VERTICAL);
+        emptyActions.setVisibility(View.GONE);
+        emptyActions.setClipChildren(false);
+        emptyActions.setClipToPadding(false);
+        LinearLayout retryPill = V.pill(this, 36, 16, 16);
+        TextView retryLbl = V.text(this, Tr.s(R.string.retry), 11.5f, 600, V.TEXT);
+        retryPill.addView(retryLbl);
+        retryPill.setOnClickListener(v -> {
+            emptyActions.setVisibility(View.GONE);
+            status.setVisibility(View.VISIBLE);
+            status.setText(Tr.s(R.string.sv_loading, svc.name));
+            loadCatalog();
+        });
+        retryBtn = retryPill;
+        emptyActions.addView(retryPill);
+
+        LinearLayout setupPill = V.pill(this, 36, 16, 16);
+        TextView setupLbl = V.text(this, Tr.s(R.string.open_phone_setup), 11.5f, 600, V.TEXT);
+        setupPill.addView(setupLbl);
+        setupPill.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)
+                .putExtra(SettingsActivity.EXTRA_PAGE, "backup")));
+        setupBtn = setupPill;
+        emptyActions.addView(setupPill, lpm(U.WRAP, V.dp(36), 10, 0, 0, 0));
+
+        FrameLayout.LayoutParams ep = U.flp(U.WRAP, U.WRAP, Gravity.TOP | Gravity.START);
+        ep.leftMargin = V.px(EDGE);
+        ep.topMargin = V.dp(V.still(TOP_H + 54));
+        root.addView(emptyActions, ep);
+
         details = new DetailsSheet(this, root, false, () -> {
             if (lastFocusedCard != null) lastFocusedCard.post(lastFocusedCard::requestFocus);
         });
@@ -187,18 +220,30 @@ public class ServiceActivity extends Activity {
         if (svc.logo != null) Img.load(this, svc.logo, V.dp(340), bm -> {
             if (bm != null && shown < 0) { titleLogo.setImageBitmap(LogoFit.forDarkBg(bm)); titleLogo.setVisibility(View.VISIBLE); titleText.setVisibility(View.GONE); }
         });
+        loadCatalog();
+    }
+
+    private void loadCatalog() {
         Streaming.load(this, svc.key, rs -> {
             List<Nuvio.Item> list = new ArrayList<>();
             for (Streaming.Row r : rs) list.addAll(r.items);
             items = list;
             rows = rs;
+            String fb = Streaming.fallbackRegion(svc.key);
+            String noKey = Streaming.regionNeedsKey(this);
             if (list.isEmpty()) {
-                status.setText(Tr.s(R.string.sv_load_failed, svc.name));
+                status.setVisibility(View.VISIBLE);
+                status.setText(noKey != null ? Tr.s(R.string.sv_key_needed, noKey) : Tr.s(R.string.sv_load_failed, svc.name));
+                if (setupBtn != null) setupBtn.setVisibility(noKey != null ? View.VISIBLE : View.GONE);
+                if (emptyActions != null) {
+                    emptyActions.setVisibility(View.VISIBLE);
+                    V.unclip(emptyActions);
+                }
+                if (retryBtn != null) retryBtn.post(retryBtn::requestFocus);
                 return;
             }
             status.setVisibility(View.GONE);
-            String fb = Streaming.fallbackRegion(svc.key);
-            String noKey = Streaming.regionNeedsKey(this);
+            if (emptyActions != null) emptyActions.setVisibility(View.GONE);
             if (!TextUtils.isEmpty(fb)) badgeSub.setText(Tr.s(R.string.sv_catalog, fb));
             else if (noKey != null) badgeSub.setText(Tr.s(R.string.sv_key_needed, noKey));
             buildGrid();
@@ -230,6 +275,15 @@ public class ServiceActivity extends Activity {
         if (level >= TRIM_MEMORY_UI_HIDDEN) Img.clear();
     }
 
+    @Override protected void onDestroy() {
+        U.MAIN.removeCallbacks(showPending);
+        pendingRowMaterializers.clear();
+        if (grid != null) grid.removeAllViews();
+        items = new ArrayList<>();
+        rows = new ArrayList<>();
+        super.onDestroy();
+    }
+
     private LinearLayout.LayoutParams lpm(int w, int h, float l, float t, float r, float b) {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(w, h);
         p.setMargins(V.dp(l), V.dp(t), V.dp(r), V.dp(b));
@@ -240,20 +294,27 @@ public class ServiceActivity extends Activity {
 
     private void buildGrid() {
         grid.removeAllViews();
+        pendingRowMaterializers.clear();
         View f = null;
         int base = 0;
-        for (Streaming.Row r : rows) {
+        for (int rowIdx = 0; rowIdx < rows.size(); rowIdx++) {
+            Streaming.Row r = rows.get(rowIdx);
             List<Integer> idx = new ArrayList<>();
             for (int k = 0; k < r.items.size(); k++) idx.add(base + k);
             base += r.items.size();
-            View first = section(r, idx);
+            View first = section(r, idx, rowIdx);
             if (f == null) f = first;
+        }
+        if (scroll != null) {
+            scroll.setOnScrollChangeListener((v, sx, sy, osx, osy) -> {
+                for (int i = 0; i < pendingRowMaterializers.size(); i++) pendingRowMaterializers.get(i).run();
+            });
         }
         V.unclip(grid);
         if (f != null) { final View ff = f; ff.post(ff::requestFocus); }
     }
 
-    private View section(final Streaming.Row sr, List<Integer> idx) {
+    private View section(final Streaming.Row sr, final List<Integer> idx, int rowIdx) {
         if (idx.isEmpty()) return null;
         TextView h = V.text(this, sr.title, 12, 700, V.TEXT);
         h.setShadowLayer(V.dpf(8), 0, V.dpf(1.5f), 0xB3000000);
@@ -261,13 +322,13 @@ public class ServiceActivity extends Activity {
         hp.leftMargin = V.px(EDGE);
         grid.addView(h, hp);
 
-        HorizontalScrollView hs = new HomeActivity.AnchoredRow(this);
+        final HorizontalScrollView hs = new HomeActivity.AnchoredRow(this);
         hs.setHorizontalScrollBarEnabled(false);
         hs.setHorizontalFadingEdgeEnabled(false);
         hs.setFocusable(false);
         hs.setClipChildren(false);
         hs.setClipToPadding(false);
-        LinearLayout row = U.row(this);
+        final LinearLayout row = U.row(this);
         row.setGravity(Gravity.TOP);
         row.setPadding(V.px(EDGE), V.dp(14), V.px(EDGE), V.dp(14));
         row.setClipChildren(false);
@@ -277,24 +338,20 @@ public class ServiceActivity extends Activity {
 
         final int lblMode = U.prefs(this).getInt(U.P_POSTER_LABELS, 1);
         final boolean seeAllStart = U.prefs(this).getBoolean(U.P_SEE_ALL_START, false);
-        int ph = V.dp(130), pw = Math.round(ph * 2f / 3f), pad = V.dp(3);
-        View first = null, last = null;
-        boolean hasSeeAll = sr.moreUrl != null || idx.size() >= 10;
-        if (hasSeeAll && seeAllStart) {
-            View[] more = seeAllCard(sr, pw, ph, pad, lblMode);
-            LinearLayout.LayoutParams mp = (LinearLayout.LayoutParams) more[0].getLayoutParams();
-            if (mp == null) mp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
-            mp.rightMargin = V.dp(7);
-            more[0].setLayoutParams(mp);
-            first = more[1];
-            last = more[1];
-            row.addView(more[0]);
-        }
-        for (int k = 0; k < idx.size(); k++) {
+        final int ph = V.dp(130), pw = Math.round(ph * 2f / 3f), pad = V.dp(3);
+        final boolean hasSeeAll = sr.moreUrl != null || idx.size() >= 10;
+        final int initialCount = Math.min(idx.size(), rowIdx < 3 ? 10 : 6);
+        final boolean[] expanded = { initialCount >= idx.size() };
+        final View[] bounds = new View[2]; // [0]=first, [1]=last
+        final View[] seeAllEndHolder = new View[2]; // [0]=root view in row, [1]=focusable wrap
+
+        final Runnable[] appendRest = new Runnable[1];
+        final java.util.function.IntConsumer addCardAt = k -> {
             final int i = idx.get(k);
             final Nuvio.Item it = items.get(i);
             final LinearLayout captionBox = lblMode == 0 ? null : buildPosterCaption(it, pw + pad * 2, lblMode);
             final View card = posterCard(it, pw, ph, captionBox, lblMode, () -> {
+                if (!expanded[0] && appendRest[0] != null) appendRest[0].run();
                 pending = i;
                 U.MAIN.removeCallbacks(showPending);
                 U.MAIN.postDelayed(showPending, 180);
@@ -320,7 +377,7 @@ public class ServiceActivity extends Activity {
                         for (int pi = 0; pi < players.size(); pi++) pLabels[pi] = U.playerLabel(this, players.get(pi));
                         glassMenu.show(Tr.s(R.string.open_with), pLabels, pi -> Streaming.openIn(this, it, players.get(pi)));
                     } else if (saved) {
-                        Watchlist.remove(this, it, null); // as the menu said
+                        Watchlist.remove(this, it, null);
                     } else {
                         Watchlist.add(this, it, null);
                     }
@@ -328,37 +385,90 @@ public class ServiceActivity extends Activity {
                 return true;
             });
             boolean isLast = k == idx.size() - 1 && !(hasSeeAll && !seeAllStart);
+            View toAdd;
+            LinearLayout.LayoutParams cp;
             if (captionBox == null) {
-                LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(pw + pad * 2, ph + pad * 2);
+                cp = new LinearLayout.LayoutParams(pw + pad * 2, ph + pad * 2);
                 cp.rightMargin = isLast ? 0 : V.dp(7);
-                row.addView(card, cp);
+                toAdd = card;
             } else {
                 LinearLayout col = U.col(this);
                 col.setClipChildren(false);
                 col.setClipToPadding(false);
                 col.addView(card, new LinearLayout.LayoutParams(pw + pad * 2, ph + pad * 2));
                 col.addView(captionBox, lpm(pw + pad * 2, U.WRAP, 0, 4, 0, 0));
-                LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
+                cp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
                 cp.rightMargin = isLast ? 0 : V.dp(7);
-                row.addView(col, cp);
+                toAdd = col;
             }
-            if (first == null) first = card;
-            last = card;
+            int insertIdx = (seeAllEndHolder[0] != null) ? Math.max(0, row.indexOfChild(seeAllEndHolder[0])) : row.getChildCount();
+            row.addView(toAdd, insertIdx, cp);
+            if (bounds[0] == null) bounds[0] = card;
+            if (seeAllEndHolder[1] == null) bounds[1] = card;
+        };
+
+        appendRest[0] = () -> {
+            if (expanded[0]) return;
+            expanded[0] = true;
+            if (bounds[1] != null) bounds[1].setNextFocusRightId(View.NO_ID);
+            for (int k = initialCount; k < idx.size(); k++) addCardAt.accept(k);
+            View lastView = seeAllEndHolder[1] != null ? seeAllEndHolder[1] : bounds[1];
+            if (lastView != null) {
+                if (lastView != bounds[0] && lastView.getId() == View.NO_ID) lastView.setId(View.generateViewId());
+                lastView.setNextFocusRightId(lastView.getId());
+                bounds[1] = lastView;
+            }
+            V.unclip(row);
+        };
+
+        final boolean[] materialized = { false };
+        final Runnable materializeRow = () -> {
+            if (materialized[0]) return;
+            materialized[0] = true;
+            if (hasSeeAll && seeAllStart) {
+                View[] more = seeAllCard(sr, pw, ph, pad, lblMode);
+                LinearLayout.LayoutParams mp = (LinearLayout.LayoutParams) more[0].getLayoutParams();
+                if (mp == null) mp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
+                mp.rightMargin = V.dp(7);
+                more[0].setLayoutParams(mp);
+                bounds[0] = more[1];
+                bounds[1] = more[1];
+                row.addView(more[0]);
+            }
+            for (int k = 0; k < initialCount; k++) addCardAt.accept(k);
+            if (hasSeeAll && !seeAllStart) {
+                View[] more = seeAllCard(sr, pw, ph, pad, lblMode);
+                seeAllEndHolder[0] = more[0];
+                seeAllEndHolder[1] = more[1];
+                bounds[1] = more[1];
+                row.addView(more[0]);
+            }
+            hs.setOnScrollChangeListener((v, sx, sy, osx, osy) -> {
+                if (!expanded[0] && sx > V.dp(120) && appendRest[0] != null) appendRest[0].run();
+            });
+            if (bounds[0] != null) {
+                bounds[0].setId(View.generateViewId());
+                bounds[0].setNextFocusLeftId(bounds[0].getId());
+            }
+            if (bounds[1] != null) {
+                if (bounds[1] != bounds[0]) bounds[1].setId(View.generateViewId());
+                bounds[1].setNextFocusRightId(bounds[1].getId());
+            }
+            V.unclip(row);
+        };
+
+        if (rowIdx < 4) {
+            materializeRow.run();
+        } else {
+            hs.setMinimumHeight(ph + V.dp(28 + (lblMode > 0 ? 30 : 0)));
+            pendingRowMaterializers.add(() -> {
+                if (!materialized[0] && scroll != null
+                        && hs.getTop() - scroll.getScrollY() < scroll.getHeight() + V.dp(320)) {
+                    materializeRow.run();
+                }
+            });
         }
-        if (hasSeeAll && !seeAllStart) {
-            View[] more = seeAllCard(sr, pw, ph, pad, lblMode);
-            last = more[1];
-            row.addView(more[0]);
-        }
-        if (first != null) {
-            first.setId(View.generateViewId());
-            first.setNextFocusLeftId(first.getId());
-        }
-        if (last != null) {
-            if (last != first) last.setId(View.generateViewId());
-            last.setNextFocusRightId(last.getId());
-        }
-        return first;
+        return bounds[0];
     }
 
     private View[] seeAllCard(final Streaming.Row sr, int w, int h, int pad, int lblMode) {
@@ -383,9 +493,7 @@ public class ServiceActivity extends Activity {
         wrap.addView(card, new FrameLayout.LayoutParams(w, h, Gravity.CENTER));
 
         final View ring = new View(this);
-        GradientDrawable rg = V.shape(0, 13, 0);
-        rg.setStroke(V.dp(1.5f), V.FOCUS);
-        ring.setBackground(rg);
+        ring.setBackground(V.focusRing(13, 1.5f));
         ring.setAlpha(0f);
         ring.setZ(2f);
         wrap.addView(ring, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
@@ -459,9 +567,7 @@ public class ServiceActivity extends Activity {
         wrap.addView(card, new FrameLayout.LayoutParams(w, h, Gravity.CENTER));
 
         final View ring = new View(this);
-        GradientDrawable rg = V.shape(0, 13, 0);
-        rg.setStroke(V.dp(1.5f), V.FOCUS);
-        ring.setBackground(rg);
+        ring.setBackground(V.focusRing(13, 1.5f));
         ring.setAlpha(0f);
         ring.setZ(2f);
         wrap.addView(ring, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));

@@ -429,9 +429,9 @@ final class Backup {
                 c.updateAAD(aad(iterations, salt, iv));
                 byte[] out = c.doFinal(plain.getBytes(StandardCharsets.UTF_8));
                 return new Box(iterations,
-                        android.util.Base64.encodeToString(salt, android.util.Base64.NO_WRAP),
-                        android.util.Base64.encodeToString(iv, android.util.Base64.NO_WRAP),
-                        android.util.Base64.encodeToString(out, android.util.Base64.NO_WRAP));
+                        b64Encode(salt),
+                        b64Encode(iv),
+                        b64Encode(out));
             } finally {
                 Arrays.fill(key, (byte) 0);
             }
@@ -450,9 +450,9 @@ final class Backup {
             }
             byte[] salt, iv, data;
             try {
-                salt = android.util.Base64.decode(box.salt, android.util.Base64.DEFAULT);
-                iv = android.util.Base64.decode(box.iv, android.util.Base64.DEFAULT);
-                data = android.util.Base64.decode(box.data, android.util.Base64.DEFAULT);
+                salt = b64Decode(box.salt);
+                iv = b64Decode(box.iv);
+                data = b64Decode(box.data);
             } catch (RuntimeException e) {
                 throw new IllegalArgumentException(damaged);
             }
@@ -493,8 +493,25 @@ final class Backup {
 
         private static byte[] aad(int iterations, byte[] salt, byte[] iv) {
             return ("lumiere-tv-backup/seal/1/" + KDF + "/" + iterations + "/"
-                    + android.util.Base64.encodeToString(salt, android.util.Base64.NO_WRAP) + "/"
-                    + android.util.Base64.encodeToString(iv, android.util.Base64.NO_WRAP)).getBytes(StandardCharsets.UTF_8);
+                    + b64Encode(salt) + "/"
+                    + b64Encode(iv)).getBytes(StandardCharsets.UTF_8);
+        }
+
+        private static String b64Encode(byte[] raw) {
+            try {
+                return android.util.Base64.encodeToString(raw, android.util.Base64.NO_WRAP);
+            } catch (RuntimeException stubInJvmTests) {
+                return java.util.Base64.getEncoder().encodeToString(raw);
+            }
+        }
+
+        private static byte[] b64Decode(String s) {
+            try {
+                return android.util.Base64.decode(s, android.util.Base64.DEFAULT);
+            } catch (RuntimeException stubInJvmTests) {
+                if ("Stub!".equals(stubInJvmTests.getMessage())) return java.util.Base64.getDecoder().decode(s);
+                throw stubInJvmTests;
+            }
         }
     }
 

@@ -279,6 +279,7 @@ final class ControlCenterSheet {
         t.setGravity(Gravity.CENTER);
         t.setFocusable(true);
         t.setFocusableInTouchMode(true);
+        t.setContentDescription(Tr.s(R.string.hm_quick_off));
         t.setBackground(V.shape(0x2A000000, 18, 0x28FFFFFF));
 
         PowerGlyph pg = new PowerGlyph(act);
@@ -312,6 +313,7 @@ final class ControlCenterSheet {
         t.setGravity(Gravity.CENTER_VERTICAL);
         t.setFocusable(true);
         t.setFocusableInTouchMode(true);
+        t.setContentDescription(title + (TextUtils.isEmpty(sub) ? "" : ", " + sub));
         t.setPadding(V.dp(12), V.dp(8), V.dp(12), V.dp(8));
         t.setBackground(V.shape(0x2A000000, 18, 0x28FFFFFF));
 

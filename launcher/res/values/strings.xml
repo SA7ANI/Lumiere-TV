@@ -45,7 +45,6 @@
 
     <string name="remote_set_to">%1$s: %2$s</string>
     <string name="remote_full">That\'s as many buttons as Lumiere keeps (%d). Give one back first.</string>
-    <string name="remote_change">Change what it does</string>
     <string name="remote_give_back">Give the button back</string>
 
     <string name="remote_given_back">%s is the TV\'s again</string>
@@ -70,11 +69,7 @@
     <string name="ram_hud_tiny">Tiny</string>
     <string name="ram_hud_full">Full</string>
     <string name="cc_title">Control Center</string>
-    <string name="cc_nothing_playing">Nothing playing</string>
-    <string name="cc_media_idle">Play music or video to control it here</string>
     <string name="cc_boost">Boost RAM</string>
-    <string name="cc_boost_sub">Free memory &amp; trim cache</string>
-    <string name="cc_ambient_sub">Start screensaver</string>
     <string name="cc_settings_sub">Open TV settings</string>
     <string name="cc_bluetooth">Bluetooth</string>
     <string name="rec_trim_cache">Trim cache</string>
@@ -82,8 +77,6 @@
     <string name="set_device_auto_boost">Auto-free RAM on wake</string>
     <string name="set_device_auto_boost_help">Quietly clears idle background processes when returning to Lumiere</string>
     <string name="set_device_auto_boost_words">ram memory boost clean clear wake</string>
-    <string name="hm_trailer_loading">Finding trailer…</string>
-    <string name="hm_trailer_none">No trailer found</string>
 
     <!-- Settings: every setting's title, help line, other words Search settings finds it by, what it needs first,
          and the texts its row is found by on screen (SettingsIndex). A "words" text is search words, not a sentence:
@@ -93,7 +86,7 @@
     <string name="set_look_theme_words">colour color accent palette tint glass</string>
     <string name="set_look_finish">Finish</string>
     <string name="set_look_finish_help">Buttons and panels in dark glass (Frost), clear glass (Crystal) or dark stone (Basalt)</string>
-    <string name="set_look_finish_liquid_help">Liquid Glass uses GPU shaders and extra memory for live refraction. On low-end TVs, use Frost or Basalt for smoother performance.</string>
+    <string name="set_look_finish_liquid_help">Liquid Glass uses GPU shaders and extra memory for live refraction. On low-end TVs, use Frost or Basalt for smoother performance</string>
     <string name="set_look_finish_tag" translatable="false">Finish:</string>
     <string name="set_look_finish_words">glass clear transparent liquid stone obsidian dark matte material texture surface style</string>
     <string name="set_look_atmosphere">Atmosphere</string>
@@ -818,7 +811,6 @@
     <string name="film">Film</string>
     <!-- One title's kind, beside Film: a single series ("Series · 2014"). The plural is "series". -->
     <string name="one_series">Series</string>
-    <string name="later">Later</string>
     <string name="hide_from_home">Hide from Home</string>
     <string name="reset_icon">Reset custom icon</string>
     <!-- %s: an app or a tile, like Live TV -->
@@ -1146,7 +1138,6 @@
     <string name="ps_pl_failed">Playlist not saved: %s.</string>
     <string name="ps_err_guide_url">The guide (XMLTV) link must be an http:// or https:// address.</string>
     <string name="ps_err_guide_with">The guide link wasn\'t saved either, as it goes with the new playlist.</string>
-    <string name="ps_err_guide_first">Add a playlist link first; the guide link goes with it.</string>
     <!-- %s: where on the TV (Settings → Backup & updates → …) -->
     <string name="ps_addon_lists_note">Pick which of its lists show on the Watchlist shelf on your TV: %s.</string>
     <!-- %s: why, from the add-on's answer -->
@@ -1605,25 +1596,13 @@
     <string name="wn_continue">Continue</string>
     <string name="wn_find_again">Find this again under %s</string>
     <!-- 1.8.2's highlight: One shelf at a time can be switched off. The switch and the page as in your Settings -->
-    <string name="wn_glass_title">Liquid Glass</string>
-    <string name="wn_glass">Choose Liquid Glass with a Clear to Tinted slider under Settings › Look &amp; feel.</string>
-    <string name="wn_dock_title">Cinema Dock</string>
-    <string name="wn_dock">Switch between Icons or Banners, pick dock shapes, auto-hide when idle, and tune your app grid.</string>
-    <string name="wn_shelves_title">All shelves together</string>
-    <string name="wn_shelves">Prefer every shelf at once, as before? Turn off One shelf at a time in Settings › Home &amp; ambient.</string>
-    <string name="wn_trailers_title">In-app trailers</string>
-    <string name="wn_trailers">Watch YouTube trailers right inside Lumiere TV with D-pad Play/Pause and 10s seek controls.</string>
     <string name="wn_ott_title">Redesigned Settings &amp; Groups</string>
-    <string name="wn_ott">2 clean categories (Appearance, Content &amp; system), collapsible Bento groups, and an Apple-style floating Liquid Glass sheet.</string>
+    <string name="wn_ott">Two clean categories (Appearance, Content &amp; system), collapsible groups, and a floating Liquid Glass sheet.</string>
     <string name="wn_cc">Working Android TV Bluetooth shortcut, live Wi-Fi &amp; Evening tiles, RAM bar, Sleep timer, Boost &amp; Ambient.</string>
-    <string name="wn_topbar_title">Interactive What’s New &amp; Phone Setup</string>
-    <string name="wn_topbar">Step-by-step Liquid Glass What’s new with animated previews, plus a frosted-glass Phone Setup page with quick-jump tabs.</string>
+    <string name="wn_topbar_title">What’s New &amp; Phone Setup</string>
+    <string name="wn_topbar">Step-by-step Liquid Glass What’s new with animated previews, plus a frosted-glass Phone Setup page with quick tabs.</string>
     <string name="wn_recents_title">60fps Smoothness &amp; Fixes</string>
-    <string name="wn_recents">Stopped background Glass blur thrashing, isolated UI click sounds, fixed live RAM pill updates, and older TV Accessibility.</string>
-    <string name="wn_remote_title">Click &amp; Hold remote</string>
-    <string name="wn_remote">Map separate Click and Hold actions per remote button across 16 shortcuts in Settings › Device &amp; remote.</string>
-    <string name="wn_glass60_title">Dock-Matched Glass &amp; Frost</string>
-    <string name="wn_glass60">Clearer dock-style Liquid Glass across Top Bar, Control Center, and Recents, plus crisp Frost blur readability.</string>
+    <string name="wn_recents">Stopped background Glass blur thrashing, isolated UI click sounds, live RAM pill updates, and older TV Accessibility.</string>
     <!-- All apps (AllAppsActivity), 1.7.0 -->
     <!-- Under the All apps title: two hints, shown side by side -->
     <string name="aa_ok_open">OK to open</string>
@@ -1633,12 +1612,8 @@
     <string name="aa_play">Play</string>
     <string name="aa_listen">Listen</string>
     <string name="aa_tools">Tools</string>
-    <string name="aa_other">Everything else</string>
     <string name="aa_move_to">Move to %s</string>
     <!-- The strip for the apps on Home's dock (the Cinema Dock): its heading in capitals, and how to move one -->
-    <string name="aa_dock_order">Cinema Dock Order</string>
-    <string name="aa_move_hint">Press OK on an icon to move it left or right</string>
-    <string name="aa_reorder">Use Left / Right to reorder</string>
     <string name="aa_ok_drop">OK to drop</string>
     <!-- An app's menu -->
     <string name="aa_pin">Pin to Cinema Dock</string>
@@ -1838,10 +1813,6 @@
     <string name="set_dock_caption">Dock hint caption</string>
     <string name="set_dock_caption_help">Show the focused app name and shelf hint below the Cinema Dock</string>
     <string name="set_dock_caption_words">dock caption hint label</string>
-    <string name="set_dock_order">Cinema Dock order</string>
-    <string name="set_dock_order_help">Open the dock reorder bar in All apps to move pinned apps left or right</string>
-    <string name="set_dock_order_words">cinema dock order arrange move pinned apps</string>
-    <string name="dock_order_open">Reorder</string>
     <string name="set_spotlight_minimal">Minimal spotlight</string>
     <string name="set_spotlight_minimal_help">Hide the year, rating and genre line on Spotlight so only the artwork and title show</string>
     <string name="set_spotlight_minimal_words">spotlight minimal clean hide rating genre metadata</string>
@@ -1886,8 +1857,6 @@
     <string name="rec_clearing">Clearing…</string>
     <string name="rec_cleared">Background apps cleared</string>
     <string name="rec_freed">Freed %s of RAM</string>
-    <string name="rec_ram_line">RAM: %1$s used / %2$s total</string>
-    <string name="rec_ram_free">%1$s free · %2$d%% used</string>
     <string name="rec_recent_tag">Recent</string>
     <string name="rec_empty">No recent apps found</string>
     <string name="rec_open">Open</string>
@@ -1915,5 +1884,24 @@
     <string name="set_ambient_group_help">Configure Ambient mode timeout, TV screensaver, artwork rotation, and clock</string>
     <string name="rail_sec_appearance">Appearance</string>
     <string name="rail_sec_content">Content &amp; system</string>
-    <string name="rail_sec_system">System</string>
+    <string name="wn_next">Next &#8250;</string>
+    <string name="retry">Retry</string>
+    <string name="open_phone_setup">Open Phone Setup</string>
+    <string name="a11y_expanded">Expanded</string>
+    <string name="a11y_collapsed">Collapsed</string>
+    <string name="set_card_badges">Card badges</string>
+    <string name="set_card_badges_help">Show a subtle rating or media type pill on Home cards (off by default)</string>
+    <string name="set_epg_source">EPG / XMLTV source</string>
+    <string name="set_epg_source_help">Add an external XMLTV guide URL for Live TV channels and add-ons</string>
+    <string name="set_epg_set">Set</string>
+    <string name="set_epg_type">Type EPG URL on TV</string>
+    <string name="set_epg_clear">Clear EPG URL</string>
+    <string name="set_epg_active">External XMLTV guide URL is active.</string>
+    <string name="set_epg_cleared">EPG source cleared</string>
+    <string name="set_epg_saved">EPG source saved</string>
+    <string name="ignore">Ignore</string>
+    <string name="ps_tv_connected">TV Connected</string>
+    <string name="set_look_high_contrast">High contrast</string>
+    <string name="set_look_high_contrast_help">Use solid dark surfaces, crisp borders, and stronger focus rings instead of translucent glass</string>
+    <string name="set_look_high_contrast_words">contrast accessibility solid opaque glass borders focus</string>
 </resources>

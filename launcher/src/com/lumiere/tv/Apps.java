@@ -44,6 +44,7 @@ final class Apps {
         String label;
         Drawable banner;
         Drawable icon;
+        boolean packed;
         String category;
         int color = 0xFF2A2F3A;
     }
@@ -192,6 +193,7 @@ final class Apps {
             a.banner = custom.getWidth() > custom.getHeight() * 1.45f ? cd : null;
         } else if (packed != null) {
             // the icon pack's picture: a wide one (a TV pack's banner) fills the tile, a square one is the icon
+            a.packed = true;
             a.icon = packed;
             int w = packed.getIntrinsicWidth(), h = packed.getIntrinsicHeight();
             a.banner = w > 0 && h > 0 && w > h * 1.45f ? packed : null;
@@ -217,7 +219,7 @@ final class Apps {
         StringBuilder sb = new StringBuilder();
         for (App a : apps) {
             sb.append(a.pkg).append('/').append(a.cls).append('|').append(a.label).append('|').append(a.category)
-                    .append('|').append(a.banner != null ? 'b' : '-').append('|').append(a.stamp).append('\n');
+                    .append('|').append(a.banner != null ? 'b' : '-').append('|').append(a.packed ? 'p' : '-').append('|').append(a.stamp).append('\n');
         }
         return sb.toString();
     }

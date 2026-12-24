@@ -106,9 +106,6 @@
     <!-- en: That\'s as many buttons as Lumiere keeps (%d). Give one back first. -->
     <string name="remote_full">Lumiere bewaart niet meer dan %d knoppen. Geef er eerst een vrij.</string>
 
-    <!-- en: Change what it does -->
-    <string name="remote_change">Wijzigen wat de knop doet</string>
-
     <!-- en: Give the button back -->
     <string name="remote_give_back">Knop vrijgeven</string>
 
@@ -175,20 +172,8 @@
     <!-- en: Control Center -->
     <string name="cc_title">Bedieningspaneel</string>
 
-    <!-- en: Nothing playing -->
-    <string name="cc_nothing_playing">Niets aan het afspelen</string>
-
-    <!-- en: Play music or video to control it here -->
-    <string name="cc_media_idle">Speel muziek of video om hier te bedienen</string>
-
     <!-- en: Boost RAM -->
     <string name="cc_boost">RAM vrijmaken</string>
-
-    <!-- en: Free memory & trim cache -->
-    <string name="cc_boost_sub">Geheugen &amp; cache wissen</string>
-
-    <!-- en: Start screensaver -->
-    <string name="cc_ambient_sub">Screensaver starten</string>
 
     <!-- en: Open TV settings -->
     <string name="cc_settings_sub">TV-instellingen openen</string>
@@ -211,12 +196,6 @@
     <!-- en: ram memory boost clean clear wake -->
     <string name="set_device_auto_boost_words">ram geheugen opschonen vrijmaken</string>
 
-    <!-- en: Finding trailer… -->
-    <string name="hm_trailer_loading">Trailer zoeken…</string>
-
-    <!-- en: No trailer found -->
-    <string name="hm_trailer_none">Geen trailer gevonden</string>
-
     <!-- en: Theme -->
     <string name="set_look_theme">Thema</string>
 
@@ -232,8 +211,8 @@
     <!-- en: Buttons and panels in dark glass (Frost), clear glass (Crystal) or dark stone (Basalt) -->
     <string name="set_look_finish_help">Knoppen en panelen van donker glas (Frost), helder glas (Crystal) of donkere steen (Basalt)</string>
 
-    <!-- en: Liquid Glass uses GPU shaders and extra memory for live refraction. On low-end TVs, use Frost or Basalt for smoother performance. -->
-    <string name="set_look_finish_liquid_help">Liquid Glass gebruikt GPU-shaders en extra geheugen voor live refractie. Kies Frost of Basalt op eenvoudigere tv’s voor betere prestaties.</string>
+    <!-- en: Liquid Glass uses GPU shaders and extra memory for live refraction. On low-end TVs, use Frost or Basalt for smoother performance -->
+    <string name="set_look_finish_liquid_help">Liquid Glass gebruikt GPU-shaders en extra geheugen voor live refractie. Kies Frost of Basalt op eenvoudigere tv’s voor betere prestaties</string>
 
     <!-- en: glass clear transparent liquid stone obsidian dark matte material texture surface style -->
     <string name="set_look_finish_words">glas helder doorzichtig transparant vloeibaar steen obsidiaan donker mat materiaal structuur stijl</string>
@@ -2193,9 +2172,6 @@
     <!-- en: Series -->
     <string name="one_series">Serie</string>
 
-    <!-- en: Later -->
-    <string name="later">Later</string>
-
     <!-- en: Hide from Home -->
     <string name="hide_from_home">Verbergen op startscherm</string>
 
@@ -2958,9 +2934,6 @@
 
     <!-- en: The guide link wasn\'t saved either, as it goes with the new playlist. -->
     <string name="ps_err_guide_with">De link van de gids is ook niet opgeslagen, omdat die bij de nieuwe afspeellijst hoort.</string>
-
-    <!-- en: Add a playlist link first; the guide link goes with it. -->
-    <string name="ps_err_guide_first">Voeg eerst een link voor de afspeellijst toe; de link van de gids hoort daarbij.</string>
 
     <!-- en: Pick which of its lists show on the Watchlist shelf on your TV: %s. -->
     <string name="ps_addon_lists_note">Kies op je tv welke van de lijsten in de rij Kijklijst verschijnen: %s.</string>
@@ -4012,62 +3985,26 @@
     <!-- en: Find this again under %s -->
     <string name="wn_find_again">Je vindt dit terug onder %s</string>
 
-    <!-- en: Liquid Glass -->
-    <string name="wn_glass_title">Liquid Glass</string>
-
-    <!-- en: Choose Liquid Glass with a Clear to Tinted slider under Settings › Look & feel. -->
-    <string name="wn_glass">Kies Liquid Glass met de schuifregelaar van Helder naar Getint onder Instellingen › Uiterlijk.</string>
-
-    <!-- en: Cinema Dock -->
-    <string name="wn_dock_title">Cinema Dock</string>
-
-    <!-- en: Switch between Icons or Banners, pick dock shapes, auto-hide when idle, and tune your app grid. -->
-    <string name="wn_dock">Kies pictogrammen of banners, dock-vormen, automatisch verbergen en het app-raster.</string>
-
-    <!-- en: All shelves together -->
-    <string name="wn_shelves_title">Alle rijen samen</string>
-
-    <!-- en: Prefer every shelf at once, as before? Turn off One shelf at a time in Settings › Home & ambient. -->
-    <string name="wn_shelves">Liever alle rijen tegelijk, zoals vroeger? Zet Eén rij tegelijk uit bij Instellingen › Startscherm en Ambient.</string>
-
-    <!-- en: In-app trailers -->
-    <string name="wn_trailers_title">Trailers in de app</string>
-
-    <!-- en: Watch YouTube trailers right inside Lumiere TV with D-pad Play/Pause and 10s seek controls. -->
-    <string name="wn_trailers">Bekijk YouTube-trailers direct in Lumiere TV met afspelen/pauzeren en 10s spoelen.</string>
-
     <!-- en: Redesigned Settings & Groups -->
     <string name="wn_ott_title">Indiase OTT’s &amp; regiovolgorde</string>
 
-    <!-- en: 2 clean categories (Appearance, Content & system), collapsible Bento groups, and an Apple-style floating Liquid Glass sheet. -->
+    <!-- en: Two clean categories (Appearance, Content & system), collapsible groups, and a floating Liquid Glass sheet. -->
     <string name="wn_ott">JioHotstar, SonyLIV, ZEE5, Sun NXT, Hoichoi, MX Player &amp; Lionsgate Play met automatische regiovolgorde.</string>
 
     <!-- en: Working Android TV Bluetooth shortcut, live Wi-Fi & Evening tiles, RAM bar, Sleep timer, Boost & Ambient. -->
     <string name="wn_cc">Bento-bedieningspaneel met live wifi-naam, Geluid-snelkoppeling, RAM, Slaaptimer, Ambient, Bluetooth &amp; Instellingen.</string>
 
-    <!-- en: Interactive What’s New & Phone Setup -->
+    <!-- en: What’s New & Phone Setup -->
     <string name="wn_topbar_title">tvOS-balk &amp; Profielen</string>
 
-    <!-- en: Step-by-step Liquid Glass What’s new with animated previews, plus a frosted-glass Phone Setup page with quick-jump tabs. -->
+    <!-- en: Step-by-step Liquid Glass What’s new with animated previews, plus a frosted-glass Phone Setup page with quick tabs. -->
     <string name="wn_topbar">Glijdende focuscirkel langs Zoeken &amp; Bedieningspaneel en ronde profielkiezer met Profielen beheren.</string>
 
     <!-- en: 60fps Smoothness & Fixes -->
     <string name="wn_recents_title">tvOS Recent &amp; RAM</string>
 
-    <!-- en: Stopped background Glass blur thrashing, isolated UI click sounds, fixed live RAM pill updates, and older TV Accessibility. -->
+    <!-- en: Stopped background Glass blur thrashing, isolated UI click sounds, live RAM pill updates, and older TV Accessibility. -->
     <string name="wn_recents">Realtime 1s RAM-sync, omhoog-sluitanimatie en App vergrendelen om apps te bewaren bij Alles wissen.</string>
-
-    <!-- en: Click & Hold remote -->
-    <string name="wn_remote_title">Klikken &amp; Vasthouden</string>
-
-    <!-- en: Map separate Click and Hold actions per remote button across 16 shortcuts in Settings › Device & remote. -->
-    <string name="wn_remote">Stel aparte klik- en vasthoudacties in per afstandsbedieningsknop uit 16 snelkoppelingen.</string>
-
-    <!-- en: Dock-Matched Glass & Frost -->
-    <string name="wn_glass60_title">Dock-glas &amp; Frost</string>
-
-    <!-- en: Clearer dock-style Liquid Glass across Top Bar, Control Center, and Recents, plus crisp Frost blur readability. -->
-    <string name="wn_glass60">Helderder Liquid Glass zoals het dock in bovenbalk, Bedieningspaneel en Recent, plus beter leesbaar Frost.</string>
 
     <!-- en: OK to open -->
     <string name="aa_ok_open">OK om te openen</string>
@@ -4087,20 +4024,8 @@
     <!-- en: Tools -->
     <string name="aa_tools">Hulpmiddelen</string>
 
-    <!-- en: Everything else -->
-    <string name="aa_other">Overige</string>
-
     <!-- en: Move to %s -->
     <string name="aa_move_to">Verplaatsen naar %s</string>
-
-    <!-- en: Cinema Dock Order -->
-    <string name="aa_dock_order">Volgorde van Cinema Dock</string>
-
-    <!-- en: Press OK on an icon to move it left or right -->
-    <string name="aa_move_hint">Druk op OK op een icoon om het naar links of rechts te verplaatsen</string>
-
-    <!-- en: Use Left / Right to reorder -->
-    <string name="aa_reorder">Gebruik links / rechts om te verplaatsen</string>
 
     <!-- en: OK to drop -->
     <string name="aa_ok_drop">OK om neer te zetten</string>
@@ -4569,18 +4494,6 @@
     <!-- en: dock caption hint label -->
     <string name="set_dock_caption_words">dock hint tekst label</string>
 
-    <!-- en: Cinema Dock order -->
-    <string name="set_dock_order">Cinema Dock-volgorde</string>
-
-    <!-- en: Open the dock reorder bar in All apps to move pinned apps left or right -->
-    <string name="set_dock_order_help">Open de sorteerbalk in Alle apps om vastgezette apps naar links of rechts te verplaatsen</string>
-
-    <!-- en: cinema dock order arrange move pinned apps -->
-    <string name="set_dock_order_words">cinema dock volgorde verplaatsen ordenen apps</string>
-
-    <!-- en: Reorder -->
-    <string name="dock_order_open">Volgorde</string>
-
     <!-- en: Minimal spotlight -->
     <string name="set_spotlight_minimal">Minimale Spotlight</string>
 
@@ -4713,12 +4626,6 @@
     <!-- en: Freed %s of RAM -->
     <string name="rec_freed">%s RAM vrijgemaakt</string>
 
-    <!-- en: RAM: %1$s used / %2$s total -->
-    <string name="rec_ram_line">RAM: %1$s gebruikt / %2$s totaal</string>
-
-    <!-- en: %1$s free · %2$d%% used -->
-    <string name="rec_ram_free">%1$s vrij · %2$d%% gebruikt</string>
-
     <!-- en: Recent -->
     <string name="rec_recent_tag">Recent</string>
 
@@ -4784,9 +4691,6 @@
 
     <!-- en: Content & system -->
     <string name="rail_sec_content">Inhoud en systeem</string>
-
-    <!-- en: System -->
-    <string name="rail_sec_system">Systeem</string>
     <!-- en: “See all” grid card style -->
     <string name="set_layout_grid_style">“See all” grid card style</string>
     <!-- en: Show vertical posters or wide landscape banners in the “See all” grid view -->
@@ -4797,4 +4701,44 @@
     <string name="set_grid_poster">Poster</string>
     <!-- en: Banner (Landscape) -->
     <string name="set_grid_banner">Banner (Landscape)</string>
+    <!-- en: Next › -->
+    <string name="wn_next">Volgende &#8250;</string>
+    <!-- en: Retry -->
+    <string name="retry">Opnieuw proberen</string>
+    <!-- en: Open Phone Setup -->
+    <string name="open_phone_setup">Telefooninstelling openen</string>
+    <!-- en: Expanded -->
+    <string name="a11y_expanded">Uitgeklapt</string>
+    <!-- en: Collapsed -->
+    <string name="a11y_collapsed">Ingeklapt</string>
+    <!-- en: Card badges -->
+    <string name="set_card_badges">Kaartbadges</string>
+    <!-- en: Show a subtle rating or media type pill on Home cards (off by default) -->
+    <string name="set_card_badges_help">Toon een subtiele beoordeling of mediatype-pil op startschermkaarten (standaard uit)</string>
+    <!-- en: EPG / XMLTV source -->
+    <string name="set_epg_source">EPG / XMLTV-bron</string>
+    <!-- en: Add an external XMLTV guide URL for Live TV channels and add-ons -->
+    <string name="set_epg_source_help">Voeg een externe XMLTV-gids-URL toe voor Live tv-kanalen en add-ons</string>
+    <!-- en: Set -->
+    <string name="set_epg_set">Ingesteld</string>
+    <!-- en: Type EPG URL on TV -->
+    <string name="set_epg_type">EPG-URL typen op tv</string>
+    <!-- en: Clear EPG URL -->
+    <string name="set_epg_clear">EPG-URL wissen</string>
+    <!-- en: External XMLTV guide URL is active. -->
+    <string name="set_epg_active">Externe XMLTV-gids-URL is actief.</string>
+    <!-- en: EPG source cleared -->
+    <string name="set_epg_cleared">EPG-bron gewist</string>
+    <!-- en: EPG source saved -->
+    <string name="set_epg_saved">EPG-bron opgeslagen</string>
+    <!-- en: Ignore -->
+    <string name="ignore">Negeren</string>
+    <!-- en: TV Connected -->
+    <string name="ps_tv_connected">TV verbonden</string>
+    <!-- en: High contrast -->
+    <string name="set_look_high_contrast">Hoog contrast</string>
+    <!-- en: Use solid dark surfaces, crisp borders, and stronger focus rings instead of translucent glass -->
+    <string name="set_look_high_contrast_help">Gebruik effen donkere vlakken, scherpe randen en duidelijkere focusranden in plaats van doorschijnend glas</string>
+    <!-- en: contrast accessibility solid opaque glass borders focus -->
+    <string name="set_look_high_contrast_words">contrast toegankelijkheid effen ondoorzichtig glas randen focus</string>
 </resources>

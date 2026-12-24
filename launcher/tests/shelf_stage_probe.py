@@ -329,6 +329,7 @@ public class HomeActivity {
         try { fillContinue(); fillWatchlist(); fillServices(); } finally { releaseFocus(held); }
     }
 
+    List<View> visibleTopBar() { return topBarBtns; }
     /** The Home button, as onNewIntent does it: at once, without the animation. */
     void homeButton() { if (cinemaDock && shelvesOpen) setShelvesOpen(false, false); focusDefault(); }
 

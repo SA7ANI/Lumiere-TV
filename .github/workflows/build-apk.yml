@@ -35,8 +35,8 @@ jobs:
           else
             echo "No release key in this repository: building with a throwaway key, no release."
           fi
-      - name: Build APK
-        run: BUILD_TOOLS=34.0.0 launcher/build.sh
+      - name: Build and verify APK
+        run: BUILD_TOOLS=34.0.0 launcher/check.sh
       - uses: actions/upload-artifact@v4
         with: { name: LumiereTV, path: launcher/build/LumiereTV.apk }
       - name: Publish as the "latest" release

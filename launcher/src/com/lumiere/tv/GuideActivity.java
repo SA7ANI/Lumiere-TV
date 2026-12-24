@@ -1865,7 +1865,7 @@ public class GuideActivity extends Activity {
         if (free) menuItem("\u6587  " + Tr.s(R.string.gd_language), () -> { focusChips(); chipLang.requestFocus(); openDrop(chipLang); });
         if (c.streams != null && c.streams.length() > 1)
             menuItem("\u21c4  " + Tr.s(R.string.gd_try_link, c.streams.length()), () -> { if (playing == c) nextStream(); else play(c, 1); });
-        menuItem("\u25a4  EPG / XMLTV source", this::promptEpgSource);
+        menuItem("\u25a4  " + Tr.s(R.string.set_epg_source), this::promptEpgSource);
         menu.setVisibility(View.VISIBLE);
         menu.getChildAt(1).requestFocus();
     }
@@ -1903,13 +1903,13 @@ public class GuideActivity extends Activity {
         input.setTextColor(V.TEXT);
         input.setHintTextColor(U.alpha(V.TEXT, 0.45f));
         new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("EPG / XMLTV source")
+                .setTitle(Tr.s(R.string.set_epg_source))
                 .setView(input)
                 .setPositiveButton(Tr.s(R.string.ok), (d, w) -> {
                     String raw = input.getText().toString().trim();
                     if (raw.isEmpty()) {
                         Playlist.setGuideUrl(getApplicationContext(), "");
-                        Toast.makeText(this, "EPG source cleared", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, Tr.s(R.string.set_epg_cleared), Toast.LENGTH_SHORT).show();
                     } else {
                         String norm = PlaylistParser.normalizeUrl(raw);
                         if (norm == null || norm.isEmpty()) {
@@ -1917,13 +1917,13 @@ public class GuideActivity extends Activity {
                             return;
                         }
                         Playlist.setGuideUrl(getApplicationContext(), norm);
-                        Toast.makeText(this, "EPG source saved", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, Tr.s(R.string.set_epg_saved), Toast.LENGTH_SHORT).show();
                         loadCountry(country, ++loadToken);
                     }
                 })
-                .setNeutralButton("Clear", (d, w) -> {
+                .setNeutralButton(Tr.s(R.string.set_epg_clear), (d, w) -> {
                     Playlist.setGuideUrl(getApplicationContext(), "");
-                    Toast.makeText(this, "EPG source cleared", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, Tr.s(R.string.set_epg_cleared), Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton(Tr.s(R.string.cancel), null)
                 .show();

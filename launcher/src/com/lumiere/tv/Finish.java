@@ -53,7 +53,8 @@ final class Finish {
     static int clampTint(int v) { return Math.max(0, Math.min(100, v)); }
 
     static void load(Context c) {
-        kind = of(c);
+        boolean hc = U.prefs(c).getBoolean(U.P_HIGH_CONTRAST, false);
+        kind = hc ? BASALT : of(c);
         glassTint = clampTint(U.prefs(c).getInt(P_GLASS_TINT, 35));
         if (!isGlass()) Arrays.fill(SHADERS, null); // they hold the pictures
     }

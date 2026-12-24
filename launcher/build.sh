@@ -42,6 +42,7 @@ rm -rf build && mkdir -p build/res build/classes build/dex
 # so there's one copy of each to keep up to date. The font's licence is in assets/licenses already.
 mkdir -p build/assets && cp -R assets/. build/assets/ && mkdir -p build/assets/licenses
 cp ../LICENSE ../NOTICE build/assets/licenses/
+cp ../CHANGELOG.md build/assets/changelog.md
 "$BT/aapt2" compile --dir res -o build/res/res.zip
 # A language goes into the app only once it's listed in translations/OFFERED (two reviews reconciled, seen on a TV).
 LANG_FLATS=()
@@ -51,7 +52,7 @@ for L in $OFFERED_LANGS; do
   LANG_FLATS+=("build/res/values-${L}_strings.arsc.flat")
 done
 "$BT/aapt2" link -I "$JAR" -A build/assets --manifest AndroidManifest.xml -o build/base.apk build/res/res.zip ${LANG_FLATS[@]+"${LANG_FLATS[@]}"} \
-    --java build/gen --min-sdk-version 26 --target-sdk-version 35 --version-code "$VC" --version-name "$VN" --replace-version --auto-add-overlay
+    --java build/gen --min-sdk-version 25 --target-sdk-version 35 --version-code "$VC" --version-name "$VN" --replace-version --auto-add-overlay
 # The built app must hold exactly the offered languages, whatever kind of resource brought one in, each with every text.
 "$BT/aapt2" dump badging build/base.apk > build/res/badging.txt
 "$BT/aapt2" dump resources build/base.apk > build/res/resources.txt
@@ -60,7 +61,7 @@ LAMBDA="$BT/core-lambda-stubs.jar"
 javac -nowarn -Xlint:-options -source 8 -target 8 -encoding UTF-8 -bootclasspath "$JAR" -classpath "$JAR:$LAMBDA" \
     -d build/classes $(find src build/gen -name '*.java')
 python3 strip_mp.py build/classes
-java -cp "$BT/lib/d8.jar" com.android.tools.r8.D8 --release --min-api 26 --lib "$JAR" --output build/dex $(find build/classes -name '*.class')
+java -cp "$BT/lib/d8.jar" com.android.tools.r8.D8 --release --min-api 25 --lib "$JAR" --output build/dex $(find build/classes -name '*.class')
 cp build/base.apk build/unsigned.apk
 (cd build/dex && zip -q -j ../unsigned.apk classes.dex)
 "$BT/zipalign" -f -p 4 build/unsigned.apk build/aligned.apk

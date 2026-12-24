@@ -45,7 +45,7 @@ final class WhatsNew {
     }
 
     /** The release these notes are for: Home shows them once per TV for this name. */
-    static final String RELEASE = "1.5.6";
+    static final String RELEASE = "1.5.7";
 
     /**
      * At most {@link #MAX_ITEMS}, so the card fits a TV screen as it is (it scrolls on a smaller one). The badges
@@ -392,7 +392,7 @@ final class WhatsNew {
 
             prevBtn.setVisibility(step > 0 ? View.VISIBLE : View.GONE);
             boolean last = step >= shown.length - 1;
-            nextBtn.setText(last ? Tr.s(R.string.wn_continue) : "Next  \u203a");
+            nextBtn.setText(last ? Tr.s(R.string.wn_continue) : Tr.s(R.string.wn_next));
             if (last && prevBtn.hasFocus()) nextBtn.requestFocus();
 
             stage.showStep(step, it.color);
@@ -938,8 +938,7 @@ final class WhatsNew {
                 String line = raw.trim();
                 if (line.startsWith("## ")) {
                     String h = line.substring(3).trim();
-                    if (h.startsWith("v1.8.") || h.startsWith("v1.7.") || h.startsWith("v1.6.") || h.startsWith("v1.5.")
-                            || h.startsWith("v1.2.") || h.startsWith("v1.1.") || h.startsWith("v1.0.")) {
+                    if (h.startsWith("v1.2.") || h.startsWith("v1.1.") || h.startsWith("v1.0.")) {
                         break;
                     }
                     currentHeading = h;

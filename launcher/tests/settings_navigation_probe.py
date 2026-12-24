@@ -54,6 +54,7 @@ public class NavProbe {
         static int s(int n) { return n; }
         static Object llp(int a,int b,int c,int d,int e,int f) { return null; }
     }
+    static class V { static Object shape(int a, int b, int c) { return null; } }
     static class TextUtils { static class TruncateAt { static final Object END=null; } }
     static class Gravity { static final int END=5; }
     static class SpannableStringBuilder {

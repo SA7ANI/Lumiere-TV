@@ -980,7 +980,7 @@ final class PhoneSetup {
                 + "</style></head><body>"
                 + "<header class=hero><div class=hero-in>"
                 + "<div class=brand><div class=brand-l><div class=logo><svg viewBox='0 0 24 24' fill=currentColor><path d='M12 2l2.3 7.7L22 12l-7.7 2.3L12 22l-2.3-7.7L2 12l7.7-2.3z'/></svg></div>"
-                + "<h1>Lumiere TV</h1></div><span class=pill-live><span class=dot></span>TV Connected</span></div>"
+                + "<h1>Lumiere TV</h1></div><span class=pill-live><span class=dot></span>" + html(Tr.s(R.string.ps_tv_connected)) + "</span></div>"
                 + "<p class=sub>" + html(Tr.s(R.string.ps_sub)) + "</p>"
                 + "<nav class=nav>"
                 + "<a href='#sec-setup'>" + html(Tr.s(R.string.ps_card_setup)) + "</a>"
@@ -1313,7 +1313,7 @@ final class PhoneSetup {
                 "checkingAddon", Tr.s(R.string.ps_checking_addon), "failed", Tr.s(R.string.ps_failed),
                 "addedDone", Tr.s(R.string.ps_added_done), "noTv", Tr.s(R.string.ps_no_tv), "saved", Tr.s(R.string.ps_saved),
                 "replace", Tr.s(R.string.ps_replace), "plExample", Tr.s(R.string.ps_pl_example),
-                "guideFirst", Tr.s(R.string.ps_guide_first), "guideExample", Tr.s(R.string.ps_guide_example),
+                "guideExample", Tr.s(R.string.ps_guide_example),
                 "saving", Tr.s(R.string.ps_saving), "ownGuide", Tr.s(R.string.ps_own_guide_done),
                 "checkingPl", Tr.s(R.string.ps_checking_pl), "savedDone", Tr.s(R.string.ps_saved_done),
                 "homeLook", Tr.s(R.string.ps_home_look), "homeDigits", Tr.s(R.string.ps_home_digits),

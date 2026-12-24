@@ -136,6 +136,7 @@ public class SettingsActivity extends Activity {
                                   boolean setupHidden) {
         if (setupChecklistExtra) return "setup";
         if ("profiles".equals(extraPage) || "add_profile".equals(extraPage)) return "profiles";
+        if ("backup".equals(extraPage) || "sources".equals(extraPage)) return extraPage;
         if (!setupHidden) {
             // A new TV opens on the checklist; with one step left (often Default home on a TV that uses the Home
             // button) Settings opens where you left off and the checklist waits in the rail with its 3/4.
@@ -1737,7 +1738,8 @@ public class SettingsActivity extends Activity {
         section(Tr.s(R.string.sec_icons_motion));
         action(SettingsIndex.ICON_PACK, this::iconPackLabel, this::pickIconPack);
         toggle(SettingsIndex.REDUCED_MOTION, U.P_REDUCED_MOTION, false);
-        toggle("Card badges", "Show a subtle rating or media type pill on Home cards (off by default).", U.P_CARD_BADGES, false);
+        toggle(SettingsIndex.HIGH_CONTRAST, U.P_HIGH_CONTRAST, false);
+        toggle(Tr.s(R.string.set_card_badges), Tr.s(R.string.set_card_badges_help), U.P_CARD_BADGES, false);
         toggle(SettingsIndex.UI_SOUNDS, U.P_UI_SOUNDS, false);
         toggle(SettingsIndex.INTRO, U.P_INTRO, true);
     }
@@ -1969,8 +1971,8 @@ public class SettingsActivity extends Activity {
         action(SettingsIndex.GUIDE, () -> "\u203a", () -> startActivity(new Intent(this, GuideActivity.class)));
         // never shows the link itself: playlist links usually contain a login
         final LinearLayout plRow = action(SettingsIndex.PLAYLIST.title(), playlistHelp(), this::playlistValue, this::playlistMenu);
-        action("EPG / XMLTV source", "Add an external XMLTV guide URL for Live TV channels and add-ons.",
-                () -> Playlist.guideUrl(this).isEmpty() ? Tr.s(R.string.none) : "Set", this::epgSourceMenu);
+        action(Tr.s(R.string.set_epg_source), Tr.s(R.string.set_epg_source_help),
+                () -> Playlist.guideUrl(this).isEmpty() ? Tr.s(R.string.none) : Tr.s(R.string.set_epg_set), this::epgSourceMenu);
         action(SettingsIndex.TV_ADDONS, this::tvAddonsLabel, this::addonsMenu);
         action(SettingsIndex.NUVIO_LIVE, () -> "\u203a", this::installLiveTv);
         section(Tr.s(R.string.sec_hidden));
@@ -3457,25 +3459,25 @@ public class SettingsActivity extends Activity {
             showPhoneSetup();
             return;
         }
-        String[] opts = {Tr.s(R.string.pl_change_link_phone), "Type EPG URL on TV", "Clear EPG URL"};
-        glassMenu.show("EPG / XMLTV source", "External XMLTV guide URL is active.", opts, 0, which -> {
+        String[] opts = {Tr.s(R.string.pl_change_link_phone), Tr.s(R.string.set_epg_type), Tr.s(R.string.set_epg_clear)};
+        glassMenu.show(Tr.s(R.string.set_epg_source), Tr.s(R.string.set_epg_active), opts, 0, which -> {
             if (which == 0) showPhoneSetup();
             else if (which == 1) promptEpgUrl();
             else {
                 Playlist.setGuideUrl(getApplicationContext(), "");
                 if (Playlist.configured(this)) Playlist.refreshLater(getApplicationContext());
-                say("EPG source cleared", Toast.LENGTH_SHORT);
+                say(Tr.s(R.string.set_epg_cleared), Toast.LENGTH_SHORT);
                 for (Runnable r : refreshers) r.run();
             }
         });
     }
 
     private void promptEpgUrl() {
-        glassMenu.prompt("EPG / XMLTV source", "https://example.com/epg.xml.gz", Playlist.guideUrl(this), Tr.s(R.string.ok), raw -> {
+        glassMenu.prompt(Tr.s(R.string.set_epg_source), "https://example.com/epg.xml.gz", Playlist.guideUrl(this), Tr.s(R.string.ok), raw -> {
             String t = raw == null ? "" : raw.trim();
             if (t.isEmpty()) {
                 Playlist.setGuideUrl(getApplicationContext(), "");
-                say("EPG source cleared", Toast.LENGTH_SHORT);
+                say(Tr.s(R.string.set_epg_cleared), Toast.LENGTH_SHORT);
             } else {
                 String norm = PlaylistParser.normalizeUrl(t);
                 if (norm == null || norm.isEmpty()) {
@@ -3484,7 +3486,7 @@ public class SettingsActivity extends Activity {
                 }
                 Playlist.setGuideUrl(getApplicationContext(), norm);
                 if (Playlist.configured(this)) Playlist.refreshLater(getApplicationContext());
-                say("EPG source saved", Toast.LENGTH_SHORT);
+                say(Tr.s(R.string.set_epg_saved), Toast.LENGTH_SHORT);
             }
             for (Runnable r : refreshers) r.run();
         });
@@ -4077,6 +4079,8 @@ public class SettingsActivity extends Activity {
             children.setVisibility(open ? View.VISIBLE : View.GONE);
             String s = summaryFn != null ? summaryFn.get() : "";
             val.setText((TextUtils.isEmpty(s) ? "" : s + "  ") + (open ? "\u25b4" : "\u25be"));
+            String state = open ? Tr.s(R.string.a11y_expanded) : Tr.s(R.string.a11y_collapsed);
+            head.setContentDescription(title + ", " + state + (TextUtils.isEmpty(s) ? "" : ", " + s));
         };
         refreshers.add(syncGroup);
         syncGroup.run();
@@ -4259,6 +4263,7 @@ public class SettingsActivity extends Activity {
         return switchRow(title, subtitle, () -> prefs.getBoolean(key, def), () -> {
             prefs.edit().putBoolean(key, !prefs.getBoolean(key, def)).apply();
             if ("art_colours".equals(key)) takeAccent();
+            else if (U.P_HIGH_CONTRAST.equals(key)) { V.loadTheme(this); reopenOn = page; recreate(); }
             else for (Runnable r : refreshers) r.run();
         }, personal);
     }
@@ -4281,6 +4286,14 @@ public class SettingsActivity extends Activity {
         track.addView(sw, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         track.addView(knob, U.flp(U.s(18), U.s(18), Gravity.CENTER_VERTICAL | Gravity.START, 3, 0, 3, 0));
         row.addView(track, U.llp(U.s(44), U.s(24), 16, 0, 0, 0));
+        row.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override public void onInitializeAccessibilityNodeInfo(View host, android.view.accessibility.AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setClassName(android.widget.Switch.class.getName());
+                info.setCheckable(true);
+                info.setChecked(isOn.get());
+            }
+        });
         final Runnable refresh = () -> {
             boolean on = isOn.get();
             // On: filled with a clear colour (see V.switchOn), a dark knob on the right. Off: an empty outline and a

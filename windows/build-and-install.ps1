@@ -58,7 +58,7 @@ try {
         }
     }
 
-    & "$BT\aapt2.exe" link -I $Jar -A build\assets --manifest AndroidManifest.xml -o build\base.apk build\res\res.zip @flats --java build\gen --min-sdk-version 26 --target-sdk-version 35 --version-code $vc --version-name $vn --replace-version --auto-add-overlay
+    & "$BT\aapt2.exe" link -I $Jar -A build\assets --manifest AndroidManifest.xml -o build\base.apk build\res\res.zip @flats --java build\gen --min-sdk-version 25 --target-sdk-version 35 --version-code $vc --version-name $vn --replace-version --auto-add-overlay
 
     & "$BT\aapt2.exe" dump badging build\base.apk | Out-File -Encoding utf8 build\res\badging.txt
     & "$BT\aapt2.exe" dump resources build\base.apk | Out-File -Encoding utf8 build\res\resources.txt
@@ -72,7 +72,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "strip_mp.py failed" }
 
     jar cf build\classes.jar -C build\classes .
-    java -cp "$BT\lib\d8.jar" com.android.tools.r8.D8 --release --min-api 26 --lib $Jar --output build\dex build\classes.jar
+    java -cp "$BT\lib\d8.jar" com.android.tools.r8.D8 --release --min-api 25 --lib $Jar --output build\dex build\classes.jar
     if ($LASTEXITCODE -ne 0) { throw "d8 failed" }
 
     Copy-Item -Force build\base.apk build\unsigned.apk

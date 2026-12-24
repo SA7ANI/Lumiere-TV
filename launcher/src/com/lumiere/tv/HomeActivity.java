@@ -1159,6 +1159,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             return;
         }
         if ("edge".equals(key) || V.P_SIZE.equals(key) || Finish.P_KIND.equals(key) || Finish.P_GLASS_TINT.equals(key)
+                || U.P_HIGH_CONTRAST.equals(key)
                 || U.P_DOCK_SHAPE.equals(key) || U.P_DOCK_SIZE.equals(key) || U.P_DOCK_DIVIDER.equals(key)
                 || U.P_DOCK_CARDS.equals(key) || U.P_DOCK_LIMIT.equals(key) || U.P_SPOT_MINIMAL.equals(key)
                 || "theme".equals(key) || "art_colours".equals(key)
@@ -1288,7 +1289,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             liveHomeChanged();
         } else if (U.P_LIVE_OPENS.equals(key)) {
             liveOpensChanged();
-        } else if (U.P_ICON_REV.equals(key)) {
+        } else if (U.P_ICON_REV.equals(key) || IconPacks.P_PACK.equals(key)) {
             loadApps();
             refreshSettingsButtonIcon();
         } else if (key.startsWith("cat_") || key.startsWith("hide_")) {
@@ -1564,7 +1565,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             }
         });
         controlCenter = new ControlCenterSheet(this, root, new ControlCenterSheet.Host() {
-            @Override public void openSleepMenu() { HomeActivity.this.openSleepMenu(); }
+            @Override public void openSleepMenu() { HomeActivity.this.openSleepTimer(); }
             @Override public void enterAmbient() { HomeActivity.this.enterAmbient(); }
             @Override public void toggleEvening() {
                 boolean cur = prefs.getBoolean("evening", true);
@@ -2233,7 +2234,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // Later has the focus, and a press that began before the notice could be seen picks nothing (Codex, RC4)
         // Offered once it's there to see (also when Home is left while it's open): not when it goes before it has faded in
         glassMenu.offer(Tr.s(R.string.hm_update_title, latest), Tr.s(R.string.hm_update_text),
-                new String[] {Tr.s(R.string.upd_install_now_button), "Ignore"}, 0,
+                new String[] {Tr.s(R.string.upd_install_now_button), Tr.s(R.string.ignore)}, 0,
                 () -> Updater.markOffered(this, latest), which -> {
                     if (which == 0) {
                         Updater.markOffered(this, latest);
@@ -4245,7 +4246,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (!TextUtils.isEmpty(art)) loadArt(iv, art, tw);
         if (prefs.getBoolean(U.P_CARD_BADGES, false)) {
             String badgeTxt = it.vote > 0 ? String.format(Locale.US, "\u2605 %.1f", it.vote)
-                    : ("series".equalsIgnoreCase(it.type) || "tv".equalsIgnoreCase(it.type) ? Tr.s(R.string.series) : Tr.s(R.string.film));
+                    : ("series".equalsIgnoreCase(it.type) || "tv".equalsIgnoreCase(it.type) ? Tr.s(R.string.one_series) : Tr.s(R.string.film));
             TextView pill = V.text(this, badgeTxt, 9f, 700, 0xF4FFFFFF);
             pill.setPadding(V.dp(6), V.dp(2), V.dp(6), V.dp(2));
             pill.setBackground(V.shape(0xB4080C14, 7, 0x38FFFFFF));
@@ -4254,9 +4255,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         wrap.addView(t, new FrameLayout.LayoutParams(tw, th, Gravity.CENTER));
 
         final View ring = new View(this);
-        GradientDrawable rg = V.shape(0, 14, 0);
-        rg.setStroke(V.dp(1.5f), V.FOCUS);
-        ring.setBackground(rg);
+        ring.setBackground(V.focusRing(14, 1.5f));
         ring.setAlpha(0f);
         wrap.addView(ring, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
 
@@ -4494,17 +4493,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         wrap.addView(t, new FrameLayout.LayoutParams(tw, th, Gravity.CENTER));
 
         final View ring = new View(this);
-        GradientDrawable rg = V.shape(0, 16, 0);
-        rg.setStroke(V.dp(1.5f), V.FOCUS);
-        ring.setBackground(rg);
+        ring.setBackground(V.focusRing(16, 1.5f));
         ring.setAlpha(0f);
         wrap.addView(ring, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
 
         wrap.setContentDescription(Tr.s(R.string.see_all));
         wrap.setOnFocusChangeListener((v, has) -> {
-            v.animate().scaleX(has ? 1.07f : 1f).scaleY(has ? 1.07f : 1f).setDuration(V.FOCUS_MS)
+            v.animate().scaleX(cardZoom(v, has)).scaleY(cardZoom(v, has)).setDuration(focusMs())
                     .setInterpolator(new DecelerateInterpolator()).start();
-            ring.animate().alpha(has ? 1f : 0f).setDuration(V.FOCUS_MS).start();
+            ring.animate().alpha(has ? 1f : 0f).setDuration(focusMs()).start();
         });
         wrap.setOnClickListener(v -> {
             if (catalogGrid == null) return;
@@ -4557,9 +4554,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         wrap.addView(t, new FrameLayout.LayoutParams(tw, th, Gravity.CENTER));
 
         final View ring = new View(this);
-        GradientDrawable rg = V.shape(0, 14, 0);
-        rg.setStroke(V.dp(1.5f), V.FOCUS);
-        ring.setBackground(rg);
+        ring.setBackground(V.focusRing(14, 1.5f));
         ring.setAlpha(0f);
         wrap.addView(ring, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
 
@@ -5252,9 +5247,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         wrap.addView(t, new FrameLayout.LayoutParams(tw, th, Gravity.CENTER));
 
         final View ring = new View(this);
-        GradientDrawable rg = V.shape(0, 14, 0);
-        rg.setStroke(V.dp(1.5f), V.FOCUS);
-        ring.setBackground(rg);
+        ring.setBackground(V.focusRing(14, 1.5f));
         ring.setAlpha(0f);
         wrap.addView(ring, new FrameLayout.LayoutParams(-1, -1));
 

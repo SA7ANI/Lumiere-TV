@@ -15,6 +15,7 @@ import android.view.ViewTreeObserver;
  */
 final class FocusRing extends View implements ViewTreeObserver.OnPreDrawListener {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint haloPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final float radius, stroke;
     private final RectF rect = new RectF(), from = new RectF(), live = new RectF();
     private final int[] me = new int[2], at = new int[2];
@@ -34,6 +35,9 @@ final class FocusRing extends View implements ViewTreeObserver.OnPreDrawListener
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(stroke);
         paint.setColor(Finish.kind == Finish.LIQUID_GLASS ? 0x78FFFFFF : V.FOCUS);
+        haloPaint.setStyle(Paint.Style.STROKE);
+        haloPaint.setStrokeWidth(stroke + V.dpf(1.8f));
+        haloPaint.setColor(0x7A000000);
         setAlpha(0f);
     }
 
@@ -168,7 +172,9 @@ final class FocusRing extends View implements ViewTreeObserver.OnPreDrawListener
     @Override protected void onDraw(Canvas c) {
         if (rect.isEmpty()) return; // also drawn while it fades out
         if (target != null) zoom = target.getScaleX();
-        c.drawRoundRect(rect, radius * zoom, radius * zoom, paint);
+        float r = radius * zoom;
+        c.drawRoundRect(rect, r, r, haloPaint);
+        c.drawRoundRect(rect, r, r, paint);
     }
 
     private float zoom = 1f;

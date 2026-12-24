@@ -69,6 +69,11 @@ final class CatalogGridSheet {
 
     void close() {
         gen++;
+        shown.clear();
+        seenKeys.clear();
+        rowsBox = null;
+        subView = null;
+        styleBtn = null;
         if (overlay != null) {
             final FrameLayout o = overlay;
             overlay = null;
@@ -162,7 +167,7 @@ final class CatalogGridSheet {
         sbp.rightMargin = V.dp(8);
         head.addView(styleBtn, sbp);
 
-        TextView closeBtn = V.text(host, Tr.s(android.R.string.cancel).equals("Cancel") ? "Close" : "Back", 11, 600, V.TEXT);
+        TextView closeBtn = V.text(host, Tr.s(R.string.close), 11, 600, V.TEXT);
         closeBtn.setPadding(V.dp(14), V.dp(7), V.dp(14), V.dp(7));
         GradientDrawable cbg = V.shape(0x22FFFFFF, 16, 0);
         cbg.setStroke(Math.max(1, V.dp(1f)), 0x44FFFFFF);
@@ -256,7 +261,9 @@ final class CatalogGridSheet {
     private void syncStyleBtn() {
         if (styleBtn == null) return;
         boolean banner = U.prefs(host).getBoolean(U.P_GRID_BANNER, false);
-        styleBtn.setText(banner ? Tr.s(R.string.set_grid_banner) : Tr.s(R.string.set_grid_poster));
+        String lbl = banner ? Tr.s(R.string.set_grid_banner) : Tr.s(R.string.set_grid_poster);
+        styleBtn.setText(lbl);
+        styleBtn.setContentDescription(Tr.s(R.string.set_layout_grid_style) + ": " + lbl);
     }
 
     private void rebuildGrid() {
@@ -366,9 +373,7 @@ final class CatalogGridSheet {
         wrap.addView(card, new FrameLayout.LayoutParams(pw, ph, Gravity.CENTER));
 
         final View ring = new View(host);
-        GradientDrawable rg = V.shape(0, 13, 0);
-        rg.setStroke(V.dp(1.8f), V.FOCUS);
-        ring.setBackground(rg);
+        ring.setBackground(V.focusRing(13, 1.8f));
         ring.setAlpha(0f);
         wrap.addView(ring, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
 
