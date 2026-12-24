@@ -2,6 +2,9 @@
 
 Use this template whenever publishing or updating the `latest` GitHub release (`Lumiere TV v<VERSION>`) with `LumiereTV.apk`.
 
+- **Major/Minor releases (`1.4.0`, `1.5.0`, `1.6.0`):** Highlight all headline features of that series.
+- **Patch releases (`1.5.1`, `1.5.2`, `1.5.3`):** Keep the full `1.5.0` major feature sections in the description and **fold the patch updates/fixes into the same release description** (with `Fixed in <SERIES>` / `What's New in <VERSION>`), so new users visiting `latest` always see the complete release highlights rather than only a tiny patch note.
+
 ```markdown
 <img src="https://raw.githubusercontent.com/SA7ANI/Lumiere-TV/main/screenshots/lumiere-spotlight-v1.4.png" alt="Lumiere TV full-bleed film artwork above the Liquid Glass Cinema Dock" width="100%">
 
