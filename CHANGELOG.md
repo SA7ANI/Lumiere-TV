@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.5.8](#v158) | 25 Dec 2026 | Faster D-pad &amp; animation responsiveness (dirty-rect FocusRing, tightened Glide &amp; hero transitions, Liquid Glass fallback, backdrop drift rest on input) and **Open Lumiere on TV restart** fix for Android 10+ |
 | [v1.5.7](#v157) | 25 Dec 2026 | Firestick 4K 1st Gen (API 25) startup fix, Icon Pack instant refresh, Control Center Sleep Timer &amp; in-app Changelog fixes (#6), Service page virtualization, focus contrast halo &amp; TalkBack accessibility |
 | [v1.5.6](#v156) | 24 Dec 2026 | Low-RAM &amp; GPU stress-test optimizations: auto-paused backdrop drift on <=2 GB devices, removed per-row fading-edge &amp; card hardware-layer thrashing |
 | [v1.5.5](#v155) | 24 Dec 2026 | Restored official TMDB PNG logos on all supported Banner (Landscape) cards and removed duplicate text overlays |
@@ -66,6 +67,17 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+<a id="v158"></a>
+## v1.5.8 — 25 Dec 2026
+
+- **UI Responsiveness & Animation Optimizations:**
+  - Replaced full-screen `FocusRing` invalidations with dirty-rect `invalidate()` covering only the moving ring's bounds.
+  - Replaced per-pixel `LIQUID_GLASS_AGSL` `RuntimeShader` evaluation with fast Skia `drawLiquidFallback` while preserving `LAYER_TYPE_HARDWARE` panel caching.
+  - Tightened `V.FOCUS_MS` (`110ms`, `65ms` on low-RAM TVs), `Glide` ring transitions (`100–145ms`), hero text debounce/cross-fade (`80ms` / `70–140ms`, instant on low-RAM TVs), and shelf/dock slide durations (`130–160ms`).
+  - Paused `HeroWall` Ken Burns drift (`1800ms`) and rested `AtmosphereView` particles during D-pad navigation.
+- **Open Lumiere on TV Restart Fix (Android 10+):**
+  - Routed boot launch through `HomeButtonService` (Accessibility Service, exempt from Android 10–15 Background Activity Launch restrictions) using `Settings.Global.BOOT_COUNT` and `HomeActivity.homeIntent(...)`, with a `UserManager.isUserUnlocked()` guard in `BootReceiver`.
 
 <a id="v157"></a>
 ## v1.5.7 — 25 Dec 2026

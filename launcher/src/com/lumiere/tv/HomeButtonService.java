@@ -179,6 +179,30 @@ public class HomeButtonService extends AccessibilityService {
         }
     }
 
+    /** Whether {@link #launchFromBoot} can open Home directly (AccessibilityService bypasses Android 10+ BAL). */
+    static boolean launchFromBoot() {
+        HomeButtonService s = live;
+        if (s == null) return false;
+        s.launchOnBootIfNeeded();
+        return true;
+    }
+
+    private void launchOnBootIfNeeded() {
+        try {
+            if (!U.prefs(this).getBoolean(U.P_LAUNCH_ON_BOOT, true)) return;
+            if (SystemClock.elapsedRealtime() >= 180_000L) return;
+            int bootCount = android.provider.Settings.Global.getInt(getContentResolver(),
+                    android.provider.Settings.Global.BOOT_COUNT, -1);
+            android.content.SharedPreferences st = getSharedPreferences(STATE, MODE_PRIVATE);
+            if (bootCount > 0 && st.getInt("boot_count", -1) == bootCount) return;
+            if (bootCount > 0) st.edit().putInt("boot_count", bootCount).apply();
+            if (!HomeActivity.onScreen()) {
+                android.util.Log.i(TAG, "boot complete: opening Lumiere");
+                openLumiere();
+            }
+        } catch (Throwable ignored) {}
+    }
+
     /** Recent apps, as two quick presses of Home open them. */
     static boolean recents() {
         HomeButtonService s = live;
@@ -230,6 +254,7 @@ public class HomeButtonService extends AccessibilityService {
         } catch (Throwable ignored) {
             // Never take the service down over this; the next Home press still brings Lumiere.
         }
+        launchOnBootIfNeeded();
         Sleep.arm(this); // after a restart of a TV where Lumiere isn't the home app
     }
 

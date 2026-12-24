@@ -1,6 +1,6 @@
 # Lumiere TV · Features and Live TV
 
-A full guide to what Lumiere TV 1.5.7 includes on your TV. Return to the [README](../README.md), or see [Help and privacy](help-and-privacy.md) and [Build and tools](build-and-tools.md).
+A full guide to what Lumiere TV 1.5.8 includes on your TV. Return to the [README](../README.md), or see [Help and privacy](help-and-privacy.md) and [Build and tools](build-and-tools.md).
 
 ## Home
 

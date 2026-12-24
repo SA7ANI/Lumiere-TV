@@ -1,6 +1,6 @@
 # Lumiere TV · Help, setup and privacy
 
-Device setup, troubleshooting, privacy details and acknowledgements for Lumiere TV 1.5.7. Return to the [README](../README.md), or see [Features and Live TV](features.md) and [Build and tools](build-and-tools.md).
+Device setup, troubleshooting, privacy details and acknowledgements for Lumiere TV 1.5.8. Return to the [README](../README.md), or see [Features and Live TV](features.md) and [Build and tools](build-and-tools.md).
 
 ## Install from a computer
 
