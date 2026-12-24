@@ -1880,19 +1880,32 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final FrameLayout[] ccRef = new FrameLayout[1];
         final java.util.function.BiConsumer<View, Boolean> glidePill = (btn, has) -> {
             if (has) {
-                float tx = btn.getLeft();
-                if (topFocusPill.getAlpha() < 0.05f) {
-                    topFocusPill.setTranslationX(tx);
-                    topFocusPill.setScaleX(0.92f);
-                    topFocusPill.setScaleY(0.92f);
-                }
-                topFocusPill.animate().translationX(tx).alpha(1f).scaleX(1.06f).scaleY(1.06f)
-                        .setDuration(focusMs()).setInterpolator(new DecelerateInterpolator()).start();
+                Runnable place = () -> {
+                    if (!btn.hasFocus()) return;
+                    float tx = btn.getLeft();
+                    if (topFocusPill.getAlpha() < 0.05f) {
+                        topFocusPill.setTranslationX(tx);
+                        topFocusPill.setScaleX(0.92f);
+                        topFocusPill.setScaleY(0.92f);
+                    }
+                    topFocusPill.animate().translationX(tx).alpha(1f).scaleX(1.06f).scaleY(1.06f)
+                            .setDuration(focusMs()).setInterpolator(new DecelerateInterpolator()).start();
+                };
+                if (btn.getWidth() == 0) btn.post(place);
+                else place.run();
             } else if (!searchBtn.hasFocus() && (hdmiBtn == null || !hdmiBtn.hasFocus())
                     && (ccRef[0] == null || !ccRef[0].hasFocus())) {
                 topFocusPill.animate().alpha(0f).scaleX(0.92f).scaleY(0.92f).setDuration(focusMs()).start();
             }
         };
+        right.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            View focused = searchBtn != null && searchBtn.hasFocus() ? searchBtn
+                    : hdmiBtn != null && hdmiBtn.hasFocus() ? hdmiBtn
+                    : ccRef[0] != null && ccRef[0].hasFocus() ? ccRef[0] : null;
+            if (focused != null && topFocusPill.getAlpha() > 0.05f) {
+                topFocusPill.setTranslationX(focused.getLeft());
+            }
+        });
 
         searchBtn = capsuleIconButton(new Icon(this, Icon.SEARCH), Tr.s(R.string.search), btnDp, v -> {
             if (searchSheet != null) { searchSheet.show(); updateAtmospherePause(); }

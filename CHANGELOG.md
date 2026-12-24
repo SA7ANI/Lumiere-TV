@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.5.10](#v1510) | 25 Dec 2026 | Full **Liquid Glass** on low-end (`<= 2 GB` RAM) TVs across cards &amp; Clear-to-Tinted mode, plus fixed top-right capsule focus pill alignment |
 | [v1.5.9](#v159) | 25 Dec 2026 | Removed Home &amp; Settings fading-edge `saveLayer` passes (fixing Android 11 scroll black-screen/crash) and fixed **Open Accessibility** on Android 11 TVs |
 | [v1.5.8](#v158) | 25 Dec 2026 | Faster D-pad &amp; animation responsiveness (dirty-rect FocusRing, tightened Glide &amp; hero transitions, Liquid Glass fallback, backdrop drift rest on input) and **Open Lumiere on TV restart** fix for Android 10+ |
 | [v1.5.7](#v157) | 25 Dec 2026 | Firestick 4K 1st Gen (API 25) startup fix, Icon Pack instant refresh, Control Center Sleep Timer &amp; in-app Changelog fixes (#6), Service page virtualization, focus contrast halo &amp; TalkBack accessibility |
@@ -68,6 +69,12 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+<a id="v1510"></a>
+## v1.5.10 — 25 Dec 2026
+
+- **Full Liquid Glass on Low-End TVs:** Removed the `!lowRam` restriction on `Finish.CARD` surfaces and enabled `Glass.soft()` on low-RAM (`<= 2 GB`) TVs so cards, tiles, and Clear-to-Tinted Liquid Glass render consistently across all devices.
+- **Top-Right Capsule Focus Pill Fix:** Deferred `topFocusPill` placement until layout completes and added an `OnLayoutChangeListener` in `HomeActivity` so the white highlight circle never gets stuck at `x = 0` behind the Search icon.
 
 <a id="v159"></a>
 ## v1.5.9 — 25 Dec 2026

@@ -129,7 +129,7 @@ final class Glass {
         lastCaptureAt = android.os.SystemClock.uptimeMillis();
         work.getPixels(px, 0, BW, 0, 0, BW, BH);
         final int[] p = px, t = tmp;
-        final boolean needSoft = Finish.isGlass() && !(lowRam && Finish.kind == Finish.LIQUID_GLASS);
+        final boolean needSoft = Finish.isGlass();
         final int[] clear;
         if (needSoft) {
             if (clearBuf == null || clearBuf.length != px.length) clearBuf = new int[px.length];

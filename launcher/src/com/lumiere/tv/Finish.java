@@ -620,7 +620,7 @@ final class Finish {
                     c.drawRoundRect(box, r, r, flat);
                 }
             } else if (look == CARD) {
-                Bitmap art = kind == LIQUID_GLASS && !lowRam && homeBehind(host.getContext())
+                Bitmap art = kind == LIQUID_GLASS && homeBehind(host.getContext())
                         ? Glass.latestBlurred() : null;
                 if (art != null && !art.isRecycled()) {
                     if (shaderArt != art || shaderArtRef == null) {
