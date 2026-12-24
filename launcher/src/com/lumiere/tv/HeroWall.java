@@ -117,7 +117,7 @@ class HeroWall extends FrameLayout implements Glass.Source {
         n.setImageBitmap(b);
         n.bringToFront();
         n.animate().alpha(1f).setDuration(fade).setInterpolator(new LinearInterpolator())
-                .setUpdateListener(a -> Glass.markDirty()).start();
+                .withEndAction(Glass::markDirty).start();
         Glass.markDirty();
 
         driftView = n;
@@ -182,8 +182,7 @@ class HeroWall extends FrameLayout implements Glass.Source {
             driftView.setScaleY(z);
             driftView.setTranslationX(-getWidth() * 0.035f * d);
             driftView.setTranslationY(-getHeight() * 0.012f * d);
-            Glass.markDirty();
-            postDelayed(this, 33);
+            postDelayed(this, 50);
         }
     };
 

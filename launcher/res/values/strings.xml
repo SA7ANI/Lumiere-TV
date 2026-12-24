@@ -1613,13 +1613,13 @@
     <string name="wn_shelves">Prefer every shelf at once, as before? Turn off One shelf at a time in Settings › Home &amp; ambient.</string>
     <string name="wn_trailers_title">In-app trailers</string>
     <string name="wn_trailers">Watch YouTube trailers right inside Lumiere TV with D-pad Play/Pause and 10s seek controls.</string>
-    <string name="wn_ott_title">“See all” Grid &amp; 500+ Titles</string>
-    <string name="wn_ott">Every Streaming Platform and Catalogs row now opens a full 6-column grid view (configurable at row start or end).</string>
-    <string name="wn_cc">Bento Control Center with Turn off, Wi-Fi, Evening, Recent &amp; RAM bar, Sleep, Boost, Ambient, Bluetooth &amp; Settings.</string>
-    <string name="wn_topbar_title">Hold OK &amp; Interactive Clock</string>
-    <string name="wn_topbar">Click the top-left Clock for quick toggles, or hold OK on Profile, Search, HDMI, and All apps for instant shortcuts.</string>
-    <string name="wn_recents_title">Compact CW, Changelog &amp; API 25</string>
-    <string name="wn_recents">Compact Mode fits ~4.5 Continue Watching cards, Liquid Glass in-app Changelog, and Android 7.1 / Fire OS 6 fixes.</string>
+    <string name="wn_ott_title">Redesigned Settings &amp; Groups</string>
+    <string name="wn_ott">2 clean categories (Appearance, Content &amp; system), collapsible Bento groups, and an Apple-style floating Liquid Glass sheet.</string>
+    <string name="wn_cc">Working Android TV Bluetooth shortcut, live Wi-Fi &amp; Evening tiles, RAM bar, Sleep timer, Boost &amp; Ambient.</string>
+    <string name="wn_topbar_title">Interactive What’s New &amp; Phone Setup</string>
+    <string name="wn_topbar">Step-by-step Liquid Glass What’s new with animated previews, plus a frosted-glass Phone Setup page with quick-jump tabs.</string>
+    <string name="wn_recents_title">60fps Smoothness &amp; Fixes</string>
+    <string name="wn_recents">Stopped background Glass blur thrashing, isolated UI click sounds, fixed live RAM pill updates, and older TV Accessibility.</string>
     <string name="wn_remote_title">Click &amp; Hold remote</string>
     <string name="wn_remote">Map separate Click and Hold actions per remote button across 16 shortcuts in Settings › Device &amp; remote.</string>
     <string name="wn_glass60_title">Dock-Matched Glass &amp; Frost</string>
@@ -1903,4 +1903,12 @@
     <string name="set_layout_see_all_words">see all grid view beginning end catalog position</string>
     <string name="set_see_all_end">End of row</string>
     <string name="set_see_all_start">Beginning of row</string>
+    <string name="set_spot_filters">Spotlight filters</string>
+    <string name="set_spot_filters_help">Choose what appears in the Spotlight, minimum rating, rotation speed, and refresh interval</string>
+    <string name="set_dock_appearance">Dock appearance &amp; behavior</string>
+    <string name="set_dock_appearance_help">Customize dock style, shape, icon size, pinned app count, divider, and auto-hide</string>
+    <string name="set_ambient_group_help">Configure Ambient mode timeout, TV screensaver, artwork rotation, and clock</string>
+    <string name="rail_sec_appearance">Appearance</string>
+    <string name="rail_sec_content">Content &amp; system</string>
+    <string name="rail_sec_system">System</string>
 </resources>

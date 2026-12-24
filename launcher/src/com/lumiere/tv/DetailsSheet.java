@@ -636,11 +636,19 @@ final class DetailsSheet {
             overlay.setVisibility(View.VISIBLE);
             overlay.animate().cancel();
             card.animate().cancel();
-            overlay.setAlpha(0f);
-            card.setScaleX(0.95f);
-            card.setScaleY(0.95f);
-            overlay.animate().alpha(1f).setDuration(220).start();
-            card.animate().scaleX(1f).scaleY(1f).setDuration(260).setInterpolator(new DecelerateInterpolator(1.6f)).start();
+            if (V.reducedMotion(act)) {
+                overlay.setAlpha(1f);
+                card.setScaleX(1f);
+                card.setScaleY(1f);
+                card.setTranslationY(0f);
+            } else {
+                overlay.setAlpha(0f);
+                card.setScaleX(0.95f);
+                card.setScaleY(0.95f);
+                card.setTranslationY(V.dpf(10));
+                overlay.animate().alpha(1f).setDuration(200).setInterpolator(V.EASE_OUT).start();
+                card.animate().scaleX(1f).scaleY(1f).translationY(0f).setDuration(230).setInterpolator(V.EASE_OUT).start();
+            }
         }
         bindNode(node);
     }
@@ -1251,7 +1259,7 @@ final class DetailsSheet {
             styleFilterChip(chip, fKey.equals(personFilter), false);
             chip.setOnFocusChangeListener((v, has) -> {
                 styleFilterChip(chip, fKey.equals(personFilter), has);
-                chip.animate().scaleX(has ? 1.05f : 1f).scaleY(has ? 1.05f : 1f).setDuration(130).start();
+                chip.animate().scaleX(has ? 1.05f : 1f).scaleY(has ? 1.05f : 1f).setDuration(130).setInterpolator(V.EASE_OUT).start();
             });
             chip.setOnClickListener(v -> {
                 if (fKey.equals(personFilter)) return;
@@ -1365,7 +1373,7 @@ final class DetailsSheet {
         wrap.addView(ring, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
 
         wrap.setOnFocusChangeListener((v, has) -> {
-            wrap.animate().scaleX(has ? POSTER_ZOOM : 1f).scaleY(has ? POSTER_ZOOM : 1f).setDuration(150).start();
+            wrap.animate().scaleX(has ? POSTER_ZOOM : 1f).scaleY(has ? POSTER_ZOOM : 1f).setDuration(150).setInterpolator(V.EASE_OUT).start();
             ring.animate().alpha(has ? 1f : 0f).setDuration(140).start();
             if (focusCaption != null) focusCaption.animate().alpha(has ? 1f : 0f).setDuration(140).start();
         });

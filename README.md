@@ -11,8 +11,8 @@ No ads, no tracking, no accounts — just your films, shows, Live TV, and apps.
 
 <br>
 
-[![Release v1.4.14](https://img.shields.io/badge/Release-v1.4.14-E8B47B?style=flat&labelColor=0D1117)](https://github.com/SA7ANI/Lumiere-TV/releases/latest)
-[![Downloads](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/SA7ANI/Lumiere-TV/main/.github/downloads.json&style=flat&color=38BDF8&labelColor=0D1117)](https://github.com/SA7ANI/Lumiere-TV/releases)
+[![Release v1.5.0](https://img.shields.io/badge/Release-v1.5.0-E8B47B?style=flat&labelColor=0D1117)](https://github.com/SA7ANI/Lumiere-TV/releases/latest)
+[![Downloads](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/SA7ANI/Lumiere-TV/downloads-data/downloads.json&style=flat&color=38BDF8&labelColor=0D1117)](https://github.com/SA7ANI/Lumiere-TV/releases)
 [![Android TV 7.1+](https://img.shields.io/badge/Android%20TV-7.1%2B-34D399?style=flat&labelColor=0D1117)](#what-works-on-each-tv)
 [![Stars](https://img.shields.io/github/stars/SA7ANI/Lumiere-TV?style=flat&label=Stars&color=FBBF24&labelColor=0D1117)](https://github.com/SA7ANI/Lumiere-TV/stargazers)
 [![License: GPL-3.0](https://img.shields.io/github/license/SA7ANI/Lumiere-TV?style=flat&label=License&color=94A3B8&labelColor=0D1117)](LICENSE)

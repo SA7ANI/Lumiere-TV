@@ -458,12 +458,12 @@ final class Finish {
 
         Surface(View host, float radius, int look) {
             this.host = host;
-            this.lowRam = U.lowRam(host.getContext());
+            this.lowRam = host != null && U.lowRam(host.getContext());
             this.radius = radius;
             this.look = look;
             line.setStyle(Paint.Style.STROKE);
             mesh.setColor(0xFFFFFFFF);
-            if (isGlass() && look != CAP && look != CARD) Glass.registerOnce(host); // redrawn as the picture moves
+            if (host != null && isGlass() && look != CAP && look != CARD) Glass.registerOnce(host); // redrawn as the picture moves
         }
 
         void setRing(boolean ring) {

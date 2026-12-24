@@ -114,6 +114,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     // top bar
     private TextView clock, weatherText;
+    private LinearLayout clockCap;
     private WeatherGlyph weatherIcon;
     private View weatherDivider;
     private long weatherAt;
@@ -214,7 +215,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         @Override public void run() {
             if (!perfRunning) return;
             updatePerfHudText(true);
-            U.MAIN.postDelayed(this, 1000L);
+            U.MAIN.postDelayed(this, 2000L);
         }
     };
     private boolean cinemaDock, shelvesOpen;
@@ -572,6 +573,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         updateEvening(false);
         Sleep.arm(this);
         updateSleepChip();
+        refreshPerfHud();
         if (wall != null) { wall.resume(); Glass.setSource(wall); Glass.start(); }
         restorePictures();
         updateAtmosphere();
@@ -907,7 +909,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 && Glide.sameHeldPress(e.getRepeatCount(), e.getKeyCode(), e.getDownTime(), columnWaitCode, columnWaitDownTime)) return true;
         if (e.getAction() == KeyEvent.ACTION_DOWN) {
             firstKeyDone = true; inputVersion++; dropColumnWait();
-            if (e.getRepeatCount() == 0 && prefs != null && prefs.getBoolean(U.P_UI_SOUNDS, false)) playUiTick(e.getKeyCode());
+            if (e.getRepeatCount() == 0) U.playUiTick(this, e.getKeyCode());
         }
         if (atmosphere != null && e.getAction() == KeyEvent.ACTION_DOWN) {
             int k = e.getKeyCode();
@@ -967,6 +969,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 }
             }
             // Deterministic Top-Bar <-> Spotlight / Shelves D-pad routing
+            if ((code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT)
+                    && f != null && topBarBtns.contains(f)) {
+                List<View> vis = visibleTopBar();
+                int idx = vis.indexOf(f);
+                if (idx >= 0) {
+                    int next = code == KeyEvent.KEYCODE_DPAD_LEFT ? idx - 1 : idx + 1;
+                    if (next >= 0 && next < vis.size()) vis.get(next).requestFocus();
+                    return true;
+                }
+            }
             if (code == KeyEvent.KEYCODE_DPAD_DOWN && f != null && topBarBtns.contains(f)) {
                 if (cinemaDock && shelvesOpen) {
                     View target = firstShelfItem();
@@ -1495,7 +1507,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         cwHas = false; wlHas = false;
         dockArea = null; dockRow = null; shelvesBox = null; shelfCue = null; dockCaption = null; dockPillView = null; dockSnow = null; heroGap = null;
         dockAutoHidden = false;
-        perfChip = null; perfText = null;
         U.MAIN.removeCallbacks(dockIdleHide);
         if (cinemaDock) {
             heroGap = space(18);
@@ -1707,7 +1718,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         bar.setPadding(V.px(EDGE), 0, V.px(EDGE), 0);
 
         // Left: compact Apple-style liquid-glass capsule (clock + weather) — click opens quick clock/weather/song menu
+        topBarBtns.clear();
         LinearLayout cap = U.row(this);
+        clockCap = cap;
+        cap.setId(View.generateViewId());
         cap.setGravity(Gravity.CENTER_VERTICAL);
         cap.setPadding(V.dp(13), 0, V.dp(CAP_END), 0);
         Glass.Panel capGlass = new Glass.Panel(cap, V.dp(barH / 2f) / U.k, TOP_GLASS, 34);
@@ -1718,17 +1732,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         cap.setFocusable(true);
         cap.setFocusableInTouchMode(true);
         cap.setOnFocusChangeListener((v, has) -> {
-            v.animate().scaleX(has ? 1.04f : 1f).scaleY(has ? 1.04f : 1f).setDuration(focusMs()).start();
-            if (has) {
-                GradientDrawable fg = V.shape(0x28FFFFFF, barH / 2f, 0);
-                fg.setStroke(Math.max(1, V.dp(1.5f)), V.FOCUS);
-                v.setBackground(fg);
-            } else {
-                v.setBackground(capIdleBg);
-            }
+            v.setBackground(has ? focusGlass(v, V.dpf(barH / 2f)) : capIdleBg);
+            v.animate().scaleX(cardZoom(v, has)).scaleY(cardZoom(v, has)).setDuration(focusMs()).start();
             topBarFocus(has);
         });
         cap.setOnClickListener(v -> showClockMenu());
+        topBarBtns.add(cap);
         clock = V.text(this, "", 13.5f, 600, V.TEXT);
         clock.setLetterSpacing(0.01f);
         clock.setShadowLayer(V.dpf(3), 0, V.dpf(1), 0x80000000);
@@ -1789,8 +1798,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final Drawable sleepBg = Finish.dock(sleepChip, V.dpf(barH / 2f), sleepGlass);
         sleepChip.setBackground(sleepBg);
         sleepChip.setOnFocusChangeListener((v, has) -> {
-            sleepChip.setBackground(has ? focusGlass(sleepChip, V.dpf(barH / 2f)) : sleepBg);
-            sleepChip.animate().scaleX(cardZoom(sleepChip, has)).scaleY(cardZoom(sleepChip, has)).setDuration(focusMs()).start();
+            v.setBackground(has ? focusGlass(v, V.dpf(barH / 2f)) : sleepBg);
+            v.animate().scaleX(cardZoom(v, has)).scaleY(cardZoom(v, has)).setDuration(focusMs()).start();
             topBarFocus(has);
         });
         sleepChip.setOnClickListener(v -> openSleepMenu());
@@ -1804,19 +1813,39 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         sleepChip.setVisibility(View.GONE);
         left.addView(sleepChip, lp(U.WRAP, V.dp(barH), 8, 0, 0, 0));
 
-        // Live RAM details HUD (non-focusable glass pill showing used / total and free RAM when enabled).
+        // Interactive Live RAM details HUD (click opens RAM menu; long-press boosts RAM).
         perfChip = U.row(this);
-        perfChip.setFocusable(false);
-        perfChip.setClickable(false);
+        perfChip.setId(View.generateViewId());
+        perfChip.setFocusable(true);
+        perfChip.setFocusableInTouchMode(true);
         perfChip.setGravity(Gravity.CENTER_VERTICAL);
         perfChip.setPadding(V.dp(10), 0, V.dp(10), 0);
         final Glass.Panel perfGlass = new Glass.Panel(perfChip, V.dp(barH / 2f) / U.k, TOP_GLASS, 34);
         perfGlass.setEdge(TOP_BAR_EDGE);
-        perfChip.setBackground(Finish.dock(perfChip, V.dpf(barH / 2f), perfGlass));
+        final Drawable perfIdleBg = Finish.dock(perfChip, V.dpf(barH / 2f), perfGlass);
+        perfChip.setBackground(perfIdleBg);
+        perfChip.setOnFocusChangeListener((v, has) -> {
+            v.setBackground(has ? focusGlass(v, V.dpf(barH / 2f)) : perfIdleBg);
+            v.animate().scaleX(cardZoom(v, has)).scaleY(cardZoom(v, has)).setDuration(focusMs()).start();
+            topBarFocus(has);
+        });
+        perfChip.setOnClickListener(v -> showRamPillMenu());
+        perfChip.setOnLongClickListener(v -> {
+            U.IO.execute(() -> {
+                long freed = MemStats.freeUp(getApplicationContext());
+                U.MAIN.post(() -> {
+                    updatePerfHudText(true);
+                    Toast.makeText(this, freed > 0 ? Tr.s(R.string.rec_freed, fmtRamMb(freed)) : Tr.s(R.string.rec_cleared), Toast.LENGTH_SHORT).show();
+                });
+            });
+            return true;
+        });
         perfText = V.text(this, "RAM", 11.5f, 600, V.TEXT);
+        perfText.setSingleLine(true);
         perfText.setShadowLayer(V.dpf(3), 0, V.dpf(1), 0x80000000);
         perfChip.addView(perfText);
         perfChip.setVisibility(View.GONE);
+        topBarBtns.add(perfChip);
         left.addView(perfChip, lp(U.WRAP, V.dp(barH), 8, 0, 0, 0));
         refreshPerfHud();
         if (prefs != null && prefs.getBoolean(U.P_AUTO_BOOST, false)
@@ -1845,7 +1874,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         right.setPadding(V.dp(3), V.dp(3), V.dp(3), V.dp(3));
         right.setClipChildren(false);
         rightShell.addView(right, new FrameLayout.LayoutParams(U.WRAP, U.WRAP));
-        topBarBtns.clear();
         topBarBtns.add(sleepChip);
         showHdmi = prefs.getBoolean(U.P_HDMI_BUTTON, true) && hasHdmiInput(this); // 1.7.0: it can be hidden
 
@@ -1872,7 +1900,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         searchBtn.setOnLongClickListener(v -> { startVoiceSearch(); return true; });
         topBarBtns.add(searchBtn);
         searchBtn.setId(View.generateViewId());
-        sleepChip.setNextFocusLeftId(sleepChip.getId());
         right.addView(searchBtn, new LinearLayout.LayoutParams(V.dp(btnDp), V.dp(btnDp)));
         // Always made, shown only where it belongs (1.9.0, GitHub #18): an HDMI input the TV registers later shows it
         // without building Home again, and the top bar's buttons keep their places for the highlight
@@ -2304,9 +2331,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void refreshPerfHud() {
         boolean on = perfHudMode() != 0;
         if (perfChip != null) perfChip.setVisibility(on ? View.VISIBLE : View.GONE);
-        if (on) updatePerfHudText();
+        if (on) updatePerfHudText(true);
         if (on && resumed) startPerfHud();
         else stopPerfHud();
+        syncTopBarLinks();
     }
 
     private void startPerfHud() {
@@ -2314,7 +2342,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (perfRunning) return;
         perfRunning = true;
         U.MAIN.removeCallbacks(perfTick);
-        U.MAIN.postDelayed(perfTick, 1000L);
+        U.MAIN.postDelayed(perfTick, 2000L);
     }
 
     private void stopPerfHud() {
@@ -2331,15 +2359,56 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void updatePerfHudText(boolean force) {
         if (perfText == null) return;
-        MemStats.Snapshot s = MemStats.snap(this, force);
         int mode = perfHudMode();
-        if (mode == 1) {
-            perfText.setText("RAM " + s.pct + "%");
-        } else {
-            perfText.setText("RAM " + fmtRamMb(s.usedMb) + " / " + fmtRamMb(s.totalMb) + " (" + fmtRamMb(s.availMb) + " free)");
+        if (mode == 0) {
+            if (perfChip != null) perfChip.setVisibility(View.GONE);
+            return;
         }
-        if (perfChip != null) { perfChip.requestLayout(); perfChip.invalidate(); }
+        MemStats.Snapshot s = MemStats.snap(this, force);
+        String txt = mode == 1
+                ? "RAM " + s.pct + "%"
+                : "RAM " + fmtRamMb(s.usedMb) + " / " + fmtRamMb(s.totalMb) + " (" + fmtRamMb(s.availMb) + " free)";
+        float wantPx = V.dpf(mode == 2 ? 10.5f : 11.5f);
+        if (Math.abs(perfText.getTextSize() - wantPx) > 0.5f) {
+            perfText.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, wantPx);
+        }
+        if (!txt.contentEquals(perfText.getText())) {
+            perfText.setText(txt);
+        }
+        if (perfChip != null && perfChip.getVisibility() != View.VISIBLE) {
+            perfChip.setVisibility(View.VISIBLE);
+        }
         if (controlCenter != null && controlCenter.isOpen()) controlCenter.refreshRam();
+    }
+
+    private void showRamPillMenu() {
+        if (glassMenu == null || prefs == null) return;
+        int mode = perfHudMode();
+        String sizeLbl = mode == 1 ? Tr.s(R.string.ram_hud_tiny) : mode == 2 ? Tr.s(R.string.ram_hud_full) : Tr.s(R.string.off);
+        String[] opts = new String[] {
+                Tr.s(R.string.cc_boost),
+                Tr.s(R.string.rec_title),
+                SettingsIndex.PERF_HUD.title() + " \u00b7 " + sizeLbl
+        };
+        glassMenu.show(perfText != null ? perfText.getText().toString() : "RAM", opts, which -> {
+            if (which == 0) {
+                U.IO.execute(() -> {
+                    long freed = MemStats.freeUp(getApplicationContext());
+                    U.MAIN.post(() -> {
+                        updatePerfHudText(true);
+                        Toast.makeText(this, freed > 0 ? Tr.s(R.string.rec_freed, fmtRamMb(freed)) : Tr.s(R.string.rec_cleared), Toast.LENGTH_SHORT).show();
+                    });
+                });
+            } else if (which == 1) {
+                startActivity(new Intent(this, RecentsActivity.class));
+            } else {
+                final String[] sizes = new String[] {Tr.s(R.string.off), Tr.s(R.string.ram_hud_tiny), Tr.s(R.string.ram_hud_full)};
+                U.MAIN.post(() -> glassMenu.show(SettingsIndex.PERF_HUD.title(), sizes, pick -> {
+                    prefs.edit().putInt(U.P_PERF_MODE, pick).apply();
+                    refreshPerfHud();
+                }));
+            }
+        });
     }
 
     private FrameLayout glassProfileButton(AvatarArt.AvatarView av, float barH, View.OnClickListener click) {
@@ -2412,9 +2481,30 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             profileAvatarView.bind(this, active);
             profileBtn.setContentDescription(Tr.s(R.string.hm_profile_desc, active == null ? "" : active.name));
         }
-        if (searchBtn != null) {
-            searchBtn.setNextFocusLeftId(sleepChip != null && sleepChip.getVisibility() == View.VISIBLE ? sleepChip.getId() : searchBtn.getId());
-            if (sleepChip != null) sleepChip.setNextFocusRightId(searchBtn.getId());
+        syncTopBarLinks();
+    }
+
+    private List<View> visibleTopBar() {
+        List<View> out = new ArrayList<>();
+        for (View v : topBarBtns) {
+            if (v != null && v.getVisibility() == View.VISIBLE) out.add(v);
+            if (v == clockCap && sleepChip != null && sleepChip.getVisibility() == View.VISIBLE) out.add(sleepChip);
+        }
+        return out;
+    }
+
+    private void syncTopBarLinks() {
+        List<View> chain = new ArrayList<>();
+        if (clockCap != null && clockCap.getVisibility() == View.VISIBLE) chain.add(clockCap);
+        if (sleepChip != null && sleepChip.getVisibility() == View.VISIBLE) chain.add(sleepChip);
+        if (perfChip != null && perfChip.getVisibility() == View.VISIBLE) chain.add(perfChip);
+        if (searchBtn != null && searchBtn.getVisibility() == View.VISIBLE) chain.add(searchBtn);
+        for (int i = 0; i < chain.size(); i++) {
+            View cur = chain.get(i);
+            View prev = i > 0 ? chain.get(i - 1) : cur;
+            cur.setNextFocusLeftId(prev.getId());
+            if (i + 1 < chain.size()) cur.setNextFocusRightId(chain.get(i + 1).getId());
+            else if (cur != searchBtn) cur.setNextFocusRightId(cur.getId());
         }
     }
 
@@ -6857,64 +6947,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         boolean show = !TextUtils.isEmpty(currentSpotTrailer) && isTrendKey(pendingHeroKey != null ? pendingHeroKey : heroKey);
         if (!show && spotTrailerBtn.hasFocus() && spotBtn != null) spotBtn.requestFocus();
         spotTrailerBtn.setVisibility(show ? View.VISIBLE : View.GONE);
-    }
-
-    private static android.media.AudioTrack uiClickTrack;
-
-    private void playUiTick(int keyCode) {
-        try {
-            int fx = -1;
-            if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) fx = android.media.AudioManager.FX_FOCUS_NAVIGATION_LEFT;
-            else if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) fx = android.media.AudioManager.FX_FOCUS_NAVIGATION_RIGHT;
-            else if (keyCode == KeyEvent.KEYCODE_DPAD_UP) fx = android.media.AudioManager.FX_FOCUS_NAVIGATION_UP;
-            else if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) fx = android.media.AudioManager.FX_FOCUS_NAVIGATION_DOWN;
-            else if (keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER) {
-                fx = android.media.AudioManager.FX_KEY_CLICK;
-            }
-            if (fx < 0) return;
-            boolean sysOn = android.provider.Settings.System.getInt(getContentResolver(),
-                    android.provider.Settings.System.SOUND_EFFECTS_ENABLED, 1) != 0;
-            if (sysOn) {
-                android.media.AudioManager am = (android.media.AudioManager) getSystemService(Context.AUDIO_SERVICE);
-                if (am != null) { am.playSoundEffect(fx, 0.85f); return; }
-            }
-            playSoftClick(this);
-        } catch (Throwable ignored) {}
-    }
-
-    static void playSoftClick(Context c) {
-        U.IO.execute(() -> {
-            try {
-                if (uiClickTrack == null) {
-                    int sr = 48000, n = 480; // 10ms soft cinema tick
-                    short[] pcm = new short[n];
-                    for (int i = 0; i < n; i++) {
-                        double t = i / (double) sr;
-                        double env = Math.exp(-i / 90.0) * (1.0 - i / (double) n);
-                        pcm[i] = (short) (Math.sin(2.0 * Math.PI * 1050.0 * t) * env * 9000.0);
-                    }
-                    android.media.AudioTrack at = new android.media.AudioTrack(
-                            new android.media.AudioAttributes.Builder()
-                                    .setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-                                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                                    .build(),
-                            new android.media.AudioFormat.Builder()
-                                    .setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT)
-                                    .setSampleRate(sr)
-                                    .setChannelMask(android.media.AudioFormat.CHANNEL_OUT_MONO)
-                                    .build(),
-                            n * 2, android.media.AudioTrack.MODE_STATIC,
-                            android.media.AudioManager.AUDIO_SESSION_ID_GENERATE);
-                    at.write(pcm, 0, n);
-                    uiClickTrack = at;
-                }
-                if (uiClickTrack.getState() == android.media.AudioTrack.STATE_INITIALIZED) {
-                    uiClickTrack.stop();
-                    uiClickTrack.reloadStaticData();
-                    uiClickTrack.play();
-                }
-            } catch (Throwable ignored) {}
-        });
     }
 
     private void updateSpotDots() {

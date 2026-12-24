@@ -40,7 +40,7 @@ final class Ui {
         card.setOnFocusChangeListener((v, has) -> {
             v.animate().scaleX(has ? scale : 1f).scaleY(has ? scale : 1f)
                     .translationZ(has ? U.f(14) : 0f)
-                    .setDuration(has ? 180 : 150).setInterpolator(new DecelerateInterpolator()).start();
+                    .setDuration(has ? 170 : 140).setInterpolator(V.EASE_OUT).start();
             if (ring != null) ring.animate().alpha(has ? 1f : 0f).setDuration(150).start();
             if (has && onFocus != null) onFocus.run();
         });
@@ -103,7 +103,13 @@ final class Ui {
         iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
         card.addView(iv, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         String art = Img.sized(it.cardArt(), "w500");
-        Img.load(c, art, Math.max(w, 320), b -> { if (b != null) { iv.setImageBitmap(b); iv.setAlpha(0f); iv.animate().alpha(1f).setDuration(250).start(); } });
+        Img.load(c, art, Math.max(w, 320), b -> {
+            if (b == null) return;
+            iv.setImageBitmap(b);
+            if (V.reducedMotion(c)) { iv.setAlpha(1f); return; }
+            iv.setAlpha(0f);
+            iv.animate().alpha(1f).setDuration(220).setInterpolator(V.EASE_OUT).start();
+        });
         if (showTitle) {
             View shade = new View(c);
             shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,

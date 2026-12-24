@@ -4036,25 +4036,25 @@
     <!-- en: Watch YouTube trailers right inside Lumiere TV with D-pad Play/Pause and 10s seek controls. -->
     <string name="wn_trailers">Regardez les bandes-annonces YouTube dans Lumiere TV avec lecture/pause et saut 10 s à la télécommande.</string>
 
-    <!-- en: “See all” Grid & 500+ Titles -->
+    <!-- en: Redesigned Settings & Groups -->
     <string name="wn_ott_title">OTT indiens &amp; ordre régional</string>
 
-    <!-- en: Every Streaming Platform and Catalogs row now opens a full 6-column grid view (configurable at row start or end). -->
+    <!-- en: 2 clean categories (Appearance, Content & system), collapsible Bento groups, and an Apple-style floating Liquid Glass sheet. -->
     <string name="wn_ott">JioHotstar, SonyLIV, ZEE5, Sun NXT, Hoichoi, MX Player &amp; Lionsgate Play triés selon votre région.</string>
 
-    <!-- en: Bento Control Center with Turn off, Wi-Fi, Evening, Recent & RAM bar, Sleep, Boost, Ambient, Bluetooth & Settings. -->
+    <!-- en: Working Android TV Bluetooth shortcut, live Wi-Fi & Evening tiles, RAM bar, Sleep timer, Boost & Ambient. -->
     <string name="wn_cc">Centre de contrôle bento avec Wi-Fi en direct, Son, RAM, Veille, Ambiant, Bluetooth &amp; Paramètres.</string>
 
-    <!-- en: Hold OK & Interactive Clock -->
+    <!-- en: Interactive What’s New & Phone Setup -->
     <string name="wn_topbar_title">Barre tvOS et Profils</string>
 
-    <!-- en: Click the top-left Clock for quick toggles, or hold OK on Profile, Search, HDMI, and All apps for instant shortcuts. -->
+    <!-- en: Step-by-step Liquid Glass What’s new with animated previews, plus a frosted-glass Phone Setup page with quick-jump tabs. -->
     <string name="wn_topbar">Anneau de focus glissant sur Recherche &amp; Centre de contrôle, et sélecteur circulaire avec Gérer les profils.</string>
 
-    <!-- en: Compact CW, Changelog & API 25 -->
+    <!-- en: 60fps Smoothness & Fixes -->
     <string name="wn_recents_title">Récents tvOS &amp; RAM</string>
 
-    <!-- en: Compact Mode fits ~4.5 Continue Watching cards, Liquid Glass in-app Changelog, and Android 7.1 / Fire OS 6 fixes. -->
+    <!-- en: Stopped background Glass blur thrashing, isolated UI click sounds, fixed live RAM pill updates, and older TV Accessibility. -->
     <string name="wn_recents">Synchro RAM 1 s, animation de fermeture vers le haut et verrouillage pour garder des apps à Tout fermer.</string>
 
     <!-- en: Click & Hold remote -->
@@ -4763,4 +4763,28 @@
 
     <!-- en: Beginning of row -->
     <string name="set_see_all_start">En début de ligne</string>
+
+    <!-- en: Spotlight filters -->
+    <string name="set_spot_filters">Filtres Spotlight</string>
+
+    <!-- en: Choose what appears in the Spotlight, minimum rating, rotation speed, and refresh interval -->
+    <string name="set_spot_filters_help">Choisissez les titres affichés, la note minimale, la vitesse et l’actualisation</string>
+
+    <!-- en: Dock appearance & behavior -->
+    <string name="set_dock_appearance">Apparence et comportement du Dock</string>
+
+    <!-- en: Customize dock style, shape, icon size, pinned app count, divider, and auto-hide -->
+    <string name="set_dock_appearance_help">Personnalisez le style, la forme, la taille des icônes et le masquage</string>
+
+    <!-- en: Configure Ambient mode timeout, TV screensaver, artwork rotation, and clock -->
+    <string name="set_ambient_group_help">Configurez le délai Ambiant, l’économiseur TV, les images et l’horloge</string>
+
+    <!-- en: Appearance -->
+    <string name="rail_sec_appearance">Apparence</string>
+
+    <!-- en: Content & system -->
+    <string name="rail_sec_content">Contenu et système</string>
+
+    <!-- en: System -->
+    <string name="rail_sec_system">Système</string>
 </resources>

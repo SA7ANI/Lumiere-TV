@@ -499,4 +499,80 @@ final class U {
         }
     }
 
+    private static final ExecutorService SOUND_EXEC = Executors.newSingleThreadExecutor();
+    private static long lastTickAt;
+    private static android.media.AudioTrack tickMove, tickOk, tickBack;
+
+    /** Subtle Apple tvOS-style micro-click & pop synthesized via AudioTrack (works regardless of TV system sounds). */
+    static void playUiTick(Context c, int keyCode) {
+        if (c == null || !prefs(c).getBoolean(P_UI_SOUNDS, false)) return;
+        long now = android.os.SystemClock.uptimeMillis();
+        if (now - lastTickAt < 45L) return;
+        lastTickAt = now;
+        final int kind;
+        if (keyCode == android.view.KeyEvent.KEYCODE_DPAD_LEFT
+                || keyCode == android.view.KeyEvent.KEYCODE_DPAD_RIGHT
+                || keyCode == android.view.KeyEvent.KEYCODE_DPAD_UP
+                || keyCode == android.view.KeyEvent.KEYCODE_DPAD_DOWN) {
+            kind = 0; // soft navigation tap
+        } else if (keyCode == android.view.KeyEvent.KEYCODE_DPAD_CENTER
+                || keyCode == android.view.KeyEvent.KEYCODE_ENTER
+                || keyCode == android.view.KeyEvent.KEYCODE_NUMPAD_ENTER) {
+            kind = 1; // crisp select pop
+        } else if (keyCode == android.view.KeyEvent.KEYCODE_BACK) {
+            kind = 2; // gentle back thud
+        } else {
+            return;
+        }
+        SOUND_EXEC.execute(() -> {
+            try {
+                android.media.AudioTrack track = kind == 0 ? tickMove : kind == 1 ? tickOk : tickBack;
+                if (track == null) {
+                    int sr = 48000;
+                    int n = kind == 0 ? 320 : kind == 1 ? 520 : 420;
+                    short[] pcm = new short[n];
+                    for (int i = 0; i < n; i++) {
+                        double t = i / (double) sr;
+                        double env = Math.exp(-i / (kind == 0 ? 52.0 : kind == 1 ? 95.0 : 75.0))
+                                * (1.0 - i / (double) n);
+                        double sig;
+                        if (kind == 0) {
+                            sig = 0.65 * Math.sin(2.0 * Math.PI * 820.0 * t)
+                                    + 0.35 * Math.sin(2.0 * Math.PI * 2250.0 * t) * Math.exp(-i / 18.0);
+                        } else if (kind == 1) {
+                            double f = 560.0 + 380.0 * (i / (double) n);
+                            sig = 0.75 * Math.sin(2.0 * Math.PI * f * t)
+                                    + 0.25 * Math.sin(2.0 * Math.PI * 1950.0 * t) * Math.exp(-i / 24.0);
+                        } else {
+                            double f = 460.0 - 160.0 * (i / (double) n);
+                            sig = Math.sin(2.0 * Math.PI * f * t);
+                        }
+                        pcm[i] = (short) (sig * env * (kind == 0 ? 8500.0 : 10500.0));
+                    }
+                    track = new android.media.AudioTrack(
+                            new android.media.AudioAttributes.Builder()
+                                    .setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                    .build(),
+                            new android.media.AudioFormat.Builder()
+                                    .setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT)
+                                    .setSampleRate(sr)
+                                    .setChannelMask(android.media.AudioFormat.CHANNEL_OUT_MONO)
+                                    .build(),
+                            n * 2, android.media.AudioTrack.MODE_STATIC,
+                            android.media.AudioManager.AUDIO_SESSION_ID_GENERATE);
+                    track.write(pcm, 0, n);
+                    if (kind == 0) tickMove = track;
+                    else if (kind == 1) tickOk = track;
+                    else tickBack = track;
+                }
+                if (track.getState() == android.media.AudioTrack.STATE_INITIALIZED) {
+                    track.stop();
+                    track.reloadStaticData();
+                    track.play();
+                }
+            } catch (Throwable ignored) {}
+        });
+    }
+
 }

@@ -43,6 +43,12 @@ final class V {
     static final float FOCUS_ZOOM = 1.06f;
     /** Pictures that arrive after their card is on screen fade in over this long (cached ones show at once). */
     static final int FADE_MS = 250;
+    /** Apple tvOS-style fast-start, smooth-settle ease-out curve for focus & modal motion. */
+    static final android.view.animation.Interpolator EASE_OUT = new android.view.animation.PathInterpolator(0.22f, 1f, 0.36f, 1f);
+
+    static boolean reducedMotion(Context c) {
+        return c != null && U.prefs(c).getBoolean(U.P_REDUCED_MOTION, false);
+    }
 
     /** Themes: id, name, background, accent. "ember" is the Mars-orange house theme. */
     static final String[][] THEMES = {
@@ -279,7 +285,7 @@ final class V {
         p.setBackground(focused ? shape(TEXT, radiusDp, 0) : shape(GLASS, radiusDp, LINE));
         tint(p, focused ? INK : TEXT);
         p.animate().scaleX(focused ? 1.03f : 1f).scaleY(focused ? 1.03f : 1f)
-                .setDuration(160).setInterpolator(new DecelerateInterpolator()).start();
+                .setDuration(160).setInterpolator(EASE_OUT).start();
         if (extra != null) extra.run();
     }
 
@@ -372,7 +378,7 @@ final class V {
         b.setOnFocusChangeListener((v, has) -> {
             b.setBackground(shape(has ? TEXT : GLASS_STRONG, 15, 0));
             icon.setColor(has ? INK : TEXT);
-            b.animate().scaleX(has ? 1.1f : 1f).scaleY(has ? 1.1f : 1f).setDuration(150).start();
+            b.animate().scaleX(has ? 1.1f : 1f).scaleY(has ? 1.1f : 1f).setDuration(150).setInterpolator(EASE_OUT).start();
         });
         return b;
     }

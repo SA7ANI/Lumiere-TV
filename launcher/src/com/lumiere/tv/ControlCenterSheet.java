@@ -175,7 +175,11 @@ final class ControlCenterSheet {
         });
         View btBtn = miniIconTile(new BluetoothGlyph(act), Tr.s(R.string.cc_bluetooth), () -> {
             hide();
-            Apps.start(act, new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));
+            if (!Apps.start(act, new Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
+                    && !Apps.start(act, new Intent().setClassName("com.android.tv.settings", "com.android.tv.settings.slice.SliceActivity")
+                            .putExtra("slice_uri", "content://com.android.tv.settings.accessories.sliceprovider/general"))) {
+                Apps.start(act, new Intent(Settings.ACTION_SETTINGS));
+            }
         });
         View gearBtn = miniIconTile(iconView(Icon.GEAR), Tr.s(R.string.hm_settings), () -> {
             hide();
@@ -235,10 +239,16 @@ final class ControlCenterSheet {
         scrim.addView(wrap, sp);
         root.addView(scrim, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
 
-        sheet.setAlpha(0f);
-        sheet.setTranslationY(-V.dpf(14));
-        scrim.animate().alpha(1f).setDuration(160).start();
-        sheet.animate().alpha(1f).translationY(0f).setDuration(180).setInterpolator(new DecelerateInterpolator()).start();
+        if (V.reducedMotion(act)) {
+            scrim.setAlpha(1f);
+            sheet.setAlpha(1f);
+            sheet.setTranslationY(0f);
+        } else {
+            sheet.setAlpha(0f);
+            sheet.setTranslationY(-V.dpf(12));
+            scrim.animate().alpha(1f).setDuration(160).setInterpolator(V.EASE_OUT).start();
+            sheet.animate().alpha(1f).translationY(0f).setDuration(190).setInterpolator(V.EASE_OUT).start();
+        }
         host.onRamChanged();
         powerTile.post(powerTile::requestFocus);
     }

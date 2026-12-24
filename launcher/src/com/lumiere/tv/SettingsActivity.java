@@ -55,6 +55,7 @@ public class SettingsActivity extends Activity {
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         if (U.isNetflixButton(e)) return true;
+        if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) U.playUiTick(this, e.getKeyCode());
         if (e.getKeyCode() == KeyEvent.KEYCODE_SEARCH) {
             if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
                 if (searchOpen()) startVoice();
@@ -181,7 +182,8 @@ public class SettingsActivity extends Activity {
     }
 
     private FrameLayout rootView, phoneOverlay, avatarOverlay, railProfileHost;
-    private LinearLayout sheet, railCol, railList, detailCol, list;
+    private LinearLayout sheet, railCol, railList, detailCol, list, activeParent;
+    private final java.util.Set<String> expandedGroups = new java.util.HashSet<>(java.util.Arrays.asList("spot_filters"));
     private ScrollView railScroll, scroll;
     private View phoneReturnFocus, avatarReturnFocus, statusRow, railSleepBtn, railSystemBtn;
     // Settings views behind the avatar picker, focus-blocked while it's open so the D-pad can't leave it.
@@ -924,8 +926,9 @@ public class SettingsActivity extends Activity {
 
         addRailSearchRow();
 
-        // 1.8.0: six clear pages with no rail section headers so the whole rail fits without scrolling
         for (final Cat c : categories(showSetupCat)) {
+            if ("look".equals(c.id)) addRailHeader(Tr.s(R.string.rail_sec_appearance), railList.getChildCount() > 1);
+            else if ("spotlight".equals(c.id)) addRailHeader(Tr.s(R.string.rail_sec_content), true);
             addRailCategoryRow(c);
         }
 
@@ -934,6 +937,12 @@ public class SettingsActivity extends Activity {
         railRefreshers.add(this::refreshRailSleep);
         refreshRailSleep();
         updateRailSelectionStyle();
+    }
+
+    private void addRailHeader(String title, boolean topSpace) {
+        TextView h = V.caps(this, title, 7.6f, U.alpha(V.TEXT, 0.45f));
+        h.setLetterSpacing(0.16f);
+        railList.addView(h, U.llp(U.WRAP, U.WRAP, 9, topSpace ? 7 : 3, 0, 2));
     }
 
     /** "Search settings" at the top of the rail (1.6.0): OK opens the search card. */
@@ -1306,6 +1315,7 @@ public class SettingsActivity extends Activity {
 
     private void buildDetailRows() {
         list.removeAllViews();
+        activeParent = null;
         refreshers.clear();
         sectionHeaders.clear();
         rowHelp.clear();
@@ -1819,25 +1829,33 @@ public class SettingsActivity extends Activity {
         return val;
     }
 
-    /** Spotlight & feeds: Spotlight, For you, language & region side by side, and add-ons (1.8.0). */
+    /** Spotlight & feeds: Spotlight, For you, language & region, and add-ons in clean Bento cards. */
     private void buildSpotlight() {
         section(Tr.s(R.string.sec_spotlight_fy));
         action(SettingsIndex.SPOT_SOURCE, () -> SpotSource.name(this) + "  \u203a", this::pickSpotSource);
-        final View type = choice(SettingsIndex.SPOT_TYPE, U.P_SPOT_TYPE, 0,
-                new int[] {0, 1, 2}, new String[] {Tr.s(R.string.films_series), Tr.s(R.string.films), Tr.s(R.string.series)});
-        final View rating = choice(SettingsIndex.SPOT_RATING, U.P_SPOT_MIN_RATING, 65,
-                new int[] {0, 60, 65, 70, 75}, new String[] {Tr.s(R.string.rating_any), "6.0+ \u2605", "6.5+ \u2605", "7.0+ \u2605", "7.5+ \u2605"});
-        choice(SettingsIndex.SPOT_SPEED, U.P_HERO_SECS, 12,
-                new int[] {8, 12, 20, 30, 60}, new String[] {Tr.s(R.string.unit_seconds, 8), Tr.s(R.string.unit_seconds, 12),
-                        Tr.s(R.string.unit_seconds, 20), Tr.s(R.string.unit_seconds, 30), Tr.s(R.string.unit_minutes, 1)});
-        final View refresh = choice(SettingsIndex.SPOT_REFRESH, U.P_SPOT_REFRESH, 360,
-                new int[] {60, 180, 360, 720, 1440}, new String[] {Tr.n(R.plurals.hours, 1), Tr.n(R.plurals.hours, 3), Tr.n(R.plurals.hours, 6),
-                        Tr.n(R.plurals.hours, 12), Tr.n(R.plurals.hours, 24)});
-        final View mix = toggle(SettingsIndex.MIX_FY, U.P_SPOT_MIX_FY, true);
-        refreshers.add(() -> { // these shape Lumiere's picks; a list of your own shows as it is
-            int vis = SpotSource.own(this) ? View.GONE : View.VISIBLE;
-            for (View v : new View[] {type, rating, refresh, mix}) v.setVisibility(vis);
-        });
+        final View filtersGroup = collapsibleGroup("spot_filters", Tr.s(R.string.set_spot_filters),
+                Tr.s(R.string.set_spot_filters_help), () -> {
+                    int st = prefs.getInt(U.P_SPOT_TYPE, 0);
+                    String typeLbl = st == 1 ? Tr.s(R.string.films) : st == 2 ? Tr.s(R.string.series) : Tr.s(R.string.films_series);
+                    int rt = prefs.getInt(U.P_SPOT_MIN_RATING, 65);
+                    String rtLbl = rt <= 0 ? Tr.s(R.string.rating_any) : String.format(java.util.Locale.US, "%.1f+ \u2605", rt / 10f);
+                    int sp = prefs.getInt(U.P_HERO_SECS, 12);
+                    String spLbl = sp >= 60 ? Tr.s(R.string.unit_minutes, sp / 60) : Tr.s(R.string.unit_seconds, sp);
+                    return dot(typeLbl, rtLbl, spLbl);
+                }, () -> {
+                    choice(SettingsIndex.SPOT_TYPE, U.P_SPOT_TYPE, 0,
+                            new int[] {0, 1, 2}, new String[] {Tr.s(R.string.films_series), Tr.s(R.string.films), Tr.s(R.string.series)});
+                    choice(SettingsIndex.SPOT_RATING, U.P_SPOT_MIN_RATING, 65,
+                            new int[] {0, 60, 65, 70, 75}, new String[] {Tr.s(R.string.rating_any), "6.0+ \u2605", "6.5+ \u2605", "7.0+ \u2605", "7.5+ \u2605"});
+                    choice(SettingsIndex.SPOT_SPEED, U.P_HERO_SECS, 12,
+                            new int[] {8, 12, 20, 30, 60}, new String[] {Tr.s(R.string.unit_seconds, 8), Tr.s(R.string.unit_seconds, 12),
+                                    Tr.s(R.string.unit_seconds, 20), Tr.s(R.string.unit_seconds, 30), Tr.s(R.string.unit_minutes, 1)});
+                    choice(SettingsIndex.SPOT_REFRESH, U.P_SPOT_REFRESH, 360,
+                            new int[] {60, 180, 360, 720, 1440}, new String[] {Tr.n(R.plurals.hours, 1), Tr.n(R.plurals.hours, 3), Tr.n(R.plurals.hours, 6),
+                                    Tr.n(R.plurals.hours, 12), Tr.n(R.plurals.hours, 24)});
+                    toggle(SettingsIndex.MIX_FY, U.P_SPOT_MIX_FY, true);
+                });
+        refreshers.add(() -> filtersGroup.setVisibility(SpotSource.own(this) ? View.GONE : View.VISIBLE));
         toggle(SettingsIndex.FOR_YOU, U.P_FY_ON, true);
         toggle(SettingsIndex.SPOT_MINIMAL, U.P_SPOT_MINIMAL, false);
         section(Tr.s(R.string.sec_lang_region));
@@ -1845,8 +1863,6 @@ public class SettingsActivity extends Activity {
         action(SettingsIndex.REGION, this::contentRegionLabel, this::pickContentRegion);
         action(SettingsIndex.REGION2, this::secondRegionLabel, this::pickSecondRegion);
         section(Tr.s(R.string.sec_addons_shelf));
-        // the same links Stremio and Nuvio use, read by Lumiere itself: no Stremio app needed, so they aren't called
-        // "Stremio add-ons" on screen
         action(SettingsIndex.ADDONS, this::addonsLabel, this::addonsMenu);
         action(SettingsIndex.SHELF_LISTS, this::shelfListsLabel, this::pickShelfLists);
     }
@@ -1854,34 +1870,38 @@ public class SettingsActivity extends Activity {
     private void buildDock() {
         section(Tr.s(R.string.sec_dock));
         toggle(SettingsIndex.DOCK, U.P_CINEMA_DOCK, true);
-        final View dockCards = choice(SettingsIndex.DOCK_CARDS, U.P_DOCK_CARDS, 0, new int[] {0, 1},
-                new String[] {Tr.s(R.string.dock_cards_icons), Tr.s(R.string.dock_cards_banners)});
-        final View dockShape = choice(SettingsIndex.DOCK_SHAPE, U.P_DOCK_SHAPE, 0, new int[] {0, 1, 2},
-                new String[] {Tr.s(R.string.dock_shape_pill), Tr.s(R.string.dock_shape_rounded), Tr.s(R.string.dock_shape_square)});
-        final View dockSize = choice(SettingsIndex.DOCK_SIZE, U.P_DOCK_SIZE, 38, new int[] {34, 38, 44},
-                new String[] {Tr.s(R.string.size_compact), Tr.s(R.string.size_normal), Tr.s(R.string.size_large)});
-        final View dockDiv = toggle(SettingsIndex.DOCK_DIVIDER, U.P_DOCK_DIVIDER, true);
-        final View dockLimit = choice(SettingsIndex.DOCK_LIMIT, U.P_DOCK_LIMIT, Apps.DOCK_DEFAULT, new int[] {4, 5, 6, 8, 10},
-                new String[] {"4", "5", "6", "8", "10"});
         final View oneShelf = toggle(SettingsIndex.ONE_SHELF, U.P_ONE_SHELF, true);
-        final View dockAutoHide = toggle(SettingsIndex.DOCK_AUTOHIDE, U.P_DOCK_AUTOHIDE, false);
-        final View dockCap = toggle(SettingsIndex.DOCK_CAPTION, U.P_DOCK_CAPTION, true);
         toggle(SettingsIndex.SHELF_CW, U.P_SHELF_CW, true);
         toggle(SettingsIndex.SHELF_WL, U.P_SHELF_WL, true);
         toggle(SettingsIndex.SHELF_SVC, U.P_SHELF_SVC, true);
         final View appsFirst = toggle(SettingsIndex.APPS_FIRST, U.P_APPS_FIRST, true);
 
+        final View dockGroup = collapsibleGroup("dock_style", Tr.s(R.string.set_dock_appearance),
+                Tr.s(R.string.set_dock_appearance_help), () -> {
+                    String cardLbl = prefs.getInt(U.P_DOCK_CARDS, 0) == 1 ? Tr.s(R.string.dock_cards_banners) : Tr.s(R.string.dock_cards_icons);
+                    int sh = prefs.getInt(U.P_DOCK_SHAPE, 0);
+                    String shLbl = sh == 1 ? Tr.s(R.string.dock_shape_rounded) : sh == 2 ? Tr.s(R.string.dock_shape_square) : Tr.s(R.string.dock_shape_pill);
+                    int lim = prefs.getInt(U.P_DOCK_LIMIT, Apps.DOCK_DEFAULT);
+                    return dot(cardLbl, shLbl, String.valueOf(lim));
+                }, () -> {
+                    choice(SettingsIndex.DOCK_CARDS, U.P_DOCK_CARDS, 0, new int[] {0, 1},
+                            new String[] {Tr.s(R.string.dock_cards_icons), Tr.s(R.string.dock_cards_banners)});
+                    choice(SettingsIndex.DOCK_SHAPE, U.P_DOCK_SHAPE, 0, new int[] {0, 1, 2},
+                            new String[] {Tr.s(R.string.dock_shape_pill), Tr.s(R.string.dock_shape_rounded), Tr.s(R.string.dock_shape_square)});
+                    choice(SettingsIndex.DOCK_SIZE, U.P_DOCK_SIZE, 38, new int[] {34, 38, 44},
+                            new String[] {Tr.s(R.string.size_compact), Tr.s(R.string.size_normal), Tr.s(R.string.size_large)});
+                    toggle(SettingsIndex.DOCK_DIVIDER, U.P_DOCK_DIVIDER, true);
+                    choice(SettingsIndex.DOCK_LIMIT, U.P_DOCK_LIMIT, Apps.DOCK_DEFAULT, new int[] {4, 5, 6, 8, 10},
+                            new String[] {"4", "5", "6", "8", "10"});
+                    toggle(SettingsIndex.DOCK_AUTOHIDE, U.P_DOCK_AUTOHIDE, false);
+                    toggle(SettingsIndex.DOCK_CAPTION, U.P_DOCK_CAPTION, true);
+                });
+
         refreshers.add(() -> {
             boolean dockNow = prefs.getBoolean(U.P_CINEMA_DOCK, true);
             appsFirst.setVisibility(dockNow ? View.GONE : View.VISIBLE);
-            dockCards.setVisibility(dockNow ? View.VISIBLE : View.GONE);
-            dockShape.setVisibility(dockNow ? View.VISIBLE : View.GONE);
-            dockSize.setVisibility(dockNow ? View.VISIBLE : View.GONE);
-            dockDiv.setVisibility(dockNow ? View.VISIBLE : View.GONE);
-            dockLimit.setVisibility(dockNow ? View.VISIBLE : View.GONE);
             oneShelf.setVisibility(dockNow ? View.VISIBLE : View.GONE);
-            dockAutoHide.setVisibility(dockNow ? View.VISIBLE : View.GONE);
-            dockCap.setVisibility(dockNow ? View.VISIBLE : View.GONE);
+            dockGroup.setVisibility(dockNow ? View.VISIBLE : View.GONE);
         });
     }
 
@@ -1910,19 +1930,25 @@ public class SettingsActivity extends Activity {
         choice(SettingsIndex.PERF_HUD, U.P_PERF_MODE, 0,
                 new int[] {0, 1, 2},
                 new String[] {Tr.s(R.string.off), Tr.s(R.string.ram_hud_tiny), Tr.s(R.string.ram_hud_full)});
-        section(Tr.s(R.string.sec_ambient_saver));
-        choice(SettingsIndex.AMBIENT, U.P_AMBIENT_MIN, 0,
-                new int[] {0, 5, 10, 20, 30}, new String[] {Tr.s(R.string.never), Tr.s(R.string.unit_minutes, 5), Tr.s(R.string.unit_minutes, 10),
-                        Tr.s(R.string.unit_minutes, 20), Tr.s(R.string.unit_minutes, 30)});
-        // 1.7.0: a Fire TV's own answers (seen 13 Dec): Amazon's screensaver always shows, and Amazon's home always stays
-        action(SettingsIndex.SCREENSAVER.title(), rowHelp(SettingsIndex.SCREENSAVER), this::screensaverValue, this::tvScreensaver);
-        final View ambientArt = toggle(SettingsIndex.AMBIENT_ART, U.P_AMBIENT_ART, true);
-        final View ambientClock = toggle(SettingsIndex.AMBIENT_CLOCK, U.P_AMBIENT_CLOCK, true);
+        collapsibleGroup("ambient_group", Tr.s(R.string.sec_ambient_saver), Tr.s(R.string.set_ambient_group_help), () -> {
+            int mins = prefs.getInt(U.P_AMBIENT_MIN, 0);
+            String mLbl = mins <= 0 ? Tr.s(R.string.never) : Tr.s(R.string.unit_minutes, mins);
+            boolean clk = prefs.getBoolean(U.P_AMBIENT_CLOCK, true);
+            return dot(mLbl, clk ? Tr.s(R.string.on) : Tr.s(R.string.off));
+        }, () -> {
+            choice(SettingsIndex.AMBIENT, U.P_AMBIENT_MIN, 0,
+                    new int[] {0, 5, 10, 20, 30}, new String[] {Tr.s(R.string.never), Tr.s(R.string.unit_minutes, 5), Tr.s(R.string.unit_minutes, 10),
+                            Tr.s(R.string.unit_minutes, 20), Tr.s(R.string.unit_minutes, 30)});
+            action(SettingsIndex.SCREENSAVER.title(), rowHelp(SettingsIndex.SCREENSAVER), this::screensaverValue, this::tvScreensaver);
+            final View ambientArt = toggle(SettingsIndex.AMBIENT_ART, U.P_AMBIENT_ART, true);
+            final View ambientClock = toggle(SettingsIndex.AMBIENT_CLOCK, U.P_AMBIENT_CLOCK, true);
+            refreshers.add(() -> {
+                boolean ambient = prefs.getInt(U.P_AMBIENT_MIN, 0) > 0 || ambientIsScreensaver();
+                ambientArt.setVisibility(ambient ? View.VISIBLE : View.GONE);
+                ambientClock.setVisibility(ambient ? View.VISIBLE : View.GONE);
+            });
+        });
         refreshers.add(() -> {
-            // the TV's screensaver follows these two as well, also with Ambient mode after at Never
-            boolean ambient = prefs.getInt(U.P_AMBIENT_MIN, 0) > 0 || ambientIsScreensaver();
-            ambientArt.setVisibility(ambient ? View.VISIBLE : View.GONE);
-            ambientClock.setVisibility(ambient ? View.VISIBLE : View.GONE);
             boolean wxOn = prefs.getBoolean("weather", true);
             tempUnit.setVisibility(wxOn ? View.VISIBLE : View.GONE);
             weatherLoc.setVisibility(wxOn ? View.VISIBLE : View.GONE);
@@ -2498,8 +2524,15 @@ public class SettingsActivity extends Activity {
     }
 
     private void accessibilityPage() {
-        if (!Apps.start(this, new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))) {
-            Apps.start(this, new Intent(Settings.ACTION_SETTINGS));
+        Intent[] tries = new Intent[] {
+                new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS),
+                new Intent().setClassName("com.android.tv.settings", "com.android.tv.settings.accessibility.AccessibilityActivity"),
+                new Intent().setClassName("com.android.tv.settings", "com.android.tv.settings.system.accessibility.AccessibilityActivity"),
+                new Intent().setClassName("com.android.settings", "com.android.settings.Settings$AccessibilitySettingsActivity"),
+                new Intent(Settings.ACTION_SETTINGS)
+        };
+        for (Intent it : tries) {
+            if (Apps.start(this, it)) return;
         }
     }
 
@@ -4000,6 +4033,64 @@ public class SettingsActivity extends Activity {
         list.addView(t, U.llp(U.WRAP, U.WRAP, 10, list.getChildCount() == 0 ? 0 : 14, 0, 8));
     }
 
+    /** Collapsible group row with live summary and chevron, keeping long pages tidy without nested boxes. */
+    private View collapsibleGroup(final String key, String title, String help,
+                                  final java.util.function.Supplier<String> summaryFn, final Runnable buildChildren) {
+        final LinearLayout wrap = U.col(this);
+        wrap.setClipChildren(false);
+        wrap.setClipToPadding(false);
+
+        final LinearLayout head = U.row(this);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.setPadding(V.dp(10), 0, V.dp(10), 0);
+        head.setFocusable(true);
+        head.setFocusableInTouchMode(true);
+        head.setTag("group:" + key);
+        head.setBackground(V.shape(0, 10, 0));
+
+        TextView tt = V.text(this, title, 11.5f, 500, V.TEXT);
+        V.ellipsize(tt);
+        head.addView(tt, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
+
+        final TextView val = V.text(this, "", 10.2f, 400, 0xB3FFFFFF);
+        val.setSingleLine(true);
+        val.setEllipsize(TextUtils.TruncateAt.END);
+        head.addView(val, U.llp(U.WRAP, U.WRAP, 8, 0, 0, 0));
+        rowHelp.put(head, help == null ? "" : help);
+        wireDetailRowKeys(head, false);
+        focusStyle(head, val);
+        wrap.addView(head, U.llp(U.MATCH, V.dp(33), 0, 1, 0, 1));
+
+        final LinearLayout children = U.col(this);
+        children.setPadding(V.dp(16), 0, 0, V.dp(2));
+        children.setClipChildren(false);
+        children.setClipToPadding(false);
+        LinearLayout prev = activeParent;
+        activeParent = children;
+        buildChildren.run();
+        activeParent = prev;
+        wrap.addView(children, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
+
+        final Runnable syncGroup = () -> {
+            boolean open = expandedGroups.contains(key);
+            children.setVisibility(open ? View.VISIBLE : View.GONE);
+            String s = summaryFn != null ? summaryFn.get() : "";
+            val.setText((TextUtils.isEmpty(s) ? "" : s + "  ") + (open ? "\u25b4" : "\u25be"));
+        };
+        refreshers.add(syncGroup);
+        syncGroup.run();
+
+        head.setOnClickListener(v -> {
+            if (expandedGroups.contains(key)) expandedGroups.remove(key);
+            else expandedGroups.add(key);
+            syncGroup.run();
+        });
+
+        LinearLayout target = activeParent != null ? activeParent : list;
+        target.addView(wrap, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
+        return wrap;
+    }
+
     private LinearLayout rowBase(String title, String subtitle) {
         return rowBase(title, subtitle, false);
     }
@@ -4041,7 +4132,8 @@ public class SettingsActivity extends Activity {
         rowHelp.put(row, help == null ? "" : help);
         row.addView(texts, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
         wireDetailRowKeys(row, false);
-        list.addView(row, U.llp(U.MATCH, V.dp(33), 0, 1, 0, 1));
+        LinearLayout target = activeParent != null ? activeParent : list;
+        target.addView(row, U.llp(U.MATCH, V.dp(33), 0, 1, 0, 1));
         return row;
     }
 

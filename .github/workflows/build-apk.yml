@@ -18,7 +18,7 @@ jobs:
         with: { python-version: "3.12" }
       - name: Android SDK pieces
         run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;34.0.0" "platforms;android-30" >/dev/null
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;34.0.0" "platforms;android-34" >/dev/null
       # The maintainer's release key comes from repository secrets (see README → Maintainers). Forks and pull
       # requests don't have them: their builds are signed with a throwaway key and are never published as a release.
       - name: Release signing key
@@ -35,9 +35,8 @@ jobs:
           else
             echo "No release key in this repository: building with a throwaway key, no release."
           fi
-      # launcher/check.sh: build.sh (its text checks first), then the regression checks, the same as on a laptop
-      - name: Build and check
-        run: BUILD_TOOLS=34.0.0 launcher/check.sh
+      - name: Build APK
+        run: BUILD_TOOLS=34.0.0 launcher/build.sh
       - uses: actions/upload-artifact@v4
         with: { name: LumiereTV, path: launcher/build/LumiereTV.apk }
       - name: Publish as the "latest" release

@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.5.0](#v150) | 24 Dec 2026 | Redesigned Settings (2 categories &amp; collapsible Bento groups), Interactive What's new with animated previews, redesigned Phone setup page, 60fps Glass blur &amp; live RAM pill fixes, Control Center Bluetooth &amp; older TV Accessibility fixes |
 | [v1.4.14](#v1414) | 24 Dec 2026 | Hold-OK shortcuts, interactive Clock menu, Service page scroll/alignment fixes, 500-title catalog paging, Changelog card polish & updated What's new |
 | [v1.4.13](#v1413) | 24 Dec 2026 | Redesigned in-app Changelog in Lumiere TV's Liquid Glass card style with working D-pad card scrolling and Lumiere-only history |
 | [v1.4.12](#v1412) | 24 Dec 2026 | Compact Continue Watching sizing (~4.5 cards visible) and **“See all” button position** setting (Beginning vs End of row) |
@@ -58,6 +59,16 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+<a id="v150"></a>
+## v1.5.0 — 24 Dec 2026
+
+- **Redesigned Settings**: Clean 2-category navigation (*Appearance* and *Content &amp; system*), collapsible Bento groups (*Spotlight filters*, *Dock appearance &amp; behavior*, *Ambient &amp; screensaver*), and duplicate header / chevron cleanup.
+- **Interactive What's New**: Split-panel Liquid Glass walkthrough with step-by-step D-pad controls, animated feature previews, and bundled `.gif` playback support.
+- **Redesigned Phone Setup**: Frosted-glass sticky header with *TV Connected* pill, quick-jump section navigation, modern Bento cards, and elevated touch controls.
+- **60fps Smoothness**: Eliminated continuous background `Glass.markDirty()` blur thrashing during Ken Burns drift and cross-fades, removed per-second RAM HUD layout churn, and isolated UI click audio onto its own dedicated thread with tvOS ease-out motion curves.
+- **Live RAM Pill & Top Bar**: Fixed `perfChip` / `perfText` updates so switching between *Off*, *Tiny*, and *Full* updates immediately in real time, added Clock + RAM pill D-pad Left/Right routing, and fixed `Finish$Surface` null-host crashes.
+- **Bluetooth & Older Android TV**: Fixed Control Center Bluetooth button to open Android TV's *Remotes &amp; accessories* (`SliceActivity`), and added older Android TV Accessibility settings fallbacks.
 
 <a id="v1414"></a>
 ## v1.4.14 — 24 Dec 2026

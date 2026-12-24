@@ -581,7 +581,7 @@ final class GlassMenu {
                 row.setBackground(idle);
                 row.setTextColor(ink);
             }
-            row.animate().scaleX(has ? 1.025f : 1f).scaleY(has ? 1.025f : 1f).setDuration(V.FOCUS_MS).start();
+            row.animate().scaleX(has ? 1.025f : 1f).scaleY(has ? 1.025f : 1f).setDuration(V.FOCUS_MS).setInterpolator(V.EASE_OUT).start();
         });
         return row;
     }
@@ -598,11 +598,19 @@ final class GlassMenu {
         host.addView(ov, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         ov.bringToFront();
 
-        ov.setAlpha(0f);
-        card.setScaleX(0.94f);
-        card.setScaleY(0.94f);
-        ov.animate().alpha(1f).setDuration(160).start();
-        card.animate().scaleX(1f).scaleY(1f).setDuration(190).setInterpolator(new DecelerateInterpolator(1.6f)).start();
+        if (V.reducedMotion(act)) {
+            ov.setAlpha(1f);
+            card.setScaleX(1f);
+            card.setScaleY(1f);
+            card.setTranslationY(0f);
+        } else {
+            ov.setAlpha(0f);
+            card.setScaleX(0.95f);
+            card.setScaleY(0.95f);
+            card.setTranslationY(V.dpf(8));
+            ov.animate().alpha(1f).setDuration(160).setInterpolator(V.EASE_OUT).start();
+            card.animate().scaleX(1f).scaleY(1f).translationY(0f).setDuration(200).setInterpolator(V.EASE_OUT).start();
+        }
 
         if (onStateChange != null) onStateChange.run();
         if (focusBtn != null) {

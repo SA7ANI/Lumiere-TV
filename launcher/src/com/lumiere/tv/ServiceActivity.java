@@ -33,6 +33,7 @@ public class ServiceActivity extends Activity {
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         if (U.isNetflixButton(e)) return true;
+        if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) U.playUiTick(this, e.getKeyCode());
         return super.dispatchKeyEvent(e);
     }
 
