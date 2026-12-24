@@ -4263,7 +4263,13 @@ public class SettingsActivity extends Activity {
         return switchRow(title, subtitle, () -> prefs.getBoolean(key, def), () -> {
             prefs.edit().putBoolean(key, !prefs.getBoolean(key, def)).apply();
             if ("art_colours".equals(key)) takeAccent();
-            else if (U.P_HIGH_CONTRAST.equals(key)) { V.loadTheme(this); reopenOn = page; recreate(); }
+            else if (U.P_HIGH_CONTRAST.equals(key)) {
+                V.loadTheme(this);
+                takeAccent();
+                updatePeekMode();
+                selectCategory(page, false);
+                postFocus(list, () -> focusRow(SettingsIndex.HIGH_CONTRAST.tag()));
+            }
             else for (Runnable r : refreshers) r.run();
         }, personal);
     }
