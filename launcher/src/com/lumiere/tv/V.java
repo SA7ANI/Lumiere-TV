@@ -31,14 +31,13 @@ final class V {
     static int BG = 0xFF15171C;
     static final int TEXT = 0xFFF4F5F7;
     static final int INK = 0xFF111318;
-    static int GLASS = 0x14FFFFFF;
-    static int GLASS_STRONG = 0x1FFFFFFF;
-    static int LINE = 0x29FFFFFF;
+    static final int GLASS = 0x14FFFFFF;
+    static final int GLASS_STRONG = 0x1FFFFFFF;
+    static final int LINE = 0x29FFFFFF;
     /** Hairline edges, faintest to brightest: glass tiles, then {@link #LINE} (cards, buttons), then badges/chips. */
-    static int HAIRLINE = 0x1AFFFFFF;
-    static int EDGE_LIGHT = 0x3DFFFFFF;
-    static int FOCUS = 0xE6F7F8FA;
-    static boolean highContrast = false;
+    static final int HAIRLINE = 0x1AFFFFFF;
+    static final int EDGE_LIGHT = 0x3DFFFFFF;
+    static final int FOCUS = 0xE6F7F8FA;
     static final int FOCUS_MS = 160;
     /** One focus zoom for every card, tile and button on Home (it used to range from 3% to 7%). */
     static final float FOCUS_ZOOM = 1.06f;
@@ -56,10 +55,6 @@ final class V {
 
     static boolean reducedMotion(Context c) {
         return c != null && U.prefs(c).getBoolean(U.P_REDUCED_MOTION, false);
-    }
-
-    static boolean highContrast(Context c) {
-        return c != null && U.prefs(c).getBoolean(U.P_HIGH_CONTRAST, false);
     }
 
     /** Themes: id, name, background, accent. "ember" is the Mars-orange house theme. */
@@ -139,15 +134,14 @@ final class V {
 
     /** High-contrast focus ring (bright stroke over a dark outer halo) so focus stays legible on bright posters. */
     static android.graphics.drawable.Drawable focusRing(float radiusDp, float strokeDp) {
-        float w = highContrast ? strokeDp + 0.7f : strokeDp;
         GradientDrawable outer = new GradientDrawable();
         outer.setShape(GradientDrawable.RECTANGLE);
         outer.setCornerRadius(dpf(radiusDp + 1f));
-        outer.setStroke(Math.max(2, dp(w + 1.8f)), highContrast ? 0xD9000000 : 0x8C000000);
+        outer.setStroke(Math.max(2, dp(strokeDp + 1.8f)), 0x8C000000);
         GradientDrawable inner = new GradientDrawable();
         inner.setShape(GradientDrawable.RECTANGLE);
         inner.setCornerRadius(dpf(radiusDp));
-        inner.setStroke(Math.max(1, dp(w)), FOCUS);
+        inner.setStroke(Math.max(1, dp(strokeDp)), FOCUS);
         android.graphics.drawable.LayerDrawable ld = new android.graphics.drawable.LayerDrawable(
                 new android.graphics.drawable.Drawable[] { outer, inner });
         int inset = Math.max(1, dp(0.9f));
@@ -167,13 +161,6 @@ final class V {
 
     static void loadTheme(Context c) {
         Finish.load(c);
-        highContrast = highContrast(c);
-        GLASS = highContrast ? 0xE60B0E14 : 0x14FFFFFF;
-        GLASS_STRONG = highContrast ? 0xF210141E : 0x1FFFFFFF;
-        LINE = highContrast ? 0xAAFFFFFF : 0x29FFFFFF;
-        HAIRLINE = highContrast ? 0x66FFFFFF : 0x1AFFFFFF;
-        EDGE_LIGHT = highContrast ? 0xCCFFFFFF : 0x3DFFFFFF;
-        FOCUS = highContrast ? 0xFFFFFFFF : 0xE6F7F8FA;
         String id = U.prefs(c).getString("theme", "ember");
         for (String[] t : THEMES) if (t[0].equals(id)) { BG = Color.parseColor(t[2]); themeAccent = Color.parseColor(t[3]); return; }
     }
@@ -273,20 +260,7 @@ final class V {
 
     static GradientDrawable shape(int fill, float radiusDp, int stroke) {
         GradientDrawable g;
-        if (highContrast) {
-            g = new GradientDrawable();
-            int f = fill;
-            if ((fill & 0xFFFFFF) == 0xFFFFFF) {
-                int a = fill >>> 24;
-                if (a >= 0x0D && a <= 0x29) f = 0xE8121620;
-            } else if (fill == 0x2A000000) {
-                f = 0xEB0B0E14;
-            } else if (fill == 0x44000000) {
-                f = 0xF5141A26;
-            }
-            g.setColor(f);
-            if (stroke == 0 && (f & 0xFF000000) == 0xE8000000) stroke = 0x66FFFFFF;
-        } else if (Finish.kind != Finish.FROST && Finish.isFilm(fill, radiusDp)) {
+        if (Finish.kind != Finish.FROST && Finish.isFilm(fill, radiusDp)) {
             g = new Finish.Film(fill); // a row, chip or button on a panel
         } else {
             g = new GradientDrawable();

@@ -4735,10 +4735,4 @@
     <string name="ignore">Ignora</string>
     <!-- en: TV Connected -->
     <string name="ps_tv_connected">TV connessa</string>
-    <!-- en: High contrast -->
-    <string name="set_look_high_contrast">Contrasto elevato</string>
-    <!-- en: Use solid dark surfaces, crisp borders, and stronger focus rings instead of translucent glass -->
-    <string name="set_look_high_contrast_help">Usa superfici scure opache, bordi nitidi e anelli di focus più marcati invece del vetro traslucido</string>
-    <!-- en: contrast accessibility solid opaque glass borders focus -->
-    <string name="set_look_high_contrast_words">contrasto accessibilità opaco vetro bordi focus</string>
 </resources>

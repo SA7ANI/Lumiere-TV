@@ -696,14 +696,11 @@ public class SettingsActivity extends Activity {
     private int builtSize, builtFinish;
     private static String reopenOn;
 
-    private int effectiveFinish() { return V.highContrast(this) ? Finish.BASALT : Finish.of(this); }
-
     /** Builds Settings again when it's no longer at the chosen size or finish; true when it does. Not under the phone setup card. */
     private boolean rebuilt() {
-        int wantFinish = effectiveFinish();
-        if ((builtSize == V.size(this) && builtFinish == wantFinish) || phoneOverlay != null || isFinishing() || isDestroyed()) return false;
+        if ((builtSize == V.size(this) && builtFinish == Finish.of(this)) || phoneOverlay != null || isFinishing() || isDestroyed()) return false;
         builtSize = V.size(this);
-        builtFinish = wantFinish;
+        builtFinish = Finish.of(this);
         View f = getCurrentFocus();
         if (isInDetail(f) && f.getTag() instanceof String) reopenOn = (String) f.getTag();
         Intent i = getIntent();
@@ -1741,7 +1738,6 @@ public class SettingsActivity extends Activity {
         section(Tr.s(R.string.sec_icons_motion));
         action(SettingsIndex.ICON_PACK, this::iconPackLabel, this::pickIconPack);
         toggle(SettingsIndex.REDUCED_MOTION, U.P_REDUCED_MOTION, false);
-        toggle(SettingsIndex.HIGH_CONTRAST, U.P_HIGH_CONTRAST, false);
         toggle(Tr.s(R.string.set_card_badges), Tr.s(R.string.set_card_badges_help), U.P_CARD_BADGES, false);
         toggle(SettingsIndex.UI_SOUNDS, U.P_UI_SOUNDS, false);
         toggle(SettingsIndex.INTRO, U.P_INTRO, true);
@@ -4266,20 +4262,6 @@ public class SettingsActivity extends Activity {
         return switchRow(title, subtitle, () -> prefs.getBoolean(key, def), () -> {
             prefs.edit().putBoolean(key, !prefs.getBoolean(key, def)).apply();
             if ("art_colours".equals(key)) takeAccent();
-            else if (U.P_HIGH_CONTRAST.equals(key)) {
-                int sy = scroll != null ? scroll.getScrollY() : 0;
-                V.loadTheme(this);
-                builtFinish = Finish.kind;
-                if (sheetGlassBg != null && drawerGlass != null) {
-                    sheetGlassBg.setBackground(Finish.dock(sheetGlassBg, U.f(22f), drawerGlass));
-                    sheetGlassBg.setLayerType(Finish.kind == Finish.LIQUID_GLASS ? View.LAYER_TYPE_HARDWARE : View.LAYER_TYPE_NONE, null);
-                }
-                takeAccent();
-                updatePeekMode();
-                selectCategory(page, false);
-                focusRow(SettingsIndex.HIGH_CONTRAST.tag());
-                if (scroll != null) scroll.post(() -> scroll.scrollTo(0, sy));
-            }
             else for (Runnable r : refreshers) r.run();
         }, personal);
     }

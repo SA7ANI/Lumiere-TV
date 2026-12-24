@@ -7,7 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
-| [v1.5.7](#v157) | 25 Dec 2026 | Firestick 4K 1st Gen (API 25) startup fix, Icon Pack instant refresh, Control Center Sleep Timer &amp; in-app Changelog fixes (#6), High-Contrast mode, Service page virtualization &amp; focus contrast halo |
+| [v1.5.7](#v157) | 25 Dec 2026 | Firestick 4K 1st Gen (API 25) startup fix, Icon Pack instant refresh, Control Center Sleep Timer &amp; in-app Changelog fixes (#6), Service page virtualization, focus contrast halo &amp; TalkBack accessibility |
 | [v1.5.6](#v156) | 24 Dec 2026 | Low-RAM &amp; GPU stress-test optimizations: auto-paused backdrop drift on <=2 GB devices, removed per-row fading-edge &amp; card hardware-layer thrashing |
 | [v1.5.5](#v155) | 24 Dec 2026 | Restored official TMDB PNG logos on all supported Banner (Landscape) cards and removed duplicate text overlays |
 | [v1.5.4](#v154) | 24 Dec 2026 | Official TMDB 16:9 labeled landscape posters (with baked-in title artwork) in "See all" Banner Grid View |
@@ -73,8 +73,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 - **Firestick 4K 1st Gen (API 25) Launch Fix:** Aligned `aapt2 --min-sdk-version 25` and `D8 --min-api 25` in the release build scripts so Fire OS 6 / Android 7.1 devices launch cleanly without crashing.
 - **Icon Pack Instant Refresh:** Selecting or clearing an Icon Pack in Settings now immediately reloads and redraws app icons on Home (`IconPacks.P_PACK` listener + `Apps.signature` tracking).
 - **Control Center Sleep Timer & In-App Changelog Fixes (#6):** Clicking the Sleep Timer tile in Control Center now opens the timer picker when off (instead of closing silently), and the in-app Changelog now bundles `changelog.md` in CI builds and renders all `v1.5.x`–`v1.3.x` entries.
-- **High-Contrast Mode & Accessibility:** Added a **High contrast** toggle in Settings → Appearance → Look & feel (solid matte dark surfaces, crisp borders, and stronger focus rings) plus TalkBack role/state announcements (`Switch`, `Expanded`/`Collapsed`, tile summaries).
-- **Performance, Focus Contrast & Empty States:** Added viewport-based row virtualization in `ServiceActivity` with actionable **Retry** / **Open Phone Setup** buttons on load failures, a dark outer contrast halo behind focus rings on bright posters, and re-enabled full regression & probe checks in CI.
+- **Performance, Focus Contrast, Accessibility & Empty States:** Added viewport-based row virtualization in `ServiceActivity` with actionable **Retry** / **Open Phone Setup** buttons on load failures, a dark outer contrast halo behind focus rings on bright posters, TalkBack role/state announcements (`Switch`, `Expanded`/`Collapsed`, tile summaries), and re-enabled full regression & probe checks in CI.
 
 <a id="v156"></a>
 ## v1.5.6 — 24 Dec 2026

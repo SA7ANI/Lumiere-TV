@@ -1159,7 +1159,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             return;
         }
         if ("edge".equals(key) || V.P_SIZE.equals(key) || Finish.P_KIND.equals(key) || Finish.P_GLASS_TINT.equals(key)
-                || U.P_HIGH_CONTRAST.equals(key)
                 || U.P_DOCK_SHAPE.equals(key) || U.P_DOCK_SIZE.equals(key) || U.P_DOCK_DIVIDER.equals(key)
                 || U.P_DOCK_CARDS.equals(key) || U.P_DOCK_LIMIT.equals(key) || U.P_SPOT_MINIMAL.equals(key)
                 || "theme".equals(key) || "art_colours".equals(key)

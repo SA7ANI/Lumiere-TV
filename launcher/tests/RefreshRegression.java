@@ -9193,7 +9193,7 @@ public final class RefreshRegression {
                 "Finish and Atmosphere pills look the same");
         truth(home.contains("|| Finish.P_KIND.equals(key)"), "Home is built again when it changes");
         truth(ordered(cut(v, "static void loadTheme(Context c) {", "\n    }\n"), "Finish.load(c);"), "and a switch of profile or a restored backup brings it along");
-        truth(settings.contains("builtFinish == wantFinish") && settings.contains("builtFinish = Finish.kind;"), "Settings too");
+        truth(settings.contains("builtFinish == Finish.of(this)") && settings.contains("builtFinish = Finish.kind;"), "Settings too");
         for (String said : new String[] {"R.string.prof_switched, p.name", "R.string.prof_deleted, p.name"}) {
             truth(ordered(cut(settings, said, "postFocus("), "if (rebuilt()) return;", "build(false);"), "and when another profile brings another finish: " + said);
         }

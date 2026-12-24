@@ -1901,7 +1901,4 @@
     <string name="set_epg_saved">EPG source saved</string>
     <string name="ignore">Ignore</string>
     <string name="ps_tv_connected">TV Connected</string>
-    <string name="set_look_high_contrast">High contrast</string>
-    <string name="set_look_high_contrast_help">Use solid dark surfaces, crisp borders, and stronger focus rings instead of translucent glass</string>
-    <string name="set_look_high_contrast_words">contrast accessibility solid opaque glass borders focus</string>
 </resources>
