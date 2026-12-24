@@ -178,6 +178,13 @@ final class CatalogGridSheet {
         shell.addView(head, lp(U.MATCH, U.WRAP, 0, 0, 0, 14));
 
         scroll = new ScrollView(host) {
+            @Override protected void dispatchDraw(android.graphics.Canvas c) {
+                int save = c.save();
+                c.clipRect(getScrollX() - V.dp(16), getScrollY(), getScrollX() + getWidth() + V.dp(16), getScrollY() + getHeight());
+                super.dispatchDraw(c);
+                c.restoreToCount(save);
+            }
+
             @Override protected int computeScrollDeltaToGetChildRectOnScreen(Rect r) {
                 if (getChildCount() == 0) return 0;
                 int max = Math.max(0, getChildAt(0).getHeight() - getHeight());
@@ -319,6 +326,17 @@ final class CatalogGridSheet {
                 fb.setVisibility(View.GONE);
             }
         });
+        if (banner) {
+            View scrim = new View(host);
+            scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[] {0x00000000, 0x00000000, 0xCC060910}));
+            card.addView(scrim, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+            TextView bt = V.text(host, it.title == null ? "" : it.title, 11.5f, 700, 0xF5FFFFFF);
+            bt.setSingleLine(true);
+            bt.setEllipsize(TextUtils.TruncateAt.END);
+            bt.setShadowLayer(V.dpf(5), 0, V.dpf(1), 0xE6000000);
+            card.addView(bt, U.flp(U.MATCH, U.WRAP, Gravity.BOTTOM, 10, 0, 10, 8));
+        }
         wrap.addView(card, new FrameLayout.LayoutParams(pw, ph, Gravity.CENTER));
 
         final View ring = new View(host);
