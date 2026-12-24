@@ -38,7 +38,7 @@ final class V {
     static final int HAIRLINE = 0x1AFFFFFF;
     static final int EDGE_LIGHT = 0x3DFFFFFF;
     static final int FOCUS = 0xE6F7F8FA;
-    static final int FOCUS_MS = 160;
+    static final int FOCUS_MS = 110;
     /** One focus zoom for every card, tile and button on Home (it used to range from 3% to 7%). */
     static final float FOCUS_ZOOM = 1.06f;
     /** Pictures that arrive after their card is on screen fade in over this long (cached ones show at once). */

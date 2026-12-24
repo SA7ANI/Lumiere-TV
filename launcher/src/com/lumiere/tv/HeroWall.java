@@ -164,12 +164,24 @@ class HeroWall extends FrameLayout implements Glass.Source {
 
     private ImageView driftView;
     private long driftStart;
+    private long quietUntil;
     private boolean paused;
 
-    /** Slow pan-and-zoom, stepped every other screen refresh: each step is a fraction of a pixel, so 30 fps is plenty. */
+    /** Pauses the slow backdrop pan/zoom briefly while the user is actively navigating. */
+    void pauseFor(long ms) {
+        long until = android.os.SystemClock.uptimeMillis() + ms;
+        if (until > quietUntil) quietUntil = until;
+    }
+
+    /** Slow pan-and-zoom, stepped at 10 fps and paused during D-pad input so it never competes with navigation. */
     private final Runnable driftTick = new Runnable() {
         @Override public void run() {
             if (paused || driftView == null || driftOff) return;
+            long rem = quietUntil - android.os.SystemClock.uptimeMillis();
+            if (rem > 0) {
+                postDelayed(this, Math.min(250, rem));
+                return;
+            }
             long elapsed = System.currentTimeMillis() - driftStart;
             if (elapsed <= 0) {
                 postDelayed(this, Math.min(250, -elapsed + 16));
@@ -184,7 +196,7 @@ class HeroWall extends FrameLayout implements Glass.Source {
             driftView.setScaleY(z);
             driftView.setTranslationX(-getWidth() * 0.035f * d);
             driftView.setTranslationY(-getHeight() * 0.012f * d);
-            postDelayed(this, 50);
+            postDelayed(this, 100);
         }
     };
 

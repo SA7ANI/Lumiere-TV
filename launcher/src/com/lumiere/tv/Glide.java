@@ -12,7 +12,7 @@ final class Glide {
     /** The zoom of a focused card on a content shelf (other focusable things keep V.FOCUS_ZOOM). */
     static final float ZOOM = 1.04f;
     /** The ring's glide to the next card; a few cards further takes a little longer, never more than the max. */
-    static final int GLIDE_MS = 140, GLIDE_STEP_MS = 20, GLIDE_MAX_MS = 200;
+    static final int GLIDE_MS = 100, GLIDE_STEP_MS = 15, GLIDE_MAX_MS = 145;
     /** Key presses closer together than this are a run (or a held key): the ring keeps up instead of gliding. */
     static final int QUICK_MS = 180;
 

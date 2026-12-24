@@ -587,9 +587,6 @@ final class Finish {
         private void glass(Canvas c) {
             boolean hw = c.isHardwareAccelerated();
             host.getLocationInWindow(loc);
-            if (kind == LIQUID_GLASS && hw && look != CAP && look != CARD && drawLiquidShader(c)) {
-                return;
-            }
             if (kind == LIQUID_GLASS && look != CAP && look != CARD && look != RIM) {
                 drawLiquidFallback(c, hw);
                 return;

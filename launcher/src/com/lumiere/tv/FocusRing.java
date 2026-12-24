@@ -146,8 +146,18 @@ final class FocusRing extends View implements ViewTreeObserver.OnPreDrawListener
             b = live.bottom;
         }
         if (l != rect.left || tp != rect.top || r != rect.right || b != rect.bottom) {
-            rect.set(l, tp, r, b);
-            invalidate();
+            float pad = stroke + V.dpf(4);
+            if (rect.isEmpty()) {
+                rect.set(l, tp, r, b);
+                invalidate((int) Math.floor(l - pad), (int) Math.floor(tp - pad),
+                        (int) Math.ceil(r + pad), (int) Math.ceil(b + pad));
+            } else {
+                float dl = Math.min(rect.left, l) - pad, dt = Math.min(rect.top, tp) - pad;
+                float dr = Math.max(rect.right, r) + pad, db = Math.max(rect.bottom, b) + pad;
+                rect.set(l, tp, r, b);
+                invalidate((int) Math.floor(dl), (int) Math.floor(dt),
+                        (int) Math.ceil(dr), (int) Math.ceil(db));
+            }
         }
         if (t < 1f) postInvalidateOnAnimation(); // keep the frames coming until it lands
         return true;

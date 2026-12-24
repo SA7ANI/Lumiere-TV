@@ -2275,6 +2275,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** A button, or Home coming to the front. */
     private void noteInput() {
         lastKeyAt = SystemClock.elapsedRealtime();
+        if (wall != null) wall.pauseFor(1800);
+        if (atmosphere != null) atmosphere.rest();
         wakeDock();
         scheduleDockAutoHide();
     }
@@ -2810,7 +2812,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (pendingHero != null) U.MAIN.removeCallbacks(pendingHero);
         pendingHeroKey = key;
         pendingHero = () -> setHeroNow(key, label, title, logoUrl, line, progress, remaining, art, false);
-        U.MAIN.postDelayed(pendingHero, heroKey == null && "greet".equals(key) ? 0 : 140);
+        U.MAIN.postDelayed(pendingHero, heroKey == null && "greet".equals(key) ? 0 : 80);
     }
 
     /** The hero as last shown, to put back as it was when a theme change rebuilds Home. */
@@ -2867,12 +2869,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (spotRow != null) {
                 spotRow.setVisibility(isTrend || ("greet".equals(key) && needsSetup()) || (spotBtn != null && spotBtn.hasFocus()) ? View.VISIBLE : View.GONE);
             }
-            if (instant) {
+            if (instant || reducedMotion || U.lowRam(this)) {
                 hero.setTranslationY(0);
                 hero.setAlpha(ambient ? 0f : 1f);
             } else {
-                hero.setTranslationY(V.dpf(12));
-                hero.animate().alpha(ambient ? 0f : 1f).translationY(0).setStartDelay(40).setDuration(260)
+                hero.setTranslationY(V.dpf(10));
+                hero.animate().alpha(ambient ? 0f : 1f).translationY(0).setDuration(140)
                         .setInterpolator(V.EASE_OUT).start();
             }
             String effectiveLogo = logoUrl;
@@ -2885,8 +2887,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 });
             }
         };
-        if (instant) apply.run();
-        else hero.animate().alpha(0f).setDuration(120).withEndAction(apply).start();
+        if (instant || reducedMotion || U.lowRam(this)) apply.run();
+        else hero.animate().alpha(0f).setDuration(70).withEndAction(apply).start();
         // With your wallpapers as the backdrop, the title in focus changes only the text.
         if (!TextUtils.isEmpty(art) && !wallpaperMode()) showBackdrop(key, art, token);
     }
@@ -3857,20 +3859,20 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final float rise = shelfRise(); // Reduced motion: the shelves and dock fade in place, no slide
         if (shelvesScrim != null) {
             shelvesScrim.animate().cancel();
-            shelvesScrim.animate().alpha(open ? 1f : 0f).setDuration(open ? 260 : 180).start();
+            shelvesScrim.animate().alpha(open ? 1f : 0f).setDuration(open ? 160 : 120).start();
         }
         if (open) {
             wakeDock();
             dockArea.animate().cancel();
             shelvesBox.animate().cancel();
             if (animate) {
-                dockArea.animate().alpha(0f).translationY(V.dpf(22) * rise).setDuration(180).withEndAction(() -> {
+                dockArea.animate().alpha(0f).translationY(V.dpf(22) * rise).setDuration(130).withEndAction(() -> {
                     if (shelvesOpen) dockArea.setVisibility(View.GONE);
                 }).start();
                 shelvesBox.setVisibility(View.VISIBLE);
                 shelvesBox.setAlpha(0f);
                 shelvesBox.setTranslationY(V.dpf(24) * rise);
-                shelvesBox.animate().alpha(1f).translationY(0f).setDuration(260)
+                shelvesBox.animate().alpha(1f).translationY(0f).setDuration(160)
                         .setInterpolator(new DecelerateInterpolator(1.5f)).start();
             } else {
                 dockArea.setAlpha(0f);
@@ -3889,13 +3891,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             dockArea.animate().cancel();
             shelvesBox.animate().cancel();
             if (animate) {
-                shelvesBox.animate().alpha(0f).translationY(V.dpf(22) * rise).setDuration(180).withEndAction(() -> {
+                shelvesBox.animate().alpha(0f).translationY(V.dpf(22) * rise).setDuration(130).withEndAction(() -> {
                     if (!shelvesOpen) shelvesBox.setVisibility(View.GONE);
                 }).start();
                 dockArea.setVisibility(View.VISIBLE);
                 dockArea.setAlpha(0f);
                 dockArea.setTranslationY(V.dpf(18) * rise);
-                dockArea.animate().alpha(1f).translationY(0f).setDuration(240)
+                dockArea.animate().alpha(1f).translationY(0f).setDuration(160)
                         .setInterpolator(new DecelerateInterpolator(1.5f)).start();
             } else {
                 shelvesBox.setAlpha(0f);
@@ -4143,9 +4145,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return reducedMotion ? 1f : Glide.ZOOM;
     }
 
-    /** Focus fades and zooms: at once with Reduced motion. */
+    /** Focus fades and zooms: at once with Reduced motion, extra-snappy on low-RAM TVs. */
     private int focusMs() {
-        return reducedMotion ? 0 : V.FOCUS_MS;
+        return reducedMotion ? 0 : U.lowRam(this) ? 65 : V.FOCUS_MS;
     }
 
     /**
