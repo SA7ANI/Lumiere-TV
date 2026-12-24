@@ -273,8 +273,19 @@ public class ServiceActivity extends Activity {
         grid.addView(hs, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
 
         final int lblMode = U.prefs(this).getInt(U.P_POSTER_LABELS, 1);
+        final boolean seeAllStart = U.prefs(this).getBoolean(U.P_SEE_ALL_START, false);
         int ph = V.dp(130), pw = Math.round(ph * 2f / 3f), pad = V.dp(3);
         View first = null, last = null;
+        boolean hasSeeAll = sr.moreUrl != null || idx.size() >= 10;
+        if (hasSeeAll && seeAllStart) {
+            View[] more = seeAllCard(sr, pw, ph, pad, lblMode);
+            LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
+            mp.rightMargin = V.dp(7);
+            more[0].setLayoutParams(mp);
+            first = more[1];
+            last = more[1];
+            row.addView(more[0]);
+        }
         for (int k = 0; k < idx.size(); k++) {
             final int i = idx.get(k);
             final Nuvio.Item it = items.get(i);
@@ -312,9 +323,10 @@ public class ServiceActivity extends Activity {
                 });
                 return true;
             });
+            boolean isLast = k == idx.size() - 1 && !(hasSeeAll && !seeAllStart);
             if (captionBox == null) {
                 LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(pw + pad * 2, ph + pad * 2);
-                cp.rightMargin = V.dp(7);
+                cp.rightMargin = isLast ? 0 : V.dp(7);
                 row.addView(card, cp);
             } else {
                 LinearLayout col = U.col(this);
@@ -323,13 +335,13 @@ public class ServiceActivity extends Activity {
                 col.addView(card, new LinearLayout.LayoutParams(pw + pad * 2, ph + pad * 2));
                 col.addView(captionBox, lpm(pw + pad * 2, U.WRAP, 0, 4, 0, 0));
                 LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
-                cp.rightMargin = V.dp(7);
+                cp.rightMargin = isLast ? 0 : V.dp(7);
                 row.addView(col, cp);
             }
             if (first == null) first = card;
             last = card;
         }
-        if (sr.moreUrl != null || idx.size() >= 10) {
+        if (hasSeeAll && !seeAllStart) {
             View[] more = seeAllCard(sr, pw, ph, pad, lblMode);
             last = more[1];
             row.addView(more[0]);

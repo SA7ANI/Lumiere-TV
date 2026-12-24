@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.4.12](#v1412) | 24 Dec 2026 | Compact Continue Watching sizing (~4.5 cards visible) and **“See all” button position** setting (Beginning vs End of row) |
 | [v1.4.11](#v1411) | 24 Dec 2026 | Added CDN cache-busting to in-app updater downloads so rapid `latest` releases never serve the previous APK |
 | [v1.4.10](#v1410) | 24 Dec 2026 | Added in-app **Changelog** viewer in Settings → Backup & updates |
 | [v1.4.9](#v149) | 24 Dec 2026 | Fixed false "Download failed integrity check" errors when updating from the mutable `latest` release tag |
@@ -55,6 +56,12 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+<a id="v1412"></a>
+## v1.4.12 — 24 Dec 2026
+
+- **Compact Continue Watching Sizing**: Removed the 3-card cap on `HomeActivity.cwW()` in Compact Mode so ~4.5 Continue Watching cards fit across the screen at once (matching Vesper), while keeping 3 cards in Normal and 2 in Large.
+- **“See all” Button Position Setting**: Added **“See all” button position** under **Settings → Home & ambient** so you can place the **See all** grid-view tile at either the **End of row** (default) or **Beginning of row**.
 
 <a id="v1411"></a>
 ## v1.4.11 — 24 Dec 2026

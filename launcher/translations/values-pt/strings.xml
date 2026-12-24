@@ -4748,4 +4748,19 @@
 
     <!-- en: changelog version history updates -->
     <string name="set_backup_changelog_words">changelog historico versoes atualizacoes</string>
+
+    <!-- en: “See all” button position -->
+    <string name="set_layout_see_all">Posição de “Ver tudo”</string>
+
+    <!-- en: Show the “See all” grid view tile at the beginning or end of catalog rows -->
+    <string name="set_layout_see_all_help">Mostrar o botão “Ver tudo” no início ou no fim das filas do catálogo</string>
+
+    <!-- en: see all grid view beginning end catalog position -->
+    <string name="set_layout_see_all_words">ver tudo grelha inicio fim posicao</string>
+
+    <!-- en: End of row -->
+    <string name="set_see_all_end">No fim da fila</string>
+
+    <!-- en: Beginning of row -->
+    <string name="set_see_all_start">No início da fila</string>
 </resources>

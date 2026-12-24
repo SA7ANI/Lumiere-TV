@@ -1179,7 +1179,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             }
         } else if (U.P_ATMOSPHERE.equals(key)) {
             updateAtmosphere();
-        } else if (U.P_POSTER_LABELS.equals(key)) {
+        } else if (U.P_POSTER_LABELS.equals(key) || U.P_SEE_ALL_START.equals(key)) {
             fillWatchlist();
             if (wlRow != null) V.unclip(wlRow);
         } else if (U.P_HERO_SECS.equals(key)) {
@@ -3094,9 +3094,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private static int tileH() { return Math.round(tileW() * 9f / 16f); }
 
-    /** Continue watching card width in px: three whole cards between the margins so episode titles have room. */
+    /** Continue watching card width in px: 3 across in Normal, ~4.5 in Compact, 2 in Large. */
     static int cwW() {
-        int n = Math.min(3, V.across(3));
+        int n = V.across(3);
+        if (n > 3) return Math.round((shelfW() - 4 * V.dp(SHELF_GAP)) / 4.45f);
         return (shelfW() - (n - 1) * V.dp(SHELF_GAP)) / n;
     }
 
@@ -4309,12 +4310,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 }
             } else if (aoList != null) {
                 List<Nuvio.Item> items = aoItems.get(aoList.key);
+                boolean seeAllStart = prefs.getBoolean(U.P_SEE_ALL_START, false);
+                if (seeAllStart && items.size() >= 10) {
+                    addToRow(wlRow, makeSeeAllCard(aoList, items));
+                }
                 for (final Nuvio.Item it : items) {
                     FrameLayout wrap = makeTitleCard(it, aoList.name, 0f, () -> showAddonItemMenu(it), this::applyFyPendingOnLeave);
                     wrap.setTag("ao:" + aoItemKey(it));
                     addToRow(wlRow, wrap);
                 }
-                if (items.size() >= 10) {
+                if (!seeAllStart && items.size() >= 10) {
                     addToRow(wlRow, makeSeeAllCard(aoList, items));
                 }
             } else {

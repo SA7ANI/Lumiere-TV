@@ -4748,4 +4748,19 @@
 
     <!-- en: changelog version history updates -->
     <string name="set_backup_changelog_words">changelog versiegeschiedenis updates</string>
+
+    <!-- en: “See all” button position -->
+    <string name="set_layout_see_all">Positie van ‘Alles bekijken’</string>
+
+    <!-- en: Show the “See all” grid view tile at the beginning or end of catalog rows -->
+    <string name="set_layout_see_all_help">Toon de tegel ‘Alles bekijken’ aan het begin of einde van catalogusrijen</string>
+
+    <!-- en: see all grid view beginning end catalog position -->
+    <string name="set_layout_see_all_words">alles bekijken raster begin einde positie</string>
+
+    <!-- en: End of row -->
+    <string name="set_see_all_end">Einde van rij</string>
+
+    <!-- en: Beginning of row -->
+    <string name="set_see_all_start">Begin van rij</string>
 </resources>

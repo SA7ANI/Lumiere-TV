@@ -217,6 +217,8 @@ final class SettingsIndex {
             R.string.set_layout_ui_size_help, R.string.set_layout_ui_size_words);
     static final Def POSTER_LABELS = def("layout.poster_labels", "layout", R.string.set_layout_poster_labels,
             R.string.set_layout_poster_labels_help, R.string.set_layout_poster_labels_words);
+    static final Def SEE_ALL_POS = def("layout.see_all_pos", "layout", R.string.set_layout_see_all,
+            R.string.set_layout_see_all_help, R.string.set_layout_see_all_words);
     static final Def EDGE = def("layout.edge", "layout", R.string.set_layout_edge, 0, R.string.set_layout_edge_words);
     static final Def HDMI = add(new Def("layout.hdmi", "layout", R.string.set_layout_hdmi, new int[] {R.string.set_layout_hdmi},
             R.string.set_layout_hdmi_help, R.string.set_layout_hdmi_words, null, 0, "hdmi"));

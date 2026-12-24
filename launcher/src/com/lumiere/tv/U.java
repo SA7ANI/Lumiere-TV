@@ -132,6 +132,7 @@ final class U {
     static final String P_LIVE_HOME = "live_home";
     static final String P_ATMOSPHERE = "atmosphere";
     static final String P_POSTER_LABELS = "poster_labels";
+    static final String P_SEE_ALL_START = "see_all_start";
     static final String P_ICON_REV = "icon_rev";
     static final String P_AUTO_UPD_CHECK = "auto_upd_check";
     static final String P_PROFILES = "profiles_v1";
