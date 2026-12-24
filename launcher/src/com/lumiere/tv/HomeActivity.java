@@ -2872,8 +2872,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 hero.setAlpha(ambient ? 0f : 1f);
             } else {
                 hero.setTranslationY(V.dpf(12));
-                hero.animate().alpha(ambient ? 0f : 1f).translationY(0).setStartDelay(60).setDuration(420)
-                        .setInterpolator(new DecelerateInterpolator(1.6f)).withLayer().start();
+                hero.animate().alpha(ambient ? 0f : 1f).translationY(0).setStartDelay(40).setDuration(260)
+                        .setInterpolator(V.EASE_OUT).start();
             }
             String effectiveLogo = logoUrl;
             if (TextUtils.isEmpty(effectiveLogo) && isTrend) effectiveLogo = trendLogo(key);
@@ -2886,7 +2886,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             }
         };
         if (instant) apply.run();
-        else hero.animate().alpha(0f).setDuration(140).withLayer().withEndAction(apply).start();
+        else hero.animate().alpha(0f).setDuration(120).withEndAction(apply).start();
         // With your wallpapers as the backdrop, the title in focus changes only the text.
         if (!TextUtils.isEmpty(art) && !wallpaperMode()) showBackdrop(key, art, token);
     }

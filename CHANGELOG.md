@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.5.6](#v156) | 24 Dec 2026 | Low-RAM &amp; GPU stress-test optimizations: auto-paused backdrop drift on <=2 GB devices, removed per-row fading-edge &amp; card hardware-layer thrashing |
 | [v1.5.5](#v155) | 24 Dec 2026 | Restored official TMDB PNG logos on all supported Banner (Landscape) cards and removed duplicate text overlays |
 | [v1.5.4](#v154) | 24 Dec 2026 | Official TMDB 16:9 labeled landscape posters (with baked-in title artwork) in "See all" Banner Grid View |
 | [v1.5.3](#v153) | 24 Dec 2026 | Stylized title wordmark fallback on all Landscape Banner grid cards without a TMDB PNG logo |
@@ -64,6 +65,11 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+<a id="v156"></a>
+## v1.5.6 — 24 Dec 2026
+
+- **Low-End TV & GPU Stress Optimizations:** Automatically disables full-screen Ken Burns backdrop drift on low-RAM devices (`<= 2 GB`), removed per-row horizontal fading-edge `saveLayer` passes in `ServiceActivity`, and eliminated per-card `.withLayer()` texture allocations during rapid D-pad navigation.
 
 <a id="v155"></a>
 ## v1.5.5 — 24 Dec 2026

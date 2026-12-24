@@ -263,8 +263,7 @@ public class ServiceActivity extends Activity {
 
         HorizontalScrollView hs = new HomeActivity.AnchoredRow(this);
         hs.setHorizontalScrollBarEnabled(false);
-        hs.setHorizontalFadingEdgeEnabled(true);
-        hs.setFadingEdgeLength(V.dp(24));
+        hs.setHorizontalFadingEdgeEnabled(false);
         hs.setFocusable(false);
         hs.setClipChildren(false);
         hs.setClipToPadding(false);
@@ -526,7 +525,7 @@ public class ServiceActivity extends Activity {
         meta.setText(TextUtils.isEmpty(m) ? "" : m);
         U.gone(meta, TextUtils.isEmpty(m));
         info.setAlpha(0.35f);
-        info.animate().alpha(1f).setDuration(240).setInterpolator(new DecelerateInterpolator()).withLayer().start();
+        info.animate().alpha(1f).setDuration(200).setInterpolator(V.EASE_OUT).start();
         Img.load(this, Img.sized(it.art(), HomeActivity.tmdbWallSize()), HomeActivity.WALL_W, bm -> {
             if (shown != i) return;
             if (bm != null) { showBack(bm); return; }

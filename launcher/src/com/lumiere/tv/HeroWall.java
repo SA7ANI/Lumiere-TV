@@ -27,6 +27,7 @@ class HeroWall extends FrameLayout implements Glass.Source {
 
     HeroWall(Context c) {
         super(c);
+        this.driftOff = U.lowRam(c);
         setBackgroundColor(Color.BLACK);
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 new int[] {0xFF06070C, 0xFF151A3A, 0xFF3A1D3F, 0xFF8A4A2A});
@@ -49,6 +50,7 @@ class HeroWall extends FrameLayout implements Glass.Source {
     private boolean driftOff;
 
     void setDriftOff(boolean off) {
+        off = off || U.lowRam(getContext());
         if (off == driftOff) return;
         driftOff = off;
         removeCallbacks(driftTick);
