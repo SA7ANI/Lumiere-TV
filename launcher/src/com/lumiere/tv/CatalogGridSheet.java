@@ -328,14 +328,38 @@ final class CatalogGridSheet {
         });
         if (banner) {
             View scrim = new View(host);
-            scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[] {0x00000000, 0x00000000, 0xCC060910}));
-            card.addView(scrim, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
-            TextView bt = V.text(host, it.title == null ? "" : it.title, 11.5f, 700, 0xF5FFFFFF);
-            bt.setSingleLine(true);
-            bt.setEllipsize(TextUtils.TruncateAt.END);
-            bt.setShadowLayer(V.dpf(5), 0, V.dpf(1), 0xE6000000);
-            card.addView(bt, U.flp(U.MATCH, U.WRAP, Gravity.BOTTOM, 10, 0, 10, 8));
+            scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP,
+                    new int[] {0xB8060910, 0x44060910, 0x00000000}));
+            card.addView(scrim, new FrameLayout.LayoutParams(U.MATCH, Math.round(ph * 0.58f), Gravity.BOTTOM));
+
+            final ImageView logoIv = new ImageView(host);
+            logoIv.setScaleType(ImageView.ScaleType.FIT_START);
+            logoIv.setAdjustViewBounds(true);
+            logoIv.setVisibility(View.GONE);
+            FrameLayout.LayoutParams lpLogo = new FrameLayout.LayoutParams(Math.round(pw * 0.56f), Math.round(ph * 0.40f), Gravity.BOTTOM | Gravity.START);
+            lpLogo.setMargins(V.dp(10), 0, 0, V.dp(8));
+            card.addView(logoIv, lpLogo);
+
+            final int logoW = Math.round(pw * 0.56f);
+            final Img.Cb logoCb = bm -> {
+                if (bm == null || !key.equals(wrap.getTag())) return;
+                logoIv.setImageBitmap(bm);
+                logoIv.setVisibility(View.VISIBLE);
+            };
+            if (!TextUtils.isEmpty(it.logo)) {
+                Img.load(host, Img.sized(it.logo, "w300"), logoW, logoCb);
+            } else if (it.tmdbId > 0) {
+                final android.content.Context app = host.getApplicationContext();
+                U.IO.execute(() -> {
+                    String l = Streaming.tmdbLogo(app, it);
+                    if (l != null) {
+                        it.logo = l;
+                        U.MAIN.post(() -> {
+                            if (key.equals(wrap.getTag())) Img.load(host, Img.sized(l, "w300"), logoW, logoCb);
+                        });
+                    }
+                });
+            }
         }
         wrap.addView(card, new FrameLayout.LayoutParams(pw, ph, Gravity.CENTER));
 
