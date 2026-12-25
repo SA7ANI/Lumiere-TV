@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.5.11](#v1511) | 25 Dec 2026 | Fixed `MemStats` ANR black-screen/force-close, added **Performance &amp; navigation** sub-category (`RGB565` image decoding, Fast horizontal navigation, Smooth row scrolling), fixed Android 11 `FrameworkPackageStubs` Accessibility dead-end, and deferred `ServiceActivity` scroll inflation |
 | [v1.5.10](#v1510) | 25 Dec 2026 | Full **Liquid Glass** on low-end (`<= 2 GB` RAM) TVs across cards &amp; Clear-to-Tinted mode, plus fixed top-right capsule focus pill alignment |
 | [v1.5.9](#v159) | 25 Dec 2026 | Removed Home &amp; Settings fading-edge `saveLayer` passes (fixing Android 11 scroll black-screen/crash) and fixed **Open Accessibility** on Android 11 TVs |
 | [v1.5.8](#v158) | 25 Dec 2026 | Faster D-pad &amp; animation responsiveness (dirty-rect FocusRing, tightened Glide &amp; hero transitions, Liquid Glass fallback, backdrop drift rest on input) and **Open Lumiere on TV restart** fix for Android 10+ |
@@ -69,6 +70,16 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+<a id="v1511"></a>
+## v1.5.11 — 25 Dec 2026
+
+- **MemStats ANR Black-Screen & Force-Close Fix:** Separated `SNAP_LOCK` and `LOAD_LOCK` in `MemStats.java` so main-thread `snap()` calls (RAM pill & Control Center) never block on background `dumpsys meminfo` scans.
+- **Performance & Navigation Sub-Category:** Added collapsible **Performance & navigation** group under **Settings → Content & system → Device & remote**:
+  - **RGB565 image decoding:** Decodes opaque non-PNG posters, banners, and backdrops in 16-bit `RGB_565` (cutting Native Heap & GPU texture memory by ~45–66% on `1.5–2 GB` RAM TVs while keeping PNG logos in `ARGB_8888`).
+  - **Fast horizontal navigation:** Skips card zoom animations while holding Left/Right in rows (`lastDpadRun`).
+  - **Smooth row scrolling:** Toggle horizontal shelf smooth-scrolling independently of Reduced Motion.
+- **Android 11 Accessibility & Scroll Fixes:** Skipped `com.google.android.tv.frameworkpackagestubs` dead stubs in `SettingsActivity.accessibilityPage()` so **Open Accessibility** falls through to real `TvSettings`, and deferred `ServiceActivity` row materialization with `hs.post(materializeRow)`.
 
 <a id="v1510"></a>
 ## v1.5.10 — 25 Dec 2026

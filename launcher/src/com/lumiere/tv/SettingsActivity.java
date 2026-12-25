@@ -2266,6 +2266,19 @@ public class SettingsActivity extends Activity {
         action(SettingsIndex.RECENTS_RAM, () -> Tr.s(R.string.rec_open_value), () -> startActivity(new Intent(this, RecentsActivity.class)));
         toggle(SettingsIndex.AUTO_BOOST, U.P_AUTO_BOOST, false);
         toggle(SettingsIndex.LAUNCH_ON_BOOT, U.P_LAUNCH_ON_BOOT, true);
+        collapsibleGroup("perf_nav", Tr.s(R.string.set_device_perf_nav),
+                Tr.s(R.string.set_device_perf_nav_help), () -> {
+                    boolean r565 = prefs.getBoolean(U.P_RGB565, U.lowRam(this));
+                    boolean fnav = prefs.getBoolean(U.P_FAST_NAV, false);
+                    boolean sm = prefs.getBoolean(U.P_SMOOTH_SCROLL, true);
+                    return dot(r565 ? "RGB565" : "ARGB8888",
+                            fnav ? Tr.s(R.string.on) : Tr.s(R.string.off),
+                            sm ? Tr.s(R.string.on) : Tr.s(R.string.off));
+                }, () -> {
+                    toggle(SettingsIndex.PERF_RGB565, U.P_RGB565, U.lowRam(this));
+                    toggle(SettingsIndex.PERF_FAST_NAV, U.P_FAST_NAV, false);
+                    toggle(SettingsIndex.PERF_SMOOTH_SCROLL, U.P_SMOOTH_SCROLL, true);
+                });
 
         buildStorageSection();
 
@@ -2531,14 +2544,18 @@ public class SettingsActivity extends Activity {
                 new Intent().setClassName("com.android.tv.settings", "com.android.tv.settings.system.AccessibilityActivity"),
                 new Intent().setClassName("com.android.tv.settings", "com.android.tv.settings.accessibility.AccessibilityActivity"),
                 new Intent().setClassName("com.android.tv.settings", "com.android.tv.settings.system.accessibility.AccessibilityActivity"),
-                new Intent().setClassName("com.android.tv.settings", "com.android.tv.settings.oemlink.AccessibilitySettingsActivity"),
                 new Intent().setClassName("com.android.tv.settings", "com.android.tv.settings.device.apps.AccessibilityActivity"),
                 new Intent().setClassName("com.android.settings", "com.android.settings.Settings$AccessibilitySettingsActivity"),
                 new Intent(Settings.ACTION_SETTINGS)
         };
+        android.content.pm.PackageManager pm = getPackageManager();
         for (Intent it : tries) {
+            android.content.pm.ResolveInfo ri = pm.resolveActivity(it, 0);
+            if (ri == null || ri.activityInfo == null) continue;
+            if ("com.google.android.tv.frameworkpackagestubs".equals(ri.activityInfo.packageName)) continue;
             if (Apps.start(this, it)) return;
         }
+        Apps.start(this, new Intent(Settings.ACTION_SETTINGS));
     }
 
     // ------------------------------------------------------------------ Remote buttons (1.7.0)

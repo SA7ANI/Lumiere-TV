@@ -4735,4 +4735,26 @@
     <string name="ignore">Ignorieren</string>
     <!-- en: TV Connected -->
     <string name="ps_tv_connected">TV verbunden</string>
+    <!-- en: RGB565 image decoding -->
+    <string name="set_device_rgb565">RGB565-Bilddecodierung</string>
+    <!-- en: Use lower-memory 16-bit color for opaque posters and backdrops (keeps PNG logos crisp) -->
+    <string name="set_device_rgb565_help">16-Bit-Farben mit geringerem Speicherbedarf für opake Poster und Hintergründe verwenden</string>
+    <!-- en: rgb565 16bit memory ram image decoding low end crash -->
+    <string name="set_device_rgb565_words">rgb565 16bit speicher ram bild decodierung</string>
+    <!-- en: Fast horizontal navigation -->
+    <string name="set_device_fast_nav">Schnelle Horizontalnavigation</string>
+    <!-- en: Skip zoom animations while holding Left/Right in rows for faster browsing -->
+    <string name="set_device_fast_nav_help">Zoom-Animation beim Gedrückthalten von Links/Rechts in Zeilen überspringen</string>
+    <!-- en: fast horizontal navigation repeat dpad speed rows -->
+    <string name="set_device_fast_nav_words">schnell horizontal navigation dpad zeilen</string>
+    <!-- en: Smooth row scrolling -->
+    <string name="set_device_smooth_scroll">Sanftes Zeilenscrollen</string>
+    <!-- en: Animate horizontal shelf scrolling instead of jumping straight to the focused card -->
+    <string name="set_device_smooth_scroll_help">Horizontales Scrollen der Zeilen animieren statt direkt zur Karte zu springen</string>
+    <!-- en: smooth scroll scrolling animation focus row -->
+    <string name="set_device_smooth_scroll_words">sanft scrollen animation zeile fokus</string>
+    <!-- en: Performance & navigation -->
+    <string name="set_device_perf_nav">Leistung &amp; Navigation</string>
+    <!-- en: Tune RGB565 memory decoding, fast D-pad repeat speed, and smooth row scrolling -->
+    <string name="set_device_perf_nav_help">RGB565-Speicherdecodierung, schnelle D-Pad-Wiederholung und sanftes Scrollen anpassen</string>
 </resources>

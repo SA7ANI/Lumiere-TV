@@ -464,7 +464,8 @@ public class ServiceActivity extends Activity {
             pendingRowMaterializers.add(() -> {
                 if (!materialized[0] && scroll != null
                         && hs.getTop() - scroll.getScrollY() < scroll.getHeight() + V.dp(320)) {
-                    materializeRow.run();
+                    materialized[0] = true;
+                    hs.post(materializeRow);
                 }
             });
         }

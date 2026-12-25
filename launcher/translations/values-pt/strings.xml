@@ -4735,4 +4735,26 @@
     <string name="ignore">Ignorar</string>
     <!-- en: TV Connected -->
     <string name="ps_tv_connected">TV ligada</string>
+    <!-- en: RGB565 image decoding -->
+    <string name="set_device_rgb565">Decodificação RGB565</string>
+    <!-- en: Use lower-memory 16-bit color for opaque posters and backdrops (keeps PNG logos crisp) -->
+    <string name="set_device_rgb565_help">Usar cores de 16 bits com menor consumo de memória para pôsteres e fundos opacos</string>
+    <!-- en: rgb565 16bit memory ram image decoding low end crash -->
+    <string name="set_device_rgb565_words">rgb565 16bit memoria ram imagem decodificacao</string>
+    <!-- en: Fast horizontal navigation -->
+    <string name="set_device_fast_nav">Navegação horizontal rápida</string>
+    <!-- en: Skip zoom animations while holding Left/Right in rows for faster browsing -->
+    <string name="set_device_fast_nav_help">Pular a animação de zoom ao segurar Esquerda/Direita nas fileiras</string>
+    <!-- en: fast horizontal navigation repeat dpad speed rows -->
+    <string name="set_device_fast_nav_words">rapida horizontal navegacao dpad fileiras</string>
+    <!-- en: Smooth row scrolling -->
+    <string name="set_device_smooth_scroll">Rolagem suave de fileiras</string>
+    <!-- en: Animate horizontal shelf scrolling instead of jumping straight to the focused card -->
+    <string name="set_device_smooth_scroll_help">Animar a rolagem horizontal das fileiras em vez de pular direto</string>
+    <!-- en: smooth scroll scrolling animation focus row -->
+    <string name="set_device_smooth_scroll_words">suave rolagem scroll animacao fileira</string>
+    <!-- en: Performance & navigation -->
+    <string name="set_device_perf_nav">Desempenho e navegação</string>
+    <!-- en: Tune RGB565 memory decoding, fast D-pad repeat speed, and smooth row scrolling -->
+    <string name="set_device_perf_nav_help">Ajustar decodificação RGB565, velocidade D-pad e rolagem suave</string>
 </resources>

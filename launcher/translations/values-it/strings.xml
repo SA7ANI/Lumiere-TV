@@ -4735,4 +4735,26 @@
     <string name="ignore">Ignora</string>
     <!-- en: TV Connected -->
     <string name="ps_tv_connected">TV connessa</string>
+    <!-- en: RGB565 image decoding -->
+    <string name="set_device_rgb565">Decodifica immagini RGB565</string>
+    <!-- en: Use lower-memory 16-bit color for opaque posters and backdrops (keeps PNG logos crisp) -->
+    <string name="set_device_rgb565_help">Usa colori a 16 bit a basso consumo di memoria per poster e sfondi opachi</string>
+    <!-- en: rgb565 16bit memory ram image decoding low end crash -->
+    <string name="set_device_rgb565_words">rgb565 16bit memoria ram immagine decodifica</string>
+    <!-- en: Fast horizontal navigation -->
+    <string name="set_device_fast_nav">Navigazione rapida orizzontale</string>
+    <!-- en: Skip zoom animations while holding Left/Right in rows for faster browsing -->
+    <string name="set_device_fast_nav_help">Salta l’animazione di zoom tenendo premuto Sinistra/Destra nelle righe</string>
+    <!-- en: fast horizontal navigation repeat dpad speed rows -->
+    <string name="set_device_fast_nav_words">rapida orizzontale navigazione dpad righe</string>
+    <!-- en: Smooth row scrolling -->
+    <string name="set_device_smooth_scroll">Scorrimento fluido delle righe</string>
+    <!-- en: Animate horizontal shelf scrolling instead of jumping straight to the focused card -->
+    <string name="set_device_smooth_scroll_help">Anima lo scorrimento orizzontale delle righe invece di saltare subito</string>
+    <!-- en: smooth scroll scrolling animation focus row -->
+    <string name="set_device_smooth_scroll_words">fluido scorrimento scroll animazione riga</string>
+    <!-- en: Performance & navigation -->
+    <string name="set_device_perf_nav">Prestazioni e navigazione</string>
+    <!-- en: Tune RGB565 memory decoding, fast D-pad repeat speed, and smooth row scrolling -->
+    <string name="set_device_perf_nav_help">Regola decodifica RGB565, velocità ripetizione D-pad e scorrimento fluido</string>
 </resources>

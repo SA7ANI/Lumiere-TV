@@ -115,6 +115,7 @@ final class Backup {
                 case "evening": case "fy_on": case "guide_home_v1": case "hero_fill":
                 case "hdmi_button": case "home_in_front": case "intro_on": case "live_home": case "one_shelf": case "profile_wake": case "quiet_netflix":
                 case "shelf_cw": case "shelf_wl": case "shelf_svc": case "ui_sounds": case "launch_on_boot": case "auto_boost_wake":
+                case "perf_rgb565": case "perf_fast_nav": case "perf_smooth_scroll":
                 case "dock_autohide": case "dock_caption": case "perf_hud": case "perf_hud_tiny": case "spot_minimal":
                 case "spot_mix_fy": case "temp_f": case "v41_artframe": case "v4_ambient_off":
                 case "weather": case "wl_fy": case "wx_day": case "wx_manual": return "b";

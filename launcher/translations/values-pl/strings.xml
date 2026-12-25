@@ -4801,4 +4801,26 @@
     <string name="ignore">Ignoruj</string>
     <!-- en: TV Connected -->
     <string name="ps_tv_connected">TV połączony</string>
+    <!-- en: RGB565 image decoding -->
+    <string name="set_device_rgb565">Dekodowanie obrazów RGB565</string>
+    <!-- en: Use lower-memory 16-bit color for opaque posters and backdrops (keeps PNG logos crisp) -->
+    <string name="set_device_rgb565_help">Użyj lżejszych kolorów 16-bitowych dla nieprzezroczystych plakatów i teł</string>
+    <!-- en: rgb565 16bit memory ram image decoding low end crash -->
+    <string name="set_device_rgb565_words">rgb565 16bit pamiec ram obraz dekodowanie</string>
+    <!-- en: Fast horizontal navigation -->
+    <string name="set_device_fast_nav">Szybka nawigacja pozioma</string>
+    <!-- en: Skip zoom animations while holding Left/Right in rows for faster browsing -->
+    <string name="set_device_fast_nav_help">Pomiń animację powiększenia przy przytrzymaniu Lewo/Prawo w wierszach</string>
+    <!-- en: fast horizontal navigation repeat dpad speed rows -->
+    <string name="set_device_fast_nav_words">szybka pozioma nawigacja dpad wiersze</string>
+    <!-- en: Smooth row scrolling -->
+    <string name="set_device_smooth_scroll">Płynne przewijanie wierszy</string>
+    <!-- en: Animate horizontal shelf scrolling instead of jumping straight to the focused card -->
+    <string name="set_device_smooth_scroll_help">Animuj poziome przewijanie wierszy zamiast natychmiastowego przeskoku</string>
+    <!-- en: smooth scroll scrolling animation focus row -->
+    <string name="set_device_smooth_scroll_words">plynne przewijanie animacja wiersz fokus</string>
+    <!-- en: Performance & navigation -->
+    <string name="set_device_perf_nav">Wydajność i nawigacja</string>
+    <!-- en: Tune RGB565 memory decoding, fast D-pad repeat speed, and smooth row scrolling -->
+    <string name="set_device_perf_nav_help">Dostosuj dekodowanie RGB565, szybkość D-pad i płynne przewijanie</string>
 </resources>

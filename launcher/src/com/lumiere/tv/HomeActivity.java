@@ -499,6 +499,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         Img.fitTo(U.lowRam(this), U.midRam(this));
         Glass.setLowRam(U.lowRam(this));
         prefs = U.prefs(this);
+        Img.setRgb565(prefs.getBoolean(U.P_RGB565, U.lowRam(this)));
         if (!prefs.getBoolean("v4_ambient_off", false)) {
             prefs.edit().putInt(U.P_AMBIENT_MIN, 0).putBoolean("v4_ambient_off", true).apply();
         }
@@ -1298,8 +1299,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 fillServices();
                 V.unclip(svcRow);
             });
-        } else if (U.P_REDUCED_MOTION.equals(key)) {
+        } else if (U.P_REDUCED_MOTION.equals(key) || U.P_SMOOTH_SCROLL.equals(key)) {
             applyReducedMotion();
+        } else if (U.P_RGB565.equals(key)) {
+            Img.setRgb565(prefs.getBoolean(U.P_RGB565, U.lowRam(this)));
+            Img.clear();
+            loadApps();
         } else if (U.P_DOCK_AUTOHIDE.equals(key)) {
             if (prefs.getBoolean(U.P_DOCK_AUTOHIDE, false)) scheduleDockAutoHide();
             else wakeDock();
@@ -3334,7 +3339,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private LinearLayout row(LinearLayout block, float gapDp, float insetDp) {
         final AnchoredRow hs = new AnchoredRow(this);
         hs.onSettled = () -> refillRow(hs);
-        hs.setSmoothScrollingEnabled(!reducedMotion);
+        hs.setSmoothScrollingEnabled(!reducedMotion && (prefs == null || prefs.getBoolean(U.P_SMOOTH_SCROLL, true)));
         hs.setHorizontalScrollBarEnabled(false);
         hs.setHorizontalFadingEdgeEnabled(false);
         hs.setFocusable(false);
@@ -4156,9 +4161,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return reducedMotion ? 1f : Glide.ZOOM;
     }
 
-    /** Focus fades and zooms: at once with Reduced motion, extra-snappy on low-RAM TVs. */
+    /** Focus fades and zooms: at once with Reduced motion or Fast horizontal navigation, extra-snappy on low-RAM TVs. */
     private int focusMs() {
-        return reducedMotion ? 0 : U.lowRam(this) ? 65 : V.FOCUS_MS;
+        if (reducedMotion) return 0;
+        if (lastDpadRun && prefs != null && prefs.getBoolean(U.P_FAST_NAV, false)) return 0;
+        return U.lowRam(this) ? 65 : V.FOCUS_MS;
     }
 
     /**
@@ -4183,14 +4190,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** Reduced motion changed (Settings, or a profile switch): the backdrop, the rows' scrolling and the ring. */
     private void applyReducedMotion() {
         boolean on = prefs.getBoolean(U.P_REDUCED_MOTION, false);
+        boolean smooth = !on && prefs.getBoolean(U.P_SMOOTH_SCROLL, true);
+        for (LinearLayout r : new LinearLayout[] {cwRow, wlRow, svcRow, appsRow}) {
+            if (r != null && r.getParent() instanceof HorizontalScrollView) {
+                ((HorizontalScrollView) r.getParent()).setSmoothScrollingEnabled(smooth);
+            }
+        }
         if (on == reducedMotion) return;
         reducedMotion = on;
         if (wall != null) wall.setDriftOff(on);
-        for (LinearLayout r : new LinearLayout[] {cwRow, wlRow, svcRow, appsRow}) {
-            if (r != null && r.getParent() instanceof HorizontalScrollView) {
-                ((HorizontalScrollView) r.getParent()).setSmoothScrollingEnabled(!on);
-            }
-        }
         View f = getCurrentFocus();
         if (f != null && f.isFocused()) {
             f.setScaleX(cardZoom(f, true));

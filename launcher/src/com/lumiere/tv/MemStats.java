@@ -41,28 +41,33 @@ final class MemStats {
         }
     }
 
-    private static Snapshot snapCache;
+    private static final Object SNAP_LOCK = new Object();
+    private static final Object LOAD_LOCK = new Object();
+    private static volatile Snapshot snapCache;
     private static long snapAt;
 
-    /** Shared real-time RAM snapshot so Top Bar, Control Center, and Recents always match. */
-    static synchronized Snapshot snap(Context c, boolean force) {
-        long now = android.os.SystemClock.elapsedRealtime();
-        if (!force && snapCache != null && now - snapAt < 900L) return snapCache;
-        ActivityManager am = (ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
-        if (am == null) return snapCache != null ? snapCache : new Snapshot(1L, 0L);
-        ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
-        am.getMemoryInfo(mi);
-        snapCache = new Snapshot(mi.totalMem >> 20, mi.availMem >> 20);
-        snapAt = now;
-        return snapCache;
+    /** Shared real-time RAM snapshot so Top Bar, Control Center, and Recents always match (never blocks on load/dumpsys). */
+    static Snapshot snap(Context c, boolean force) {
+        synchronized (SNAP_LOCK) {
+            long now = android.os.SystemClock.elapsedRealtime();
+            if (!force && snapCache != null && now - snapAt < 900L) return snapCache;
+            ActivityManager am = (ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
+            if (am == null) return snapCache != null ? snapCache : new Snapshot(1L, 0L);
+            ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
+            am.getMemoryInfo(mi);
+            snapCache = new Snapshot(mi.totalMem >> 20, mi.availMem >> 20);
+            snapAt = now;
+            return snapCache;
+        }
     }
 
-    private static Stats cache;
+    private static volatile Stats cache;
     private static long cacheAt;
 
     static Stats cached() { return cache; }
 
-    static synchronized Stats load(Context c, boolean force) {
+    static Stats load(Context c, boolean force) {
+      synchronized (LOAD_LOCK) {
         if (!force && cache != null && System.currentTimeMillis() - cacheAt < 20000) return cache;
         Stats s = new Stats();
         ActivityManager am = (ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
@@ -111,6 +116,7 @@ final class MemStats {
         cache = s;
         cacheAt = System.currentTimeMillis();
         return s;
+      }
     }
 
     /** Closes background processes of apps you aren't using (never the home screen or Android itself). */

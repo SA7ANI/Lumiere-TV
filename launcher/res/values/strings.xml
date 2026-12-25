@@ -1851,6 +1851,17 @@
     <string name="set_device_launch_boot">Open Lumiere on TV restart</string>
     <string name="set_device_launch_boot_help">Automatically launch Lumiere TV when your TV or box boots up</string>
     <string name="set_device_launch_boot_words">boot restart startup auto launch open lumiere</string>
+    <string name="set_device_perf_nav">Performance &amp; navigation</string>
+    <string name="set_device_perf_nav_help">Tune RGB565 memory decoding, fast D-pad repeat speed, and smooth row scrolling</string>
+    <string name="set_device_rgb565">RGB565 image decoding</string>
+    <string name="set_device_rgb565_help">Use lower-memory 16-bit color for opaque posters and backdrops (keeps PNG logos crisp)</string>
+    <string name="set_device_rgb565_words">rgb565 16bit memory ram image decoding low end crash</string>
+    <string name="set_device_fast_nav">Fast horizontal navigation</string>
+    <string name="set_device_fast_nav_help">Skip zoom animations while holding Left/Right in rows for faster browsing</string>
+    <string name="set_device_fast_nav_words">fast horizontal navigation repeat dpad speed rows</string>
+    <string name="set_device_smooth_scroll">Smooth row scrolling</string>
+    <string name="set_device_smooth_scroll_help">Animate horizontal shelf scrolling instead of jumping straight to the focused card</string>
+    <string name="set_device_smooth_scroll_words">smooth scroll scrolling animation focus row</string>
     <string name="rec_title">Recent apps &amp; RAM</string>
     <string name="rec_open_value">Open ›</string>
     <string name="rec_clear_all">Clear all</string>

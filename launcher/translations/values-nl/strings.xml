@@ -4735,4 +4735,26 @@
     <string name="ignore">Negeren</string>
     <!-- en: TV Connected -->
     <string name="ps_tv_connected">TV verbonden</string>
+    <!-- en: RGB565 image decoding -->
+    <string name="set_device_rgb565">RGB565-afbeeldingsdecodering</string>
+    <!-- en: Use lower-memory 16-bit color for opaque posters and backdrops (keeps PNG logos crisp) -->
+    <string name="set_device_rgb565_help">16-bits kleuren met minder geheugen gebruiken voor ondoorzichtige posters en achtergronden</string>
+    <!-- en: rgb565 16bit memory ram image decoding low end crash -->
+    <string name="set_device_rgb565_words">rgb565 16bit geheugen ram afbeelding decodering</string>
+    <!-- en: Fast horizontal navigation -->
+    <string name="set_device_fast_nav">Snelle horizontale navigatie</string>
+    <!-- en: Skip zoom animations while holding Left/Right in rows for faster browsing -->
+    <string name="set_device_fast_nav_help">Zoomanimatie overslaan bij ingedrukt houden van Links/Rechts in rijen</string>
+    <!-- en: fast horizontal navigation repeat dpad speed rows -->
+    <string name="set_device_fast_nav_words">snel horizontaal navigatie dpad rijen</string>
+    <!-- en: Smooth row scrolling -->
+    <string name="set_device_smooth_scroll">Vloeiend scrollen van rijen</string>
+    <!-- en: Animate horizontal shelf scrolling instead of jumping straight to the focused card -->
+    <string name="set_device_smooth_scroll_help">Horizontaal scrollen van rijen animeren in plaats van direct te springen</string>
+    <!-- en: smooth scroll scrolling animation focus row -->
+    <string name="set_device_smooth_scroll_words">vloeiend scrollen animatie rij focus</string>
+    <!-- en: Performance & navigation -->
+    <string name="set_device_perf_nav">Prestaties &amp; navigatie</string>
+    <!-- en: Tune RGB565 memory decoding, fast D-pad repeat speed, and smooth row scrolling -->
+    <string name="set_device_perf_nav_help">RGB565-decodering, snelle D-pad-herhaling en vloeiend scrollen aanpassen</string>
 </resources>

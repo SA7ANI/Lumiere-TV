@@ -47,6 +47,10 @@ final class Img {
         return reqW >= Split.BIG_W ? big : mem;
     }
 
+    private static volatile boolean rgb565;
+
+    static void setRgb565(boolean on) { rgb565 = on; }
+
     private Img() {}
 
     /** TMDB serves several sizes; ask for one that suits the place it's shown. */
@@ -360,8 +364,9 @@ final class Img {
             while (o.outWidth / (sample * 2) >= reqW) sample *= 2;
             o = new BitmapFactory.Options();
             o.inSampleSize = sample;
-            // Always decode in 32-bit ARGB_8888 so dark movie gradients stay free of 16-bit banding on 4K TVs.
-            o.inPreferredConfig = Bitmap.Config.ARGB_8888;
+            // Use 16-bit RGB_565 for opaque non-PNG images when enabled (50% less RAM on low-end TVs); PNGs keep ARGB_8888 alpha.
+            boolean use565 = rgb565 && !"image/png".equalsIgnoreCase(o.outMimeType);
+            o.inPreferredConfig = use565 ? Bitmap.Config.RGB_565 : Bitmap.Config.ARGB_8888;
             Bitmap b = BitmapFactory.decodeFile(f.getAbsolutePath(), o);
             // Power-of-two sampling can leave a picture far bigger than needed (a 2000 px poster for a
             // 160 px card); scale it to the exact size so memory matches what's on screen.

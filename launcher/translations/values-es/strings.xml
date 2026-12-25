@@ -4735,4 +4735,26 @@
     <string name="ignore">Ignorar</string>
     <!-- en: TV Connected -->
     <string name="ps_tv_connected">TV conectada</string>
+    <!-- en: RGB565 image decoding -->
+    <string name="set_device_rgb565">Decodificación RGB565</string>
+    <!-- en: Use lower-memory 16-bit color for opaque posters and backdrops (keeps PNG logos crisp) -->
+    <string name="set_device_rgb565_help">Usar color de 16 bits con menor uso de memoria para pósteres y fondos opacos</string>
+    <!-- en: rgb565 16bit memory ram image decoding low end crash -->
+    <string name="set_device_rgb565_words">rgb565 16bit memoria ram imagen decodificacion</string>
+    <!-- en: Fast horizontal navigation -->
+    <string name="set_device_fast_nav">Navegación horizontal rápida</string>
+    <!-- en: Skip zoom animations while holding Left/Right in rows for faster browsing -->
+    <string name="set_device_fast_nav_help">Omitir la animación de zoom al mantener Izquierda/Derecha en las filas</string>
+    <!-- en: fast horizontal navigation repeat dpad speed rows -->
+    <string name="set_device_fast_nav_words">rapida horizontal navegacion dpad filas</string>
+    <!-- en: Smooth row scrolling -->
+    <string name="set_device_smooth_scroll">Desplazamiento suave de filas</string>
+    <!-- en: Animate horizontal shelf scrolling instead of jumping straight to the focused card -->
+    <string name="set_device_smooth_scroll_help">Animar el desplazamiento horizontal de filas en lugar de saltar directo</string>
+    <!-- en: smooth scroll scrolling animation focus row -->
+    <string name="set_device_smooth_scroll_words">suave desplazamiento scroll animacion fila</string>
+    <!-- en: Performance & navigation -->
+    <string name="set_device_perf_nav">Rendimiento y navegación</string>
+    <!-- en: Tune RGB565 memory decoding, fast D-pad repeat speed, and smooth row scrolling -->
+    <string name="set_device_perf_nav_help">Ajustar decodificación RGB565, velocidad de repetición D-pad y desplazamiento suave</string>
 </resources>

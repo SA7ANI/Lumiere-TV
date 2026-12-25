@@ -314,6 +314,12 @@ final class SettingsIndex {
             R.string.set_device_auto_boost_help, R.string.set_device_auto_boost_words);
     static final Def LAUNCH_ON_BOOT = def("device.launch_on_boot", "device", R.string.set_device_launch_boot,
             R.string.set_device_launch_boot_help, R.string.set_device_launch_boot_words);
+    static final Def PERF_RGB565 = def("device.perf_rgb565", "device", R.string.set_device_rgb565,
+            R.string.set_device_rgb565_help, R.string.set_device_rgb565_words);
+    static final Def PERF_FAST_NAV = def("device.perf_fast_nav", "device", R.string.set_device_fast_nav,
+            R.string.set_device_fast_nav_help, R.string.set_device_fast_nav_words);
+    static final Def PERF_SMOOTH_SCROLL = def("device.perf_smooth_scroll", "device", R.string.set_device_smooth_scroll,
+            R.string.set_device_smooth_scroll_help, R.string.set_device_smooth_scroll_words);
     static final Def CACHES = def("device.caches", "device", R.string.set_device_caches,
             R.string.set_device_caches_help, R.string.set_device_caches_words);
     static final Def BIGGEST = def("device.biggest", "device", R.string.set_device_biggest,
