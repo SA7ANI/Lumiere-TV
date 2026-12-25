@@ -1460,6 +1460,8 @@ public class SettingsActivity extends Activity {
             final Runnable applyTint = () -> {
                 bar.invalidate();
                 if (sheetGlassBg != null) sheetGlassBg.invalidate();
+                Glass.markDirty();
+                Glass.invalidateAll();
                 finVal.setText(Finish.NAMES[Finish.LIQUID_GLASS] + " · " + Finish.glassTint + "%");
             };
             sliderRow.setOnFocusChangeListener((v, has) -> {

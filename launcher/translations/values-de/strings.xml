@@ -4757,4 +4757,22 @@
     <string name="set_device_perf_nav">Leistung &amp; Navigation</string>
     <!-- en: Tune RGB565 memory decoding, fast D-pad repeat speed, and smooth row scrolling -->
     <string name="set_device_perf_nav_help">RGB565-Speicherdecodierung, schnelle D-Pad-Wiederholung und sanftes Scrollen anpassen</string>
+    <!-- en: Happy Diwali -->
+    <string name="at_diwali">Happy Diwali</string>
+    <!-- en: Happy Holi -->
+    <string name="at_holi">Happy Holi</string>
+    <!-- en: Happy Makar Sankranti -->
+    <string name="at_sankranti">Happy Makar Sankranti</string>
+    <!-- en: Happy Republic Day -->
+    <string name="at_republic_day">Happy Republic Day</string>
+    <!-- en: Happy Independence Day -->
+    <string name="at_independence_day">Happy Independence Day</string>
+    <!-- en: Happy Raksha Bandhan -->
+    <string name="at_rakhi">Happy Raksha Bandhan</string>
+    <!-- en: Happy Ganesh Chaturthi -->
+    <string name="at_ganesh">Happy Ganesh Chaturthi</string>
+    <!-- en: Happy Dussehra -->
+    <string name="at_dussehra">Happy Dussehra</string>
+    <!-- en: Eid Mubarak -->
+    <string name="at_eid">Eid Mubarak</string>
 </resources>

@@ -138,7 +138,10 @@ class HeroWall extends FrameLayout implements Glass.Source {
             }, fade + 60);
         } else {
             postDelayed(() -> {
-                if (gen == showGen) fallback.setVisibility(View.GONE);
+                if (gen == showGen) {
+                    fallback.setVisibility(View.GONE);
+                    Glass.markDirty();
+                }
             }, fade + 60);
         }
     }
@@ -236,7 +239,10 @@ class HeroWall extends FrameLayout implements Glass.Source {
         pausedAt = 0;
         paused = false;
         removeCallbacks(driftTick);
-        if (driftView != null) post(driftTick);
+        if (driftView != null) {
+            post(driftTick);
+            Glass.markDirty();
+        }
     }
 
     @Override

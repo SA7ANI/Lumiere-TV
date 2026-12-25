@@ -208,6 +208,11 @@ final class AtmosphereView extends View {
 
     /** Maps saved preference + live Open-Meteo WMO code into the active visual effect. */
     static int resolveEffect(int mode, int weatherCode, boolean hasWeather, boolean isDay) {
+        return resolveEffect(mode, weatherCode, hasWeather, isDay, null);
+    }
+
+    /** Maps saved preference + live Open-Meteo WMO code + content region into the active visual effect. */
+    static int resolveEffect(int mode, int weatherCode, boolean hasWeather, boolean isDay, String region) {
         switch (mode) {
             case MODE_LIVE_WEATHER:
                 if (!hasWeather) return EFF_NONE;
@@ -217,7 +222,7 @@ final class AtmosphereView extends View {
                 if (weatherCode == 45 || weatherCode == 48 || !isDay) return EFF_CINEMA;
                 return EFF_NONE;
             case MODE_SPECIAL_DAYS:
-                return seasonalEffect();
+                return seasonalEffect(region);
             case MODE_CHRISTMAS:
                 return EFF_SNOW;
             case MODE_STORM:
@@ -233,10 +238,46 @@ final class AtmosphereView extends View {
         }
     }
 
-    private static int seasonalEffect() {
+    private static final int[][] DIWALI = {{2025,10,20},{2026,11,8},{2027,10,29},{2028,10,17},{2029,11,5},{2030,10,26}};
+    private static final int[][] HOLI = {{2025,3,14},{2026,3,4},{2027,3,22},{2028,3,11},{2029,3,1},{2030,3,20}};
+    private static final int[][] RAKHI = {{2025,8,9},{2026,8,28},{2027,8,17},{2028,8,5},{2029,8,24},{2030,8,13}};
+    private static final int[][] GANESH = {{2025,8,27},{2026,9,14},{2027,9,4},{2028,8,23},{2029,9,11},{2030,9,1}};
+    private static final int[][] DUSSEHRA = {{2025,10,2},{2026,10,20},{2027,10,9},{2028,9,28},{2029,10,17},{2030,10,6}};
+    private static final int[][] EID = {{2025,3,31},{2026,3,20},{2027,3,10},{2028,2,27},{2029,2,15},{2030,2,5}};
+
+    private static boolean matchDate(int[][] table, int y, int m, int d, int padBefore, int padAfter) {
+        for (int[] row : table) {
+            if (row[0] == y && row[1] == m && d >= row[2] - padBefore && d <= row[2] + padAfter) return true;
+        }
+        return false;
+    }
+
+    /** Returns 1..9 for Indian festivals on (y, m, d) when region is IN, or 0. */
+    private static int indianFestival(int y, int m, int d, String region) {
+        if (!"IN".equalsIgnoreCase(region)) return 0;
+        if (m == 1 && d == 14) return 1;
+        if (m == 1 && d == 26) return 2;
+        if (m == 8 && d == 15) return 3;
+        if (matchDate(DIWALI, y, m, d, 2, 2)) return 4;
+        if (matchDate(HOLI, y, m, d, 1, 1)) return 5;
+        if (matchDate(RAKHI, y, m, d, 0, 0)) return 6;
+        if (matchDate(GANESH, y, m, d, 0, 1)) return 7;
+        if (matchDate(DUSSEHRA, y, m, d, 0, 0)) return 8;
+        if (matchDate(EID, y, m, d, 0, 1)) return 9;
+        return 0;
+    }
+
+    private static int seasonalEffect(String region) {
         Calendar cal = Calendar.getInstance();
+        int y = cal.get(Calendar.YEAR);
         int m = cal.get(Calendar.MONTH) + 1; // 1..12
         int d = cal.get(Calendar.DAY_OF_MONTH);
+        switch (indianFestival(y, m, d, region)) {
+            case 1: case 6: case 7: return EFF_COSY;
+            case 2: case 3: case 4: case 9: return EFF_NEWYEAR;
+            case 5: return EFF_SAKURA;
+            case 8: return EFF_AUTUMN;
+        }
         if ((m == 12 && d == 31) || (m == 1 && d <= 2)) return EFF_NEWYEAR;
         if (m == 12) return EFF_SNOW;
         if (m == 10 || (m == 11 && d <= 15)) return EFF_AUTUMN;
@@ -246,11 +287,28 @@ final class AtmosphereView extends View {
 
     /** Optional understated holiday greeting for the top-left glass capsule. */
     static String specialGreeting(int mode) {
+        return specialGreeting(mode, null);
+    }
+
+    /** Optional understated holiday greeting for the top-left glass capsule, scoped by region. */
+    static String specialGreeting(int mode, String region) {
         if (mode == MODE_CHRISTMAS) return Tr.s(R.string.at_christmas);
         if (mode != MODE_SPECIAL_DAYS) return null;
         Calendar cal = Calendar.getInstance();
+        int y = cal.get(Calendar.YEAR);
         int m = cal.get(Calendar.MONTH) + 1;
         int d = cal.get(Calendar.DAY_OF_MONTH);
+        switch (indianFestival(y, m, d, region)) {
+            case 1: return Tr.s(R.string.at_sankranti);
+            case 2: return Tr.s(R.string.at_republic_day);
+            case 3: return Tr.s(R.string.at_independence_day);
+            case 4: return Tr.s(R.string.at_diwali);
+            case 5: return Tr.s(R.string.at_holi);
+            case 6: return Tr.s(R.string.at_rakhi);
+            case 7: return Tr.s(R.string.at_ganesh);
+            case 8: return Tr.s(R.string.at_dussehra);
+            case 9: return Tr.s(R.string.at_eid);
+        }
         if ((m == 12 && d == 31) || (m == 1 && d <= 2)) return Tr.s(R.string.at_new_year);
         if (m == 12 && d >= 24 && d <= 26) return Tr.s(R.string.at_christmas);
         if (m == 12 && d >= 18) return Tr.s(R.string.at_holidays);

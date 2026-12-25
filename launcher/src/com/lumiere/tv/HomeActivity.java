@@ -1159,7 +1159,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             loadNuvio();
             return;
         }
-        if ("edge".equals(key) || V.P_SIZE.equals(key) || Finish.P_KIND.equals(key) || Finish.P_GLASS_TINT.equals(key)
+        if (Finish.P_GLASS_TINT.equals(key)) {
+            Finish.load(this);
+            Glass.markDirty();
+            Glass.invalidateAll();
+            return;
+        }
+        if ("edge".equals(key) || V.P_SIZE.equals(key) || Finish.P_KIND.equals(key)
                 || U.P_DOCK_SHAPE.equals(key) || U.P_DOCK_SIZE.equals(key) || U.P_DOCK_DIVIDER.equals(key)
                 || U.P_DOCK_CARDS.equals(key) || U.P_DOCK_LIMIT.equals(key) || U.P_SPOT_MINIMAL.equals(key)
                 || "theme".equals(key) || "art_colours".equals(key)
@@ -1667,9 +1673,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** Updates live Atmosphere particles, top-bar holiday greeting, and Cinema Dock snow rim. */
     private void updateAtmosphere() {
         int mode = prefs.getInt(U.P_ATMOSPHERE, AtmosphereView.MODE_OFF);
-        int eff = AtmosphereView.resolveEffect(mode, lastWeatherCode, lastWeatherCode >= 0, lastWeatherDay);
+        String region = Streaming.contentRegion(this);
+        int eff = AtmosphereView.resolveEffect(mode, lastWeatherCode, lastWeatherCode >= 0, lastWeatherDay, region);
         if (atmosphere != null) atmosphere.setEffect(eff);
-        String greet = AtmosphereView.specialGreeting(mode);
+        String greet = AtmosphereView.specialGreeting(mode, region);
         boolean showGreet = !TextUtils.isEmpty(greet);
         if (atmoGreetingDiv != null) atmoGreetingDiv.setVisibility(showGreet ? View.VISIBLE : View.GONE);
         if (atmoGreeting != null) {

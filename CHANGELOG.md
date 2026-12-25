@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.5.12](#v1512) | 25 Dec 2026 | Region-based **Indian festivals** in Special days (`IN`), smoother live **Liquid Glass tint slider** without Home rebuilds, louder click sound feedback, and `HeroWall` `Glass.markDirty()` refresh fix |
 | [v1.5.11](#v1511) | 25 Dec 2026 | Fixed `MemStats` ANR black-screen/force-close, added **Performance &amp; navigation** sub-category (`RGB565` image decoding, Fast horizontal navigation, Smooth row scrolling), fixed Android 11 `FrameworkPackageStubs` Accessibility dead-end, and deferred `ServiceActivity` scroll inflation |
 | [v1.5.10](#v1510) | 25 Dec 2026 | Full **Liquid Glass** on low-end (`<= 2 GB` RAM) TVs across cards &amp; Clear-to-Tinted mode, plus fixed top-right capsule focus pill alignment |
 | [v1.5.9](#v159) | 25 Dec 2026 | Removed Home &amp; Settings fading-edge `saveLayer` passes (fixing Android 11 scroll black-screen/crash) and fixed **Open Accessibility** on Android 11 TVs |
@@ -70,6 +71,13 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+<a id="v1512"></a>
+## v1.5.12 — 25 Dec 2026
+
+- **Region-Based Indian Festivals (Special Days):** Added Diwali, Holi, Makar Sankranti / Pongal, Republic Day, Independence Day, Raksha Bandhan, Ganesh Chaturthi, Dussehra, and Eid al-Fitr (2025–2030) to `AtmosphereView`, scoped automatically to the `"IN"` content region via `Streaming.contentRegion()`.
+- **Smooth Live Liquid Glass Tint Slider:** Updated `Finish.P_GLASS_TINT` changes in `HomeActivity` and `SettingsActivity` to refresh `Finish.load()` + `Glass.markDirty()` + `Glass.invalidateAll()` in-place instead of rebuilding Home on every step.
+- **Louder Click Sounds & Fallback Glass Refresh:** Increased synthesized UI click sound PCM amplitude (`20000` / `24000`) in `U.java`, and called `Glass.markDirty()` when `HeroWall` hides its fallback gradient or resumes.
 
 <a id="v1511"></a>
 ## v1.5.11 — 25 Dec 2026

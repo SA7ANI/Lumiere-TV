@@ -1732,6 +1732,15 @@
     <string name="at_holidays">Happy Holidays</string>
     <string name="at_valentine">Happy Valentine\'s</string>
     <string name="at_halloween">Happy Halloween</string>
+    <string name="at_diwali">Happy Diwali</string>
+    <string name="at_holi">Happy Holi</string>
+    <string name="at_sankranti">Happy Makar Sankranti</string>
+    <string name="at_republic_day">Happy Republic Day</string>
+    <string name="at_independence_day">Happy Independence Day</string>
+    <string name="at_rakhi">Happy Raksha Bandhan</string>
+    <string name="at_ganesh">Happy Ganesh Chaturthi</string>
+    <string name="at_dussehra">Happy Dussehra</string>
+    <string name="at_eid">Eid Mubarak</string>
     <!-- Why For you picked a title; %s: a title you liked -->
     <string name="fy_because_liked">Because you liked %s</string>
     <!-- In a list you can type into; %s: what was typed (use your language's quotation marks) -->

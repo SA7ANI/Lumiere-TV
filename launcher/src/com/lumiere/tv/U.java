@@ -551,7 +551,7 @@ final class U {
                             double f = 460.0 - 160.0 * (i / (double) n);
                             sig = Math.sin(2.0 * Math.PI * f * t);
                         }
-                        pcm[i] = (short) (sig * env * (kind == 0 ? 8500.0 : 10500.0));
+                        pcm[i] = (short) (sig * env * (kind == 0 ? 20000.0 : 24000.0));
                     }
                     track = new android.media.AudioTrack(
                             new android.media.AudioAttributes.Builder()
