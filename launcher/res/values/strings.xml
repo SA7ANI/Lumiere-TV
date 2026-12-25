@@ -1596,13 +1596,13 @@
     <string name="wn_continue">Continue</string>
     <string name="wn_find_again">Find this again under %s</string>
     <!-- 1.8.2's highlight: One shelf at a time can be switched off. The switch and the page as in your Settings -->
-    <string name="wn_ott_title">Redesigned Settings &amp; Groups</string>
-    <string name="wn_ott">Two clean categories (Appearance, Content &amp; system), collapsible groups, and a floating Liquid Glass sheet.</string>
-    <string name="wn_cc">Working Android TV Bluetooth shortcut, live Wi-Fi &amp; Evening tiles, RAM bar, Sleep timer, Boost &amp; Ambient.</string>
-    <string name="wn_topbar_title">What’s New &amp; Phone Setup</string>
-    <string name="wn_topbar">Step-by-step Liquid Glass What’s new with animated previews, plus a frosted-glass Phone Setup page with quick tabs.</string>
-    <string name="wn_recents_title">60fps Smoothness &amp; Fixes</string>
-    <string name="wn_recents">Stopped background Glass blur thrashing, isolated UI click sounds, live RAM pill updates, and older TV Accessibility.</string>
+    <string name="wn_ott_title">Banner Grid &amp; Performance</string>
+    <string name="wn_ott">Poster or 16:9 Banner Grid View with TMDB logos, plus RGB565 decoding, Fast navigation &amp; Smooth row scrolling.</string>
+    <string name="wn_cc">Live RAM pill, Sleep timer picker, Bluetooth shortcut, Wi-Fi &amp; Evening toggles—with zero ANR freezes.</string>
+    <string name="wn_topbar_title">Full Low-End Liquid Glass</string>
+    <string name="wn_topbar">Blurred Liquid Glass across cards &amp; Clear-to-Tinted mode on 1.5–2 GB TVs, plus crisp focus pill alignment.</string>
+    <string name="wn_recents_title">Speed, Boot &amp; Android 11</string>
+    <string name="wn_recents">Dirty-rect FocusRing, Firestick API 25 &amp; Android 11 Accessibility fixes, instant Icon Packs &amp; boot auto-launch.</string>
     <!-- All apps (AllAppsActivity), 1.7.0 -->
     <!-- Under the All apps title: two hints, shown side by side -->
     <string name="aa_ok_open">OK to open</string>

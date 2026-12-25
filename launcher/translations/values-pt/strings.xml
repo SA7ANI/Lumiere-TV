@@ -3985,26 +3985,26 @@
     <!-- en: Find this again under %s -->
     <string name="wn_find_again">Veja isto de novo em %s</string>
 
-    <!-- en: Redesigned Settings & Groups -->
-    <string name="wn_ott_title">OTTs indianas e ordem regional</string>
+    <!-- en: Banner Grid & Performance -->
+    <string name="wn_ott_title">Grade de Banners e Desempenho</string>
 
-    <!-- en: Two clean categories (Appearance, Content & system), collapsible groups, and a floating Liquid Glass sheet. -->
-    <string name="wn_ott">JioHotstar, SonyLIV, ZEE5, Sun NXT, Hoichoi, MX Player e Lionsgate Play com ordem automática por região.</string>
+    <!-- en: Poster or 16:9 Banner Grid View with TMDB logos, plus RGB565 decoding, Fast navigation & Smooth row scrolling. -->
+    <string name="wn_ott">Visualização Pôster ou Banner 16:9 com logos TMDB, decodificação RGB565, navegação rápida e rolagem suave.</string>
 
-    <!-- en: Working Android TV Bluetooth shortcut, live Wi-Fi & Evening tiles, RAM bar, Sleep timer, Boost & Ambient. -->
-    <string name="wn_cc">Central de controle bento com Wi-Fi ao vivo, atalho de Som, RAM, Timer, Ambiente, Bluetooth e Configurações.</string>
+    <!-- en: Live RAM pill, Sleep timer picker, Bluetooth shortcut, Wi-Fi & Evening toggles—with zero ANR freezes. -->
+    <string name="wn_cc">RAM ao vivo, temporizador, atalho Bluetooth, Wi-Fi e modo Noite — sem travamentos ANR.</string>
 
-    <!-- en: What’s New & Phone Setup -->
-    <string name="wn_topbar_title">Barra tvOS e Perfis</string>
+    <!-- en: Full Low-End Liquid Glass -->
+    <string name="wn_topbar_title">Liquid Glass Completo</string>
 
-    <!-- en: Step-by-step Liquid Glass What’s new with animated previews, plus a frosted-glass Phone Setup page with quick tabs. -->
-    <string name="wn_topbar">Foco deslizante entre Busca e Central de controle, além do seletor circular com Gerenciar perfis.</string>
+    <!-- en: Blurred Liquid Glass across cards & Clear-to-Tinted mode on 1.5–2 GB TVs, plus crisp focus pill alignment. -->
+    <string name="wn_topbar">Liquid Glass desfocado nos cartões e modo Claro a Tinto em TVs 1,5–2 GB, com foco alinhado.</string>
 
-    <!-- en: 60fps Smoothness & Fixes -->
-    <string name="wn_recents_title">Recentes tvOS e RAM</string>
+    <!-- en: Speed, Boot & Android 11 -->
+    <string name="wn_recents_title">Velocidade, Boot e Android 11</string>
 
-    <!-- en: Stopped background Glass blur thrashing, isolated UI click sounds, live RAM pill updates, and older TV Accessibility. -->
-    <string name="wn_recents">RAM sincronizada em 1 s, animação para cima ao fechar e bloquear app para manter ao Limpar tudo.</string>
+    <!-- en: Dirty-rect FocusRing, Firestick API 25 & Android 11 Accessibility fixes, instant Icon Packs & boot auto-launch. -->
+    <string name="wn_recents">FocusRing otimizado, correções Firestick API 25 e Acessibilidade Android 11, Icon Packs e início automático.</string>
 
     <!-- en: OK to open -->
     <string name="aa_ok_open">OK para abrir</string>
