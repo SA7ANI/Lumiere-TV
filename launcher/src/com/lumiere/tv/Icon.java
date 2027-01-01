@@ -11,9 +11,9 @@ import android.view.View;
 final class Icon extends View {
     static final int HDMI = 4, GEAR = 5, SLIDERS = 6, WALL = 7, SEARCH = 8, PLAY = 9, INFO = 10, NEXT = 12, APPS = 14,
             CHECK = 15, SUN = 17, MOON = 18, MIC = 26, CLOSE = 27, GRID9 = 28, USER = 29, STORAGE = 31, BACKUP = 32,
-            LUMIERE_STAR = 33, LIST = 35, NOTE = 38;
+            LUMIERE_STAR = 33, LIST = 35, NOTE = 38, BELL = 39, DISPLAY = 40, ACCESSIBILITY = 41, EDIT = 42, PLUS = 43, RESET = 44, PHONE = 45, TRASH = 46;
 
-    private final int type;
+    private int type;
     private int color = 0xFFFFFFFF;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -31,6 +31,7 @@ final class Icon extends View {
         fill.setStyle(Paint.Style.FILL);
     }
 
+    void setType(int t) { if (type != t) { type = t; invalidate(); } }
     void setColor(int c) { color = c; invalidate(); }
 
     /** Soft drop shadow behind the glyph (pixels), so a white icon stays readable on bright art. */
@@ -195,6 +196,64 @@ final class Icon extends View {
                 path.quadTo(10.74f, 10.74f, 12, 3);
                 path.close();
                 c.drawPath(path, fill);
+                break;
+            case BELL:
+                c.drawLine(12, 3.2f, 12, 4.8f, p);
+                r.set(7.4f, 4.8f, 16.6f, 16.2f);
+                c.drawRoundRect(r, 4.6f, 4.6f, p);
+                c.drawLine(5.6f, 16.2f, 18.4f, 16.2f, p);
+                c.drawCircle(12, 18.8f, 1.35f, fill);
+                break;
+            case DISPLAY:
+                r.set(3.2f, 4.8f, 20.8f, 16.2f);
+                c.drawRoundRect(r, 2f, 2f, p);
+                c.drawLine(12, 16.2f, 12, 19.2f, p);
+                c.drawLine(8, 19.4f, 16, 19.4f, p);
+                break;
+            case ACCESSIBILITY:
+                c.drawCircle(12, 5.6f, 1.8f, fill);
+                c.drawLine(5.5f, 9.5f, 18.5f, 9.5f, p);
+                c.drawLine(12, 9.5f, 12, 14.5f, p);
+                c.drawLine(12, 14.5f, 8.2f, 20f, p);
+                c.drawLine(12, 14.5f, 15.8f, 20f, p);
+                break;
+            case PHONE:
+                r.set(7, 2.8f, 17, 21.2f);
+                c.drawRoundRect(r, 2.6f, 2.6f, p);
+                c.drawLine(11, 18, 13, 18, p);
+                break;
+            case EDIT:
+                path.reset();
+                path.moveTo(15.2f, 4.8f);
+                path.lineTo(19.2f, 8.8f);
+                path.lineTo(8.5f, 19.5f);
+                path.lineTo(4.2f, 19.8f);
+                path.lineTo(4.5f, 15.5f);
+                path.close();
+                c.drawPath(path, p);
+                c.drawLine(13.2f, 6.8f, 17.2f, 10.8f, p);
+                break;
+            case PLUS:
+                c.drawLine(12, 5, 12, 19, p);
+                c.drawLine(5, 12, 19, 12, p);
+                break;
+            case RESET:
+                r.set(5, 5, 19, 19);
+                c.drawArc(r, -45, 275, false, p);
+                path.reset();
+                path.moveTo(5.2f, 5.5f); path.lineTo(5.2f, 10.2f); path.lineTo(9.8f, 10.2f);
+                c.drawPath(path, p);
+                break;
+            case TRASH:
+                c.drawLine(4, 6.5f, 20, 6.5f, p);
+                path.reset();
+                path.moveTo(9, 6.5f); path.lineTo(9.5f, 4); path.lineTo(14.5f, 4); path.lineTo(15, 6.5f);
+                c.drawPath(path, p);
+                path.reset();
+                path.moveTo(6.5f, 6.5f); path.lineTo(7.5f, 19.5f); path.lineTo(16.5f, 19.5f); path.lineTo(17.5f, 6.5f);
+                c.drawPath(path, p);
+                c.drawLine(10.5f, 10.5f, 10.5f, 16, p);
+                c.drawLine(13.5f, 10.5f, 13.5f, 16, p);
                 break;
         }
         c.restore();

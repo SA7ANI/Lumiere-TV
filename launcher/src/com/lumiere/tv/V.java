@@ -41,6 +41,9 @@ final class V {
     static final int FOCUS_MS = 110;
     /** One focus zoom for every card, tile and button on Home (it used to range from 3% to 7%). */
     static final float FOCUS_ZOOM = 1.06f;
+    static final float RING_DP = 1.375f, RING_OVER_DP = 0.25f;
+    static float ring() { return Math.max(1f, dpf(RING_DP)); }
+    static float ringIn(int pad) { return pad <= 0 ? ring() / 2f : pad - ring() / 2f + dpf(RING_OVER_DP); }
     /** Pictures that arrive after their card is on screen fade in over this long (cached ones show at once). */
     static final int FADE_MS = 250;
     /** Apple tvOS-style fast-start, smooth-settle ease-out curve for focus & modal motion. */
@@ -54,7 +57,7 @@ final class V {
     }
 
     static boolean reducedMotion(Context c) {
-        return c != null && U.prefs(c).getBoolean(U.P_REDUCED_MOTION, false);
+        return c != null && Motion.reduced(c);
     }
 
     /** Themes: id, name, background, accent. "ember" is the Mars-orange house theme. */
@@ -127,8 +130,8 @@ final class V {
     static int cinemaAccent() { return accent(); }
 
     static GradientDrawable cinemaSurface(boolean focused, float radiusDp) {
-        GradientDrawable g = shape(focused ? 0x26FFFFFF : GLASS, radiusDp, 0);
-        g.setStroke(Math.max(1, dp(focused ? 1.4f : .8f)), focused ? FOCUS : LINE);
+        GradientDrawable g = shape(focused ? 0x2AFFFFFF : GLASS, radiusDp, 0);
+        g.setStroke(Math.max(1, dp(focused ? 1.0f : 0.65f)), focused ? FOCUS : LINE);
         return g;
     }
 
@@ -137,11 +140,12 @@ final class V {
         GradientDrawable outer = new GradientDrawable();
         outer.setShape(GradientDrawable.RECTANGLE);
         outer.setCornerRadius(dpf(radiusDp + 1f));
-        outer.setStroke(Math.max(2, dp(strokeDp + 1.8f)), 0x8C000000);
+        float thin = Math.min(strokeDp, 1.15f);
+        outer.setStroke(Math.max(2, dp(thin + 1.4f)), 0x8C000000);
         GradientDrawable inner = new GradientDrawable();
         inner.setShape(GradientDrawable.RECTANGLE);
         inner.setCornerRadius(dpf(radiusDp));
-        inner.setStroke(Math.max(1, dp(strokeDp)), FOCUS);
+        inner.setStroke(Math.max(1, dp(thin)), FOCUS);
         android.graphics.drawable.LayerDrawable ld = new android.graphics.drawable.LayerDrawable(
                 new android.graphics.drawable.Drawable[] { outer, inner });
         int inset = Math.max(1, dp(0.9f));
@@ -251,6 +255,14 @@ final class V {
         return t;
     }
 
+    static void fitWords(TextView t, int width) {
+        float w = 0f;
+        for (String p : t.getText().toString().split(" ")) w = Math.max(w, t.getPaint().measureText(p));
+        t.setTextScaleX(narrower(w, width));
+    }
+
+    static float narrower(float word, int width) { return word < width ? 1f : Math.max(0.88f, (width - 1) / word); }
+
     static TextView caps(Context c, String s, float sp, int color) {
         TextView t = text(c, s, sp, 700, color);
         t.setLetterSpacing(0.14f);
@@ -305,9 +317,15 @@ final class V {
         return p;
     }
 
+    static void focusShadow(View v, boolean focused) {
+        if (v == null || U.lowRam(v.getContext())) return;
+        v.setElevation(focused ? dpf(14) : 0f);
+    }
+
     static void stylePill(ViewGroup p, boolean focused, float radiusDp, Runnable extra) {
         p.setBackground(focused ? shape(TEXT, radiusDp, 0) : shape(GLASS, radiusDp, LINE));
         tint(p, focused ? INK : TEXT);
+        focusShadow(p, focused);
         p.animate().scaleX(focused ? 1.03f : 1f).scaleY(focused ? 1.03f : 1f)
                 .setDuration(160).setInterpolator(EASE_OUT).start();
         if (extra != null) extra.run();
@@ -402,6 +420,7 @@ final class V {
         b.setOnFocusChangeListener((v, has) -> {
             b.setBackground(shape(has ? TEXT : GLASS_STRONG, 15, 0));
             icon.setColor(has ? INK : TEXT);
+            focusShadow(b, has);
             b.animate().scaleX(has ? 1.1f : 1f).scaleY(has ? 1.1f : 1f).setDuration(150).setInterpolator(EASE_OUT).start();
         });
         return b;

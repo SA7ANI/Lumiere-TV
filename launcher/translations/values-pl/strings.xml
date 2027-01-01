@@ -33,10 +33,10 @@
     <!-- en one: %d set -->
     <!-- en other: %d set -->
     <plurals name="remote_count">
-        <item quantity="one">%d ustawiony</item>
-        <item quantity="few">%d ustawione</item>
-        <item quantity="many">%d ustawionych</item>
-        <item quantity="other">%d ustawionych</item>
+        <item quantity="one">%d set</item>
+        <item quantity="few">%d set</item>
+        <item quantity="many">%d set</item>
+        <item quantity="other">%d set</item>
     </plurals>
 
     <!-- en: Remote buttons need the Home button service -->
@@ -408,6 +408,15 @@
     <!-- en: titles year captions names -->
     <string name="set_layout_poster_labels_words">tytuły rok podpisy nazwy etykiety</string>
 
+    <!-- en: Only whole cards -->
+    <string name="set_layout_whole_cards">Only whole cards</string>
+
+    <!-- en: Keep rows to full cards with no cut-off card at the edge -->
+    <string name="set_layout_whole_cards_help">Keep rows to full cards with no cut-off card at the edge</string>
+
+    <!-- en: whole full cards edge clip cut off -->
+    <string name="set_layout_whole_cards_words">whole full cards edge clip cut off</string>
+
     <!-- en: Interface size -->
     <string name="set_layout_ui_size">Rozmiar interfejsu</string>
 
@@ -425,6 +434,9 @@
 
     <!-- en: 24-hour clock -->
     <string name="set_layout_clock_24h">Zegar 24-godzinny</string>
+
+    <!-- en: Date -->
+    <string name="set_layout_date">Date</string>
 
     <!-- en: Show 13:00 instead of 1:00 PM -->
     <string name="set_layout_clock_24h_help">Pokazuj 13:00 zamiast 1:00 PM</string>
@@ -498,6 +510,18 @@
     <!-- en: idle time -->
     <string name="set_layout_ambient_clock_words">bezczynność czas godzina</string>
 
+    <!-- en: Rest -->
+    <string name="set_layout_ambient_rest">Spoczynek</string>
+
+    <!-- en: Ambient rest -->
+    <string name="set_layout_ambient_rest_tag">Spoczynek Ambient</string>
+
+    <!-- en: Fade Ambient to a dim floating clock on black after an hour or at night -->
+    <string name="set_layout_ambient_rest_help">Wygasza Ambient do przyciemnionego zegara na czarnym tle po godzinie lub w nocy</string>
+
+    <!-- en: ambient rest dark night burn in clock -->
+    <string name="set_layout_ambient_rest_words">ambient spoczynek ciemny noc zegar</string>
+
     <!-- en: Content region -->
     <string name="set_layout_region">Region treści</string>
 
@@ -554,6 +578,195 @@
 
     <!-- en: app icons -->
     <string name="set_sources_icon_pack_words">ikony aplikacji</string>
+
+    <!-- en: Nuvio Connect -->
+    <string name="set_sources_nuvio_connect">Nuvio Connect</string>
+
+    <!-- en: Sign in on phone to link profiles, sync Watchlist, and check Nuvio progress -->
+    <string name="set_sources_nuvio_connect_help">Zaloguj się na telefonie, aby połączyć profile, zsynchronizować listę i postępy Nuvio</string>
+
+    <!-- en: nuvio connect account qr login profile sync watchlist -->
+    <string name="set_sources_nuvio_connect_words">nuvio connect konto qr logowanie profil synchronizacja lista</string>
+
+    <!-- en: Simkl -->
+    <string name="set_sources_simkl">Simkl</string>
+
+    <!-- en: Connect Simkl to sync paused titles and Up Next for this profile -->
+    <string name="set_sources_simkl_help">Połącz Simkl, aby synchronizować wstrzymane tytuły i Następne dla tego profilu</string>
+
+    <!-- en: simkl tracker sync up next continue watching anime -->
+    <string name="set_sources_simkl_words">simkl tracker synchronizacja oglądaj dalej anime</string>
+
+    <!-- en: MDBList -->
+    <string name="set_sources_mdblist">MDBList</string>
+
+    <!-- en: Connect MDBList to sync paused titles and Up Next for this profile -->
+    <string name="set_sources_mdblist_help">Połącz MDBList, aby synchronizować wstrzymane tytuły i Następne dla tego profilu</string>
+
+    <!-- en: mdblist tracker sync up next continue watching -->
+    <string name="set_sources_mdblist_words">mdblist tracker synchronizacja oglądaj dalej</string>
+
+    <!-- en: PublicMetaDB -->
+    <string name="set_sources_publicmetadb">PublicMetaDB</string>
+
+    <!-- en: Enter your PublicMetaDB API key to feed personalized Picks into Spotlight & For you, and optionally sync watch history -->
+    <string name="set_sources_publicmetadb_help">Wpisz klucz API PublicMetaDB, aby otrzymywać polecenia w Spotlight i Dla Ciebie oraz synchronizować historię</string>
+
+    <!-- en: publicmetadb pmdb picks recommendations api key bearer sync history -->
+    <string name="set_sources_publicmetadb_words">publicmetadb pmdb polecenia klucz api historia</string>
+
+    <!-- en: Icon pack, card badges, motion and UI sounds -->
+    <string name="set_sub_icons_motion">Pakiet ikon, plakietki, ruch i dźwięki interfejsu</string>
+
+    <!-- en: Content language, primary region and second region -->
+    <string name="set_sub_lang_region">Język treści, główny region i drugi region</string>
+
+    <!-- en: Connected accounts -->
+    <string name="set_sec_connected">Połączone konta</string>
+
+    <!-- en: Nuvio Connect, Simkl, MDBList and PublicMetaDB -->
+    <string name="set_sub_connected">Nuvio Connect, Simkl, MDBList i PublicMetaDB</string>
+
+    <!-- en: %d connected -->
+    <string name="set_connected_count">Połączono: %d</string>
+
+    <!-- en: After 1 hour -->
+    <string name="set_rest_hour">Po 1 godzinie</string>
+
+    <!-- en: At night -->
+    <string name="set_rest_night">W nocy</string>
+
+    <!-- en: Guide & playlist sources -->
+    <string name="set_sec_livetv_sources">Źródła programu i list</string>
+
+    <!-- en: TV guide, M3U playlist, EPG and Live TV add-on -->
+    <string name="set_sub_livetv_sources">Program TV, lista M3U, EPG i dodatek Live TV</string>
+
+    <!-- en: PublicMetaDB Picks -->
+    <string name="spot_source_pmdb">PublicMetaDB Picks</string>
+
+    <!-- en: Film pictures -->
+    <string name="set_setup_film_pictures">Grafiki filmów</string>
+
+    <!-- en: TMDB key for film & series artwork -->
+    <string name="set_setup_film_pictures_help">Klucz TMDB do plakatów filmów i seriali</string>
+
+    <!-- en: ✓ Saved › -->
+    <string name="set_setup_saved">✓ Zapisano ›</string>
+
+    <!-- en: Not set up › -->
+    <string name="set_setup_not_set_up">Nie skonfigurowano ›</string>
+
+    <!-- en: Your apps -->
+    <string name="set_setup_your_apps">Twoje aplikacje</string>
+
+    <!-- en: Nuvio Connect, PublicMetaDB, Simkl & MDBList -->
+    <string name="set_setup_your_apps_help">Nuvio Connect, PublicMetaDB, Simkl i MDBList</string>
+
+    <!-- en: Nothing connected yet › -->
+    <string name="set_setup_nothing_connected">Nic nie połączono ›</string>
+
+    <!-- en: %d connected › -->
+    <string name="set_setup_connected_chevron">Połączono: %d ›</string>
+
+    <!-- en: Launch setup wizard -->
+    <string name="set_setup_wizard">Uruchom kreator konfiguracji</string>
+
+    <!-- en: Walk through Film pictures, apps, TV & theme step by step -->
+    <string name="set_setup_wizard_help">Skonfiguruj grafiki, aplikacje, TV i motyw krok po kroku</string>
+
+    <!-- en: People -->
+    <string name="set_setup_people">Osoby</string>
+
+    <!-- en: Everyone their own Home, the same people as in Nuvio if you like -->
+    <string name="set_setup_people_help">Każdy ma własny ekran główny, te same osoby co w Nuvio</string>
+
+    <!-- en: Only you -->
+    <string name="set_setup_only_you">Tylko Ty</string>
+
+    <!-- en: %d people -->
+    <string name="set_setup_people_count">Osoby: %d</string>
+
+    <!-- en: Home button -->
+    <string name="set_setup_home_button">Przycisk Home</string>
+
+    <!-- en: ✓ On › -->
+    <string name="set_setup_on">✓ Wł. ›</string>
+
+    <!-- en: Hide this on Home -->
+    <string name="set_setup_hide_home">Ukryj na ekranie głównym</string>
+
+    <!-- en: PublicMetaDB API Key -->
+    <string name="set_pmdb_qr_title">Klucz API PublicMetaDB</string>
+
+    <!-- en: Scan with your phone camera (same Wi-Fi) to paste your PublicMetaDB API key -->
+    <string name="set_pmdb_qr_help">Zeskanuj aparatem telefonu (ta sama sieć Wi-Fi), aby wkleić klucz API PublicMetaDB</string>
+
+    <!-- en: Type key on TV -->
+    <string name="set_pmdb_type_tv">Wpisz klucz na TV</string>
+
+    <!-- en: Lumiere Home button was turned off by TV · Re-enable in Settings -->
+    <string name="hm_home_btn_off">Przycisk Home Lumiere został wyłączony przez TV · Włącz go ponownie w Ustawieniach</string>
+
+    <!-- en: Restored to Continue watching -->
+    <string name="hm_cw_restored">Przywrócono do Oglądaj dalej</string>
+
+    <!-- en: %s · Press Back to undo -->
+    <string name="hm_cw_undo_hint">%s · Naciśnij Wstecz, aby cofnąć</string>
+
+    <!-- en: Another picture -->
+    <string name="hm_another_picture">Inny obraz</string>
+
+    <!-- en: No alternate pictures available -->
+    <string name="hm_pic_none">Brak alternatywnych obrazów</string>
+
+    <!-- en: Loading backdrops… -->
+    <string name="hm_pic_loading">Wczytywanie teł…</string>
+
+    <!-- en: No alternate pictures found on TMDB -->
+    <string name="hm_pic_tmdb_none">Nie znaleziono alternatywnych obrazów w TMDB</string>
+
+    <!-- en: Automatic picture restored -->
+    <string name="hm_pic_auto_restored">Przywrócono obraz automatyczny</string>
+
+    <!-- en: Picture saved -->
+    <string name="hm_pic_saved">Obraz zapisany</string>
+
+    <!-- en: ← → Move · OK or Back to place -->
+    <string name="hm_move_hint">← → Przesuń · OK lub Wstecz, aby umieścić</string>
+
+    <!-- en: Pause -->
+    <string name="hm_music_pause">Pauza</string>
+
+    <!-- en: Stop playback -->
+    <string name="hm_music_stop">Zatrzymaj odtwarzanie</string>
+
+    <!-- en: Next song -->
+    <string name="hm_music_next">Następny utwór</string>
+
+    <!-- en: Skip to next track -->
+    <string name="hm_music_skip">Przejdź do następnego utworu</string>
+
+    <!-- en: Open %s -->
+    <string name="hm_music_open">Otwórz %s</string>
+
+    <!-- en: Switch to music app -->
+    <string name="hm_music_switch">Przełącz na aplikację muzyczną</string>
+
+    <!-- en: PublicMetaDB API key (optional) -->
+    <string name="ps_pmdb_label">Klucz API PublicMetaDB (opcjonalnie)</string>
+
+    <!-- en: Paste your PublicMetaDB API key (pm-...) -->
+    <string name="ps_pmdb_paste">Wklej klucz API PublicMetaDB (pm-...)</string>
+
+    <!-- en: Saved (%s) — paste a new one to replace -->
+    <string name="ps_pmdb_replace">Zapisano (%s) — wklej nowy, aby zastąpić</string>
+
+    <!-- en: PublicMetaDB (verified) -->
+    <string name="ps_pmdb_verified">PublicMetaDB (zweryfikowano)</string>
+
+    <!-- en: PublicMetaDB rejected that API key. -->
+    <string name="ps_pmdb_rejected">PublicMetaDB odrzuciło ten klucz API.</string>
 
     <!-- en: TMDB API key -->
     <string name="set_sources_tmdb_key">Klucz API TMDB</string>
@@ -660,6 +873,33 @@
     <!-- en: dock -->
     <string name="set_livetv_home_words">dok ekran główny</string>
 
+    <!-- en: Lumiere Sports on Home -->
+    <string name="set_sports_home">Lumiere Sports on Home</string>
+
+    <!-- en: Show the Lumiere Sports pill in the top bar (and services row in Classic layout) -->
+    <string name="set_sports_home_help">Show the Lumiere Sports pill in the top bar (and services row in Classic layout)</string>
+
+    <!-- en: sports -->
+    <string name="set_sports_home_words">sports</string>
+
+    <!-- en: Live scores on Home -->
+    <string name="set_sports_ticker">Live scores on Home</string>
+
+    <!-- en: Replace Lumiere Sports in the top bar with live scores when your team is playing -->
+    <string name="set_sports_ticker_help">Replace Lumiere Sports in the top bar with live scores when your team is playing</string>
+
+    <!-- en: sports live scores ticker -->
+    <string name="set_sports_ticker_words">sports live scores ticker</string>
+
+    <!-- en: Install Sports Add-on -->
+    <string name="set_sports_addon">Install Sports Add-on</string>
+
+    <!-- en: Install the Nuvio Live Sports add-on inside Nuvio -->
+    <string name="set_sports_addon_help">Install the Nuvio Live Sports add-on inside Nuvio</string>
+
+    <!-- en: sports addon nuvio install -->
+    <string name="set_sports_addon_words">sports addon nuvio install</string>
+
     <!-- en: Live TV opens -->
     <string name="set_livetv_opens">Telewizja na żywo otwiera</string>
 
@@ -686,15 +926,6 @@
 
     <!-- en: m3u iptv channels xmltv epg -->
     <string name="set_livetv_playlist_words">m3u iptv kanały xmltv epg lista</string>
-
-    <!-- en: TV add-ons -->
-    <string name="set_livetv_addons">Dodatki TV</string>
-
-    <!-- en: Channel lists from your add-ons show up in the guide next to your playlist. Add them with Phone setup (QR) -->
-    <string name="set_livetv_addons_help">Listy kanałów z twoich dodatków pojawiają się w programie TV obok playlisty. Dodaj je w Konfiguracji przez telefon (QR)</string>
-
-    <!-- en: addons channels -->
-    <string name="set_livetv_addons_words">addony dodatki kanały</string>
 
     <!-- en: Install Live TV in Nuvio -->
     <string name="set_livetv_nuvio">Dodaj Telewizję na żywo do Nuvio</string>
@@ -1014,28 +1245,28 @@
     <!-- en one: %d on this TV -->
     <!-- en other: %d on this TV -->
     <plurals name="on_this_tv">
-        <item quantity="one">%d na tym telewizorze</item>
-        <item quantity="few">%d na tym telewizorze</item>
-        <item quantity="many">%d na tym telewizorze</item>
-        <item quantity="other">%d na tym telewizorze</item>
+        <item quantity="one">%d on this TV</item>
+        <item quantity="few">%d on this TV</item>
+        <item quantity="many">%d on this TV</item>
+        <item quantity="other">%d on this TV</item>
     </plurals>
 
     <!-- en one: %d hidden -->
     <!-- en other: %d hidden -->
     <plurals name="hidden_count">
-        <item quantity="one">Ukryte: %d</item>
-        <item quantity="few">Ukryte: %d</item>
-        <item quantity="many">Ukryte: %d</item>
-        <item quantity="other">Ukryte: %d</item>
+        <item quantity="one">%d hidden</item>
+        <item quantity="few">%d hidden</item>
+        <item quantity="many">%d hidden</item>
+        <item quantity="other">%d hidden</item>
     </plurals>
 
     <!-- en one: %d hour -->
     <!-- en other: %d hours -->
     <plurals name="hours">
-        <item quantity="one">%d godzina</item>
-        <item quantity="few">%d godziny</item>
-        <item quantity="many">%d godzin</item>
-        <item quantity="other">%d godziny</item>
+        <item quantity="one">%d hour</item>
+        <item quantity="few">%d hours</item>
+        <item quantity="many">%d hours</item>
+        <item quantity="other">%d hours</item>
     </plurals>
 
     <!-- en: %d s -->
@@ -1127,6 +1358,9 @@
 
     <!-- en: Live TV -->
     <string name="sec_livetv">Telewizja na żywo</string>
+
+    <!-- en: Lumiere Sports -->
+    <string name="sec_sports">Lumiere Sports</string>
 
     <!-- en: Hidden -->
     <string name="sec_hidden">Ukryte</string>
@@ -1281,10 +1515,10 @@
     <!-- en one: Remove the wallpaper? -->
     <!-- en other: Remove all %d wallpapers? -->
     <plurals name="wall_remove_all_q">
-        <item quantity="one">Usunąć tapetę?</item>
-        <item quantity="few">Usunąć wszystkie %d tapety?</item>
-        <item quantity="many">Usunąć wszystkie %d tapet?</item>
-        <item quantity="other">Usunąć wszystkie %d tapety?</item>
+        <item quantity="one">Remove the wallpaper?</item>
+        <item quantity="few">Remove all %d wallpapers?</item>
+        <item quantity="many">Remove all %d wallpapers?</item>
+        <item quantity="other">Remove all %d wallpapers?</item>
     </plurals>
 
     <!-- en: They\'re deleted from this TV. Profiles that show them go back to films and series. -->
@@ -1380,8 +1614,8 @@
     <!-- en: Up to %d lists: untick one first -->
     <string name="shelf_full">Limit list: %d. Najpierw odznacz jedną</string>
 
-    <!-- en: Couldn\'t open Android\'s installer — use Downloader code 4975548 -->
-    <string name="upd_installer_failed">Nie można otworzyć instalatora Androida — wpisz kod 4975548 w aplikacji Downloader</string>
+    <!-- en: Couldn\'t open Android\'s installer — use Downloader code 4983740 -->
+    <string name="upd_installer_failed">Couldn\'t open Android\'s installer — use Downloader code 4983740</string>
 
     <!-- en: On -->
     <string name="on">Włączone</string>
@@ -1449,14 +1683,8 @@
     <!-- en: Updates & about -->
     <string name="sec_updates_about">Aktualizacje i informacje</string>
 
-    <!-- en: Four quick steps -->
-    <string name="sec_four_steps">Cztery szybkie kroki</string>
-
     <!-- en: Customize -->
     <string name="sec_customize">Dostosuj</string>
-
-    <!-- en: When you’re done -->
-    <string name="sec_when_done">Na koniec</string>
 
     <!-- en: Storage -->
     <string name="sec_storage">Pamięć</string>
@@ -1617,8 +1845,8 @@
     <!-- en: %s (your settings stay intact) -->
     <string name="upd_status_intact">%s (twoje ustawienia zostaną zachowane)</string>
 
-    <!-- en: Update v%s is ready. Press OK to download and install it here. Android asks you to confirm the install; your settings stay (or enter 4975548 in Downloader). -->
-    <string name="upd_ready">Aktualizacja v%s jest gotowa. Naciśnij OK, by ją pobrać i zainstalować tutaj. Android poprosi o potwierdzenie instalacji; ustawienia zostaną zachowane (możesz też wpisać 4975548 w aplikacji Downloader).</string>
+    <!-- en: Update v%s is ready. Press OK to download and install it here. Android asks you to confirm the install; your settings stay (or enter 4983740 in Downloader). -->
+    <string name="upd_ready">Update v%s is ready. Press OK to download and install it here. Android asks you to confirm the install; your settings stay (or enter 4983740 in Downloader).</string>
 
     <!-- en: Ad-free home for %s. Open source (GPL-3.0). Press OK to check for updates. Film and series data and images come from TMDB: this product uses the TMDB API but is not endorsed or certified by TMDB. -->
     <string name="about_text">Ekran główny bez reklam na %s. Otwarte źródło (GPL-3.0). Naciśnij OK, by sprawdzić aktualizacje. Dane i grafiki filmów i seriali pochodzą z TMDB: ten produkt korzysta z API TMDB, ale nie jest wspierany ani certyfikowany przez TMDB.</string>
@@ -1650,8 +1878,8 @@
     <!-- en: Open permission -->
     <string name="upd_perm_open">Otwórz uprawnienie</string>
 
-    <!-- en: Couldn\'t open that setting — use Downloader code 4975548 -->
-    <string name="upd_setting_failed">Nie można otworzyć tego ustawienia — wpisz kod 4975548 w aplikacji Downloader</string>
+    <!-- en: Couldn\'t open that setting — use Downloader code 4983740 -->
+    <string name="upd_setting_failed">Couldn\'t open that setting — use Downloader code 4983740</string>
 
     <!-- en: Couldn\'t check GitHub right now -->
     <string name="upd_check_failed">Nie udało się teraz połączyć z GitHubem</string>
@@ -1671,12 +1899,6 @@
     <!-- en: Checking for updates… -->
     <string name="upd_checking">Sprawdzanie aktualizacji…</string>
 
-    <!-- en: 1. TMDB API key -->
-    <string name="check_1">1. Klucz API TMDB</string>
-
-    <!-- en: Scan a QR code on your phone to paste either your TMDB API Key or Read Access Token -->
-    <string name="check_1_help">Zeskanuj kod QR telefonem, by wkleić API Key lub Read Access Token z TMDB</string>
-
     <!-- en: 2. Default home app -->
     <string name="check_2">2. Domyślny ekran główny</string>
 
@@ -1695,12 +1917,6 @@
     <!-- en: Lets Lumiere show what you\'re watching in Nuvio, LumiereTV, Jellyfin apps and other TV apps that share it -->
     <string name="check_4_help">Lumiere pokaże, co oglądasz w Nuvio, LumiereTV, aplikacjach Jellyfin i innych aplikacjach, które to udostępniają</string>
 
-    <!-- en: ✓ Saved -->
-    <string name="check_saved">✓ Zapisano</string>
-
-    <!-- en: Scan QR › -->
-    <string name="check_scan_qr">Skanuj QR ›</string>
-
     <!-- en: Set default › -->
     <string name="check_set_default">Ustaw domyślny ›</string>
 
@@ -1716,17 +1932,11 @@
     <!-- en one: ✓ Allowed · %d title -->
     <!-- en other: ✓ Allowed · %d titles -->
     <plurals name="check_allowed_titles">
-        <item quantity="one">✓ Dozwolone · %d tytuł</item>
-        <item quantity="few">✓ Dozwolone · %d tytuły</item>
-        <item quantity="many">✓ Dozwolone · %d tytułów</item>
-        <item quantity="other">✓ Dozwolone · %d tytułu</item>
+        <item quantity="one">✓ Allowed · %d title</item>
+        <item quantity="few">✓ Allowed · %d titles</item>
+        <item quantity="many">✓ Allowed · %d titles</item>
+        <item quantity="other">✓ Allowed · %d titles</item>
     </plurals>
-
-    <!-- en: Film artwork and the time when nobody’s using the TV -->
-    <string name="check_saver_help">Kadry z filmów i godzina, gdy nikt nie korzysta z telewizora</string>
-
-    <!-- en: Hide setup checklist -->
-    <string name="check_hide">Ukryj listę konfiguracji</string>
 
     <!-- en: Hides it from the menu and stops opening it by itself. It stays in Backup & updates -->
     <string name="check_hide_help">Usuwa ją z menu i nie otwiera się już sama. Zostaje w: Kopia zapasowa i aktualizacje</string>
@@ -1773,10 +1983,10 @@
     <!-- en one: %d title -->
     <!-- en other: %d titles -->
     <plurals name="titles_count">
-        <item quantity="one">%d tytuł</item>
-        <item quantity="few">%d tytuły</item>
-        <item quantity="many">%d tytułów</item>
-        <item quantity="other">%d tytułu</item>
+        <item quantity="one">%d title</item>
+        <item quantity="few">%d titles</item>
+        <item quantity="many">%d titles</item>
+        <item quantity="other">%d titles</item>
     </plurals>
 
     <!-- en: Select to allow reading Continue watching from TV apps -->
@@ -1791,28 +2001,28 @@
     <!-- en one: %2$s (%3$d) + %1$d other title -->
     <!-- en other: %2$s (%3$d) + %1$d other titles -->
     <plurals name="cw_label_both">
-        <item quantity="one">%2$s (%3$d) + %1$d inny tytuł</item>
-        <item quantity="few">%2$s (%3$d) + %1$d inne tytuły</item>
-        <item quantity="many">%2$s (%3$d) + %1$d innych tytułów</item>
-        <item quantity="other">%2$s (%3$d) + %1$d innego tytułu</item>
+        <item quantity="one">%2$s (%3$d) + %1$d other title</item>
+        <item quantity="few">%2$s (%3$d) + %1$d other titles</item>
+        <item quantity="many">%2$s (%3$d) + %1$d other titles</item>
+        <item quantity="other">%2$s (%3$d) + %1$d other titles</item>
     </plurals>
 
     <!-- en one: %1$d title (%2$d in Continue watching) from %3$s -->
     <!-- en other: %1$d titles (%2$d in Continue watching) from %3$s -->
     <plurals name="cw_detail_app">
-        <item quantity="one">%1$d tytuł (%2$d w Oglądaj dalej) z %3$s</item>
-        <item quantity="few">%1$d tytuły (%2$d w Oglądaj dalej) z %3$s</item>
-        <item quantity="many">%1$d tytułów (%2$d w Oglądaj dalej) z %3$s</item>
-        <item quantity="other">%1$d tytułu (%2$d w Oglądaj dalej) z %3$s</item>
+        <item quantity="one">%1$d title (%2$d in Continue watching) from %3$s</item>
+        <item quantity="few">%1$d titles (%2$d in Continue watching) from %3$s</item>
+        <item quantity="many">%1$d titles (%2$d in Continue watching) from %3$s</item>
+        <item quantity="other">%1$d titles (%2$d in Continue watching) from %3$s</item>
     </plurals>
 
     <!-- en one: %d in Continue watching from other TV apps -->
     <!-- en other: %d in Continue watching from other TV apps -->
     <plurals name="cw_detail_other">
-        <item quantity="one">%d w Oglądaj dalej z innych aplikacji TV</item>
-        <item quantity="few">%d w Oglądaj dalej z innych aplikacji TV</item>
-        <item quantity="many">%d w Oglądaj dalej z innych aplikacji TV</item>
-        <item quantity="other">%d w Oglądaj dalej z innych aplikacji TV</item>
+        <item quantity="one">%d in Continue watching from other TV apps</item>
+        <item quantity="few">%d in Continue watching from other TV apps</item>
+        <item quantity="many">%d in Continue watching from other TV apps</item>
+        <item quantity="other">%d in Continue watching from other TV apps</item>
     </plurals>
 
     <!-- en: This TV doesn\'t let apps share what you\'re watching (Android TV\'s Continue watching list), so there\'s nothing to allow here. -->
@@ -2061,19 +2271,19 @@
     <!-- en one: %d profile › -->
     <!-- en other: %d profiles › -->
     <plurals name="prof_count_value">
-        <item quantity="one">%d profil ›</item>
-        <item quantity="few">%d profile ›</item>
-        <item quantity="many">%d profili ›</item>
-        <item quantity="other">%d profilu ›</item>
+        <item quantity="one">%d profile ›</item>
+        <item quantity="few">%d profiles ›</item>
+        <item quantity="many">%d profiles ›</item>
+        <item quantity="other">%d profiles ›</item>
     </plurals>
 
     <!-- en one: %2$s · %1$d profile › -->
     <!-- en other: %2$s · %1$d profiles › -->
     <plurals name="prof_count_value_named">
-        <item quantity="one">%2$s · %1$d profil ›</item>
-        <item quantity="few">%2$s · %1$d profile ›</item>
-        <item quantity="many">%2$s · %1$d profili ›</item>
-        <item quantity="other">%2$s · %1$d profilu ›</item>
+        <item quantity="one">%2$s · %1$d profile ›</item>
+        <item quantity="few">%2$s · %1$d profiles ›</item>
+        <item quantity="many">%2$s · %1$d profiles ›</item>
+        <item quantity="other">%2$s · %1$d profiles ›</item>
     </plurals>
 
     <!-- en: Profiles are off: everyone shares one Home. Add a profile to give each person their own Watchlist, For you, Continue watching, theme and language. What you have now becomes the first profile. -->
@@ -2226,14 +2436,14 @@
     <!-- en: Welcome to Lumiere -->
     <string name="hm_welcome">Witaj w Lumiereze</string>
 
+    <!-- en: Make it yours -->
+    <string name="hm_setup_title">Dostosuj po swojemu</string>
+
+    <!-- en: Film pictures first. The rest whenever you like. -->
+    <string name="hm_setup_line">Najpierw kadry z filmów. Reszta kiedy chcesz.</string>
+
     <!-- en: Set up Lumiere -->
-    <string name="hm_setup_title">Skonfiguruj Lumierea</string>
-
-    <!-- en: 4 steps: TMDB key (QR), default home, Home button & Continue watching -->
-    <string name="hm_setup_line">4 kroki: klucz TMDB (QR), domyślny ekran główny, przycisk ekranu głównego i Oglądaj dalej</string>
-
-    <!-- en: Open setup checklist -->
-    <string name="hm_setup_button">Otwórz listę konfiguracji</string>
+    <string name="hm_setup_button">Skonfiguruj Lumiere</string>
 
     <!-- en: More info (long-press for Details or Open) -->
     <string name="hm_more_info_desc">Więcej informacji (przytrzymaj: Szczegóły lub Otwórz)</string>
@@ -2475,10 +2685,10 @@
     <!-- en one: %d min left -->
     <!-- en other: %d min left -->
     <plurals name="gd_min_left">
-        <item quantity="one">jeszcze %d min</item>
-        <item quantity="few">jeszcze %d min</item>
-        <item quantity="many">jeszcze %d min</item>
-        <item quantity="other">jeszcze %d min</item>
+        <item quantity="one">%d min left</item>
+        <item quantity="few">%d min left</item>
+        <item quantity="many">%d min left</item>
+        <item quantity="other">%d min left</item>
     </plurals>
 
     <!-- en: Up next: %s -->
@@ -2547,10 +2757,10 @@
     <!-- en one: Its only link didn\'t answer. -->
     <!-- en other: None of its %d links answered. -->
     <plurals name="gd_links_failed">
-        <item quantity="one">Jedyny link nie odpowiedział.</item>
-        <item quantity="few">Żaden z %d linków nie odpowiedział.</item>
-        <item quantity="many">Żaden z %d linków nie odpowiedział.</item>
-        <item quantity="other">Żaden z %d linków nie odpowiedział.</item>
+        <item quantity="one">Its only link didn\'t answer.</item>
+        <item quantity="few">None of its %d links answered.</item>
+        <item quantity="many">None of its %d links answered.</item>
+        <item quantity="other">None of its %d links answered.</item>
     </plurals>
 
     <!-- en: It may be off air or not available where you are. -->
@@ -2568,10 +2778,10 @@
     <!-- en one: %d channel -->
     <!-- en other: %d channels -->
     <plurals name="gd_channels">
-        <item quantity="one">%d kanał</item>
-        <item quantity="few">%d kanały</item>
-        <item quantity="many">%d kanałów</item>
-        <item quantity="other">%d kanału</item>
+        <item quantity="one">%d channel</item>
+        <item quantity="few">%d channels</item>
+        <item quantity="many">%d channels</item>
+        <item quantity="other">%d channels</item>
     </plurals>
 
     <!-- en: %d with guide -->
@@ -2656,9 +2866,9 @@
     <!-- en other: %d links -->
     <plurals name="gd_links">
         <item quantity="one">%d link</item>
-        <item quantity="few">%d linki</item>
-        <item quantity="many">%d linków</item>
-        <item quantity="other">%d linku</item>
+        <item quantity="few">%d links</item>
+        <item quantity="many">%d links</item>
+        <item quantity="other">%d links</item>
     </plurals>
 
     <!-- en: hold OK to try another -->
@@ -2829,19 +3039,19 @@
     <!-- en one: %d Season -->
     <!-- en other: %d Seasons -->
     <plurals name="st_seasons">
-        <item quantity="one">%d sezon</item>
-        <item quantity="few">%d sezony</item>
-        <item quantity="many">%d sezonów</item>
-        <item quantity="other">%d sezonu</item>
+        <item quantity="one">%d Season</item>
+        <item quantity="few">%d Seasons</item>
+        <item quantity="many">%d Seasons</item>
+        <item quantity="other">%d Seasons</item>
     </plurals>
 
     <!-- en one: %d Ep -->
     <!-- en other: %d Ep -->
     <plurals name="st_episodes">
-        <item quantity="one">%d odc.</item>
-        <item quantity="few">%d odc.</item>
-        <item quantity="many">%d odc.</item>
-        <item quantity="other">%d odc.</item>
+        <item quantity="one">%d Ep</item>
+        <item quantity="few">%d Ep</item>
+        <item quantity="many">%d Ep</item>
+        <item quantity="other">%d Ep</item>
     </plurals>
 
     <!-- en: %1$dh %2$dm -->
@@ -2910,10 +3120,10 @@
     <!-- en one: There is already %d wallpaper on this TV: remove it first -->
     <!-- en other: There are already %d wallpapers on this TV: remove one first -->
     <plurals name="ps_err_wp_full">
-        <item quantity="one">Na tym telewizorze jest już %d tapeta: najpierw ją usuń</item>
-        <item quantity="few">Na tym telewizorze są już %d tapety: najpierw usuń jedną</item>
-        <item quantity="many">Na tym telewizorze jest już %d tapet: najpierw usuń jedną</item>
-        <item quantity="other">Na tym telewizorze jest już %d tapety: najpierw usuń jedną</item>
+        <item quantity="one">There is already %d wallpaper on this TV: remove it first</item>
+        <item quantity="few">There are already %d wallpapers on this TV: remove one first</item>
+        <item quantity="many">There are already %d wallpapers on this TV: remove one first</item>
+        <item quantity="other">There are already %d wallpapers on this TV: remove one first</item>
     </plurals>
 
     <!-- en: Could not read that picture (use JPG, PNG or WebP) -->
@@ -3006,10 +3216,10 @@
     <!-- en one: My playlist (%d channel) -->
     <!-- en other: My playlist (%d channels) -->
     <plurals name="ps_f_playlist_n">
-        <item quantity="one">Moja playlista (%d kanał)</item>
-        <item quantity="few">Moja playlista (%d kanały)</item>
-        <item quantity="many">Moja playlista (%d kanałów)</item>
-        <item quantity="other">Moja playlista (%d kanału)</item>
+        <item quantity="one">My playlist (%d channel)</item>
+        <item quantity="few">My playlist (%d channels)</item>
+        <item quantity="many">My playlist (%d channels)</item>
+        <item quantity="other">My playlist (%d channels)</item>
     </plurals>
 
     <!-- en: Guide link -->
@@ -3432,10 +3642,10 @@
     <!-- en one: %d wallpaper added. -->
     <!-- en other: %d wallpapers added. -->
     <plurals name="ps_wp_added">
-        <item quantity="one">Dodano %d tapetę.</item>
-        <item quantity="few">Dodano %d tapety.</item>
-        <item quantity="many">Dodano %d tapet.</item>
-        <item quantity="other">Dodano %d tapety.</item>
+        <item quantity="one">%d wallpaper added.</item>
+        <item quantity="few">%d wallpapers added.</item>
+        <item quantity="many">%d wallpapers added.</item>
+        <item quantity="other">%d wallpapers added.</item>
     </plurals>
 
     <!-- en: Turn them on with %s on your TV. -->
@@ -3450,19 +3660,19 @@
     <!-- en one: %d channel -->
     <!-- en other: %d channels -->
     <plurals name="pl_channels">
-        <item quantity="one">%d kanał</item>
-        <item quantity="few">%d kanały</item>
-        <item quantity="many">%d kanałów</item>
-        <item quantity="other">%d kanału</item>
+        <item quantity="one">%d channel</item>
+        <item quantity="few">%d channels</item>
+        <item quantity="many">%d channels</item>
+        <item quantity="other">%d channels</item>
     </plurals>
 
     <!-- en one: %d with guide -->
     <!-- en other: %d with guide -->
     <plurals name="pl_with_guide">
-        <item quantity="one">%d z programem</item>
-        <item quantity="few">%d z programem</item>
-        <item quantity="many">%d z programem</item>
-        <item quantity="other">%d z programem</item>
+        <item quantity="one">%d with guide</item>
+        <item quantity="few">%d with guide</item>
+        <item quantity="many">%d with guide</item>
+        <item quantity="other">%d with guide</item>
     </plurals>
 
     <!-- en: no guide -->
@@ -3582,10 +3792,10 @@
     <!-- en one: %d with a problem -->
     <!-- en other: %d with a problem -->
     <plurals name="ad_with_problem">
-        <item quantity="one">%d z problemem</item>
-        <item quantity="few">%d z problemem</item>
-        <item quantity="many">%d z problemem</item>
-        <item quantity="other">%d z problemem</item>
+        <item quantity="one">%d with a problem</item>
+        <item quantity="few">%d with a problem</item>
+        <item quantity="many">%d with a problem</item>
+        <item quantity="other">%d with a problem</item>
     </plurals>
 
     <!-- en: just now -->
@@ -3594,19 +3804,19 @@
     <!-- en one: %d min ago -->
     <!-- en other: %d min ago -->
     <plurals name="ad_min_ago">
-        <item quantity="one">%d min temu</item>
-        <item quantity="few">%d min temu</item>
-        <item quantity="many">%d min temu</item>
-        <item quantity="other">%d min temu</item>
+        <item quantity="one">%d min ago</item>
+        <item quantity="few">%d min ago</item>
+        <item quantity="many">%d min ago</item>
+        <item quantity="other">%d min ago</item>
     </plurals>
 
     <!-- en one: %d h ago -->
     <!-- en other: %d h ago -->
     <plurals name="ad_h_ago">
-        <item quantity="one">%d godz. temu</item>
-        <item quantity="few">%d godz. temu</item>
-        <item quantity="many">%d godz. temu</item>
-        <item quantity="other">%d godz. temu</item>
+        <item quantity="one">%d h ago</item>
+        <item quantity="few">%d h ago</item>
+        <item quantity="many">%d h ago</item>
+        <item quantity="other">%d h ago</item>
     </plurals>
 
     <!-- en: yesterday -->
@@ -3615,10 +3825,10 @@
     <!-- en one: %d day ago -->
     <!-- en other: %d days ago -->
     <plurals name="ad_days_ago">
-        <item quantity="one">%d dzień temu</item>
-        <item quantity="few">%d dni temu</item>
-        <item quantity="many">%d dni temu</item>
-        <item quantity="other">%d dnia temu</item>
+        <item quantity="one">%d day ago</item>
+        <item quantity="few">%d days ago</item>
+        <item quantity="many">%d days ago</item>
+        <item quantity="other">%d days ago</item>
     </plurals>
 
     <!-- en: it didn\'t answer -->
@@ -3645,10 +3855,10 @@
     <!-- en one: there is already %d add-on on this TV; remove it first -->
     <!-- en other: there are already %d add-ons on this TV; remove one first -->
     <plurals name="ad_full">
-        <item quantity="one">na tym telewizorze jest już %d dodatek; najpierw go usuń</item>
-        <item quantity="few">na tym telewizorze są już %d dodatki; najpierw usuń jeden</item>
-        <item quantity="many">na tym telewizorze jest już %d dodatków; najpierw usuń jeden</item>
-        <item quantity="other">na tym telewizorze jest już %d dodatku; najpierw usuń jeden</item>
+        <item quantity="one">there is already %d add-on on this TV; remove it first</item>
+        <item quantity="few">there are already %d add-ons on this TV; remove one first</item>
+        <item quantity="many">there are already %d add-ons on this TV; remove one first</item>
+        <item quantity="other">there are already %d add-ons on this TV; remove one first</item>
     </plurals>
 
     <!-- en: this add-on has no channel lists or film and series lists Lumiere can show (add-ons that only give links, like torrent add-ons, are for Nuvio or Stremio) -->
@@ -3672,19 +3882,19 @@
     <!-- en one: %d channel list in Live TV -->
     <!-- en other: %d channel lists in Live TV -->
     <plurals name="ad_uses_tv">
-        <item quantity="one">%d lista kanałów w Telewizji na żywo</item>
-        <item quantity="few">%d listy kanałów w Telewizji na żywo</item>
-        <item quantity="many">%d list kanałów w Telewizji na żywo</item>
-        <item quantity="other">%d listy kanałów w Telewizji na żywo</item>
+        <item quantity="one">%d channel list in Live TV</item>
+        <item quantity="few">%d channel lists in Live TV</item>
+        <item quantity="many">%d channel lists in Live TV</item>
+        <item quantity="other">%d channel lists in Live TV</item>
     </plurals>
 
     <!-- en one: %d list for the Watchlist shelf -->
     <!-- en other: %d lists for the Watchlist shelf -->
     <plurals name="ad_uses_lists">
-        <item quantity="one">%d lista do rzędu Moja lista</item>
-        <item quantity="few">%d listy do rzędu Moja lista</item>
-        <item quantity="many">%d list do rzędu Moja lista</item>
-        <item quantity="other">%d listy do rzędu Moja lista</item>
+        <item quantity="one">%d list for the Watchlist shelf</item>
+        <item quantity="few">%d lists for the Watchlist shelf</item>
+        <item quantity="many">%d lists for the Watchlist shelf</item>
+        <item quantity="other">%d lists for the Watchlist shelf</item>
     </plurals>
 
     <!-- en: + Watchlist -->
@@ -3738,10 +3948,10 @@
     <!-- en one: %2$s vote -->
     <!-- en other: %2$s votes -->
     <plurals name="ds_votes">
-        <item quantity="one">%2$s głos</item>
-        <item quantity="few">%2$s głosy</item>
-        <item quantity="many">%2$s głosów</item>
-        <item quantity="other">%2$s głosu</item>
+        <item quantity="one">%2$s vote</item>
+        <item quantity="few">%2$s votes</item>
+        <item quantity="many">%2$s votes</item>
+        <item quantity="other">%2$s votes</item>
     </plurals>
 
     <!-- en: %1$s as %2$s -->
@@ -4002,8 +4212,8 @@
     <!-- en: That download isn\'t Lumiere TV, so it wasn\'t installed -->
     <string name="upd_not_lumiere">Pobrany plik to nie Lumiere TV, więc go nie zainstalowano</string>
 
-    <!-- en: Couldn\'t check who signed the update. Use Downloader code 4975548 -->
-    <string name="upd_signer_unread">Nie udało się sprawdzić, kto podpisał aktualizację. Wpisz kod 4975548 w aplikacji Downloader</string>
+    <!-- en: Couldn\'t check who signed the update. Use Downloader code 4983740 -->
+    <string name="upd_signer_unread">Couldn\'t check who signed the update. Use Downloader code 4983740</string>
 
     <!-- en: The update isn\'t signed like your Lumiere TV, so it wasn\'t installed -->
     <string name="upd_other_signer">Aktualizacja nie ma takiego podpisu jak twój Lumiere TV, więc jej nie zainstalowano</string>
@@ -4011,11 +4221,11 @@
     <!-- en: This TV already has this version or newer -->
     <string name="upd_not_newer">Ten telewizor ma już tę lub nowszą wersję</string>
 
-    <!-- en: Couldn\'t check the update. Use Downloader code 4975548 -->
-    <string name="upd_check_apk_failed">Nie udało się sprawdzić aktualizacji. Wpisz kod 4975548 w aplikacji Downloader</string>
+    <!-- en: Couldn\'t check the update. Use Downloader code 4983740 -->
+    <string name="upd_check_apk_failed">Couldn\'t check the update. Use Downloader code 4983740</string>
 
-    <!-- en: Unexpected download link — use Downloader code 4975548 -->
-    <string name="upd_odd_link">Nieoczekiwany link pobierania — wpisz kod 4975548 w aplikacji Downloader</string>
+    <!-- en: Unexpected download link — use Downloader code 4983740 -->
+    <string name="upd_odd_link">Unexpected download link — use Downloader code 4983740</string>
 
     <!-- en: APK too large -->
     <string name="upd_too_large">Plik APK jest za duży</string>
@@ -4044,29 +4254,50 @@
     <!-- en: Continue -->
     <string name="wn_continue">Dalej</string>
 
-    <!-- en: Find this again under %s -->
-    <string name="wn_find_again">Znajdziesz to ponownie tutaj: %s</string>
+    <!-- en: Liquid Glass -->
+    <string name="wn_ott_title">Liquid Glass</string>
 
-    <!-- en: Banner Grid & Performance -->
-    <string name="wn_ott_title">Siatka Banerów i Wydajność</string>
+    <!-- en: Real-time Liquid Glass refraction, diagonal specular rims, Clear-to-Tinted slider, and lifted focus shadows. -->
+    <string name="wn_ott">Real-time Liquid Glass refraction, diagonal specular rims, Clear-to-Tinted slider, and lifted focus shadows.</string>
 
-    <!-- en: Poster or 16:9 Banner Grid View with TMDB logos, plus RGB565 decoding, Fast navigation & Smooth row scrolling. -->
-    <string name="wn_ott">Widok Plakatu lub Baneru 16:9 z logo TMDB, dekodowanie RGB565, szybka nawigacja i płynne przewijanie.</string>
+    <!-- en: Tap Edit to move tiles with D-pad, hold OK to resize (1×1, 2×1, 2×2) or hide, and quick-access Display & Accessibility. -->
+    <string name="wn_cc">Tap Edit to move tiles with D-pad, hold OK to resize (1×1, 2×1, 2×2) or hide, and quick-access Display &amp; Accessibility.</string>
 
-    <!-- en: Live RAM pill, Sleep timer picker, Bluetooth shortcut, Wi-Fi & Evening toggles—with zero ANR freezes. -->
-    <string name="wn_cc">RAM na żywo, wyłącznik czasowy, skrót Bluetooth, Wi-Fi i tryb Wieczorny — bez zawieszeń ANR.</string>
+    <!-- en: Lumiere Sports Hub -->
+    <string name="wn_topbar_title">Lumiere Sports Hub</string>
 
-    <!-- en: Full Low-End Liquid Glass -->
-    <string name="wn_topbar_title">Pełny Liquid Glass na TV</string>
+    <!-- en: Live match ticker on Home, dedicated Football, Cricket, F1, Basketball & MotoGP hub, and Nuvio Sports playback. -->
+    <string name="wn_topbar">Live match ticker on Home, dedicated Football, Cricket, F1, Basketball &amp; MotoGP hub, and Nuvio Sports playback.</string>
 
-    <!-- en: Blurred Liquid Glass across cards & Clear-to-Tinted mode on 1.5–2 GB TVs, plus crisp focus pill alignment. -->
-    <string name="wn_topbar">Rozmyty Liquid Glass na kartach i tryb Czysty–Przyciemniony na TV 1,5–2 GB oraz precyzyjny fokus.</string>
+    <!-- en: Nuvio Collections -->
+    <string name="wn_recents_title">Nuvio Collections</string>
 
-    <!-- en: Speed, Boot & Android 11 -->
-    <string name="wn_recents_title">Szybkość, Start i Android 11</string>
+    <!-- en: Import full Nuvio collection profiles, toggle or reorder shelves with Hold OK + ↑↓, and browse animated folders. -->
+    <string name="wn_recents">Import full Nuvio collection profiles, toggle or reorder shelves with Hold OK + ↑↓, and browse animated folders.</string>
 
-    <!-- en: Dirty-rect FocusRing, Firestick API 25 & Android 11 Accessibility fixes, instant Icon Packs & boot auto-launch. -->
-    <string name="wn_recents">Szybszy FocusRing, poprawki Firestick API 25 i Dostępności Android 11, pakiety ikon i autostart.</string>
+    <!-- en: TV Notifications & Bell -->
+    <string name="wn_notif_title">TV Notifications &amp; Bell</string>
+
+    <!-- en: Standalone top-bar Bell pill with unread dot, Liquid Glass Notifications sheet, and Press → to remove or clear all. -->
+    <string name="wn_notif">Standalone top-bar Bell pill with unread dot, Liquid Glass Notifications sheet, and Press → to remove or clear all.</string>
+
+    <!-- en: 16:9 Banner Grid & Settings -->
+    <string name="wn_grid_title">16:9 Banner Grid &amp; Settings</string>
+
+    <!-- en: Landscape 16:9 See-all grids with logos, 2-column Settings with live backdrop, and in-app Changelog. -->
+    <string name="wn_grid">Landscape 16:9 See-all grids with official logos, reorganized 2-column Settings with live backdrop, and in-app Changelog.</string>
+
+    <!-- en: Phone Setup & QR Backup -->
+    <string name="wn_phone_title">Phone Setup &amp; QR Backup</string>
+
+    <!-- en: Scan the QR code from your phone to paste TMDB keys, upload profile photos & icons, or import Nuvio collections. -->
+    <string name="wn_phone">Scan the QR code from your phone to paste TMDB keys, upload profile photos &amp; icons, or import Nuvio collections.</string>
+
+    <!-- en: Starry Welcome & Festivals -->
+    <string name="wn_sky_title">Starry Welcome &amp; Festivals</string>
+
+    <!-- en: Animated starry sky intro with shooting star, plus region-based Indian festivals in Special days. -->
+    <string name="wn_sky">Animated starry sky intro with shooting star, plus region-based Indian festivals in Special days.</string>
 
     <!-- en: OK to open -->
     <string name="aa_ok_open">OK: otwórz</string>
@@ -4233,10 +4464,10 @@
     <!-- en one: There is already %d wallpaper on this TV: remove it first -->
     <!-- en other: There are already %d wallpapers on this TV: remove one first -->
     <plurals name="wp_full">
-        <item quantity="one">Na tym telewizorze jest już %d tapeta: najpierw ją usuń</item>
-        <item quantity="few">Na tym telewizorze są już %d tapety: najpierw usuń jedną</item>
-        <item quantity="many">Na tym telewizorze jest już %d tapet: najpierw usuń jedną</item>
-        <item quantity="other">Na tym telewizorze jest już %d tapety: najpierw usuń jedną</item>
+        <item quantity="one">There is already %d wallpaper on this TV: remove it first</item>
+        <item quantity="few">There are already %d wallpapers on this TV: remove one first</item>
+        <item quantity="many">There are already %d wallpapers on this TV: remove one first</item>
+        <item quantity="other">There are already %d wallpapers on this TV: remove one first</item>
     </plurals>
 
     <!-- en: Could not save the wallpaper on the TV -->
@@ -4263,10 +4494,10 @@
     <!-- en one: Restored settings and %d profile -->
     <!-- en other: Restored settings and %d profiles -->
     <plurals name="bk_restored_profiles">
-        <item quantity="one">Przywrócono ustawienia i %d profil</item>
-        <item quantity="few">Przywrócono ustawienia i %d profile</item>
-        <item quantity="many">Przywrócono ustawienia i %d profili</item>
-        <item quantity="other">Przywrócono ustawienia i %d profilu</item>
+        <item quantity="one">Restored settings and %d profile</item>
+        <item quantity="few">Restored settings and %d profiles</item>
+        <item quantity="many">Restored settings and %d profiles</item>
+        <item quantity="other">Restored settings and %d profiles</item>
     </plurals>
 
     <!-- en: This backup\'s TMDB key and private links are locked with a passphrase. Enter it to restore. -->
@@ -4343,6 +4574,33 @@
 
     <!-- en: Happy Halloween -->
     <string name="at_halloween">Wesołego Halloween</string>
+
+    <!-- en: Happy Diwali -->
+    <string name="at_diwali">Happy Diwali</string>
+
+    <!-- en: Happy Holi -->
+    <string name="at_holi">Happy Holi</string>
+
+    <!-- en: Happy Makar Sankranti -->
+    <string name="at_sankranti">Happy Makar Sankranti</string>
+
+    <!-- en: Happy Republic Day -->
+    <string name="at_republic_day">Happy Republic Day</string>
+
+    <!-- en: Happy Independence Day -->
+    <string name="at_independence_day">Happy Independence Day</string>
+
+    <!-- en: Happy Raksha Bandhan -->
+    <string name="at_rakhi">Happy Raksha Bandhan</string>
+
+    <!-- en: Happy Ganesh Chaturthi -->
+    <string name="at_ganesh">Happy Ganesh Chaturthi</string>
+
+    <!-- en: Happy Dussehra -->
+    <string name="at_dussehra">Happy Dussehra</string>
+
+    <!-- en: Eid Mubarak -->
+    <string name="at_eid">Eid Mubarak</string>
 
     <!-- en: Because you liked %s -->
     <string name="fy_because_liked">Bo lubisz: %s</string>
@@ -4473,12 +4731,6 @@
     <!-- en: Clear is more transparent and tinted increases opacity, adding contrast to content and controls -->
     <string name="glass_tint_help">Przezroczysty daje większą przejrzystość, a przyciemniony zwiększa krycie i kontrast</string>
 
-    <!-- en: Dock shape -->
-    <string name="set_layout_dock_shape">Kształt doku</string>
-
-    <!-- en: Corner style of the Cinema Dock: Pill, Rounded or Square -->
-    <string name="set_layout_dock_shape_help">Styl narożników Cinema Dock: Pigułka, Zaokrąglony lub Kwadratowy</string>
-
     <!-- en: dock shape pill rounded square corner radius -->
     <string name="set_layout_dock_shape_words">dok ksztalt pigulka zaokraglony kwadratowy</string>
 
@@ -4499,39 +4751,6 @@
 
     <!-- en: dock divider separator line live tv -->
     <string name="set_layout_dock_divider_words">dok separator linia tv na zywo</string>
-
-    <!-- en: Pill -->
-    <string name="dock_shape_pill">Pigułka</string>
-
-    <!-- en: Rounded -->
-    <string name="dock_shape_rounded">Zaokrąglony</string>
-
-    <!-- en: Square -->
-    <string name="dock_shape_square">Kwadratowy</string>
-
-    <!-- en: Cinema Dock -->
-    <string name="page_dock">Cinema Dock</string>
-
-    <!-- en: Dock style, size, order and pinned app limit -->
-    <string name="page_dock_about">Styl, rozmiar, kolejność i limit aplikacji w doku</string>
-
-    <!-- en: Cinema Dock -->
-    <string name="sec_dock">Cinema Dock</string>
-
-    <!-- en: Dock style -->
-    <string name="set_dock_cards">Styl doku</string>
-
-    <!-- en: Show compact square app icons or wide 16:9 TV banner cards in the Cinema Dock -->
-    <string name="set_dock_cards_help">Pokaż kompaktowe kwadratowe ikony lub szerokie banery TV 16:9 w Cinema Dock</string>
-
-    <!-- en: dock cards icons banners wide tv style -->
-    <string name="set_dock_cards_words">dok karty ikony banery styl tv</string>
-
-    <!-- en: Icons -->
-    <string name="dock_cards_icons">Ikony</string>
-
-    <!-- en: Banners -->
-    <string name="dock_cards_banners">Banery</string>
 
     <!-- en: Pinned apps in dock -->
     <string name="set_dock_limit">Przypięte aplikacje w doku</string>
@@ -4644,15 +4863,6 @@
     <!-- en: shelf watchlist for you addons hide show -->
     <string name="set_dock_shelf_wl_words">półka lista dla ciebie dodatki ukryj</string>
 
-    <!-- en: Show Streaming services shelf -->
-    <string name="set_dock_shelf_svc">Pokaż półkę Serwisy streamingowe</string>
-
-    <!-- en: Show or hide the Streaming services shelf below Home -->
-    <string name="set_dock_shelf_svc_help">Pokazuje lub ukrywa półkę serwisów pod ekranem głównym</string>
-
-    <!-- en: shelf streaming services hide show -->
-    <string name="set_dock_shelf_svc_words">półka serwisy streamingowe ukryj pokaż</string>
-
     <!-- en: All -->
     <string name="aa_filter_all">Wszystkie</string>
 
@@ -4673,6 +4883,39 @@
 
     <!-- en: boot restart startup auto launch open lumiere -->
     <string name="set_device_launch_boot_words">restart uruchomienie automatycznie otwórz</string>
+
+    <!-- en: Performance & navigation -->
+    <string name="set_device_perf_nav">Wydajność i nawigacja</string>
+
+    <!-- en: Tune RGB565 memory decoding, fast D-pad repeat speed, and smooth row scrolling -->
+    <string name="set_device_perf_nav_help">Dostosuj dekodowanie RGB565, szybkość D-pad i płynne przewijanie</string>
+
+    <!-- en: RGB565 image decoding -->
+    <string name="set_device_rgb565">Dekodowanie obrazów RGB565</string>
+
+    <!-- en: Use lower-memory 16-bit color for opaque posters and backdrops (keeps PNG logos crisp) -->
+    <string name="set_device_rgb565_help">Użyj lżejszych kolorów 16-bitowych dla nieprzezroczystych plakatów i teł</string>
+
+    <!-- en: rgb565 16bit memory ram image decoding low end crash -->
+    <string name="set_device_rgb565_words">rgb565 16bit pamiec ram obraz dekodowanie</string>
+
+    <!-- en: Fast horizontal navigation -->
+    <string name="set_device_fast_nav">Szybka nawigacja pozioma</string>
+
+    <!-- en: Skip zoom animations while holding Left/Right in rows for faster browsing -->
+    <string name="set_device_fast_nav_help">Pomiń animację powiększenia przy przytrzymaniu Lewo/Prawo w wierszach</string>
+
+    <!-- en: fast horizontal navigation repeat dpad speed rows -->
+    <string name="set_device_fast_nav_words">szybka pozioma nawigacja dpad wiersze</string>
+
+    <!-- en: Smooth row scrolling -->
+    <string name="set_device_smooth_scroll">Płynne przewijanie wierszy</string>
+
+    <!-- en: Animate horizontal shelf scrolling instead of jumping straight to the focused card -->
+    <string name="set_device_smooth_scroll_help">Animuj poziome przewijanie wierszy zamiast natychmiastowego przeskoku</string>
+
+    <!-- en: smooth scroll scrolling animation focus row -->
+    <string name="set_device_smooth_scroll_words">plynne przewijanie animacja wiersz fokus</string>
 
     <!-- en: Recent apps & RAM -->
     <string name="rec_title">Ostatnie aplikacje i RAM</string>
@@ -4722,20 +4965,14 @@
     <!-- en: changelog version history updates -->
     <string name="set_backup_changelog_words">changelog historia wersji aktualizacje</string>
 
-    <!-- en: “See all” button position -->
-    <string name="set_layout_see_all">Pozycja „Zobacz wszystko”</string>
+    <!-- en: “See all” grid card style -->
+    <string name="set_layout_grid_style">“See all” grid card style</string>
 
-    <!-- en: Show the “See all” grid view tile at the beginning or end of catalog rows -->
-    <string name="set_layout_see_all_help">Pokaż kafelek „Zobacz wszystko” na początku lub na końcu wierszy katalogu</string>
+    <!-- en: Poster -->
+    <string name="set_grid_poster">Poster</string>
 
-    <!-- en: see all grid view beginning end catalog position -->
-    <string name="set_layout_see_all_words">zobacz wszystko siatka poczatek koniec pozycja</string>
-
-    <!-- en: End of row -->
-    <string name="set_see_all_end">Na końcu wiersza</string>
-
-    <!-- en: Beginning of row -->
-    <string name="set_see_all_start">Na początku wiersza</string>
+    <!-- en: Banner (Landscape) -->
+    <string name="set_grid_banner">Banner (Landscape)</string>
 
     <!-- en: Spotlight filters -->
     <string name="set_spot_filters">Filtry Spotlight</string>
@@ -4746,8 +4983,8 @@
     <!-- en: Dock appearance & behavior -->
     <string name="set_dock_appearance">Wygląd i zachowanie Docka</string>
 
-    <!-- en: Customize dock style, shape, icon size, pinned app count, divider, and auto-hide -->
-    <string name="set_dock_appearance_help">Dostosuj styl, kształt, rozmiar ikon, liczbę aplikacji i ukrywanie</string>
+    <!-- en: Customize dock icon shape, size, pinned app count, divider, and auto-hide -->
+    <string name="set_dock_appearance_help">Customize dock icon shape, size, pinned app count, divider, and auto-hide</string>
 
     <!-- en: Configure Ambient mode timeout, TV screensaver, artwork rotation, and clock -->
     <string name="set_ambient_group_help">Skonfiguruj czas Trybu nastrojowego, wygaszacz TV, obrazy i zegar</string>
@@ -4757,88 +4994,307 @@
 
     <!-- en: Content & system -->
     <string name="rail_sec_content">Treści i system</string>
-    <!-- en: “See all” grid card style -->
-    <string name="set_layout_grid_style">“See all” grid card style</string>
-    <!-- en: Show vertical posters or wide landscape banners in the “See all” grid view -->
-    <string name="set_layout_grid_style_help">Show vertical posters or wide landscape banners in the “See all” grid view</string>
-    <!-- en: see all grid view poster banner landscape style -->
-    <string name="set_layout_grid_style_words">see all grid view poster banner landscape style</string>
-    <!-- en: Poster -->
-    <string name="set_grid_poster">Poster</string>
-    <!-- en: Banner (Landscape) -->
-    <string name="set_grid_banner">Banner (Landscape)</string>
+
     <!-- en: Next › -->
-    <string name="wn_next">Dalej &#8250;</string>
-    <!-- en: Retry -->
-    <string name="retry">Spróbuj ponownie</string>
-    <!-- en: Open Phone Setup -->
-    <string name="open_phone_setup">Otwórz konfigurację w telefonie</string>
+    <string name="wn_next">Dalej ›</string>
+
     <!-- en: Expanded -->
     <string name="a11y_expanded">Rozwinięto</string>
+
     <!-- en: Collapsed -->
     <string name="a11y_collapsed">Zwinięto</string>
+
     <!-- en: Card badges -->
     <string name="set_card_badges">Odznaki kart</string>
+
     <!-- en: Show a subtle rating or media type pill on Home cards (off by default) -->
     <string name="set_card_badges_help">Pokaż subtelną ocenę lub typ na kartach ekranu głównego (domyślnie wyłączone)</string>
+
     <!-- en: EPG / XMLTV source -->
     <string name="set_epg_source">Źródło EPG / XMLTV</string>
+
     <!-- en: Add an external XMLTV guide URL for Live TV channels and add-ons -->
     <string name="set_epg_source_help">Dodaj zewnętrzny adres URL przewodnika XMLTV dla kanałów Live TV i dodatków</string>
+
     <!-- en: Set -->
     <string name="set_epg_set">Ustawiono</string>
+
     <!-- en: Type EPG URL on TV -->
     <string name="set_epg_type">Wpisz URL EPG na TV</string>
+
     <!-- en: Clear EPG URL -->
     <string name="set_epg_clear">Wyczyść URL EPG</string>
+
     <!-- en: External XMLTV guide URL is active. -->
     <string name="set_epg_active">Zewnętrzny adres URL przewodnika XMLTV jest aktywny.</string>
+
     <!-- en: EPG source cleared -->
     <string name="set_epg_cleared">Źródło EPG wyczyszczone</string>
+
     <!-- en: EPG source saved -->
     <string name="set_epg_saved">Źródło EPG zapisane</string>
+
     <!-- en: Ignore -->
     <string name="ignore">Ignoruj</string>
+
     <!-- en: TV Connected -->
     <string name="ps_tv_connected">TV połączony</string>
-    <!-- en: RGB565 image decoding -->
-    <string name="set_device_rgb565">Dekodowanie obrazów RGB565</string>
-    <!-- en: Use lower-memory 16-bit color for opaque posters and backdrops (keeps PNG logos crisp) -->
-    <string name="set_device_rgb565_help">Użyj lżejszych kolorów 16-bitowych dla nieprzezroczystych plakatów i teł</string>
-    <!-- en: rgb565 16bit memory ram image decoding low end crash -->
-    <string name="set_device_rgb565_words">rgb565 16bit pamiec ram obraz dekodowanie</string>
-    <!-- en: Fast horizontal navigation -->
-    <string name="set_device_fast_nav">Szybka nawigacja pozioma</string>
-    <!-- en: Skip zoom animations while holding Left/Right in rows for faster browsing -->
-    <string name="set_device_fast_nav_help">Pomiń animację powiększenia przy przytrzymaniu Lewo/Prawo w wierszach</string>
-    <!-- en: fast horizontal navigation repeat dpad speed rows -->
-    <string name="set_device_fast_nav_words">szybka pozioma nawigacja dpad wiersze</string>
-    <!-- en: Smooth row scrolling -->
-    <string name="set_device_smooth_scroll">Płynne przewijanie wierszy</string>
-    <!-- en: Animate horizontal shelf scrolling instead of jumping straight to the focused card -->
-    <string name="set_device_smooth_scroll_help">Animuj poziome przewijanie wierszy zamiast natychmiastowego przeskoku</string>
-    <!-- en: smooth scroll scrolling animation focus row -->
-    <string name="set_device_smooth_scroll_words">plynne przewijanie animacja wiersz fokus</string>
-    <!-- en: Performance & navigation -->
-    <string name="set_device_perf_nav">Wydajność i nawigacja</string>
-    <!-- en: Tune RGB565 memory decoding, fast D-pad repeat speed, and smooth row scrolling -->
-    <string name="set_device_perf_nav_help">Dostosuj dekodowanie RGB565, szybkość D-pad i płynne przewijanie</string>
-    <!-- en: Happy Diwali -->
-    <string name="at_diwali">Happy Diwali</string>
-    <!-- en: Happy Holi -->
-    <string name="at_holi">Happy Holi</string>
-    <!-- en: Happy Makar Sankranti -->
-    <string name="at_sankranti">Happy Makar Sankranti</string>
-    <!-- en: Happy Republic Day -->
-    <string name="at_republic_day">Happy Republic Day</string>
-    <!-- en: Happy Independence Day -->
-    <string name="at_independence_day">Happy Independence Day</string>
-    <!-- en: Happy Raksha Bandhan -->
-    <string name="at_rakhi">Happy Raksha Bandhan</string>
-    <!-- en: Happy Ganesh Chaturthi -->
-    <string name="at_ganesh">Happy Ganesh Chaturthi</string>
-    <!-- en: Happy Dussehra -->
-    <string name="at_dussehra">Happy Dussehra</string>
-    <!-- en: Eid Mubarak -->
-    <string name="at_eid">Eid Mubarak</string>
+
+    <!-- en: Notifications -->
+    <string name="notif_title">Notifications</string>
+
+    <!-- en: No notifications -->
+    <string name="notif_empty">No notifications</string>
+
+    <!-- en: App alerts and TV notices will appear here. -->
+    <string name="notif_empty_sub">App alerts and TV notices will appear here.</string>
+
+    <!-- en: Turn on Notification access -->
+    <string name="notif_access_title">Turn on Notification access</string>
+
+    <!-- en: Allow Lumiere to read TV notifications so you can view and dismiss them here. -->
+    <string name="notif_access_sub">Allow Lumiere to read TV notifications so you can view and dismiss them here.</string>
+
+    <!-- en: Grant access -->
+    <string name="notif_grant_access">Grant access</string>
+
+    <!-- en: System notifications -->
+    <string name="notif_open_system">System notifications</string>
+
+    <!-- en: Clear all -->
+    <string name="notif_clear_all">Clear all</string>
+
+    <!-- en: Dismiss -->
+    <string name="notif_dismiss">Dismiss</string>
+
+    <!-- en: Notification access settings are not available on this device. -->
+    <string name="notif_access_unavailable">Notification access settings are not available on this device.</string>
+
+    <!-- en: %1$d new -->
+    <string name="notif_new_count">%1$d new</string>
+
+    <!-- en: OK: Open · Press → to remove -->
+    <string name="notif_hint">OK: Open · Press → to remove</string>
+
+    <!-- en: Edit -->
+    <string name="cc_edit">Edit</string>
+
+    <!-- en: Done -->
+    <string name="cc_done">Done</string>
+
+    <!-- en: + Add -->
+    <string name="cc_add_control">+ Add</string>
+
+    <!-- en: Reset -->
+    <string name="cc_reset">Reset</string>
+
+    <!-- en: OK: Move · Hold OK: Resize / Hide -->
+    <string name="cc_edit_guide">OK: Move · Hold OK: Resize / Hide</string>
+
+    <!-- en: D-pad: Move · OK: Drop -->
+    <string name="cc_edit_moving_guide">D-pad: Move · OK: Drop</string>
+
+    <!-- en: Display & Sound -->
+    <string name="cc_display_sound">Display &amp; Sound</string>
+
+    <!-- en: Accessibility -->
+    <string name="cc_accessibility">Accessibility</string>
+
+    <!-- en: Hide tile -->
+    <string name="cc_tile_hide">Hide tile</string>
+
+    <!-- en: All controls are already in Control Center -->
+    <string name="cc_all_added">All controls are already in Control Center</string>
+
+    <!-- en: Each list on its own shelf -->
+    <string name="set_layout_list_shelves">Each list on its own shelf</string>
+
+    <!-- en: The Watchlist, For you and each add-on list get their own shelf, instead of one with a switch -->
+    <string name="set_layout_list_shelves_help">The Watchlist, For you and each add-on list get their own shelf, instead of one with a switch</string>
+
+    <!-- en: own row rows separate split watchlist for you add-on lists shelves switch tile -->
+    <string name="set_layout_list_shelves_words">own row rows separate split watchlist for you add-on lists shelves switch tile</string>
+
+    <!-- en: Streaming services shelf -->
+    <string name="set_layout_services">Streaming services shelf</string>
+
+    <!-- en: Turn off to hide the streaming services on Home -->
+    <string name="set_layout_services_help">Turn off to hide the streaming services on Home</string>
+
+    <!-- en: hide remove streaming services row shelf off home -->
+    <string name="set_layout_services_words">hide remove streaming services row shelf off home</string>
+
+    <!-- en: Turn on One shelf at a time first -->
+    <string name="set_needs_layout_one_shelf">Turn on One shelf at a time first</string>
+
+    <!-- en: For a player that doesn\'t share what you\'re watching: the last titles you opened from Lumiere, in Continue watching\'s place -->
+    <string name="set_sources_opened_help">For a player that doesn\'t share what you\'re watching: the last titles you opened from Lumiere, in Continue watching\'s place</string>
+
+    <!-- en: history continue watching stremio -->
+    <string name="set_sources_opened_words">history continue watching stremio</string>
+
+    <!-- en: Square -->
+    <string name="dock_square">Square</string>
+
+    <!-- en: Round -->
+    <string name="dock_round">Round</string>
+
+    <!-- en: Wide -->
+    <string name="dock_wide">Wide</string>
+
+    <!-- en: Pill -->
+    <string name="dock_pill">Pill</string>
+
+    <!-- en: Dock icon shape -->
+    <string name="set_layout_dock_tile_shape">Dock icon shape</string>
+
+    <!-- en: Square, Round, Wide, or Pill: Wide and Pill show wide app banners -->
+    <string name="set_layout_dock_tile_shape_help">Square, Round, Wide, or Pill: Wide and Pill show wide app banners</string>
+
+    <!-- en: VPN -->
+    <string name="hm_vpn">VPN</string>
+
+    <!-- en: See all -->
+    <string name="hm_see_all">See all</string>
+
+    <!-- en: Move to start -->
+    <string name="sv_see_all_start">Move to start</string>
+
+    <!-- en: Move to end -->
+    <string name="sv_see_all_end">Move to end</string>
+
+    <!-- en: Recently opened -->
+    <string name="hm_opened">Recently opened</string>
+
+    <!-- en: Remove from Recently opened -->
+    <string name="hm_opened_remove">Remove from Recently opened</string>
+
+    <!-- en: Clear Recently opened -->
+    <string name="hm_opened_clear">Clear Recently opened</string>
+
+    <!-- en: Nuvio collections -->
+    <string name="ps_col_title">Nuvio collections</string>
+
+    <!-- en: Export your collections in Nuvio and pick that file here. Each collection becomes a shelf on Home, with a tile for every folder. The add-ons they use must be in Lumiere too: add those above. Folders without a list from an add-on can\'t be shown yet. -->
+    <string name="ps_col_intro">Export your collections in Nuvio and pick that file here. Each collection becomes a shelf on Home, with a tile for every folder. The add-ons they use must be in Lumiere too: add those above. Folders without a list from an add-on can\'t be shown yet.</string>
+
+    <!-- en: They show on your TV while %s is on. -->
+    <string name="ps_col_needs">They show on your TV while %s is on.</string>
+
+    <!-- en: Choose the file -->
+    <string name="ps_col_pick">Choose the file</string>
+
+    <!-- en: %1$s, %2$s. -->
+    <string name="ps_col_state">%1$s, %2$s.</string>
+
+    <!-- en one: %d collection -->
+    <!-- en other: %d collections -->
+    <plurals name="ps_col_shelves">
+        <item quantity="one">%d collection</item>
+        <item quantity="few">%d collections</item>
+        <item quantity="many">%d collections</item>
+        <item quantity="other">%d collections</item>
+    </plurals>
+
+    <!-- en one: %d folder -->
+    <!-- en other: %d folders -->
+    <plurals name="ps_col_folders">
+        <item quantity="one">%d folder</item>
+        <item quantity="few">%d folders</item>
+        <item quantity="many">%d folders</item>
+        <item quantity="other">%d folders</item>
+    </plurals>
+
+    <!-- en one: %d folder was left out. -->
+    <!-- en other: %d folders were left out. -->
+    <plurals name="ps_col_left">
+        <item quantity="one">%d folder was left out.</item>
+        <item quantity="few">%d folders were left out.</item>
+        <item quantity="many">%d folders were left out.</item>
+        <item quantity="other">%d folders were left out.</item>
+    </plurals>
+
+    <!-- en: Collections removed -->
+    <string name="ps_col_removed">Collections removed</string>
+
+    <!-- en: This isn\'t a collections file from Nuvio -->
+    <string name="ps_col_bad">This isn\'t a collections file from Nuvio</string>
+
+    <!-- en: Nothing in this file can be shown yet: no folder has a list from an add-on -->
+    <string name="ps_col_none">Nothing in this file can be shown yet: no folder has a list from an add-on</string>
+
+    <!-- en: What you type here appears in Search on your TV. Tap a film or series to open it there. -->
+    <string name="pt_sub">What you type here appears in Search on your TV. Tap a film or series to open it there.</string>
+
+    <!-- en: %s is open on your TV -->
+    <string name="pt_open">%s is open on your TV</string>
+
+    <!-- en: Can\'t reach your TV. Open Search there and scan the new code. -->
+    <string name="pt_no_tv">Can\'t reach your TV. Open Search there and scan the new code.</string>
+
+    <!-- en: Search finds only apps until your TV has a free TMDB key. Add it there under %s. -->
+    <string name="pt_no_key">Search finds only apps until your TV has a free TMDB key. Add it there under %s.</string>
+
+    <!-- en: Search has closed -->
+    <string name="pt_closed">Search has closed</string>
+
+    <!-- en: Open Search on your TV and scan the new code. -->
+    <string name="pt_closed_text">Open Search on your TV and scan the new code.</string>
+
+    <!-- en: Phone -->
+    <string name="sr_phone_btn">Phone</string>
+
+    <!-- en: Type on your phone -->
+    <string name="sr_phone">Type on your phone</string>
+
+    <!-- en: Scan the code with its camera (same Wi-Fi) -->
+    <string name="sr_phone_how">Scan the code with its camera (same Wi-Fi)</string>
+
+    <!-- en: Uninstall -->
+    <string name="aa_uninstall">Uninstall</string>
+
+    <!-- en one: This folder needs an add-on that isn\'t in Lumiere yet: %2$s. Add it with your phone: %3$s -->
+    <!-- en other: This folder needs add-ons that aren\'t in Lumiere yet: %2$s. Add them with your phone: %3$s -->
+    <plurals name="sv_needs_addons">
+        <item quantity="one">This folder needs an add-on that isn\'t in Lumiere yet: %2$s. Add it with your phone: %3$s</item>
+        <item quantity="few">This folder needs add-ons that aren\'t in Lumiere yet: %2$s. Add them with your phone: %3$s</item>
+        <item quantity="many">This folder needs add-ons that aren\'t in Lumiere yet: %2$s. Add them with your phone: %3$s</item>
+        <item quantity="other">This folder needs add-ons that aren\'t in Lumiere yet: %2$s. Add them with your phone: %3$s</item>
+    </plurals>
+
+    <!-- en: No titles in %s right now. Its lists may be switched off in the add-on. -->
+    <string name="sv_folder_empty">No titles in %s right now. Its lists may be switched off in the add-on.</string>
+
+    <!-- en: Couldn\'t load more from %s right now. -->
+    <string name="sa_more_failed">Couldn\'t load more from %s right now.</string>
+
+    <!-- en: Nuvio collections -->
+    <string name="set_nuvio_collections">Nuvio collections</string>
+
+    <!-- en: Enable, hide, or reorder individual Nuvio collection shelves on Home -->
+    <string name="set_nuvio_collections_help">Enable, hide, or reorder individual Nuvio collection shelves on Home</string>
+
+    <!-- en: Reset -->
+    <string name="col_reset">Reset</string>
+
+    <!-- en: OK to toggle · Hold OK + ↑↓ to reorder -->
+    <string name="col_popup_hint">OK to toggle · Hold OK + ↑↓ to reorder</string>
+
+    <!-- en: Delete all Nuvio collections -->
+    <string name="col_delete_info">Delete all Nuvio collections</string>
+
+    <!-- en: Reset visibility and order -->
+    <string name="col_reset_info">Reset visibility and order</string>
+
+    <!-- en: Close this menu -->
+    <string name="col_done_info">Close this menu</string>
+
+    <!-- en: Backdrop motion -->
+    <string name="set_look_backdrop_motion">Backdrop motion</string>
+
+    <!-- en: Slowly pan and zoom full-screen artwork and animate title changes -->
+    <string name="set_look_backdrop_motion_help">Slowly pan and zoom full-screen artwork and animate title changes</string>
+
+    <!-- en: backdrop motion ken burns pan zoom hero animation -->
+    <string name="set_look_backdrop_motion_words">backdrop motion ken burns pan zoom hero animation</string>
 </resources>

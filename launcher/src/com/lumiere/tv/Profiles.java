@@ -29,6 +29,7 @@ final class Profiles {
     /** Personal keys swapped per profile (all other keys in "home" prefs remain shared TV-wide). */
     static final String[] PERSONAL_STRINGS = {
             Watchlist.PREF_KEY,
+            Opened.PREF_KEY,       // 1.9.2
             U.P_FY_CACHE,
             U.P_FY_HIDDEN,
             U.P_CW_HIDDEN,
@@ -666,6 +667,9 @@ final class Profiles {
             if (curId.equals(id)) switched = swap(c, all.get(idx == 0 ? 1 : 0).id);
             all.remove(idx);
             profilePrefs(c, id).edit().clear().apply();
+            OneList.stop(c, id);
+            LastLists.forgetProfile(c, id);
+            for (Tracker t : Tracker.ALL) t.forget(c, id);
             AvatarArt.clearPhoto(c, id);
             SharedPreferences prefs = U.prefs(c);
             Map<String, CwOwners.Entry> owners = CwOwners.parse(prefs.getString(U.P_CW_OWNERS, ""));

@@ -55,6 +55,14 @@ import java.util.Set;
 public class GuideActivity extends Activity {
     private static final String TAG = "LumiereGuide";
 
+    @Override public boolean dispatchGenericMotionEvent(android.view.MotionEvent e) {
+        return U.handleRightClickBack(this, e) || super.dispatchGenericMotionEvent(e);
+    }
+
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent e) {
+        return U.handleRightClickBack(this, e) || super.dispatchTouchEvent(e);
+    }
+
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         if (U.isNetflixButton(e)) return true;
         if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) U.playUiTick(this, e.getKeyCode());
@@ -118,7 +126,7 @@ public class GuideActivity extends Activity {
 
         boolean isCurrent() {
             long now = System.currentTimeMillis() / 1000;
-            return !TextUtils.isEmpty(program) && endSec > now;
+            return !TextUtils.isEmpty(program) ? endSec > now : !TextUtils.isEmpty(channel);
         }
 
         float progress() {
@@ -129,7 +137,8 @@ public class GuideActivity extends Activity {
 
         String titleLine() {
             if (TextUtils.isEmpty(channel)) return program;
-            if (!TextUtils.isEmpty(program) && program.toLowerCase(Locale.ROOT).startsWith(channel.toLowerCase(Locale.ROOT))) return program;
+            if (TextUtils.isEmpty(program)) return channel;
+            if (program.toLowerCase(Locale.ROOT).startsWith(channel.toLowerCase(Locale.ROOT))) return program;
             return channel + " \u2014 " + program;
         }
 
@@ -162,9 +171,16 @@ public class GuideActivity extends Activity {
     static LiveNow loadOnNow(Context c) {
         try {
             SharedPreferences p = U.prefs(c);
+            String lastKey = p.getString(P_LAST, null);
+            String lastCc = null;
+            if (!TextUtils.isEmpty(lastKey)) {
+                int col = lastKey.indexOf(':');
+                if (col > 0) lastCc = lastKey.substring(0, col);
+            }
             // the guide was last on your playlist: what's on there (nothing when it has no guide)
             if (Playlist.CC.equals(p.getString(P_CC, null)) && Playlist.configured(c)) return playlistOnNow(c, p);
-            String cc = firstCountry(c);
+            String cc = !TextUtils.isEmpty(lastCc) && !Playlist.CC.equals(lastCc) && !Addons.isTvCc(lastCc)
+                    ? lastCc : firstCountry(c);
             // the guide was last on a Stremio add-on: its schedules come one channel at a time, so Home shows the
             // plain Live TV tile (or your Live TV addon's first country)
             if (TextUtils.isEmpty(cc) && Addons.isTvCc(p.getString(P_CC, null))) return null;
@@ -202,7 +218,6 @@ public class GuideActivity extends Activity {
             JSONObject nowObj = new JSONObject(nowJson).optJSONObject("p");
             if (nowObj == null) return null;
 
-            String lastKey = p.getString(P_LAST, null);
             Set<String> favSet = p.getStringSet(P_FAV, Collections.emptySet());
             long nowSec = nowMs / 1000;
 
@@ -219,19 +234,20 @@ public class GuideActivity extends Activity {
                 if (o == null || o.optInt("x") == 1) continue;
                 String id = o.optString("id", "");
                 if (TextUtils.isEmpty(id)) continue;
-                JSONArray pa = nowObj.optJSONArray(id);
-                if (pa == null || pa.length() == 0) continue;
-                List<Prog> progs = parseProgs(pa);
-                Prog cur = null, next = null;
-                for (Prog pr : progs) {
-                    if (pr.s <= nowSec && pr.e > nowSec) cur = pr;
-                    else if (pr.s > nowSec && next == null) next = pr;
-                }
-                if (cur == null || TextUtils.isEmpty(cur.t)) continue;
-                String name = clean(o.optString("n", ""));
-                if (TextUtils.isEmpty(name)) continue;
                 String key = cc + ":" + id;
                 boolean isLast = key.equals(lastKey);
+                JSONArray pa = nowObj.optJSONArray(id);
+                Prog cur = null, next = null;
+                if (pa != null && pa.length() > 0) {
+                    List<Prog> progs = parseProgs(pa);
+                    for (Prog pr : progs) {
+                        if (pr.s <= nowSec && pr.e > nowSec) cur = pr;
+                        else if (pr.s > nowSec && next == null) next = pr;
+                    }
+                }
+                if (!isLast && (cur == null || TextUtils.isEmpty(cur.t))) continue;
+                String name = clean(o.optString("n", ""));
+                if (TextUtils.isEmpty(name)) continue;
                 boolean isFav = favSet.contains(key);
                 boolean works = o.optInt("v") == 1;
                 boolean guide = o.optInt("g") == 1;
@@ -241,7 +257,12 @@ public class GuideActivity extends Activity {
                     bestCh = name;
                     bestKey = key;
                     bestStreams = o.optJSONArray("s");
-                    bestCur = cur;
+                    if (cur != null) {
+                        bestCur = cur;
+                    } else {
+                        bestCur = new Prog();
+                        bestCur.t = "";
+                    }
                     bestNext = next;
                 }
                 String logo = o.optString("l", null);
@@ -393,7 +414,7 @@ public class GuideActivity extends Activity {
         String epgKey; // My playlist: where its programmes are in the playlist's guide
         // A Stremio add-on's channel: its add-on (the link stays in memory only), whether the add-on gives a schedule
         // and links, the add-on's own text about it, and when its links (which carry expiring tokens) were fetched
-        String aoBase, about;
+        String aoBase, aoType, about;
         boolean aoMeta, aoStream, loadingFull;
         long streamsAt, aoFailAt; // aoFailAt: when its schedule last failed for a passing reason (a busy add-on)
         String key() { return cc + ":" + id; }
@@ -439,7 +460,18 @@ public class GuideActivity extends Activity {
 
     private static final int GRID = 0, PLAYER = 1, OVERLAY = 2;
     private int mode = GRID;
-    private FrameLayout root, videoBox;
+    private FrameLayout root, backdropLayer, videoBox;
+    private View previewRim, dropScrim, backdropGlow;
+    private int builtFinish = -1, builtBg, builtAccent, artColorToken;
+    private String lastArtColorUrl;
+    private final Glass.Source glassSource = (dst, canvas) -> {
+        if (backdropLayer == null || backdropLayer.getWidth() <= 0 || backdropLayer.getHeight() <= 0) return false;
+        int s = canvas.save();
+        canvas.scale((float) dst.getWidth() / backdropLayer.getWidth(), (float) dst.getHeight() / backdropLayer.getHeight());
+        backdropLayer.draw(canvas);
+        canvas.restoreToCount(s);
+        return true;
+    };
     private LiveVideo video;
     private LinearLayout panel, info, menu;
     private View previewHole;
@@ -490,7 +522,12 @@ public class GuideActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         V.init(this);
+        if (!U.prefs(this).getBoolean("art_colours", true)) V.artAccent = null;
         U.init(this);
+        Finish.load(this);
+        builtFinish = Finish.kind;
+        builtBg = V.BG;
+        builtAccent = V.themeAccent;
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         prefs = U.prefs(this);
         favs = new HashSet<>(prefs.getStringSet(P_FAV, new HashSet<>()));
@@ -639,8 +676,21 @@ public class GuideActivity extends Activity {
     private static final long STALE_GUIDE_MS = 15 * 60_000L;
 
     @Override protected void onStart() { super.onStart(); stopped = false; }
-    @Override protected void onResume() { super.onResume(); U.MAIN.post(tick); }
-    @Override protected void onPause() { super.onPause(); U.MAIN.removeCallbacks(tick); }
+    @Override protected void onResume() {
+        super.onResume();
+        U.MAIN.post(tick);
+        if (Finish.isGlass() || Finish.kind == Finish.FROST) {
+            Glass.setSource(glassSource);
+            Glass.start();
+            if (backdropLayer != null) backdropLayer.post(() -> { Glass.markDirty(); Glass.update(); });
+        }
+    }
+    @Override protected void onPause() {
+        super.onPause();
+        U.MAIN.removeCallbacks(tick);
+        Glass.stop();
+        Glass.setSource(null);
+    }
 
     @Override
     protected void onStop() {
@@ -654,6 +704,13 @@ public class GuideActivity extends Activity {
     @Override
     protected void onRestart() {
         super.onRestart();
+        V.init(this);
+        if (!U.prefs(this).getBoolean("art_colours", true)) V.artAccent = null;
+        Finish.load(this);
+        if (builtFinish != Finish.kind || builtBg != V.BG || builtAccent != V.themeAccent) {
+            recreate();
+            return;
+        }
         if (mode != GRID) setMode(GRID);
         if (sourceChanged()) { reloadAfterPlaylistChange(); return; }
         favs = new HashSet<>(prefs.getStringSet(P_FAV, new HashSet<>()));
@@ -680,12 +737,29 @@ public class GuideActivity extends Activity {
 
     private void build() {
         root = new FrameLayout(this);
-        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[] {0xFF140B10, 0xFF0A0B12, 0xFF07080C}));
+        root.setBackgroundColor(V.BG);
         setContentView(root);
 
+        backdropLayer = new FrameLayout(this);
+        Bitmap blurred = Finish.kind == Finish.BASALT ? null : Glass.latestBlurred();
+        if (blurred != null && !blurred.isRecycled()) {
+            ImageView bg = V.image(this, ImageView.ScaleType.CENTER_CROP);
+            bg.setImageBitmap(blurred);
+            bg.setAlpha(Finish.isGlass() ? 0.42f : 0.28f);
+            backdropLayer.addView(bg, new FrameLayout.LayoutParams(-1, -1));
+        }
+        View veil = new View(this);
+        veil.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                Finish.isGlass()
+                        ? new int[] {U.alpha(V.BG, 0.66f), U.alpha(V.BG, 0.80f), U.alpha(V.BG, 0.90f)}
+                        : new int[] {U.alpha(V.BG, 0.78f), U.alpha(V.BG, 0.88f), U.alpha(V.BG, 0.96f)}));
+        backdropLayer.addView(veil, new FrameLayout.LayoutParams(-1, -1));
+        backdropGlow = Ui.gradient(this, GradientDrawable.Orientation.BL_TR, U.alpha(V.accent(), 0.22f), 0x00000000, U.alpha(V.BG, 0.30f));
+        backdropLayer.addView(backdropGlow, new FrameLayout.LayoutParams(-1, -1));
+        root.addView(backdropLayer, new FrameLayout.LayoutParams(-1, -1));
+
         videoBox = new FrameLayout(this);
-        videoBox.setBackgroundColor(0xFF000000);
+        videoBox.setBackgroundColor(U.mix(V.BG, 0xFF000000, 0.55f));
         video = new LiveVideo(this);
         videoBox.addView(video, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
         // over the picture: black while tuning (so the last channel's frame doesn't linger), and the error state
@@ -705,6 +779,13 @@ public class GuideActivity extends Activity {
         cover.addView(statusSub, lp(-2, -2, 0, 6, 0, 0));
         videoBox.addView(cover, new FrameLayout.LayoutParams(-1, -1));
         cover.setVisibility(View.GONE);
+        previewRim = new View(this);
+        GradientDrawable pRim = new GradientDrawable();
+        pRim.setColor(0);
+        pRim.setCornerRadius(V.dpf(18));
+        pRim.setStroke(Math.max(1, V.dp(1)), Finish.isGlass() ? 0x48FFFFFF : V.LINE);
+        previewRim.setBackground(pRim);
+        videoBox.addView(previewRim, new FrameLayout.LayoutParams(-1, -1));
         root.addView(videoBox, new FrameLayout.LayoutParams(1, 1));
         video.setOnPreparedListener(mp -> {
             mp.setLooping(false);
@@ -728,33 +809,61 @@ public class GuideActivity extends Activity {
         // guide panel: info on top, grid below
         panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setClipChildren(false);
+        panel.setClipToPadding(false);
         root.addView(panel, new FrameLayout.LayoutParams(-1, -1));
 
         int pad = V.edge(this);
         int px = V.px(pad * 0.75f);
         root.setFocusable(true);
 
-        // top bar: filters as dropdown chips
+        // top bar: floating tvOS 26 Liquid Glass filter capsule + clock capsule
         chipBar = new LinearLayout(this);
         chipBar.setGravity(Gravity.CENTER_VERTICAL);
+        chipBar.setClipChildren(false);
+        chipBar.setClipToPadding(false);
         chipBar.setPadding(px, V.dp(18), px, V.dp(12));
-        chipBar.addView(V.caps(this, "\u25cf " + Tr.s(R.string.gd_live_tv), 10, 0xFFFF5A5A));
+
+        LinearLayout filterDock = new LinearLayout(this);
+        filterDock.setOrientation(LinearLayout.HORIZONTAL);
+        filterDock.setGravity(Gravity.CENTER_VERTICAL);
+        filterDock.setClipChildren(false);
+        filterDock.setClipToPadding(false);
+        filterDock.setPadding(V.dp(8), V.dp(6), V.dp(8), V.dp(6));
+        int glassTint = Finish.kind == Finish.FROST
+                ? U.alpha(U.mix(V.BG, 0xFFFFFFFF, 0.08f), 0.68f)
+                : U.alpha(U.mix(V.BG, 0xFFFFFFFF, 0.08f), 0.28f);
+        Glass.Panel dockGlass = new Glass.Panel(filterDock, V.dp(20) / U.k, glassTint,
+                Finish.kind == Finish.FROST ? 180 : 34);
+        filterDock.setBackground(Finish.dock(filterDock, V.dpf(20), dockGlass));
+
+        TextView livePill = V.caps(this, "\u25cf " + Tr.s(R.string.gd_live_tv), 9.5f, 0xFFFF6B6B);
+        livePill.setPadding(V.dp(10), V.dp(4), V.dp(10), V.dp(4));
+        livePill.setBackground(V.shape(0x22FF5A5A, 99, 0x44FF5A5A));
+        filterDock.addView(livePill);
+
+        View barDiv = new View(this);
+        barDiv.setBackgroundColor(0x2EFFFFFF);
+        filterDock.addView(barDiv, lp(V.dp(1), V.dp(14), 8, 0, 4, 0));
+
         chipCc = chip();
-        chipBar.addView(chipCc, lp(-2, -2, 16, 0, 0, 0));
+        filterDock.addView(chipCc, lp(-2, -2, 2, 0, 0, 0));
         chipCat = chip();
-        chipBar.addView(chipCat, lp(-2, -2, 8, 0, 0, 0));
+        filterDock.addView(chipCat, lp(-2, -2, 4, 0, 0, 0));
         chipLang = chip();
-        chipBar.addView(chipLang, lp(-2, -2, 8, 0, 0, 0));
+        filterDock.addView(chipLang, lp(-2, -2, 4, 0, 0, 0));
         chipSrc = chip();
-        chipBar.addView(chipSrc, lp(-2, -2, 8, 0, 0, 0));
-        chipCount = V.text(this, "", 11, 600, 0x80FFFFFF);
+        filterDock.addView(chipSrc, lp(-2, -2, 4, 0, 0, 0));
+        chipBar.addView(filterDock);
+
+        chipCount = V.text(this, "", 11, 600, 0x8CFFFFFF);
         chipBar.addView(chipCount, lp(-2, -2, 14, 0, 0, 0));
         chipBar.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
         clock = V.text(this, "", 13, 600, V.TEXT);
-        clock.setPadding(V.dp(12), V.dp(5), V.dp(12), V.dp(5));
-        GradientDrawable clkBg = V.shape(0x160C1018, 14, 0);
-        clkBg.setStroke(Math.max(1, V.dp(0.8f)), 0x38FFFFFF);
-        clock.setBackground(Finish.onPicture(clock, V.dpf(14), false, clkBg));
+        clock.setPadding(V.dp(14), V.dp(6), V.dp(14), V.dp(6));
+        Glass.Panel clkGlass = new Glass.Panel(clock, V.dp(20) / U.k, glassTint,
+                Finish.kind == Finish.FROST ? 180 : 34);
+        clock.setBackground(Finish.onPicture(clock, V.dpf(20), false, clkGlass));
         chipBar.addView(clock);
         panel.addView(chipBar, new LinearLayout.LayoutParams(-1, -2));
 
@@ -775,21 +884,21 @@ public class GuideActivity extends Activity {
         iChan = V.text(this, "", 11.5f, 700, 0xB3FFFFFF);
         chRow.addView(iChan, lp(-2, -2, 8, 0, 0, 0));
         info.addView(chRow, lp(-1, -2, 0, 6, 0, 0));
-        iTitle = V.text(this, Tr.s(R.string.gd_loading_channels), 22, 800, V.TEXT);
+        iTitle = V.text(this, Tr.s(R.string.gd_loading_channels), 24, 800, V.TEXT);
         iTitle.setMaxLines(2);
         iTitle.setEllipsize(TextUtils.TruncateAt.END);
         iTitle.setLineSpacing(V.dpf(2), 1f);
-        info.addView(iTitle, lp(-1, -2, 0, 12, 0, 0));
-        iMeta = V.text(this, "", 11.5f, 600, 0xB3FFFFFF);
+        info.addView(iTitle, lp(-1, -2, 0, 10, 0, 0));
+        iMeta = V.text(this, "", 11.5f, 600, 0xB8FFFFFF);
         iMeta.setLineSpacing(V.dpf(3), 1f);
-        info.addView(iMeta, lp(-1, -2, 0, 9, 0, 0));
+        info.addView(iMeta, lp(-1, -2, 0, 8, 0, 0));
         FrameLayout bar = new FrameLayout(this);
         iBar = bar;
-        bar.setBackground(V.shape(0x26FFFFFF, 2, 0));
+        bar.setBackground(V.shape(0x22FFFFFF, 99, 0));
         iBarFill = new View(this);
-        iBarFill.setBackground(V.shape(V.accent(), 2, 0));
+        iBarFill.setBackground(V.shape(V.accent(), 99, 0));
         bar.addView(iBarFill, new FrameLayout.LayoutParams(0, -1));
-        info.addView(bar, lp(V.dp(180), V.dp(3), 0, 10, 0, 0));
+        info.addView(bar, lp(V.dp(190), V.dp(4), 0, 10, 0, 0));
         iDesc = V.text(this, "", 11.5f, 500, 0xA6FFFFFF);
         iDesc.setLineSpacing(V.dpf(3), 1f);
         iDesc.setMaxLines(large ? 2 : 6);
@@ -806,12 +915,13 @@ public class GuideActivity extends Activity {
         grid = new Grid(this);
         panel.addView(grid, new LinearLayout.LayoutParams(-1, 0, 1f));
 
-        // player banner
+        // floating tvOS 26 player banner
         banner = new LinearLayout(this);
         banner.setOrientation(LinearLayout.HORIZONTAL);
         banner.setGravity(Gravity.CENTER_VERTICAL);
-        banner.setPadding(px, V.dp(20), px, V.dp(26));
-        banner.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, new int[] {0xF0000000, 0xB0000000, 0x00000000}));
+        banner.setPadding(V.dp(20), V.dp(14), V.dp(20), V.dp(14));
+        banner.setBackground(Finish.dock(banner, V.dpf(22),
+                new Glass.Panel(banner, V.dp(22) / U.k, U.alpha(V.BG, 0.58f), 210)));
         bLogo = V.image(this, ImageView.ScaleType.FIT_CENTER);
         banner.addView(bLogo, new LinearLayout.LayoutParams(V.dp(70), V.dp(44)));
         LinearLayout bt = new LinearLayout(this);
@@ -837,16 +947,29 @@ public class GuideActivity extends Activity {
         bTime = V.text(this, "", 12, 700, 0xCCFFFFFF);
         banner.addView(bTime, lp(-2, -2, 16, 0, 0, 0));
         banner.setAlpha(0f);
-        root.addView(banner, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
+        FrameLayout.LayoutParams bnp = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
+        bnp.setMargins(px, 0, px, V.dp(22));
+        root.addView(banner, bnp);
 
         // dropdown for the filter chips
+        dropScrim = new View(this);
+        dropScrim.setBackgroundColor(0xA8000000);
+        dropScrim.setVisibility(View.GONE);
+        dropScrim.setOnClickListener(v -> closeDrop());
+        root.addView(dropScrim, new FrameLayout.LayoutParams(-1, -1));
+
         drop = new LinearLayout(this);
         drop.setOrientation(LinearLayout.VERTICAL);
-        drop.setPadding(V.dp(8), V.dp(8), V.dp(8), V.dp(8));
+        drop.setPadding(V.dp(10), V.dp(10), V.dp(10), V.dp(10));
         dropScroll = new android.widget.ScrollView(this);
         dropScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         dropScroll.setVerticalScrollBarEnabled(false);
-        dropScroll.setBackground(Finish.panel(dropScroll, V.dpf(14), V.shape(0xF71A1C22, 14, 0)));
+        V.round(dropScroll, 18);
+        GradientDrawable dropBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[] {U.alpha(U.mix(V.BG, 0xFFFFFFFF, 0.05f), 0.94f), U.alpha(U.mix(V.BG, 0xFF000000, 0.25f), 0.94f)});
+        dropBg.setCornerRadius(V.dpf(18));
+        dropBg.setStroke(Math.max(1, V.dp(1)), 0x45FFFFFF);
+        dropScroll.setBackground(Finish.panel(dropScroll, V.dpf(18), dropBg));
         dropScroll.setElevation(V.dpf(12));
         dropScroll.addView(drop);
         dropScroll.setVisibility(View.GONE);
@@ -856,7 +979,7 @@ public class GuideActivity extends Activity {
         menu = new LinearLayout(this);
         menu.setOrientation(LinearLayout.VERTICAL);
         menu.setPadding(V.dp(12), V.dp(12), V.dp(12), V.dp(12));
-        menu.setBackground(Finish.dock(menu, V.dpf(22), new Glass.Panel(menu, V.dp(22) / U.k, 0x780C1018, 210)));
+        menu.setBackground(Finish.dock(menu, V.dpf(22), new Glass.Panel(menu, V.dp(22) / U.k, U.alpha(V.BG, 0.55f), 210)));
         menu.setVisibility(View.GONE);
         root.addView(menu, new FrameLayout.LayoutParams(V.dp(300), -2, Gravity.CENTER));
 
@@ -877,17 +1000,29 @@ public class GuideActivity extends Activity {
         if (m == GRID) {
             panel.setVisibility(View.VISIBLE);
             panel.setBackgroundColor(0x00000000);
-            root.setBackgroundColor(0xFF07080B);
+            if (backdropLayer != null) backdropLayer.setVisibility(View.VISIBLE);
+            if (previewRim != null) previewRim.setVisibility(View.VISIBLE);
+            root.setBackgroundColor(V.BG);
             info.setVisibility(View.VISIBLE);
             banner.setAlpha(0f);
             panel.post(this::placePreview);
         } else if (m == PLAYER) {
             panel.setVisibility(View.GONE);
+            if (backdropLayer != null) backdropLayer.setVisibility(View.GONE);
+            if (previewRim != null) previewRim.setVisibility(View.GONE);
+            root.setBackgroundColor(0xFF000000);
+            videoBox.setClipToOutline(false);
             videoBox.setLayoutParams(new FrameLayout.LayoutParams(-1, -1));
             showBanner();
         } else {
             panel.setVisibility(View.VISIBLE);
-            panel.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, new int[] {0xF507080B, 0xE607080B, 0x8007080B}));
+            if (backdropLayer != null) backdropLayer.setVisibility(View.GONE);
+            if (previewRim != null) previewRim.setVisibility(View.GONE);
+            root.setBackgroundColor(0xFF000000);
+            int ovBase = U.mix(V.BG, 0xFF000000, 0.40f);
+            panel.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP,
+                    new int[] {U.alpha(ovBase, 0.95f), U.alpha(ovBase, 0.88f), U.alpha(V.BG, 0.52f)}));
+            videoBox.setClipToOutline(false);
             videoBox.setLayoutParams(new FrameLayout.LayoutParams(-1, -1));
             banner.setAlpha(0f);
             if (playing != null) grid.focus(playing);
@@ -907,7 +1042,7 @@ public class GuideActivity extends Activity {
         videoBox.setLayoutParams(p);
         videoBox.setClipToOutline(true);
         videoBox.setOutlineProvider(new android.view.ViewOutlineProvider() {
-            @Override public void getOutline(View v, android.graphics.Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), V.dpf(10)); }
+            @Override public void getOutline(View v, android.graphics.Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), V.dpf(18)); }
         });
     }
 
@@ -1246,6 +1381,7 @@ public class GuideActivity extends Activity {
             c.srcs = new String[] {Addons.SRC};
             c.works = true;   // no health check to go by
             c.aoBase = t.base;
+            c.aoType = t.catalog != null && !TextUtils.isEmpty(t.catalog.type) ? t.catalog.type : "tv";
             c.aoMeta = t.meta;
             c.aoStream = t.stream;
             c.full = !t.meta; // nothing more to fetch when the add-on has no schedules
@@ -1276,7 +1412,7 @@ public class GuideActivity extends Activity {
         if (c.loadingFull || c.aoBase == null) return;
         if (System.currentTimeMillis() - c.aoFailAt < SCHEDULE_RETRY_MS) return;
         c.loadingFull = true;
-        final String base = c.aoBase, id = c.id;
+        final String base = c.aoBase, id = c.id, type = !TextUtils.isEmpty(c.aoType) ? c.aoType : "tv";
         SCHEDULES.execute(() -> {
             if (!scheduleWanted(c)) {
                 U.MAIN.post(() -> {
@@ -1289,7 +1425,7 @@ public class GuideActivity extends Activity {
             List<Stremio.Show> got = null;
             boolean passing = false;
             try {
-                got = Stremio.schedule(base, "tv", id);
+                got = Stremio.schedule(base, type, id);
                 Addons.noteOk(base);
             } catch (Stremio.Failure f) {
                 passing = f.temporary;
@@ -1360,12 +1496,12 @@ public class GuideActivity extends Activity {
         }
         showCover(COVER_TUNING, Tr.s(R.string.gd_tuning, c.name), null);
         if (mode == PLAYER) showBanner();
-        final String base = c.aoBase, id = c.id;
+        final String base = c.aoBase, id = c.id, type = !TextUtils.isEmpty(c.aoType) ? c.aoType : "tv";
         U.IO.execute(() -> {
             JSONArray got = null;
             String err = null;
             try {
-                got = Stremio.streams(base, "tv", id);
+                got = Stremio.streams(base, type, id);
                 Addons.noteOk(base);
             } catch (Stremio.Failure f) {
                 err = f.getMessage(); // never contains the link
@@ -1562,14 +1698,20 @@ public class GuideActivity extends Activity {
 
     private TextView chip() {
         final TextView t = V.text(this, "", 11.5f, 700, V.TEXT);
-        t.setPadding(V.dp(13), V.dp(7), V.dp(13), V.dp(7));
+        t.setPadding(V.dp(12), V.dp(4.5f), V.dp(12), V.dp(4.5f));
         t.setFocusable(true);
-        final GradientDrawable idle = V.shape(0x38000000, 99, 0x36FFFFFF);
+        final android.graphics.drawable.Drawable idle = V.shape(0x00000000, 14, 0);
+        GradientDrawable fg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[] {0x2EFFFFFF, U.alpha(U.mix(V.BG, 0xFFFFFFFF, 0.14f), 0.72f)});
+        fg.setCornerRadius(V.dpf(14));
+        fg.setStroke(Math.max(1, V.dp(1.4f)), V.FOCUS);
+        final android.graphics.drawable.Drawable focused = Finish.onPicture(t, V.dpf(14), true,
+                Glass.frosted(t, V.dpf(14), true, fg));
         t.setBackground(idle);
         t.setOnFocusChangeListener((v, has) -> {
-            t.setBackground(has ? V.shape(V.TEXT, 99, 0) : idle);
-            t.setTextColor(has ? V.INK : V.TEXT);
-            t.animate().scaleX(has ? 1.05f : 1f).scaleY(has ? 1.05f : 1f).setDuration(140).start();
+            t.setBackground(has ? focused : idle);
+            t.setTextColor(V.TEXT);
+            t.animate().scaleX(has ? 1.03f : 1f).scaleY(has ? 1.03f : 1f).setDuration(140).start();
         });
         t.setOnClickListener(v -> openDrop(t));
         return t;
@@ -1636,11 +1778,48 @@ public class GuideActivity extends Activity {
         chipCc.setText((c != null ? c[0] + "  " + c[1] : country.toUpperCase(Locale.ROOT)) + "  ▾");
         chipCat.setText(catName(cat) + "  ▾");
         chipLang.setText(langName(lang) + "  ▾");
-        chipSrc.setText(srcName(srcF) + "  ▾");
+        chipSrc.setText(("working".equals(srcF) ? Tr.s(R.string.gd_working) : srcName(srcF)) + "  ▾");
+        if ("working".equals(srcF)) {
+            chipSrc.setCompoundDrawables(workingIcon(), null, null, null);
+            chipSrc.setCompoundDrawablePadding(V.dp(5));
+        } else {
+            chipSrc.setCompoundDrawables(null, null, null, null);
+        }
         // a playlist or add-on rarely says which language a channel is in, and has no health check to filter on
         int v = Playlist.CC.equals(country) || Addons.isTvCc(country) ? View.GONE : View.VISIBLE;
         chipLang.setVisibility(v);
         chipSrc.setVisibility(v);
+    }
+
+    private android.graphics.drawable.Drawable workingIcon() {
+        final int sz = V.dp(12.5f);
+        android.graphics.drawable.Drawable d = new android.graphics.drawable.Drawable() {
+            private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            private final android.graphics.Path path = new android.graphics.Path();
+            @Override public void draw(Canvas c) {
+                android.graphics.Rect b = getBounds();
+                float cx = b.exactCenterX(), cy = b.exactCenterY();
+                float rad = Math.min(b.width(), b.height()) * 0.46f;
+                p.setStyle(Paint.Style.FILL);
+                p.setColor(0xFF34D399);
+                c.drawCircle(cx, cy, rad, p);
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(Math.max(1.2f, V.dpf(1.4f)));
+                p.setStrokeCap(Paint.Cap.ROUND);
+                p.setStrokeJoin(Paint.Join.ROUND);
+                p.setColor(0xFF0A1410);
+                path.reset();
+                path.moveTo(cx - rad * 0.42f, cy + rad * 0.04f);
+                path.lineTo(cx - rad * 0.10f, cy + rad * 0.36f);
+                path.lineTo(cx + rad * 0.46f, cy - rad * 0.30f);
+                c.drawPath(path, p);
+            }
+            @Override public void setAlpha(int a) {}
+            @Override public void setColorFilter(android.graphics.ColorFilter cf) {}
+            @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+        };
+        d.setBounds(0, 0, sz, sz);
+        return d;
     }
 
     /**
@@ -1714,7 +1893,7 @@ public class GuideActivity extends Activity {
             r.addView(n, new LinearLayout.LayoutParams(0, -2, 1f));
             final TextView c = V.text(this, String.valueOf(e.getValue()), 11, 600, 0x80FFFFFF);
             r.addView(c);
-            r.setOnFocusChangeListener((v, has) -> v.setBackground(has ? V.shape(0x29FFFFFF, 10, 0) : null));
+            r.setOnFocusChangeListener((v, has) -> v.setBackground(has ? dropFocusBg(v) : null));
             r.setOnClickListener(v -> {
                 if (isCat) { cat = e.getKey(); prefs.edit().putString(P_CAT + "_" + country, cat).apply(); }
                 else { lang = e.getKey(); prefs.edit().putString(P_LANG + "_" + country, lang).apply(); }
@@ -1738,6 +1917,10 @@ public class GuideActivity extends Activity {
         p.leftMargin = at[0] - rt[0];
         p.topMargin = at[1] - rt[1] + chip.getHeight() + V.dp(6);
         p.height = Math.min(p.height, U.H - p.topMargin - V.dp(8)); // a long list ends on the screen at every size
+        if (dropScrim != null) {
+            dropScrim.setVisibility(View.VISIBLE);
+            dropScrim.bringToFront();
+        }
         dropScroll.setLayoutParams(p);
         dropScroll.setVisibility(View.VISIBLE);
         dropScroll.bringToFront();
@@ -1769,7 +1952,7 @@ public class GuideActivity extends Activity {
             boolean on = e.getKey().equals(srcF);
             r.addView(V.text(this, (on ? "✓  " : "") + srcName(e.getKey()).replace("✓ ", ""), 13, 700, on ? V.accent() : V.TEXT), new LinearLayout.LayoutParams(0, -2, 1f));
             r.addView(V.text(this, String.valueOf(e.getValue()), 11, 600, 0x80FFFFFF));
-            r.setOnFocusChangeListener((v, has) -> v.setBackground(has ? V.shape(0x29FFFFFF, 10, 0) : null));
+            r.setOnFocusChangeListener((v, has) -> v.setBackground(has ? dropFocusBg(v) : null));
             r.setOnClickListener(v -> {
                 srcF = e.getKey();
                 if (!Playlist.CC.equals(country) && !Addons.isTvCc(country)) prefs.edit().putString(P_SRC_F, srcF).apply();
@@ -1802,7 +1985,7 @@ public class GuideActivity extends Activity {
             r.addView(n, new LinearLayout.LayoutParams(0, -2, 1f));
             String guides = Integer.parseInt(c[3]) > 0 ? "  \u00b7  " + Tr.s(R.string.gd_country_guide, Integer.parseInt(c[3])) : "";
             r.addView(V.text(this, c[2] + guides, 10.5f, 600, 0x80FFFFFF));
-            r.setOnFocusChangeListener((v, has) -> v.setBackground(has ? V.shape(0x29FFFFFF, 10, 0) : null));
+            r.setOnFocusChangeListener((v, has) -> v.setBackground(has ? dropFocusBg(v) : null));
             r.setOnClickListener(v -> {
                 closeDrop();
                 if (e.getKey().equals(country)) return;
@@ -1823,7 +2006,16 @@ public class GuideActivity extends Activity {
         showDrop(chipCc, opts.size(), focusMe);
     }
 
+    private android.graphics.drawable.Drawable dropFocusBg(View v) {
+        GradientDrawable foc = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[] {0x26FFFFFF, 0x6E0C1018});
+        foc.setCornerRadius(V.dpf(12));
+        foc.setStroke(Math.max(1, V.dp(1.4f)), V.FOCUS);
+        return Finish.onPicture(v, V.dpf(12), true, foc);
+    }
+
     private void closeDrop() {
+        if (dropScrim != null) dropScrim.setVisibility(View.GONE);
         dropScroll.setVisibility(View.GONE);
         if (openChip != null) openChip.requestFocus();
     }
@@ -1874,7 +2066,7 @@ public class GuideActivity extends Activity {
         TextView t = V.text(this, label, 13, 700, V.TEXT);
         t.setPadding(V.dp(12), V.dp(10), V.dp(12), V.dp(10));
         t.setFocusable(true);
-        t.setOnFocusChangeListener((v, has) -> v.setBackground(has ? V.shape(0x26FFFFFF, 10, 0) : null));
+        t.setOnFocusChangeListener((v, has) -> v.setBackground(has ? dropFocusBg(v) : null));
         t.setOnClickListener(v -> { closeMenu(); focusGrid(); r.run(); });
         menu.addView(t, new LinearLayout.LayoutParams(-1, -2));
     }
@@ -1909,21 +2101,21 @@ public class GuideActivity extends Activity {
                     String raw = input.getText().toString().trim();
                     if (raw.isEmpty()) {
                         Playlist.setGuideUrl(getApplicationContext(), "");
-                        Toast.makeText(this, Tr.s(R.string.set_epg_cleared), Toast.LENGTH_SHORT).show();
+                        Say.show(this, Tr.s(R.string.set_epg_cleared), Toast.LENGTH_SHORT);
                     } else {
                         String norm = PlaylistParser.normalizeUrl(raw);
                         if (norm == null || norm.isEmpty()) {
-                            Toast.makeText(this, Tr.s(R.string.ps_err_guide_url), Toast.LENGTH_SHORT).show();
+                            Say.show(this, Tr.s(R.string.ps_err_guide_url), Toast.LENGTH_SHORT);
                             return;
                         }
                         Playlist.setGuideUrl(getApplicationContext(), norm);
-                        Toast.makeText(this, Tr.s(R.string.set_epg_saved), Toast.LENGTH_SHORT).show();
+                        Say.show(this, Tr.s(R.string.set_epg_saved), Toast.LENGTH_SHORT);
                         loadCountry(country, ++loadToken);
                     }
                 })
                 .setNeutralButton(Tr.s(R.string.set_epg_clear), (d, w) -> {
                     Playlist.setGuideUrl(getApplicationContext(), "");
-                    Toast.makeText(this, Tr.s(R.string.set_epg_cleared), Toast.LENGTH_SHORT).show();
+                    Say.show(this, Tr.s(R.string.set_epg_cleared), Toast.LENGTH_SHORT);
                 })
                 .setNegativeButton(Tr.s(R.string.cancel), null)
                 .show();
@@ -1937,7 +2129,7 @@ public class GuideActivity extends Activity {
             stopVideo();
             startActivity(i);
         } catch (Exception e) {
-            Toast.makeText(this, Tr.s(R.string.gd_nuvio_missing), Toast.LENGTH_SHORT).show();
+            Say.show(this, Tr.s(R.string.gd_nuvio_missing), Toast.LENGTH_SHORT);
         }
     }
 
@@ -2287,7 +2479,11 @@ public class GuideActivity extends Activity {
         coverKind = kind;
         if (kind == COVER_NONE) { cover.setVisibility(View.GONE); return; }
         boolean big = kind == COVER_ERROR || kind == COVER_AUDIO;
-        cover.setBackgroundColor(kind == COVER_BUFFERING ? 0x00000000 : kind == COVER_ERROR ? 0xFF07080B : 0xFF000000);
+        if (kind == COVER_BUFFERING) cover.setBackgroundColor(0x00000000);
+        else if (kind == COVER_TUNING || kind == COVER_ERROR || kind == COVER_AUDIO) {
+            cover.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[] {U.alpha(U.mix(V.BG, 0xFF000000, 0.35f), 0.82f), U.alpha(0xFF07080B, 0.92f)}));
+        } else cover.setBackgroundColor(0xFF000000);
         coverIcon.setVisibility(kind == COVER_ERROR ? View.VISIBLE : View.GONE);
         status.setText(title == null ? "" : title);
         status.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, V.dpf(big ? 15 : 13));
@@ -2414,6 +2610,18 @@ public class GuideActivity extends Activity {
         try { return URLEncoder.encode(s, "UTF-8").replace("+", "%20"); } catch (Exception e) { return s; }
     }
 
+    private void applyAccentTint() {
+        int acc = V.accent();
+        if (iBarFill != null) iBarFill.setBackground(V.shape(acc, 99, 0));
+        if (bFill != null) bFill.setBackground(V.shape(acc, 2, 0));
+        if (backdropGlow != null) {
+            backdropGlow.setBackground(new GradientDrawable(GradientDrawable.Orientation.BL_TR,
+                    new int[] {U.alpha(acc, 0.22f), 0x00000000, U.alpha(V.BG, 0.30f)}));
+            if (backdropLayer != null) backdropLayer.post(Glass::markDirty);
+        }
+        if (grid != null) grid.invalidate();
+    }
+
     private void updateInfo() {
         Ch c = grid.sel();
         if (c == null) return;
@@ -2447,6 +2655,21 @@ public class GuideActivity extends Activity {
             boolean live = p.s <= t && p.e > t;
             iBar.setVisibility(live ? View.VISIBLE : View.INVISIBLE);
             if (live) setFill(iBarFill, V.dp(180), p);
+        }
+        if (prefs.getBoolean("art_colours", true)) {
+            String art = p != null && !TextUtils.isEmpty(p.img) ? p.img : (!TextUtils.isEmpty(c.logo) ? c.logo : null);
+            if (art != null && !art.equals(lastArtColorUrl)) {
+                lastArtColorUrl = art;
+                final int tok = ++artColorToken;
+                Img.load(this, art, V.dp(96), bm -> {
+                    if (tok != artColorToken || isDestroyed() || isFinishing() || bm == null) return;
+                    Integer raw = ArtColor.extract(bm);
+                    if (raw != null) {
+                        V.artAccent = ArtColor.asAccent(raw);
+                        applyAccentTint();
+                    }
+                });
+            }
         }
         iLogo.setImageDrawable(null);
         if (c.logo != null) {
@@ -2571,6 +2794,7 @@ public class GuideActivity extends Activity {
         private final float rowH = V.dpf(44), headH = V.dpf(28), chanW = V.dpf(196), pxMin = V.dpf(4.2f);
         private final float padX = V.pxf(V.edge(GuideActivity.this) * 0.75f);
         private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final TextPaint txt = new TextPaint(Paint.ANTI_ALIAS_FLAG), small = new TextPaint(Paint.ANTI_ALIAS_FLAG), num = new TextPaint(Paint.ANTI_ALIAS_FLAG),
                 mono = new TextPaint(Paint.ANTI_ALIAS_FLAG);
         private final RectF r = new RectF();
@@ -2585,6 +2809,7 @@ public class GuideActivity extends Activity {
             num.setTypeface(V.font(c, 700)); num.setTextSize(V.dpf(10.5f)); num.setColor(0x80FFFFFF);
             mono.setTypeface(V.font(c, 800)); mono.setTextSize(V.dpf(10)); mono.setTextAlign(Paint.Align.CENTER);
             silhouette.setColorFilter(new android.graphics.PorterDuffColorFilter(0xEBFFFFFF, android.graphics.PorterDuff.Mode.SRC_IN));
+            stroke.setStyle(Paint.Style.STROKE);
             toNowEdge();
         }
 
@@ -2684,7 +2909,7 @@ public class GuideActivity extends Activity {
         @Override
         protected void onSizeChanged(int w, int h, int ow, int oh) {
             ensureVisible();
-            bottomFade = new LinearGradient(0, h - V.dpf(12), 0, h, 0x0007080B, 0xFF07080B, Shader.TileMode.CLAMP);
+            bottomFade = new LinearGradient(0, h - V.dpf(14), 0, h, U.alpha(V.BG, 0f), V.BG, Shader.TileMode.CLAMP);
         }
 
         @Override
@@ -2696,6 +2921,23 @@ public class GuideActivity extends Activity {
             long n = now();
             int accent = V.accent();
             boolean overlay = mode == OVERLAY;
+            boolean isGlass = Finish.isGlass();
+            boolean isBasalt = Finish.kind == Finish.BASALT;
+            int chanIdleTop = overlay ? 0x1EFFFFFF : (isGlass ? 0x22FFFFFF : isBasalt ? U.mix(V.BG, 0xFFFFFFFF, 0.09f) : 0x15FFFFFF);
+            int chanIdleBot = overlay ? 0x10FFFFFF : (isGlass ? 0x10FFFFFF : isBasalt ? U.mix(V.BG, 0xFFFFFFFF, 0.05f) : 0x0BFFFFFF);
+            int chanSelTop = isGlass ? 0x42FFFFFF : (isBasalt ? U.mix(V.BG, 0xFFFFFFFF, 0.20f) : 0x36FFFFFF);
+            int chanSelBot = isGlass ? 0x24FFFFFF : (isBasalt ? U.mix(V.BG, 0xFFFFFFFF, 0.14f) : 0x22FFFFFF);
+            int progLiveTop = overlay ? 0x30FFFFFF : (isGlass ? 0x2BFFFFFF : isBasalt ? U.mix(V.BG, 0xFFFFFFFF, 0.15f) : 0x24FFFFFF);
+            int progLiveBot = overlay ? 0x1EFFFFFF : (isGlass ? 0x18FFFFFF : isBasalt ? U.mix(V.BG, 0xFFFFFFFF, 0.10f) : 0x16FFFFFF);
+            int progIdleTop = overlay ? 0x1AFFFFFF : (isGlass ? 0x1BFFFFFF : isBasalt ? U.mix(V.BG, 0xFFFFFFFF, 0.08f) : 0x12FFFFFF);
+            int progIdleBot = overlay ? 0x0EFFFFFF : (isGlass ? 0x0EFFFFFF : isBasalt ? U.mix(V.BG, 0xFFFFFFFF, 0.05f) : 0x0AFFFFFF);
+            int focusTop = U.alpha(U.mix(accent, 0xFFFFFFFF, 0.10f), isGlass ? 0.56f : 0.78f);
+            int focusBot = U.alpha(U.mix(accent, 0xFF000000, 0.36f), isGlass ? 0.52f : 0.84f);
+            int cellEdge = Finish.edge(Finish.kind, V.HAIRLINE);
+            int liveEdge = Finish.edge(Finish.kind, V.LINE);
+            int selEdge = Finish.edge(Finish.kind, 0x88FFFFFF);
+            int focusEdge = Finish.edge(Finish.kind, 0xEBFFFFFF);
+            float cellRad = V.dpf(11);
 
             // time header
             small.setColor(0x99FFFFFF);
@@ -2723,9 +2965,15 @@ public class GuideActivity extends Activity {
                 float y = headH + i * rowH;
                 boolean isSel = top + i == sel;
                 // channel cell
-                r.set(padX, y + V.dpf(2), padX + chanW - V.dpf(6), y + rowH - V.dpf(2));
-                fill.setColor(isSel ? 0x2EFFFFFF : (overlay ? 0x14FFFFFF : 0x0DFFFFFF));
-                cv.drawRoundRect(r, V.dpf(8), V.dpf(8), fill);
+                r.set(padX, y + V.dpf(2.5f), padX + chanW - V.dpf(7), y + rowH - V.dpf(2.5f));
+                fill.setAlpha(255);
+                fill.setShader(new LinearGradient(0, r.top, 0, r.bottom,
+                        isSel ? chanSelTop : chanIdleTop, isSel ? chanSelBot : chanIdleBot, Shader.TileMode.CLAMP));
+                cv.drawRoundRect(r, cellRad, cellRad, fill);
+                fill.setShader(null);
+                stroke.setStrokeWidth(Math.max(1f, V.dpf(isSel ? 1.25f : 0.8f)));
+                stroke.setColor(isSel ? selEdge : cellEdge);
+                cv.drawRoundRect(r, cellRad, cellRad, stroke);
                 num.setColor(c == playing ? accent : 0x80FFFFFF);
                 cv.drawText(String.valueOf(c.num), padX + V.dpf(8), y + rowH / 2 + V.dpf(4), num);
                 float lx = padX + V.dpf(34);
@@ -2760,51 +3008,80 @@ public class GuideActivity extends Activity {
                 boolean any = false;
                 for (Prog p : c.progs) {
                     float x1 = gx + (p.s - t0) / 60f * pxMin, x2 = gx + (p.e - t0) / 60f * pxMin;
-                    if (x2 < gx || x1 > W - padX) continue;
+                    if (x2 <= gx + V.dpf(4) || x1 >= W - padX - V.dpf(4)) continue;
                     any = true;
                     boolean focused = isSel && p.s <= cursor && p.e > cursor;
                     boolean live = p.s <= n && p.e > n;
-                    r.set(Math.max(x1, gx - V.dpf(8)) + V.dpf(2), y + V.dpf(2), x2 - V.dpf(2), y + rowH - V.dpf(2));
-                    fill.setColor(focused ? accent : live ? (overlay ? 0x29FFFFFF : 0x1FFFFFFF) : (overlay ? 0x14FFFFFF : 0x0DFFFFFF));
-                    cv.drawRoundRect(r, V.dpf(8), V.dpf(8), fill);
+                    r.set(Math.max(x1, gx - V.dpf(8)) + V.dpf(2.5f), y + V.dpf(2.5f), x2 - V.dpf(2.5f), y + rowH - V.dpf(2.5f));
+                    fill.setAlpha(255);
+                    fill.setShader(new LinearGradient(0, r.top, 0, r.bottom,
+                            focused ? focusTop : live ? progLiveTop : progIdleTop,
+                            focused ? focusBot : live ? progLiveBot : progIdleBot,
+                            Shader.TileMode.CLAMP));
+                    cv.drawRoundRect(r, cellRad, cellRad, fill);
+                    fill.setShader(null);
                     if (live && !focused && nx > r.left) {
                         // the part already shown, a shade lighter (the now line itself stays behind the text)
                         cv.save();
                         cv.clipRect(r.left, r.top, Math.min(nx, r.right), r.bottom);
                         fill.setColor(0x0FFFFFFF);
-                        cv.drawRoundRect(r, V.dpf(8), V.dpf(8), fill);
+                        cv.drawRoundRect(r, cellRad, cellRad, fill);
                         cv.restore();
                     }
+                    stroke.setStrokeWidth(Math.max(1f, V.dpf(focused ? 1.5f : 0.8f)));
+                    stroke.setColor(focused ? focusEdge : live ? liveEdge : cellEdge);
+                    cv.drawRoundRect(r, cellRad, cellRad, stroke);
                     float tx = Math.max(x1, gx) + V.dpf(10), avail = x2 - V.dpf(10) - tx;
                     // too narrow for a readable title ("S…"): leave the cell empty, the info panel names it
                     if (avail >= V.dpf(34)) {
-                        txt.setColor(focused ? V.INK : (p.e <= n ? 0x73FFFFFF : 0xE6FFFFFF));
+                        txt.setColor(focused ? V.TEXT : (p.e <= n ? 0x73FFFFFF : 0xE6FFFFFF));
                         cv.drawText(TextUtils.ellipsize(p.t, txt, avail, TextUtils.TruncateAt.END).toString(), tx, y + rowH / 2 - V.dpf(1), txt);
                         String when = fmt(p.s) + " – " + fmt(p.e);
                         if (small.measureText(when) <= avail) {
-                            small.setColor(focused ? 0xB3000000 : 0x80FFFFFF);
+                            small.setColor(focused ? 0xD6FFFFFF : 0x80FFFFFF);
                             cv.drawText(when, tx, y + rowH / 2 + V.dpf(13), small);
                         }
                     }
                 }
                 if (!any) {
                     // no programmes: say why, quietly (the name is already in the channel cell)
-                    r.set(gx + V.dpf(2), y + V.dpf(2), W - padX - V.dpf(2), y + rowH - V.dpf(2));
-                    fill.setColor(isSel ? accent : (overlay ? 0x14FFFFFF : 0x0DFFFFFF));
-                    cv.drawRoundRect(r, V.dpf(8), V.dpf(8), fill);
+                    r.set(gx + V.dpf(2.5f), y + V.dpf(2.5f), W - padX - V.dpf(2.5f), y + rowH - V.dpf(2.5f));
+                    fill.setAlpha(255);
+                    fill.setShader(new LinearGradient(0, r.top, 0, r.bottom,
+                            isSel ? focusTop : progIdleTop, isSel ? focusBot : progIdleBot, Shader.TileMode.CLAMP));
+                    cv.drawRoundRect(r, cellRad, cellRad, fill);
+                    fill.setShader(null);
+                    stroke.setStrokeWidth(Math.max(1f, V.dpf(isSel ? 1.5f : 0.8f)));
+                    stroke.setColor(isSel ? focusEdge : cellEdge);
+                    cv.drawRoundRect(r, cellRad, cellRad, stroke);
                     String why = plLoading && Playlist.CC.equals(c.cc) && !c.guide ? Tr.s(R.string.gd_loading_guide)
                             : c.guide ? Tr.s(R.string.gd_no_listing) : Tr.s(R.string.gd_no_guide);
-                    txt.setColor(isSel ? V.INK : 0x66FFFFFF);
+                    txt.setColor(isSel ? V.TEXT : 0x66FFFFFF);
                     cv.drawText(why, gx + V.dpf(12), y + rowH / 2 + V.dpf(4.5f), txt);
                 }
                 cv.restore();
             }
 
-            // the now line's head, on top
+            // the now line's head, on top: red time pill + vertical tick
             if (nowShown) {
                 fill.setColor(0xFFFF5A5A);
                 cv.drawRect(nx - V.dpf(1), headH - V.dpf(4), nx + V.dpf(1), headH + V.dpf(2), fill);
-                cv.drawCircle(nx, headH - V.dpf(4), V.dpf(3.5f), fill);
+                String nowStr = android.text.format.DateFormat.getTimeFormat(getContext()).format(new java.util.Date(System.currentTimeMillis()));
+                float prevSz = txt.getTextSize();
+                android.graphics.Typeface prevTf = txt.getTypeface();
+                txt.setTextSize(android.util.TypedValue.applyDimension(
+                        android.util.TypedValue.COMPLEX_UNIT_SP, 8.5f, getResources().getDisplayMetrics()));
+                txt.setTypeface(V.font(getContext(), 700));
+                float tw = txt.measureText(nowStr);
+                float pw = tw + V.dpf(10), ph = V.dpf(15);
+                float px = Math.max(gx, Math.min(nx - pw / 2f, W - pw - V.dpf(4)));
+                float py = headH - ph - V.dpf(3);
+                r.set(px, py, px + pw, py + ph);
+                cv.drawRoundRect(r, ph / 2f, ph / 2f, fill);
+                txt.setColor(0xFFFFFFFF);
+                cv.drawText(nowStr, px + V.dpf(5), py + ph - V.dpf(4.2f), txt);
+                txt.setTextSize(prevSz);
+                txt.setTypeface(prevTf);
             }
             // fade the bottom edge
             if (!overlay && bottomFade != null) {

@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.6.0](#v160) | 1 Jan 2027 | **New Lumiere TV Identity & Champagne Gold Welcome**, **6-Step Liquid Glass Initial Setup Wizard** & clean Settings Setup page, **Nuvio Collections** (JSON import, animated GIF/WebP folders & Hold-OK folder/service reorder), **PublicMetaDB Picks & Watch History Sync**, **Lumiere Sports 5-Sport Hub + `nuviosports.xyz` QR**, **Nuvio Connect, OneList, Simkl & MDBList**, **Liquid Glass All Apps Drawer, Picture Chooser & Pill Toasts**, **Tidied Collapsible Settings**, **Notifications & Control Center Edit Mode**, and **New Year 2027** |
 | [v1.5.12](#v1512) | 25 Dec 2026 | Region-based **Indian festivals** in Special days (`IN`), smoother live **Liquid Glass tint slider** without Home rebuilds, louder click sound feedback, and `HeroWall` `Glass.markDirty()` refresh fix |
 | [v1.5.11](#v1511) | 25 Dec 2026 | Fixed `MemStats` ANR black-screen/force-close, added **Performance &amp; navigation** sub-category (`RGB565` image decoding, Fast horizontal navigation, Smooth row scrolling), fixed Android 11 `FrameworkPackageStubs` Accessibility dead-end, and deferred `ServiceActivity` scroll inflation |
 | [v1.5.10](#v1510) | 25 Dec 2026 | Full **Liquid Glass** on low-end (`<= 2 GB` RAM) TVs across cards &amp; Clear-to-Tinted mode, plus fixed top-right capsule focus pill alignment |
@@ -44,8 +45,8 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.3.4](#v134) | 23 Dec 2026 | New Lumiere TV cinema startup splash, seamless Liquid Glass shader & rounded-corner clipping, API 25 (Fire Stick 1st Gen) support, external XMLTV EPG, universal Live TV favorites, on-screen update prompt, and low-end TV GPU optimizations |
 | [v1.3.3](#v133) | 22 Dec 2026 | D-pad focus trapping inside Control Center, Profile Switcher, Search, and Settings panes, plus disabling elastic overscroll bounce app-wide |
 | [v1.3.2](#v132) | 22 Dec 2026 | Dynamic Netflix/Prime-style 7×4 tilted poster collage hero backdrops for Indian OTTs with 2:3 titled posters, left brand glow, cinematic vignette, and Lionsgate+ dark-ink logo fix |
-| [v1.3.1](#v131) | 22 Dec 2026 | 7 Indian OTTs (JioHotstar, SonyLIV, ZEE5, Sun NXT, Hoichoi, MX Player, Lionsgate Play) with official logos & dynamic region-based ordering, live Wi-Fi & Sound in Control Center, gliding tvOS top-bar focus pill, and Recents Lock app + upward dismiss animation |
-| [v1.3.0](#v130) | 22 Dec 2026 | Bento tvOS Control Center (Turn off, Wi-Fi, Evening, Recent & RAM, Sleep timer, Boost RAM, Ambient, Bluetooth, Lumiere settings), unified tvOS top-right capsule & circular User Selector, 1s real-time RAM sync across Home/Control Center/Recents, and dock-matched Liquid Glass & Frost polish |
+| [v1.3.1](#v131) | 22 Dec 2026 | 7 Indian OTTs (JioHotstar, SonyLIV, ZEE5, Sun NXT, Hoichoi, MX Player, Lionsgate Play) with official logos & dynamic region-based ordering, live Wi-Fi & Sound in Control Center, gliding top-bar focus pill, and Recents Lock app + upward dismiss animation |
+| [v1.3.0](#v130) | 22 Dec 2026 | Bento Control Center (Turn off, Wi-Fi, Evening, Recent & RAM, Sleep timer, Boost RAM, Ambient, Bluetooth, Lumiere settings), unified top-right capsule & circular User Selector, 1s real-time RAM sync across Home/Control Center/Recents, and dock-matched Liquid Glass & Frost polish |
 | [Lumiere TV v1.0.0](#lumiere-tv-v100) | 22 Dec 2026 | First Lumiere TV release: Liquid Glass finish with Clear-to-Tinted slider, dedicated Cinema Dock tab (Icons/Banners, concentric Pill/Rounded/Square shapes, Auto-hide, caption toggle), Minimal spotlight, RAM details HUD, Diagnostics, Song at the top, Ambient artwork & bright-art shading, Second country, and hardware/Live TV/NextDNS fixes |
 | [v1.8.2](#v182) | 20 Dec 2026 | All shelves together again, if you prefer; Bedtime on time on Android 12 and 13 |
 | [v1.8.1](#v181) | 19 Dec 2026 | The sleep timer works again on Android 12 and 13; Down from Continue watching at Compact size |
@@ -71,6 +72,22 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+<a id="v160"></a>
+## v1.6.0 — 1 Jan 2027
+
+- **New Lumiere TV Brand Identity & Welcome Animation:** Midnight Black & Champagne Gold 4-point star `icon.png`, bold `Lumiere TV` 16:9 `banner.png`, and a redesigned Champagne Gold & Ivory welcome animation (`IntroSky`).
+- **PublicMetaDB Picks & Watch History Sync:** Added **PublicMetaDB** integration (`Settings → Spotlight & feeds`) with direct **Phone Setup QR** & TV key entry (`Bearer` token), feeding personalized `/picks` into **Spotlight** (`SpotSource`) and **For you**, plus optional background watch-history sync (`/api/external/watched`).
+- **Lumiere Sports Hub + Nuvio Live Sports Add-on:** Added the 5-sport **Lumiere Sports** hub (`Football`, `Cricket`, `F1`, `MotoGP`, `Basketball`), live top-bar ticker, team hubs, and a scannable `https://nuviosports.xyz` QR setup modal (**Open Nuvio**) inside Lumiere Sports (auto-hides once installed) and **Settings → Apps & Live TV → Sports**.
+- **Nuvio Connect, OneList, Simkl & MDBList:** Added Phone QR sign-in for Nuvio with per-profile linking, 2-way Watchlist & Continue Watching sync (`OneList` / `LastLists`), **Simkl** and **MDBList** tracker integration, and Continue Watching / For You fixes (filtering already-watched titles, Fire TV & emulator fixes).
+- **Liquid Glass All Apps Drawer, Dock & Pill Toasts:** Added the Liquid Glass All Apps drawer (`AppDrawerSheet`), `SeeAll` catalog polish, `Dock` & `EdgeRing` refinements, `FireHome` Fire TV launcher fixes, 40-event diagnostics log (`Events`), replaced stock Android toasts in `NuvioConnect` and `Tracker` with Lumiere's dark star `Say` pill (working even over open Settings dialogs), and fixed `GlassMenu` row outline clipping (`V.round`) and dark corner bleed on dimmed `· Off` rows.
+- **Nuvio Collections & Animated Folders:** Added full **Nuvio Collections** support (`Folders`) with JSON import, animated GIF/WebP collection icons, per-collection shelf toggles, Spotlight integration, and Hold-OK + `↑↓` reordering.
+- **Phone QR Search, Stremio Row & Ambient Polish:** Added Phone QR search typing (`PhoneSearch`), Stremio's TV row (`StremioRow`), **Evening mode** (`NightDim`), VPN status (`Vpn`), and Ambient title overlays (`AmbientTitle`).
+- **TV Notifications & Control Center Edit Mode:** Added a dedicated Liquid Glass Bell pill in the top-right bar with unread dot, active TV notification reader, **Press → to remove**, **Clear all**, and Control Center Edit Mode (`+ Add`, resize `1×1` / `2×1` / `2×2`, reorder, hide).
+- **New Year 2027 Celebration, Bento What's New & Full-Screen Changelog:** Added a frameless **Happy New Year 2027** celebration screen with animated multi-scale fireworks and a Liquid Glass **What's New** pill (`Back to close`), updated Bento **What's New**, made the in-app **Changelog** full screen without `(cont.)` splits, and created a `1280×800` cinematic showcase (`screenshots/lumiere-tv-showcase.mp4` & `.avif`).
+- **6-Step Liquid Glass Initial Setup Wizard & Clean Settings Setup:** Added full-screen `SetupActivity` (auto-launching on install or update, and from Home's `Set up Lumiere` button) with real app icons, Phone QR for TMDB, Nuvio Collections & M3U playlists, `Nuvio Connect` / `PublicMetaDB` / `Simkl` / `MDBList`, TV launcher/Home button/Watch Next, Sports & Live TV, and live Theme (with colour swatches) & Finish preview (removed `Crystal`, keeping `Frost`, `Basalt`, and `Liquid Glass`); also added a clean 8-row **Setup** page in Settings with a direct **Your apps** menu.
+- **Hold-OK Folder & Service Reorder:** Added live Left/Right reordering for **Nuvio Collection folders** (**Hold OK**, persisted per shelf in `Folders.P_FOLDER_ORDER`) and **Streaming services** (**Move left or right**, persisted in `svc_order`), featuring a lifted `1.10x` Liquid Glass specular rim and subtle jiggle.
+- **Tidied Settings & Liquid Glass Picture Chooser:** Collapsed secondary Settings sections (`Icons & motion`, `Language & region`, `Connected accounts`, `Guide & playlist sources`) with live summaries and auto-expansion on **Search settings**, updated `ChooserView` to Liquid Glass while hiding foreground shelves/hero/dock cleanly, and replaced the stock Home-button toast with Lumiere's `Say` pill.
 
 <a id="v1512"></a>
 ## v1.5.12 — 25 Dec 2026
@@ -158,7 +175,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 - **Redesigned Settings**: Clean 2-category navigation (*Appearance* and *Content &amp; system*), collapsible Bento groups (*Spotlight filters*, *Dock appearance &amp; behavior*, *Ambient &amp; screensaver*), and duplicate header / chevron cleanup.
 - **Interactive What's New**: Split-panel Liquid Glass walkthrough with step-by-step D-pad controls, animated feature previews, and bundled `.gif` playback support.
 - **Redesigned Phone Setup**: Frosted-glass sticky header with *TV Connected* pill, quick-jump section navigation, modern Bento cards, and elevated touch controls.
-- **60fps Smoothness**: Eliminated continuous background `Glass.markDirty()` blur thrashing during Ken Burns drift and cross-fades, removed per-second RAM HUD layout churn, and isolated UI click audio onto its own dedicated thread with tvOS ease-out motion curves.
+- **60fps Smoothness**: Eliminated continuous background `Glass.markDirty()` blur thrashing during Ken Burns drift and cross-fades, removed per-second RAM HUD layout churn, and isolated UI click audio onto its own dedicated thread with cinema ease-out motion curves.
 - **Live RAM Pill & Top Bar**: Fixed `perfChip` / `perfText` updates so switching between *Off*, *Tiny*, and *Full* updates immediately in real time, added Clock + RAM pill D-pad Left/Right routing, and fixed `Finish$Surface` null-host crashes.
 - **Bluetooth & Older Android TV**: Fixed Control Center Bluetooth button to open Android TV's *Remotes &amp; accessories* (`SliceActivity`), and added older Android TV Accessibility settings fallbacks.
 
@@ -178,7 +195,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 <a id="v1412"></a>
 ## v1.4.12 — 24 Dec 2026
 
-- **Compact Continue Watching Sizing**: Removed the 3-card cap on `HomeActivity.cwW()` in Compact Mode so ~4.5 Continue Watching cards fit across the screen at once (matching Vesper), while keeping 3 cards in Normal and 2 in Large.
+- **Compact Continue Watching Sizing**: Removed the 3-card cap on `HomeActivity.cwW()` in Compact Mode so ~4.5 Continue Watching cards fit across the screen at once, while keeping 3 cards in Normal and 2 in Large.
 - **“See all” Button Position Setting**: Added **“See all” button position** under **Settings → Home & ambient** so you can place the **See all** grid-view tile at either the **End of row** (default) or **Beginning of row**.
 
 <a id="v1411"></a>
@@ -285,7 +302,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 <a id="v134"></a>
 ## v1.3.4 — 23 Dec 2026
 
-- **New Lumiere TV Cinema Splash**: Replaced the Vesper Home star/constellation startup screen with a dedicated **Lumiere TV** cinema stage featuring an anamorphic light beam, aperture ring, and `LUMIERE / TV` wordmark.
+- **New Lumiere TV Cinema Splash**: Replaced the legacy star/constellation startup screen with a dedicated **Lumiere TV** cinema stage featuring an anamorphic light beam, aperture ring, and `LUMIERE / TV` wordmark.
 - **Seamless Liquid Glass & UI Polish**: Eliminated the inner bevel brightness seam in `LIQUID_GLASS_AGSL`, enabled hardware rounded-outline clipping (`setClipToOutline`) on Liquid Glass docks and panels, matched the airy dock tint across Control Center and Settings, and refined 99dp Apple-style pills and switches.
 - **Low-End TV & Performance Optimizations**: Fixed per-surface `BitmapShader` contention in `Finish.java`, throttled background blur updates (`64ms` / `110ms` on low-RAM devices), skipped redundant offscreen scrim draws in `LIQUID_GLASS`, and removed `.withLayer()` animation hitches.
 - **Compatibility & Features**: Added Android 7.1 (API 25 / Fire TV Stick 1st Gen) support, external XMLTV EPG source in Phone Setup & Live TV Guide, universal Live TV favorites, optional card badges, and an on-screen update popup (`Install now` / `Ignore`).
@@ -323,7 +340,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 *22 December 2026*
 
-**In short:** Seven **Indian OTT platforms** with official logos and dynamic region-based ordering, live Wi-Fi status in **Control Center**, gliding **tvOS** top-bar focus pill, and **Recents** Lock app + upward card-dismiss animation.
+**In short:** Seven **Indian OTT platforms** with official logos and dynamic region-based ordering, live Wi-Fi status in **Control Center**, gliding top-bar focus pill, and **Recents** Lock app + upward card-dismiss animation.
 
 ### Streaming Services & Region Ordering
 - **7 Indian OTT Platforms:** Added **JioHotstar**, **SonyLIV**, **ZEE5**, **Sun NXT**, **Hoichoi**, **MX Player**, and **Lionsgate Play** (`watch_region=IN`) with official logos, automatic dark-ink brightening for dark glass tiles/heroes, and brand-colored pill badges in `ServiceActivity`.
@@ -331,8 +348,8 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 ### Control Center, Top Bar & Recents
 - **Live Wi-Fi & Sound Shortcut:** Control Center's **Wi-Fi** tile shows your connected Wi-Fi SSID / Ethernet / Offline status; long-press it to open Android TV **Sound** settings.
-- **Gliding tvOS Focus Pill:** Smoothly glides the white focus circle across **Search**, **HDMI**, and **Control Center** in the top-right capsule.
-- **Recents Lock App & Upward Dismiss:** Hold **OK** on a Recents card to **Lock app** so **Clear all** keeps it running, and enjoy a smooth tvOS-style upward card-dismiss animation when closing an app.
+- **Gliding Focus Pill:** Smoothly glides the white focus circle across **Search**, **HDMI**, and **Control Center** in the top-right capsule.
+- **Recents Lock App & Upward Dismiss:** Hold **OK** on a Recents card to **Lock app** so **Clear all** keeps it running, and enjoy a smooth upward card-dismiss animation when closing an app.
 
 ---
 
@@ -341,11 +358,11 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 *22 December 2026*
 
-**In short:** A tvOS-inspired **Control Center** bento sheet, unified top-right capsule with circular **User Selector**, real-time 1-second **RAM** sync across Home, Control Center, and Recents, and dock-matched **Liquid Glass** & **Frost** polish.
+**In short:** A glass **Control Center** bento sheet, unified top-right capsule with circular **User Selector**, real-time 1-second **RAM** sync across Home, Control Center, and Recents, and dock-matched **Liquid Glass** & **Frost** polish.
 
 ### Control Center & Top Bar
-- **tvOS Bento Control Center:** Open from the top-right capsule's two-switch Control Center icon for quick access to **Turn off**, **Wi-Fi**, **Evening mode**, **Recent & RAM**, **Sleep timer**, and a bottom row of icon tiles (**Boost RAM**, **Ambient mode**, **Bluetooth**, and **Lumiere settings**—long-press the gear for Android TV settings) with a centered focus hint below the card.
-- **Unified tvOS Top-Right Capsule:** Clean top-right glass capsule containing **Search**, **Control Center**, and **Profile** (automatically hidden when only one profile exists), with Lumiere settings moved into Control Center.
+- **Bento Control Center:** Open from the top-right capsule's two-switch Control Center icon for quick access to **Turn off**, **Wi-Fi**, **Evening mode**, **Recent & RAM**, **Sleep timer**, and a bottom row of icon tiles (**Boost RAM**, **Ambient mode**, **Bluetooth**, and **Lumiere settings**—long-press the gear for Android TV settings) with a centered focus hint below the card.
+- **Unified Top-Right Capsule:** Clean top-right glass capsule containing **Search**, **Control Center**, and **Profile** (automatically hidden when only one profile exists), with Lumiere settings moved into Control Center.
 - **Circular User Selector:** Redesigned profile dropdown with circular avatars in their actual profile colors, **Add profile**, and **Manage profiles**.
 
 ### Real-Time RAM, Recents & Glass Polish
@@ -359,7 +376,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 *22 December 2026*
 
-**In short:** First release of **Lumiere TV** (`com.lumiere.tv`, forked from Vesper Home), adding a **Liquid Glass** finish, a dedicated **Cinema Dock** settings tab, **Minimal spotlight**, **RAM details** HUD, **Song at the top**, and enhanced **Ambient** & **Live TV** support.
+**In short:** First release of **Lumiere TV** (`com.lumiere.tv`), adding a **Liquid Glass** finish, a dedicated **Cinema Dock** settings tab, **Minimal spotlight**, **RAM details** HUD, **Song at the top**, and enhanced **Ambient** & **Live TV** support.
 
 ### Liquid Glass
 - **Liquid Glass finish:** Added **Liquid Glass** under **Settings → Look & feel**, with concentric glass edges, frosted highlights, and soft rim lighting across Home, Settings, and overlays.

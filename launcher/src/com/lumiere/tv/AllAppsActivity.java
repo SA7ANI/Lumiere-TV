@@ -1,7 +1,10 @@
 package com.lumiere.tv;
 
 import android.app.Activity;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.drawable.GradientDrawable;
@@ -34,6 +37,14 @@ import java.util.Map;
  */
 public class AllAppsActivity extends Activity {
     private LinearLayout list;
+
+    @Override public boolean dispatchGenericMotionEvent(android.view.MotionEvent e) {
+        return U.handleRightClickBack(this, e) || super.dispatchGenericMotionEvent(e);
+    }
+
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent e) {
+        return U.handleRightClickBack(this, e) || super.dispatchTouchEvent(e);
+    }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         if (U.isNetflixButton(e)) return true;
@@ -109,9 +120,18 @@ public class AllAppsActivity extends Activity {
         mhp.bottomMargin = V.dp(12);
         root.addView(moveHint, mhp);
         glassMenu = new GlassMenu(this, root);
+        glassMenu.near = new GlassMenu.Near() {
+            @Override public boolean now() { return true; }
+            @Override public float corner(View item) { return V.dpf(15); }
+            @Override public float ring() { return V.ring(); }
+            @Override public int pad(View item) { return V.dp(3); }
+        };
         setContentView(root);
         V.unclipAll(root);
 
+        IntentFilter f = new IntentFilter(Intent.ACTION_PACKAGE_REMOVED);
+        f.addDataScheme("package");
+        registerReceiver(gone, f);
         load(null);
     }
 
@@ -126,8 +146,21 @@ public class AllAppsActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         if (!Apps.changedSince(this, appsSeen)) return;
-        if (moving()) readAfterMove = true; // never rebuilt under a move
+        if (moving()) readAfterMove = true;
         else load(focusKey());
+    }
+
+    private final BroadcastReceiver gone = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) {
+            if (!i.getBooleanExtra(Intent.EXTRA_REPLACING, false)) onResume();
+        }
+    };
+
+    @Override protected void onDestroy() {
+        super.onDestroy();
+        try {
+            unregisterReceiver(gone);
+        } catch (IllegalArgumentException ignored) {}
     }
 
     /** What has the focus: an app's tile (its package) or a dock chip ({@link #DOCK_TAG} and its package); else null. */
@@ -445,14 +478,15 @@ public class AllAppsActivity extends Activity {
 
     /** Concentric outer-ring translucent Liquid Glass app card. */
     private View tile(final Apps.App a, int w, int h, int pad) {
-        final int shape = prefs == null ? 0 : prefs.getInt(U.P_DOCK_SHAPE, 0);
-        final int radDp = shape == 2 ? 4 : shape == 1 ? 9 : 17;
+        final int ts = prefs == null ? Dock.SQUARE : Dock.shape(prefs.getInt(U.P_DOCK_TILE_SHAPE, Dock.SQUARE));
+        final int radDp = (ts == Dock.ROUND || ts == Dock.PILL) ? 17 : ts == Dock.WIDE ? 9 : 10;
         final FrameLayout wrap = new FrameLayout(this);
         wrap.setFocusable(true);
         wrap.setFocusableInTouchMode(true);
         wrap.setClipChildren(false);
         wrap.setClipToPadding(false);
 
+        final boolean lowRamDev = U.lowRam(this);
         final FrameLayout t = new FrameLayout(this);
         V.round(t, radDp);
         if (a.banner != null) {
@@ -472,7 +506,7 @@ public class AllAppsActivity extends Activity {
             V.ellipsize(tv);
             t.addView(tv, U.flp(U.MATCH, U.WRAP, Gravity.BOTTOM, 8, 0, 8, 8));
         }
-        t.setAlpha(0.80f);
+        if (!lowRamDev) t.setAlpha(0.80f);
         wrap.addView(t, new FrameLayout.LayoutParams(w, h, Gravity.CENTER));
 
         // Subtle Liquid Glass sheen + fine edge rim over each tile
@@ -511,10 +545,12 @@ public class AllAppsActivity extends Activity {
         wrap.addView(ring, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
 
         wrap.setOnFocusChangeListener((v, has) -> {
-            v.animate().scaleX(has ? 1.06f : 1f).scaleY(has ? 1.06f : 1f).translationZ(has ? V.dpf(12) : 0)
-                    .setDuration(V.FOCUS_MS).setInterpolator(new DecelerateInterpolator()).start();
-            t.animate().alpha(has ? 1f : 0.80f).setDuration(V.FOCUS_MS).start();
-            ring.animate().alpha(has ? 1f : 0f).setDuration(V.FOCUS_MS).start();
+            int ms = lowRamDev ? 65 : V.FOCUS_MS;
+            v.animate().scaleX(has ? 1.06f : 1f).scaleY(has ? 1.06f : 1f)
+                    .translationZ(has && !lowRamDev ? V.dpf(12) : 0)
+                    .setDuration(ms).setInterpolator(new DecelerateInterpolator()).withLayer().start();
+            if (!lowRamDev) t.animate().alpha(has ? 1f : 0.80f).setDuration(ms).start();
+            ring.animate().alpha(has ? 1f : 0f).setDuration(ms).start();
             if (!has && v == movingTile) endTileMove();
         });
         wrap.setOnClickListener(v -> {
@@ -535,6 +571,7 @@ public class AllAppsActivity extends Activity {
                 if (!groups[g][0].equals(a.category)) { labels.add(Tr.s(R.string.aa_move_to, groups[g][1])); actions.add(g + 1); }
             }
             labels.add(Tr.s(R.string.aa_hide)); actions.add(5);
+            if (Apps.removable(this, a.pkg)) { labels.add(Tr.s(R.string.aa_uninstall)); actions.add(8); }
             labels.add(Tr.s(R.string.hm_app_info)); actions.add(6);
             glassMenu.show(a.label, labels.toArray(new String[0]), pick -> {
                 final int which = actions.get(pick);
@@ -546,7 +583,7 @@ public class AllAppsActivity extends Activity {
                         for (Apps.App d : dockApps) if (!d.pkg.equals(a.pkg)) order.add(d.pkg);
                         if (!pinnedNow) {
                             if (order.size() >= Apps.DOCK_MAX) {
-                                Toast.makeText(this, Tr.s(R.string.aa_dock_full), Toast.LENGTH_SHORT).show();
+                                Say.show(this, Tr.s(R.string.aa_dock_full), Toast.LENGTH_SHORT);
                                 return;
                             }
                             order.add(a.pkg); // at the end, as on Home; move it from there if you like
@@ -569,6 +606,7 @@ public class AllAppsActivity extends Activity {
                         break;
                     }
                     case 7: startTileMove(wrap); return;
+                    case 8: Apps.uninstall(this, a.pkg); return;
                     case 6: Apps.start(this, new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.pkg))); return;
                 }
                 if (which >= 1 && which <= 4) { // in its new group it has no place of its own yet

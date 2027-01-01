@@ -78,6 +78,7 @@ final class PhoneSetup {
 
     private final Context app;
     private final Listener listener;
+    private final PhoneSearch search;
     private final Set<Socket> activeSockets = new HashSet<>();
     private volatile ServerSocket server;
     private volatile ThreadPoolExecutor pool;
@@ -91,6 +92,13 @@ final class PhoneSetup {
     PhoneSetup(Context ctx, Listener listener) {
         this.app = ctx.getApplicationContext();
         this.listener = listener;
+        this.search = null;
+    }
+
+    PhoneSetup(PhoneSearch search) {
+        this.app = null;
+        this.listener = null;
+        this.search = search;
     }
 
     static ThreadPoolExecutor newConnPool(String namePrefix) {
@@ -204,6 +212,11 @@ final class PhoneSetup {
             }
             String sub = path.length() == prefix.length() ? "/" : path.substring(prefix.length());
 
+            if (search != null) {
+                search.answer(out, token, method, sub, query, contentLen <= 0 ? new byte[0] : readBody(in, contentLen));
+                return;
+            }
+
             if ("GET".equals(method) && "/".equals(sub)) {
                 if (!phoneConnected) {
                     phoneConnected = true;
@@ -281,6 +294,20 @@ final class PhoneSetup {
                 } else {
                     sendJson(out, 404, error(Tr.s(R.string.ps_err_wp_gone)));
                 }
+            } else if ("POST".equals(method) && "/collections-upload".equals(sub)) {
+                byte[] body = readBody(in, contentLen);
+                try {
+                    Folders.Kept kept = Folders.save(app, new String(body, StandardCharsets.UTF_8));
+                    String st = Folders.state(kept);
+                    emit(st);
+                    sendJson(out, 200, new JSONObject().put("ok", true).put("state", st).put("note", Tr.s(R.string.ps_saved_done)).toString());
+                } catch (Folders.Bad b) {
+                    sendJson(out, 400, error(b.getMessage()));
+                }
+            } else if ("POST".equals(method) && "/collections-remove".equals(sub)) {
+                Folders.remove(app);
+                emit(Tr.s(R.string.ps_col_removed));
+                sendJson(out, 200, new JSONObject().put("ok", true).put("state", "").put("note", Tr.s(R.string.ps_col_removed)).toString());
             } else if ("GET".equals(method) && "/profiles".equals(sub)) {
                 sendJson(out, 200, buildProfilesJson());
             } else if ("GET".equals(method) && "/profile-photo".equals(sub)) {
@@ -517,7 +544,7 @@ final class PhoneSetup {
         List<String> cleared = new ArrayList<>();
         List<String> errors = new ArrayList<>();
         List<String> notes = new ArrayList<>();
-        boolean tmdbSaved = false, playlistSaved = false, playlistFailed = false, guideSaved = false;
+        boolean tmdbSaved = false, pmdbSaved = false, playlistSaved = false, playlistFailed = false, guideSaved = false;
 
         if (o.has("tmdb")) {
             String v = cleanTmdbKey(o.optString("tmdb", ""));
@@ -535,6 +562,20 @@ final class PhoneSetup {
                         updated.add(code == 200 ? Tr.s(R.string.ps_f_tmdb_verified) : code == 0 ? Tr.s(R.string.ps_f_tmdb_unchecked)
                                 : Tr.s(R.string.ps_f_tmdb));
                     }
+                }
+            }
+        }
+        if (o.has("pmdb")) {
+            String v = o.optString("pmdb", "").trim();
+            if (!v.isEmpty()) {
+                int code = PublicMetaDb.verifyKey(v);
+                if (code == 401 || code == 403) {
+                    errors.add(Tr.s(R.string.ps_pmdb_rejected));
+                } else {
+                    ed.putString(PublicMetaDb.P_KEY, v);
+                    ed.remove(PublicMetaDb.P_CACHE_AT);
+                    pmdbSaved = true;
+                    updated.add(code >= 200 && code < 300 ? Tr.s(R.string.ps_pmdb_verified) : Tr.s(R.string.set_sources_publicmetadb));
                 }
             }
         }
@@ -675,6 +716,7 @@ final class PhoneSetup {
                     .put("ok", false)
                     .put("saved", 0)
                     .put("tmdb_saved", tmdbSaved)
+                    .put("pmdb_saved", pmdbSaved)
                     .put("pl_saved", playlistSaved)
                     .put("xmltv_saved", guideSaved)
                     .put("error", TextUtils.join(" ", errors)));
@@ -686,6 +728,7 @@ final class PhoneSetup {
                 .put("ok", true)
                 .put("saved", changeCount)
                 .put("tmdb_saved", tmdbSaved)
+                .put("pmdb_saved", pmdbSaved)
                 .put("pl_saved", playlistSaved)
                 .put("xmltv_saved", guideSaved));
         if (!errors.isEmpty()) {
@@ -890,12 +933,15 @@ final class PhoneSetup {
     private String buildPage() {
         SharedPreferences p = U.prefs(app);
         String tmdbHint = maskSecret(p.getString("tmdb_key", ""));
+        String pmdbHint = maskSecret(PublicMetaDb.apiKey(app));
         String liveTv = escHtml(p.getString(GuideActivity.P_SRC, ""));
         String nextId = escHtml(p.getString("nextdns_id", ""));
         String weatherCity = p.getBoolean("wx_manual", false) ? escHtml(p.getString("wx_city", "")) : "";
         // Playlist and guide links often hold a login: never put them back into the page, only say they're saved.
         boolean plSet = Playlist.configured(app), guideSet = !Playlist.guideUrl(app).isEmpty();
-        return page(token, tmdbHint, liveTv, nextId, weatherCity, plSet, guideSet, Playlist.label(app), addonListHtml(), HomeUnlock.card(app));
+        String colState = Folders.state(Folders.load(app));
+        boolean dockOn = p.getBoolean(U.P_CINEMA_DOCK, true);
+        return page(token, tmdbHint, pmdbHint, liveTv, nextId, weatherCity, plSet, guideSet, Playlist.label(app), addonListHtml(), HomeUnlock.card(app), colState, dockOn);
     }
 
     static final String TMDB_KEYS = "https://www.themoviedb.org/settings/api";
@@ -909,6 +955,11 @@ final class PhoneSetup {
      */
     static String page(String token, String tmdbHint, String liveTv, String nextId, String weatherCity, boolean plSet,
             boolean guideSet, String plLabel, String addonsHtml, String homeCard) {
+        return page(token, tmdbHint, "", liveTv, nextId, weatherCity, plSet, guideSet, plLabel, addonsHtml, homeCard, "", true);
+    }
+
+    static String page(String token, String tmdbHint, String pmdbHint, String liveTv, String nextId, String weatherCity, boolean plSet,
+            boolean guideSet, String plLabel, String addonsHtml, String homeCard, String colState, boolean dockOn) {
         String plHint = plSet ? Tr.s(R.string.ps_replace) : Tr.s(R.string.ps_pl_example);
         String guideHint = guideSet ? Tr.s(R.string.ps_replace) : plSet ? Tr.s(R.string.ps_guide_example) : Tr.s(R.string.ps_guide_first);
         boolean advOpen = !liveTv.isEmpty() || !nextId.isEmpty() || plSet;
@@ -1003,6 +1054,9 @@ final class PhoneSetup {
                 + "<li>" + html(Tr.s(R.string.ps_key_step3)) + "</li>"
                 + "<li>" + html(Tr.s(R.string.ps_key_step4, MARK1), bold("API Key")) + "</li>"
                 + "</ol></details>"
+                + "<label>" + html(Tr.s(R.string.ps_pmdb_label)) + " \u00b7 <a href='https://publicmetadb.com' target=_blank rel=noopener>publicmetadb.com</a></label>"
+                + "<input id=pmdb type=text autocomplete=off autocapitalize=none autocorrect=off spellcheck=false placeholder='"
+                + html(pmdbHint.isEmpty() ? Tr.s(R.string.ps_pmdb_paste) : Tr.s(R.string.ps_pmdb_replace, pmdbHint)) + "'>"
                 + "<label>" + html(Tr.s(R.string.ps_city_label)) + "</label>"
                 + "<input id=wcity type=text autocomplete=off autocorrect=off spellcheck=false value='" + weatherCity + "' placeholder='"
                 + html(Tr.s(R.string.ps_city_example)) + "'>"
@@ -1043,6 +1097,14 @@ final class PhoneSetup {
                 + "<div class=hint>" + html(Tr.s(R.string.ps_addon_remove_hint,
                         path(R.string.search_rail_page, R.string.page_spotlight, R.string.set_sources_addons))) + "</div>"
                 + "<div id=aomsg class=msg></div></div>"
+                + "<div class=card id=sec-col><div class=ch><span class=ci><svg viewBox='0 0 24 24' fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round><path d='M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/></svg></span><h2>" + html(Tr.s(R.string.ps_col_title)) + "</h2></div>"
+                + "<p class=csub>" + html(Tr.s(R.string.ps_col_intro))
+                + (dockOn ? "" : " " + html(Tr.s(R.string.ps_col_needs, MARK1), bold(path(R.string.search_rail_page, R.string.page_layout, R.string.set_layout_dock)))) + "</p>"
+                + "<p id=colst class=hint style='margin:0 0 12px;" + (colState.isEmpty() ? "display:none" : "") + "'>" + escHtml(colState) + "</p>"
+                + "<div class=row2><button type=button class='ghost filebtn'>" + html(Tr.s(R.string.ps_col_pick))
+                + "<input type=file accept='.json,application/json' onchange='if(this.files[0])cols(\"/collections-upload\",this.files[0]);this.value=\"\"'></button>"
+                + "<button id=colx type=button class=ghost style='" + (colState.isEmpty() ? "display:none" : "") + "' onclick='cols(\"/collections-remove\")'>" + html(Tr.s(R.string.remove)) + "</button></div>"
+                + "<div id=colmsg class=msg></div></div>"
                 + "<div class=card id=sec-wps><div class=ch><span class=ci><svg viewBox='0 0 24 24' fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round><rect x=3 y=4 width=18 height=16 rx=3/><circle cx=8.5 cy=9.5 r=1.5/><path d='M21 15l-4.5-4.5L7 20'/></svg></span><h2>" + html(Tr.s(R.string.ps_card_wallpapers)) + "</h2></div>"
                 + "<p class=csub>" + html(Tr.s(R.string.ps_wp_intro, Wallpapers.MAX, MARK1),
                         bold(path(R.string.search_rail_page, R.string.page_look, R.string.set_look_backdrop))) + "</p>"
@@ -1111,10 +1173,10 @@ final class PhoneSetup {
                 + "const m=document.getElementById('cmsg'),btn=document.getElementById('savebtn');"
                 + "if(btn.disabled)return;btn.disabled=true;btn.style.opacity='.6';"
                 + "m.className='msg';m.textContent=T.saving;"
-                + "const body={tmdb:tmdb.value,weather_city:wcity.value,livetv:livetv.value,playlist:pl.value,xmltv:xmltv.value,nextdns_id:ndid.value};"
+                + "const body={tmdb:tmdb.value,pmdb:pmdb.value,weather_city:wcity.value,livetv:livetv.value,playlist:pl.value,xmltv:xmltv.value,nextdns_id:ndid.value};"
                 + "if(pl.value.trim())m.textContent=T.checkingPl;"
                 + "try{const r=await fetch(B+'/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});"
-                + "const d=await r.json();if(d.tmdb_saved)tmdb.value='';"
+                + "const d=await r.json();if(d.tmdb_saved)tmdb.value='';if(d.pmdb_saved)pmdb.value='';"
                 + "if(d.pl_saved)pl.value='';if(d.xmltv_saved)xmltv.value='';plState(d);"
                 + "if(!r.ok){m.className='msg err';m.textContent=d.error||T.failed;return;}"
                 + "if(d.partial){m.className='msg warn';m.textContent=d.warn;return;}"
@@ -1130,6 +1192,11 @@ final class PhoneSetup {
                 + "try{const r=await fetch(B+'/home-button',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({digits:i.value})});"
                 + "const d=await r.json();i.value='';if(r.ok)homeSay('\u2713 '+T.homeDone+(d.note?' '+d.note:''));else homeSay(d.error||T.failed,1);}"
                 + "catch(e){homeSay(T.noTv,1);}finally{btn.disabled=false;btn.style.opacity='';}}"
+                + "async function cols(to,file){const m=document.getElementById('colmsg'),colst=document.getElementById('colst'),colx=document.getElementById('colx');m.className='msg';m.textContent=file?T.uploading:T.removing;"
+                + "try{const r=await fetch(B+to,{method:'POST',body:file});const d=await r.json();"
+                + "if(!r.ok){m.className='msg err';m.textContent=d.error||T.failed;return;}"
+                + "colst.textContent=d.state;colst.style.display=colx.style.display=d.state?'':'none';m.textContent=d.note;}"
+                + "catch(e){m.className='msg err';m.textContent=T.noTv;}}"
                 + "async function loadApps(){"
                 + "const box=document.getElementById('apps');try{const list=await (await fetch(B+'/apps')).json();box.innerHTML='';"
                 + "list.forEach(a=>{const row=document.createElement('div');row.className='app';"
@@ -1374,7 +1441,7 @@ final class PhoneSetup {
     }
 
     /** Picks the TV's real LAN IPv4 address (preferring eth/wlan and skipping VPN tunnel interfaces). */
-    private static String localIpv4() {
+    static String localIpv4() {
         String preferred = null, otherLan = null, fallback = null;
         try {
             Enumeration<NetworkInterface> ifaces = NetworkInterface.getNetworkInterfaces();
@@ -1423,15 +1490,15 @@ final class PhoneSetup {
         return trim;
     }
 
-    private static void sendText(OutputStream out, int code, String type, String body) throws Exception {
+    static void sendText(OutputStream out, int code, String type, String body) throws Exception {
         sendBytes(out, code, type, body.getBytes(StandardCharsets.UTF_8));
     }
 
-    private static void sendJson(OutputStream out, int code, String json) throws Exception {
+    static void sendJson(OutputStream out, int code, String json) throws Exception {
         sendBytes(out, code, "application/json; charset=utf-8", json.getBytes(StandardCharsets.UTF_8));
     }
 
-    private static void sendBytes(OutputStream out, int code, String type, byte[] data) throws Exception {
+    static void sendBytes(OutputStream out, int code, String type, byte[] data) throws Exception {
         String status = code == 200 ? "OK" : code == 400 ? "Bad Request" : code == 413 ? "Payload Too Large" : "Not Found";
         String hdr = "HTTP/1.1 " + code + " " + status + "\r\n"
                 + "Content-Type: " + type + "\r\n"

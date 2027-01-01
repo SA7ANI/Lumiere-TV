@@ -29,14 +29,18 @@ jobs:
               "Content-Type": "application/json",
           }
 
-          rel = json.loads(urllib.request.urlopen(urllib.request.Request(
-              f"https://api.github.com/repos/{repo}/releases/tags/latest", headers=hdrs
+          releases = json.loads(urllib.request.urlopen(urllib.request.Request(
+              f"https://api.github.com/repos/{repo}/releases?per_page=100", headers=hdrs
           )).read().decode())
-          asset = next((a for a in rel.get("assets", []) if a["name"] == "LumiereTV.apk"), None)
-          if not asset:
+          cur_assets = {}
+          for rel in releases:
+              for a in rel.get("assets", []):
+                  if a["name"].endswith(".apk"):
+                      cur_assets[str(a["id"])] = int(a["download_count"])
+          if not cur_assets:
               raise SystemExit(0)
 
-          data = {"base": 0, "last_asset_id": 0, "last_count": 0}
+          data = {"base": 0, "assets": {}}
           sha = None
           try:
               f = json.loads(urllib.request.urlopen(urllib.request.Request(
@@ -48,24 +52,22 @@ jobs:
               pass
 
           base = int(data.get("base", 0))
-          last_id = int(data.get("last_asset_id", 0))
-          last_cnt = int(data.get("last_count", 0))
-          cur_id = int(asset["id"])
-          cur_cnt = int(asset["download_count"])
+          prev_assets = {str(k): int(v) for k, v in data.get("assets", {}).items()}
+          # Migrate legacy single-asset tracking without losing count
+          if not prev_assets and int(data.get("last_asset_id", 0)) != 0:
+              prev_assets[str(data["last_asset_id"])] = int(data.get("last_count", 0))
 
-          if last_id != 0 and cur_id != last_id:
-              base += last_cnt
-          elif cur_cnt < last_cnt:
-              base += last_cnt
+          for aid, old_cnt in prev_assets.items():
+              if aid not in cur_assets or cur_assets[aid] < old_cnt:
+                  base += old_cnt
 
-          total = base + cur_cnt
+          total = base + sum(cur_assets.values())
           new_data = {
               "schemaVersion": 1,
               "label": "Downloads",
               "message": f"{total:,}",
               "base": base,
-              "last_asset_id": cur_id,
-              "last_count": cur_cnt,
+              "assets": cur_assets,
           }
           if new_data != data:
               payload = {

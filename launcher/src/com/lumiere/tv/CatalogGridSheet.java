@@ -149,12 +149,15 @@ final class CatalogGridSheet {
         styleBtn.setPadding(V.dp(14), V.dp(7), V.dp(14), V.dp(7));
         GradientDrawable sbg = V.shape(0x22FFFFFF, 16, 0);
         sbg.setStroke(Math.max(1, V.dp(1f)), 0x44FFFFFF);
-        styleBtn.setBackground(sbg);
+        GradientDrawable sFocBg = V.shape(0x38FFFFFF, 16, 0);
+        sFocBg.setStroke(Math.max(1, V.dp(1.5f)), V.FOCUS);
+        final android.graphics.drawable.Drawable sIdle = Finish.onPicture(styleBtn, V.dpf(16), false, sbg);
+        final android.graphics.drawable.Drawable sFoc = Finish.onPicture(styleBtn, V.dpf(16), true, sFocBg);
+        styleBtn.setBackground(sIdle);
         styleBtn.setFocusable(true);
         styleBtn.setOnFocusChangeListener((v, has) -> {
-            GradientDrawable g = V.shape(has ? 0x38FFFFFF : 0x22FFFFFF, 16, 0);
-            g.setStroke(Math.max(1, V.dp(has ? 1.5f : 1f)), has ? V.FOCUS : 0x44FFFFFF);
-            v.setBackground(g);
+            v.setBackground(has ? sFoc : sIdle);
+            v.animate().scaleX(has ? 1.05f : 1f).scaleY(has ? 1.05f : 1f).setDuration(V.reducedMotion(host) ? 0 : V.FOCUS_MS).start();
         });
         styleBtn.setOnClickListener(v -> {
             boolean next = !U.prefs(host).getBoolean(U.P_GRID_BANNER, false);
@@ -171,12 +174,15 @@ final class CatalogGridSheet {
         closeBtn.setPadding(V.dp(14), V.dp(7), V.dp(14), V.dp(7));
         GradientDrawable cbg = V.shape(0x22FFFFFF, 16, 0);
         cbg.setStroke(Math.max(1, V.dp(1f)), 0x44FFFFFF);
-        closeBtn.setBackground(cbg);
+        GradientDrawable cFocBg = V.shape(0x38FFFFFF, 16, 0);
+        cFocBg.setStroke(Math.max(1, V.dp(1.5f)), V.FOCUS);
+        final android.graphics.drawable.Drawable cIdle = Finish.onPicture(closeBtn, V.dpf(16), false, cbg);
+        final android.graphics.drawable.Drawable cFoc = Finish.onPicture(closeBtn, V.dpf(16), true, cFocBg);
+        closeBtn.setBackground(cIdle);
         closeBtn.setFocusable(true);
         closeBtn.setOnFocusChangeListener((v, has) -> {
-            GradientDrawable g = V.shape(has ? 0x38FFFFFF : 0x22FFFFFF, 16, 0);
-            g.setStroke(Math.max(1, V.dp(has ? 1.5f : 1f)), has ? V.FOCUS : 0x44FFFFFF);
-            v.setBackground(g);
+            v.setBackground(has ? cFoc : cIdle);
+            v.animate().scaleX(has ? 1.05f : 1f).scaleY(has ? 1.05f : 1f).setDuration(V.reducedMotion(host) ? 0 : V.FOCUS_MS).start();
         });
         closeBtn.setOnClickListener(v -> close());
         head.addView(closeBtn);

@@ -110,7 +110,7 @@ final class ProfileOverlay {
                             dismissInternal(false);
                             if (listener != null) listener.onSelected(p, changed);
                         } else {
-                            android.widget.Toast.makeText(act, Tr.s(R.string.prof_pin_wrong), android.widget.Toast.LENGTH_SHORT).show();
+                            Say.show(act, Tr.s(R.string.prof_pin_wrong), android.widget.Toast.LENGTH_SHORT);
                         }
                     });
                     return;
@@ -209,20 +209,22 @@ final class ProfileOverlay {
                 return next != null ? next : focused;
             }
         };
-        scrim.setBackgroundColor(0x00000000);
+        scrim.setBackgroundColor(0x8A050810);
+        scrim.setClipChildren(false);
+        scrim.setClipToPadding(false);
         scrim.setClickable(true);
         scrim.setFocusable(false);
         scrim.setAlpha(0f);
         scrim.setOnClickListener(v -> dismiss());
 
         FrameLayout sheet = new FrameLayout(act);
-        sheet.setBackground(Finish.dock(sheet, V.dpf(26), new Glass.Panel(sheet, V.dp(26) / U.k, 0x780C1018, 210)));
-        sheet.setElevation(V.dpf(22));
+        sheet.setClipChildren(false);
+        sheet.setClipToPadding(false);
         sheet.setClipChildren(false);
         sheet.setClipToPadding(false);
 
         LinearLayout col = U.col(act);
-        col.setPadding(V.dp(18), V.dp(18), V.dp(18), V.dp(18));
+        col.setPadding(V.dp(4), V.dp(12), V.dp(4), V.dp(12));
         col.setClipChildren(false);
         col.setClipToPadding(false);
 
@@ -240,7 +242,7 @@ final class ProfileOverlay {
                             dismissInternal(false);
                             if (listener != null) listener.onSelected(p, changed);
                         } else {
-                            android.widget.Toast.makeText(act, Tr.s(R.string.prof_pin_wrong), android.widget.Toast.LENGTH_SHORT).show();
+                            Say.show(act, Tr.s(R.string.prof_pin_wrong), android.widget.Toast.LENGTH_SHORT);
                         }
                     });
                     return;
@@ -263,16 +265,16 @@ final class ProfileOverlay {
             row.setClipToPadding(false);
             View left = tiles.get(i);
             left.setId(View.generateViewId());
-            row.addView(left, new LinearLayout.LayoutParams(V.dp(106), U.WRAP));
+            row.addView(left, new LinearLayout.LayoutParams(V.dp(78), U.WRAP));
             if (i + 1 < tiles.size()) {
                 View right = tiles.get(i + 1);
                 right.setId(View.generateViewId());
-                LinearLayout.LayoutParams p2 = new LinearLayout.LayoutParams(V.dp(106), U.WRAP);
-                p2.leftMargin = V.dp(12);
+                LinearLayout.LayoutParams p2 = new LinearLayout.LayoutParams(V.dp(78), U.WRAP);
+                p2.leftMargin = V.dp(13);
                 row.addView(right, p2);
             }
             LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
-            if (i > 0) rp.topMargin = V.dp(14);
+            if (i > 0) rp.topMargin = V.dp(13);
             col.addView(row, rp);
         }
         // Ensure Down from top-right reaches the last odd item (e.g. Add profile)
@@ -282,31 +284,11 @@ final class ProfileOverlay {
             aboveRight.setNextFocusDownId(last.getId());
         }
 
-        final TextView manageBtn = V.text(act, Tr.s(R.string.po_manage), 12f, 600, U.alpha(V.TEXT, 0.78f));
-        manageBtn.setFocusable(true);
-        manageBtn.setFocusableInTouchMode(true);
-        manageBtn.setGravity(Gravity.CENTER);
-        manageBtn.setPadding(V.dp(16), V.dp(8), V.dp(16), V.dp(8));
-        manageBtn.setBackground(V.shape(0x18FFFFFF, 16, 0x28FFFFFF));
-        manageBtn.setOnFocusChangeListener((v, has) -> {
-            manageBtn.setBackground(V.shape(has ? 0x32FFFFFF : 0x18FFFFFF, 16, has ? 0xCCFFFFFF : 0x28FFFFFF));
-            manageBtn.setTextColor(has ? V.TEXT : U.alpha(V.TEXT, 0.78f));
-            manageBtn.animate().scaleX(has ? 1.05f : 1f).scaleY(has ? 1.05f : 1f).setDuration(V.FOCUS_MS).start();
-        });
-        manageBtn.setOnClickListener(v -> {
-            dismissInternal(false);
-            if (listener != null) listener.onManage();
-        });
-        LinearLayout.LayoutParams mbP = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
-        mbP.gravity = Gravity.CENTER_HORIZONTAL;
-        mbP.topMargin = V.dp(16);
-        col.addView(manageBtn, mbP);
-
         int edge = V.px(V.edge(act));
         int top = V.px(26 + (V.edge(act) - 48) / 2) + V.dp(40);
         sheet.addView(col, new FrameLayout.LayoutParams(U.WRAP, U.WRAP));
         FrameLayout.LayoutParams sp = new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.TOP | Gravity.END);
-        sp.setMargins(0, top, edge, 0);
+        sp.setMargins(0, top, Math.max(0, edge - V.dp(4)), 0);
         scrim.addView(sheet, sp);
 
         blockSiblings();
@@ -335,30 +317,36 @@ final class ProfileOverlay {
         frame.setClipChildren(false);
         frame.setClipToPadding(false);
         final FrameLayout ring = new FrameLayout(act);
-        ring.setPadding(V.dp(3), V.dp(3), V.dp(3), V.dp(3));
         ring.setBackground(null);
         AvatarArt.AvatarView av = new AvatarArt.AvatarView(act);
         av.bind(act, p);
-        ring.addView(av, new FrameLayout.LayoutParams(V.dp(78), V.dp(78)));
-        frame.addView(ring, new FrameLayout.LayoutParams(V.dp(84), V.dp(84)));
+        ring.addView(av, new FrameLayout.LayoutParams(V.dp(76), V.dp(76)));
+        frame.addView(ring, new FrameLayout.LayoutParams(V.dp(76), V.dp(76)));
 
         if (active) {
             FrameLayout check = new FrameLayout(act);
             check.setBackground(V.shape(0xFF22C55E, 99, 0));
             Icon ck = new Icon(act, Icon.CHECK);
             ck.setColor(0xFFFFFFFF);
-            FrameLayout.LayoutParams ckp = new FrameLayout.LayoutParams(V.dp(12), V.dp(12));
+            FrameLayout.LayoutParams ckp = new FrameLayout.LayoutParams(V.dp(11), V.dp(11));
             ckp.gravity = Gravity.CENTER;
             check.addView(ck, ckp);
-            FrameLayout.LayoutParams badgeLp = new FrameLayout.LayoutParams(V.dp(22), V.dp(22), Gravity.TOP | Gravity.END);
+            FrameLayout.LayoutParams badgeLp = new FrameLayout.LayoutParams(V.dp(20), V.dp(20), Gravity.TOP | Gravity.END);
             frame.addView(check, badgeLp);
+        } else {
+            FrameLayout plusBadge = new FrameLayout(act);
+            plusBadge.setBackground(Finish.onPicture(plusBadge, V.dpf(10), false, V.shape(0x8822262E, 99, 0x44FFFFFF)));
+            TextView plusTxt = V.text(act, "+", 11.5f, 700, 0xFFFFFFFF);
+            plusTxt.setGravity(Gravity.CENTER);
+            plusBadge.addView(plusTxt, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+            frame.addView(plusBadge, new FrameLayout.LayoutParams(V.dp(20), V.dp(20), Gravity.TOP | Gravity.END));
         }
-        col.addView(frame, new LinearLayout.LayoutParams(V.dp(84), V.dp(84)));
+        col.addView(frame, new LinearLayout.LayoutParams(V.dp(76), V.dp(76)));
 
-        TextView name = V.text(act, p.name, 12.5f, active ? 700 : 600, active ? V.TEXT : U.alpha(V.TEXT, 0.82f));
+        TextView name = V.text(act, p.name, 12f, active ? 700 : 600, active ? V.TEXT : U.alpha(V.TEXT, 0.82f));
         name.setGravity(Gravity.CENTER);
         name.setMaxLines(1);
-        col.addView(name, lp(U.WRAP, U.WRAP, 0, 8, 0, 0));
+        col.addView(name, lp(U.WRAP, U.WRAP, 0, 6, 0, 0));
 
         col.setOnFocusChangeListener((v, has) -> {
             if (has) {
@@ -394,37 +382,39 @@ final class ProfileOverlay {
         GradientDrawable addIdle = new GradientDrawable();
         addIdle.setShape(GradientDrawable.OVAL);
         addIdle.setColor(0x28FFFFFF);
-        circle.setBackground(addIdle);
+        final android.graphics.drawable.Drawable idleCircleBg = Finish.onPicture(circle, V.dpf(38), false, addIdle);
+        GradientDrawable fg = new GradientDrawable();
+        fg.setShape(GradientDrawable.OVAL);
+        fg.setColor(0x40FFFFFF);
+        fg.setStroke(V.dp(2), 0xCCFFFFFF);
+        final android.graphics.drawable.Drawable focCircleBg = Finish.onPicture(circle, V.dpf(38), true, fg);
+        circle.setBackground(idleCircleBg);
         View plus = new View(act) {
             private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
             { p.setColor(0xFFFFFFFF); p.setStrokeCap(android.graphics.Paint.Cap.ROUND); }
             @Override protected void onDraw(android.graphics.Canvas c) {
-                float w = getWidth(), h = getHeight(), cx = w / 2f, cy = h / 2f, arm = w * 0.22f;
-                p.setStrokeWidth(Math.max(2f, w * 0.055f));
+                float w = getWidth(), h = getHeight(), cx = w / 2f, cy = h / 2f, arm = w * 0.16f;
+                p.setStrokeWidth(Math.max(2f, w * 0.042f));
                 c.drawLine(cx - arm, cy, cx + arm, cy, p);
                 c.drawLine(cx, cy - arm, cx, cy + arm, p);
             }
         };
         circle.addView(plus, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
-        col.addView(circle, new LinearLayout.LayoutParams(V.dp(84), V.dp(84)));
+        col.addView(circle, new LinearLayout.LayoutParams(V.dp(76), V.dp(76)));
 
-        TextView name = V.text(act, Tr.s(R.string.set_profiles_add), 12.5f, 600, U.alpha(V.TEXT, 0.82f));
+        TextView name = V.text(act, Tr.s(R.string.set_profiles_add), 12f, 600, U.alpha(V.TEXT, 0.82f));
         name.setGravity(Gravity.CENTER);
         name.setMaxLines(1);
-        col.addView(name, lp(U.WRAP, U.WRAP, 0, 8, 0, 0));
+        col.addView(name, lp(U.WRAP, U.WRAP, 0, 6, 0, 0));
 
         col.setOnFocusChangeListener((v, has) -> {
-            GradientDrawable gd = new GradientDrawable();
-            gd.setShape(GradientDrawable.OVAL);
-            gd.setColor(has ? 0x40FFFFFF : 0x28FFFFFF);
-            if (has) gd.setStroke(V.dp(2), 0xCCFFFFFF);
-            circle.setBackground(gd);
+            circle.setBackground(has ? focCircleBg : idleCircleBg);
             name.setTextColor(has ? V.TEXT : U.alpha(V.TEXT, 0.82f));
             circle.animate().scaleX(has ? 1.08f : 1f).scaleY(has ? 1.08f : 1f).setDuration(V.FOCUS_MS).start();
         });
         col.setOnClickListener(v -> {
             dismissInternal(false);
-            if (listener != null) listener.onAdd();
+            if (listener != null) listener.onManage();
         });
         return col;
     }

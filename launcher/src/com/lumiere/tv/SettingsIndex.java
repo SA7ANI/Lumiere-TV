@@ -179,48 +179,47 @@ final class SettingsIndex {
             R.string.set_sources_icon_pack_help, R.string.set_sources_icon_pack_words);
     static final Def REDUCED_MOTION = def("look.reduced_motion", "look", R.string.set_look_reduced_motion,
             R.string.set_look_reduced_motion_help, R.string.set_look_reduced_motion_words);
+    static final Def BACKDROP_MOTION = def("look.backdrop_motion", "look", R.string.set_look_backdrop_motion,
+            R.string.set_look_backdrop_motion_help, R.string.set_look_backdrop_motion_words);
     static final Def UI_SOUNDS = def("look.ui_sounds", "look", R.string.set_look_ui_sounds,
             R.string.set_look_ui_sounds_help, R.string.set_look_ui_sounds_words);
     static final Def INTRO = def("layout.intro", "look", R.string.set_layout_intro,
             R.string.set_layout_intro_help, R.string.set_layout_intro_words);
 
-    // ---- Dock & App drawer
-    static final Def DOCK = def("layout.dock", "dock", R.string.set_layout_dock, R.string.set_layout_dock_help, R.string.set_layout_dock_words);
-    static final Def DOCK_CARDS = add(new Def("dock.cards", "dock", R.string.set_dock_cards, new int[] {R.string.set_dock_cards},
-            R.string.set_dock_cards_help, R.string.set_dock_cards_words, "layout.dock", R.string.set_needs_layout_dock_on, null));
-    static final Def DOCK_SHAPE = add(new Def("layout.dock_shape", "dock", R.string.set_layout_dock_shape, new int[] {R.string.set_layout_dock_shape},
-            R.string.set_layout_dock_shape_help, R.string.set_layout_dock_shape_words, "layout.dock", R.string.set_needs_layout_dock_on, null));
-    static final Def DOCK_SIZE = add(new Def("layout.dock_size", "dock", R.string.set_layout_dock_size, new int[] {R.string.set_layout_dock_size},
+    // ---- Home & ambient (Cinema Dock, size, clock, weather and Ambient & screensaver)
+    static final Def DOCK = def("layout.dock", "layout", R.string.set_layout_dock, R.string.set_layout_dock_help, R.string.set_layout_dock_words);
+    static final Def DOCK_SIZE = add(new Def("layout.dock_size", "layout", R.string.set_layout_dock_size, new int[] {R.string.set_layout_dock_size},
             R.string.set_layout_dock_size_help, R.string.set_layout_dock_size_words, "layout.dock", R.string.set_needs_layout_dock_on, null));
-    static final Def DOCK_DIVIDER = add(new Def("layout.dock_divider", "dock", R.string.set_layout_dock_divider, new int[] {R.string.set_layout_dock_divider},
+    static final Def DOCK_DIVIDER = add(new Def("layout.dock_divider", "layout", R.string.set_layout_dock_divider, new int[] {R.string.set_layout_dock_divider},
             R.string.set_layout_dock_divider_help, R.string.set_layout_dock_divider_words, "layout.dock", R.string.set_needs_layout_dock_on, null));
     /** Only with the Cinema Dock (1.8.2): off, Down shows all the shelves together, as in 1.7.2. */
-    static final Def ONE_SHELF = add(new Def("layout.one_shelf", "dock", R.string.set_layout_one_shelf, new int[] {R.string.set_layout_one_shelf},
+    static final Def ONE_SHELF = add(new Def("layout.one_shelf", "layout", R.string.set_layout_one_shelf, new int[] {R.string.set_layout_one_shelf},
             R.string.set_layout_one_shelf_help, R.string.set_layout_one_shelf_words, "layout.dock", R.string.set_needs_layout_dock_on, null));
-    static final Def APPS_FIRST = add(new Def("layout.apps_first", "dock", R.string.set_layout_apps_first, new int[] {R.string.set_layout_apps_first},
+    static final Def LIST_SHELVES = add(new Def("layout.list_shelves", "layout", R.string.set_layout_list_shelves, new int[] {R.string.set_layout_list_shelves},
+            R.string.set_layout_list_shelves_help, R.string.set_layout_list_shelves_words, "layout.one_shelf", R.string.set_needs_layout_one_shelf, null));
+    static final Def SERVICES = def("layout.services", "layout", R.string.set_layout_services,
+            R.string.set_layout_services_help, R.string.set_layout_services_words);
+    static final Def DOCK_TILE_SHAPE = add(new Def("layout.dock_tile_shape", "layout", R.string.set_layout_dock_tile_shape, new int[] {R.string.set_layout_dock_tile_shape},
+            R.string.set_layout_dock_tile_shape_help, R.string.set_layout_dock_shape_words, "layout.dock", R.string.set_needs_layout_dock_on, null));
+    static final Def APPS_FIRST = add(new Def("layout.apps_first", "layout", R.string.set_layout_apps_first, new int[] {R.string.set_layout_apps_first},
             R.string.set_layout_apps_first_help, R.string.set_layout_apps_first_words, "layout.dock", R.string.set_needs_layout_dock, null));
-    static final Def DOCK_LIMIT = add(new Def("dock.limit", "dock", R.string.set_dock_limit, new int[] {R.string.set_dock_limit},
+    static final Def DOCK_LIMIT = add(new Def("dock.limit", "layout", R.string.set_dock_limit, new int[] {R.string.set_dock_limit},
             R.string.set_dock_limit_help, R.string.set_dock_limit_words, "layout.dock", R.string.set_needs_layout_dock_on, null));
-    static final Def DOCK_AUTOHIDE = add(new Def("dock.autohide", "dock", R.string.set_dock_autohide, new int[] {R.string.set_dock_autohide},
+    static final Def DOCK_AUTOHIDE = add(new Def("dock.autohide", "layout", R.string.set_dock_autohide, new int[] {R.string.set_dock_autohide},
             R.string.set_dock_autohide_help, R.string.set_dock_autohide_words, "layout.dock", R.string.set_needs_layout_dock_on, null));
-    static final Def DOCK_CAPTION = add(new Def("dock.caption", "dock", R.string.set_dock_caption, new int[] {R.string.set_dock_caption},
+    static final Def DOCK_CAPTION = add(new Def("dock.caption", "layout", R.string.set_dock_caption, new int[] {R.string.set_dock_caption},
             R.string.set_dock_caption_help, R.string.set_dock_caption_words, "layout.dock", R.string.set_needs_layout_dock_on, null));
-    static final Def SHELF_CW = def("dock.shelf_cw", "dock", R.string.set_dock_shelf_cw,
-            R.string.set_dock_shelf_cw_help, R.string.set_dock_shelf_cw_words);
-    static final Def SHELF_WL = def("dock.shelf_wl", "dock", R.string.set_dock_shelf_wl,
-            R.string.set_dock_shelf_wl_help, R.string.set_dock_shelf_wl_words);
-    static final Def SHELF_SVC = def("dock.shelf_svc", "dock", R.string.set_dock_shelf_svc,
-            R.string.set_dock_shelf_svc_help, R.string.set_dock_shelf_svc_words);
+    static final Def SHELF_CW = add(new Def("dock.shelf_cw", "layout", R.string.set_dock_shelf_cw, new int[] {R.string.set_dock_shelf_cw},
+            R.string.set_dock_shelf_cw_help, R.string.set_dock_shelf_cw_words, "layout.dock", R.string.set_needs_layout_dock_on, null));
+    static final Def SHELF_WL = add(new Def("dock.shelf_wl", "layout", R.string.set_dock_shelf_wl, new int[] {R.string.set_dock_shelf_wl},
+            R.string.set_dock_shelf_wl_help, R.string.set_dock_shelf_wl_words, "layout.dock", R.string.set_needs_layout_dock_on, null));
 
-    // ---- Home & ambient (size, clock, weather and all four Ambient & screensaver settings)
     static final Def UI_SIZE = def("layout.ui_size", "layout", R.string.set_layout_ui_size,
             R.string.set_layout_ui_size_help, R.string.set_layout_ui_size_words);
     static final Def POSTER_LABELS = def("layout.poster_labels", "layout", R.string.set_layout_poster_labels,
             R.string.set_layout_poster_labels_help, R.string.set_layout_poster_labels_words);
-    static final Def SEE_ALL_POS = def("layout.see_all_pos", "layout", R.string.set_layout_see_all,
-            R.string.set_layout_see_all_help, R.string.set_layout_see_all_words);
-    static final Def GRID_STYLE = def("layout.grid_style", "layout", R.string.set_layout_grid_style,
-            R.string.set_layout_grid_style_help, R.string.set_layout_grid_style_words);
+    static final Def WHOLE_CARDS = def("layout.whole_cards", "layout", R.string.set_layout_whole_cards,
+            R.string.set_layout_whole_cards_help, R.string.set_layout_whole_cards_words);
     static final Def EDGE = def("layout.edge", "layout", R.string.set_layout_edge, 0, R.string.set_layout_edge_words);
     static final Def HDMI = add(new Def("layout.hdmi", "layout", R.string.set_layout_hdmi, new int[] {R.string.set_layout_hdmi},
             R.string.set_layout_hdmi_help, R.string.set_layout_hdmi_words, null, 0, "hdmi"));
@@ -247,6 +246,9 @@ final class SettingsIndex {
     static final Def AMBIENT_CLOCK = add(new Def("layout.ambient_clock", "layout", R.string.set_layout_ambient_clock,
             new int[] {R.string.set_layout_ambient_clock},
             R.string.set_layout_ambient_clock_help, R.string.set_layout_ambient_clock_words, "device.ambient", R.string.set_needs_device_ambient, null));
+    static final Def AMBIENT_REST = add(new Def("layout.ambient_rest", "layout", R.string.set_layout_ambient_rest,
+            new int[] {R.string.set_layout_ambient_rest_tag},
+            R.string.set_layout_ambient_rest_help, R.string.set_layout_ambient_rest_words, "device.ambient", R.string.set_needs_device_ambient, null));
 
     // ---- Spotlight & feeds (Spotlight, For you, language & region side by side, add-ons and Watchlist lists)
     static final Def SPOT_SOURCE = def("spotlight.source", "spotlight", R.string.set_spotlight_source,
@@ -276,6 +278,14 @@ final class SettingsIndex {
             R.string.set_sources_addons_help, R.string.set_sources_addons_words);
     static final Def SHELF_LISTS = def("spotlight.shelf_lists", "spotlight", R.string.set_spotlight_shelf_lists,
             R.string.set_spotlight_shelf_lists_help, R.string.set_spotlight_shelf_lists_words);
+    static final Def NUVIO_CONNECT = def("sources.nuvio_connect", "spotlight", R.string.set_sources_nuvio_connect,
+            R.string.set_sources_nuvio_connect_help, R.string.set_sources_nuvio_connect_words);
+    static final Def SIMKL = def("sources.simkl", "spotlight", R.string.set_sources_simkl,
+            R.string.set_sources_simkl_help, R.string.set_sources_simkl_words);
+    static final Def MDBLIST = def("sources.mdblist", "spotlight", R.string.set_sources_mdblist,
+            R.string.set_sources_mdblist_help, R.string.set_sources_mdblist_words);
+    static final Def PUBLICMETADB = def("sources.publicmetadb", "spotlight", R.string.set_sources_publicmetadb,
+            R.string.set_sources_publicmetadb_help, R.string.set_sources_publicmetadb_words);
 
     // ---- Apps & Live TV (player, Continue watching, Live TV and one collapsed Hidden items row)
     static final Def PLAYER = def("sources.player", "sources", R.string.set_sources_player,
@@ -285,10 +295,18 @@ final class SettingsIndex {
     static final Def FILL_APPS = add(new Def("sources.fill_apps", "sources", R.string.set_sources_fill_apps,
             new int[] {R.string.set_sources_fill_apps},
             R.string.set_sources_fill_apps_help, R.string.set_sources_fill_apps_words, "sources.fill", R.string.set_needs_sources_fill, null));
+    static final Def OPENED = def("sources.opened", "sources", R.string.hm_opened,
+            R.string.set_sources_opened_help, R.string.set_sources_opened_words);
     static final Def CW_ACCESS = def("sources.cw_access", "sources", R.string.set_sources_cw_access,
             R.string.set_sources_cw_access_help, R.string.set_sources_cw_access_words);
     static final Def LIVE_HOME = def("livetv.home", "sources", R.string.set_livetv_home,
             R.string.set_livetv_home_help, R.string.set_livetv_home_words);
+    static final Def SPORTS_HOME = def("sources.sports_home", "sources", R.string.set_sports_home,
+            R.string.set_sports_home_help, R.string.set_sports_home_words);
+    static final Def SPORTS_TICKER = def("sources.sports_ticker", "sources", R.string.set_sports_ticker,
+            R.string.set_sports_ticker_help, R.string.set_sports_ticker_words);
+    static final Def SPORTS_ADDON = def("sources.sports_addon", "sources", R.string.set_sports_addon,
+            R.string.set_sports_addon_help, R.string.set_sports_addon_words);
     static final Def LIVE_OPENS = add(new Def("livetv.opens", "sources", R.string.set_livetv_opens,
             new int[] {R.string.set_livetv_opens},
             R.string.set_livetv_opens_help, R.string.set_livetv_opens_words, "livetv.home", R.string.set_needs_livetv_home, null));
@@ -296,8 +314,6 @@ final class SettingsIndex {
             R.string.set_livetv_guide_help, R.string.set_livetv_guide_words);
     static final Def PLAYLIST = def("livetv.playlist", "sources", R.string.set_livetv_playlist,
             R.string.set_livetv_playlist_help, R.string.set_livetv_playlist_words);
-    static final Def TV_ADDONS = def("livetv.addons", "sources", R.string.set_livetv_addons,
-            R.string.set_livetv_addons_help, R.string.set_livetv_addons_words);
     static final Def NUVIO_LIVE = def("livetv.nuvio", "sources", R.string.set_livetv_nuvio,
             R.string.set_livetv_nuvio_help, R.string.set_livetv_nuvio_words);
     static final Def HIDDEN_ITEMS = def("sources.hidden_items", "sources", R.string.set_sources_hidden_items,

@@ -63,6 +63,16 @@ final class FocusRing extends View implements ViewTreeObserver.OnPreDrawListener
         postDelayed(lost, LOSE_MS);
     }
 
+    /** Hides the ring immediately without waiting for {@link #LOSE_MS}. */
+    void hideNow() {
+        removeCallbacks(lost);
+        shown = false;
+        target = null;
+        animate().cancel();
+        setAlpha(0f);
+        invalidate();
+    }
+
     /** To {@code card}: over {@code ms} from where the ring is now (0: there at once); it fades in if it was hidden. */
     void glideTo(View card, int ms, boolean reduced) {
         removeCallbacks(lost);

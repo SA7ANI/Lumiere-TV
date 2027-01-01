@@ -73,6 +73,7 @@ final class U {
     static final String P_BRIGHT_SVC = "bright_svc";
     static final String P_AMBIENT_ART = "ambient_art";
     static final String P_AMBIENT_CLOCK = "ambient_clock";
+    static final String P_AMBIENT_REST = "ambient_rest";
     static final String P_QUIET_NETFLIX = "quiet_netflix";
     /** Home shows its HDMI button (on a TV with HDMI inputs); TV-wide, 1.7.0. */
     static final String P_HDMI_BUTTON = "hdmi_button";
@@ -103,18 +104,28 @@ final class U {
     /** Reduced motion (1.6.0, per profile): no gliding ring, card zoom, sliding shelves, smooth row scrolling or drifting backdrop. */
     static final String P_REDUCED_MOTION = "reduced_motion";
     static final String P_CLOCK_24H = "clock_24h";
+    static final String P_CLOCK_DATE = "clock_date";
     /** The welcome when the TV starts (1.6.0, IntroSky). Shared by every profile: it shows before one is picked. */
     static final String P_INTRO = "intro_on";
     static final String P_TEMP_F = "temp_f";
     static final String P_WX_REV = "wx_rev";
     static final String P_DOCK_ORDER = "dock_order";
     static final String P_DOCK_SHAPE = "dock_shape";
+    static final String P_DOCK_TILE_SHAPE = "dock_tile_shape";
     static final String P_DOCK_SIZE = "dock_size";
     static final String P_DOCK_DIVIDER = "dock_divider";
     static final String P_DOCK_CARDS = "dock_cards";
     static final String P_DOCK_LIMIT = "dock_limit";
     static final String P_DOCK_AUTOHIDE = "dock_autohide";
     static final String P_DOCK_CAPTION = "dock_caption";
+    static final String P_HDMI_LAST = "hdmi_last";
+    static final String P_CW_SHARED = "cw_shared_v1";
+    static final String P_NO_KEYS = "home_no_keys";
+    static final String P_NIGHT_DIM = "night_dim_until";
+    static final String P_OPENED = "recently_opened";
+    static final String P_LIST_SHELVES = "list_shelves";
+    static final String P_SERVICES = "services_shelf";
+    static final String P_BACKDROP_MOTION = "backdrop_motion";
     static final String P_SPOT_MINIMAL = "spot_minimal";
     static final String P_CARD_BADGES = "card_badges";
     static final String P_PERF_HUD = "perf_hud";
@@ -133,8 +144,12 @@ final class U {
     static final String P_APPS_ORDER = "apps_order";
     /** Live TV has a tile on Home (the dock, or the services row in Classic layout). Shared by every profile. */
     static final String P_LIVE_HOME = "live_home";
+    static final String P_SPORTS_HOME = "sports_home";
+    static final String P_SPORTS_ADDON = "sports_addon_installed";
+    static final String P_SPORTS_TICKER = "sports_live_ticker";
     static final String P_ATMOSPHERE = "atmosphere";
     static final String P_POSTER_LABELS = "poster_labels";
+    static final String P_WHOLE_CARDS = "whole_cards";
     static final String P_SEE_ALL_START = "see_all_start";
     static final String P_GRID_BANNER = "grid_banner";
     static final String P_ICON_REV = "icon_rev";
@@ -152,12 +167,16 @@ final class U {
     static final String NUVIO_ENHANCED = "com.nuvio.enhanced";
     /** The same Nuvio TV code published under another package name; it shares home rows too. */
     static final String NUVIO_APP = "com.nuvio.app";
+    static final String NUVIO_RS = "com.nuvioreshaped.tv";
+    static final String NUVIO_DEBUG = "com.nuviodebug.com";
     static final String STREMIO = "com.stremio.one";
     static final String STREMIO_ALT = "com.stremio.android";
+    static final String JELLYFIN_TV = "org.jellyfin.androidtv";
+    static final String JELLYFIN_MOBILE = "org.jellyfin.mobile";
     /** LumiereTV, a separate app by another maker that happens to share the name (GitHub #9). */
     static final String LUMIERETV = "com.nox.nox_iptv";
     static final String NUVIO = NUVIO_ARC;
-    private static final String[] KNOWN_NUVIO = {NUVIO_ARC, NUVIO_STD, NUVIO_KE, NUVIO_ENHANCED, NUVIO_APP};
+    private static final String[] KNOWN_NUVIO = {NUVIO_ARC, NUVIO_STD, NUVIO_KE, NUVIO_ENHANCED, NUVIO_APP, NUVIO_RS, NUVIO_DEBUG};
     private static final String[] KNOWN_STREMIO = {STREMIO, STREMIO_ALT};
 
     private static volatile String resolvedNuvio;
@@ -166,6 +185,11 @@ final class U {
     private static volatile Set<String> discoveredStremio = Collections.emptySet();
 
     private U() {}
+
+    static boolean backdropMotion(Context c) {
+        SharedPreferences p = prefs(c);
+        return !p.getBoolean(P_REDUCED_MOTION, false) && p.getBoolean(P_BACKDROP_MOTION, !lowRam(c));
+    }
 
     static boolean isXgimi() {
         return Build.MANUFACTURER != null && Build.MANUFACTURER.toLowerCase(Locale.ROOT).contains("xgimi");
@@ -219,7 +243,7 @@ final class U {
     /** Pure helpers kept in a nested class so host-JVM regression checks don't trigger U's Android static fields. */
     static final class Forks {
         static boolean matches(String pkg) {
-            return pkg != null && pkg.startsWith("com.nuvio.");
+            return pkg != null && (pkg.startsWith("com.nuvio.") || pkg.equals(NUVIO_RS) || pkg.equals(NUVIO_DEBUG));
         }
         static boolean isStremio(String pkg) {
             return pkg != null && (pkg.equals("com.stremio.one") || pkg.equals("com.stremio.android") || pkg.startsWith("com.stremio."));
@@ -233,8 +257,10 @@ final class U {
             if ("com.nuvio.tv.test".equals(pkg)) return "Nuvio Arc";
             if ("com.nuvio.tv.ke".equals(pkg)) return "Nuvio KE";
             if ("com.nuvio.enhanced".equals(pkg)) return "Nuvio Enhanced";
+            if (NUVIO_RS.equals(pkg)) return "Nuvio RS";
             if (isStremio(pkg)) return "Stremio";
             if (LUMIERETV.equals(pkg)) return "LumiereTV";
+            if (playerScheme(pkg) != null) return "wuplay".equals(playerScheme(pkg)) ? "WuPlay" : "STRMR";
             return "Nuvio";
         }
     }
@@ -293,6 +319,13 @@ final class U {
         if (cached != null) return cached;
         List<String> installed = installedNuvioPkgs(c);
         String chosen = installed.isEmpty() ? NUVIO_ARC : installed.get(0);
+        if (installed.size() > 1) {
+            long bestAt = 0;
+            for (String p : installed) {
+                long at = Apps.usedAt(c, p);
+                if (at > bestAt) { bestAt = at; chosen = p; }
+            }
+        }
         resolvedNuvio = chosen;
         return chosen;
     }
@@ -319,13 +352,50 @@ final class U {
         return new ArrayList<>(found);
     }
 
-    /** All installed playback apps supported by "Open with…": Nuvio forks, Stremio, then LumiereTV. Auto picks the first. */
+    /** All installed playback apps supported by "Open with…": Nuvio forks, Stremio, LumiereTV, then Jellyfin. */
     static List<String> installedPlayerPkgs(Context c) {
         LinkedHashSet<String> all = new LinkedHashSet<>();
         all.addAll(installedNuvioPkgs(c));
         all.addAll(installedStremioPkgs(c));
         if (lumiereTvTakesTitles(c)) all.add(LUMIERETV);
+        PackageManager pm = c.getPackageManager();
+        if (isInstalled(pm, JELLYFIN_TV)) all.add(JELLYFIN_TV);
+        if (isInstalled(pm, JELLYFIN_MOBILE)) all.add(JELLYFIN_MOBILE);
+        addOwnLinkPkgs(c, "wuplay", all);
+        addOwnLinkPkgs(c, "strmr", all);
         return new ArrayList<>(all);
+    }
+
+    static String playerScheme(String pkg) {
+        if (pkg == null) return null;
+        return pkg.startsWith("app.wuplay.") ? "wuplay" : pkg.startsWith("com.strmr") ? "strmr" : null;
+    }
+
+    private static void addOwnLinkPkgs(Context c, String scheme, Set<String> all) {
+        try {
+            Intent probe = new Intent(Intent.ACTION_VIEW, Uri.parse(scheme + "://movie/tt0133093"));
+            for (android.content.pm.ResolveInfo ri : c.getPackageManager().queryIntentActivities(probe, PackageManager.MATCH_DEFAULT_ONLY)) {
+                if (ri.activityInfo != null && scheme.equals(playerScheme(ri.activityInfo.packageName))) {
+                    all.add(ri.activityInfo.packageName);
+                }
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    static boolean isJellyfinPkg(String pkg) {
+        return JELLYFIN_TV.equals(pkg) || JELLYFIN_MOBILE.equals(pkg);
+    }
+
+    /** Jellyfin's own search with these words in it; null when it isn't on this TV or takes no search. */
+    static Intent jellyfinSearch(Context c, String pkg, String words) {
+        if (!isJellyfinPkg(pkg)) return null;
+        try {
+            Intent i = new Intent(Intent.ACTION_SEARCH).setPackage(pkg).putExtra(android.app.SearchManager.QUERY, words);
+            for (android.content.pm.ResolveInfo ri : c.getPackageManager().queryIntentActivities(i, 0)) {
+                if (ri.activityInfo != null) return i.setClassName(pkg, ri.activityInfo.name);
+            }
+        } catch (Throwable ignored) {}
+        return null;
     }
 
     /** Whether the LumiereTV on this TV opens a title from a link. Older versions don't, and aren't offered as a player. */
@@ -577,6 +647,29 @@ final class U {
                 }
             } catch (Throwable ignored) {}
         });
+    }
+
+    private static long lastRightClickTime = -1L;
+
+    /** Turn a mouse/air-mouse right-click (BUTTON_SECONDARY / BUTTON_BACK) into a Back key press across activities. */
+    static boolean handleRightClickBack(android.app.Activity a, android.view.MotionEvent e) {
+        if (a == null || e == null) return false;
+        int action = e.getActionMasked();
+        int btn = e.getActionButton();
+        boolean isSecBtn = btn == android.view.MotionEvent.BUTTON_SECONDARY || btn == android.view.MotionEvent.BUTTON_BACK;
+        boolean press = (action == android.view.MotionEvent.ACTION_BUTTON_PRESS && isSecBtn)
+                || (action == android.view.MotionEvent.ACTION_DOWN
+                    && (e.getButtonState() & (android.view.MotionEvent.BUTTON_SECONDARY | android.view.MotionEvent.BUTTON_BACK)) != 0);
+        if (press) {
+            long t = e.getEventTime();
+            if (t != lastRightClickTime) {
+                lastRightClickTime = t;
+                a.dispatchKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_BACK));
+                a.dispatchKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, android.view.KeyEvent.KEYCODE_BACK));
+            }
+            return true;
+        }
+        return action == android.view.MotionEvent.ACTION_BUTTON_RELEASE && isSecBtn;
     }
 
 }

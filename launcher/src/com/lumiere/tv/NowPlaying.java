@@ -415,6 +415,28 @@ final class NowPlaying {
         }
     };
 
+    private Watch activeWatch() {
+        int i = choose(watched.size(), asked, app.getPackageName());
+        return i < 0 ? null : watched.get(i);
+    }
+
+    boolean hasSong() { return activeWatch() != null; }
+
+    String activePackage() {
+        Watch w = activeWatch();
+        try { return w == null ? null : w.c.getPackageName(); } catch (Throwable t) { return null; }
+    }
+
+    void pause() {
+        Watch w = activeWatch();
+        if (w != null) try { w.c.getTransportControls().pause(); } catch (Throwable ignored) {}
+    }
+
+    void next() {
+        Watch w = activeWatch();
+        if (w != null) try { w.c.getTransportControls().skipToNext(); } catch (Throwable ignored) {}
+    }
+
     private void update() {
         if (!on) return;
         int i = choose(watched.size(), asked, app.getPackageName());

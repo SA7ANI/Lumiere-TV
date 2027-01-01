@@ -53,6 +53,8 @@ final class Nuvio {
         boolean guessed;       // matchId was found by name only, so it may be a namesake's (set by Streaming.classify and resolveTmdb)
         boolean addonArt;      // its pictures came from an add-on or another app, so their links may hold a key: see Watchlist.save
         boolean shareOnly;     // only the share watched is known, not minutes: see Resume.shareOnly (set by read)
+        boolean arrived;       // StremioRow: came on the first look with no timestamp
+        String by;             // profile id that was active when this item arrived
         String wide;           // TMDB's large backdrop, for a title its app named exactly: full screen before the app's own picture (set by Streaming.classify)
 
         String art() { return filled(poster) ? poster : filled(thumb) ? thumb : wide; }
@@ -118,6 +120,12 @@ final class Nuvio {
             return left < 60_000 ? Tr.s(R.string.nv_under_min) : Tr.s(R.string.nv_left, duration(left));
         }
 
+        long toWatchMs(int minutes) {
+            if (shareOnly && progress() > 0f) return 0;
+            if (positionMs > 0 && minutesKnown()) return leftMs();
+            return Math.max(0, minutes) * 60_000L;
+        }
+
         /**
          * Found on TMDB as {@code id}, a series or a film. Its kind goes with that id, also when its row called it the
          * other kind (a TV film a row calls a series, say): Details, a Watchlist save and For you look it up by both.
@@ -141,6 +149,8 @@ final class Nuvio {
         final List<Item> continueWatching = new ArrayList<>();
         int nuvioPicks, nuvioContinue;
         String error;
+        /** The TV's own Continue watching list was really read, or this TV can't share one: an empty one is empty then (1.9.2). */
+        boolean looked;
         final Set<String> channels = new HashSet<>();
     }
 
@@ -287,12 +297,15 @@ final class Nuvio {
         }
 
         List<Item> nuvioNext = new ArrayList<>(), otherNext = new ArrayList<>();
+        boolean failed = false;
+        final Set<String> sharing = new HashSet<>();
         try {
             cur = c.getContentResolver().query(TvContract.WatchNextPrograms.CONTENT_URI, null, null, null, null);
             if (cur != null) {
                 while (cur.moveToNext()) {
                     Item it = read(cur, true);
                     if (it == null) continue;
+                    if (it.pkg != null) sharing.add(it.pkg);
                     final boolean mine = active.equals(it.pkg);
                     if (!mine && U.isNuvioPkg(it.pkg)) continue;
                     if (!mine && !mayFill(it.pkg, fillOff)) continue;
@@ -301,13 +314,21 @@ final class Nuvio {
                 }
             }
         } catch (SecurityException se) {
+            failed = true;
             if (r.error == null) r.error = "permission";
         } catch (Throwable t) {
+            failed = true;
             Log.w(TAG, "watch next", t);
         } finally {
             if (cur != null) cur.close();
         }
+        r.looked = Opened.looked(Opened.listHere(c), Opened.allowed(c), failed);
+        Opened.noteSharing(c, sharing);
         Collections.sort(nuvioNext, (a, b) -> Long.compare(b.engaged, a.engaged));
+        if (fillFromOthers && mayFill(U.STREMIO, fillOff)) {
+            StremioRow.Row sr = StremioRow.load(c, true);
+            if (!sr.titles.isEmpty()) otherNext.addAll(sr.titles);
+        }
         Collections.sort(otherNext, (a, b) -> Long.compare(b.engaged, a.engaged));
 
         dedupe(nuvio);
@@ -383,7 +404,7 @@ final class Nuvio {
         list.addAll(out);
     }
 
-    private static Item read(Cursor c, boolean watchNext) {
+    static Item read(Cursor c, boolean watchNext) {
         Item it = new Item();
         it.watchNext = watchNext;
         if (watchNext) it.watchNextType = getInt(c, "watch_next_type", -1);
@@ -459,13 +480,13 @@ final class Nuvio {
         return it;
     }
 
-    private static String get(Cursor c, String col) {
+    static String get(Cursor c, String col) {
         int i = c.getColumnIndex(col);
         if (i < 0) return null;
         try { return c.getString(i); } catch (Throwable t) { return null; }
     }
 
-    private static int getInt(Cursor c, String col, int def) {
+    static int getInt(Cursor c, String col, int def) {
         int i = c.getColumnIndex(col);
         if (i < 0) return def;
         try { return c.isNull(i) ? def : c.getInt(i); } catch (Throwable t) { return def; }
@@ -488,6 +509,7 @@ final class Nuvio {
         if (it == null) return false;
         // Claimed for the profile once per open: here, or in Streaming.openIn when the player link is used.
         if (!TextUtils.isEmpty(it.intentUri) && openOwnLink(c, it)) {
+            Streaming.dropOpening();
             Profiles.claimCwOnOpen(c, it);
             return true;
         }
@@ -498,9 +520,20 @@ final class Nuvio {
         return Streaming.openApp(c, !TextUtils.isEmpty(it.pkg) ? it.pkg : U.playerPkg(c), it.title);
     }
 
+    private static boolean isUnsafeCwIntent(Context c, Intent i) {
+        if (i == null) return true;
+        String act = i.getAction();
+        if (Intent.ACTION_DELETE.equals(act) || Intent.ACTION_UNINSTALL_PACKAGE.equals(act)
+                || (act != null && act.startsWith("android.settings."))) return true;
+        String self = c.getPackageName();
+        if (self.equals(i.getPackage())) return true;
+        return i.getComponent() != null && self.equals(i.getComponent().getPackageName());
+    }
+
     private static boolean openOwnLink(Context c, Item it) {
         try {
             Intent i = Intent.parseUri(it.intentUri, Intent.URI_INTENT_SCHEME);
+            if (isUnsafeCwIntent(c, i)) return false;
             if (i.getPackage() == null && i.getComponent() == null && it.pkg != null) {
                 // Keep plain links inside the app that published them.
                 Intent probe = new Intent(i).setPackage(it.pkg);

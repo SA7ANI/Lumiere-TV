@@ -1,0 +1,60 @@
+name: Recover Older Lumiere TV Releases
+on:
+  workflow_dispatch:
+    inputs:
+      tags:
+        description: "Space-separated git tags to recover as GitHub Releases"
+        required: true
+        default: "v1.5.12 v1.5.11 v1.5.10 v1.5.9 v1.5.8"
+permissions:
+  contents: write
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Android SDK pieces
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;34.0.0" "platforms;android-34" >/dev/null
+      - name: Release signing key
+        env:
+          KS: ${{ secrets.LUMIERE_RELEASE_KEYSTORE }}
+          PASS: ${{ secrets.LUMIERE_RELEASE_PASS }}
+        run: |
+          if [ -z "$KS" ] || [ -z "$PASS" ]; then
+            echo "Missing LUMIERE_RELEASE_KEYSTORE / LUMIERE_RELEASE_PASS secrets."
+            exit 1
+          fi
+          umask 077
+          d="$HOME/.config/lumiere-kit/signing"; mkdir -p "$d"
+          printf '%s' "$KS" | base64 -d > "$d/release.jks"
+          printf 'RELEASE_PASS=%s\n' "$PASS" > "$d/signing.env"
+      - name: Build and publish older tags
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          for TAG in ${{ github.event.inputs.tags }}; do
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              echo "Release $TAG already exists, skipping."
+              continue
+            fi
+            if ! git rev-parse "$TAG" >/dev/null 2>&1; then
+              echo "Git tag $TAG not found, skipping."
+              continue
+            fi
+            git checkout -f "$TAG"
+            BUILD_TOOLS=34.0.0 launcher/check.sh
+            VER_APK="launcher/build/LumiereTV-${TAG}.apk"
+            cp launcher/build/LumiereTV.apk "$VER_APK"
+            gh release create "$TAG" launcher/build/LumiereTV.apk "$VER_APK" \
+              -t "Lumiere TV $TAG" \
+              -n "Recovered official signed release for Lumiere TV $TAG."
+          done
+      - name: Remove the release key
+        if: always()
+        run: rm -rf "$HOME/.config/lumiere-kit/signing"

@@ -31,7 +31,7 @@ final class Glass {
         boolean capture(Bitmap dst, Canvas canvas);
     }
 
-    static final int BW = 144, BH = 81;
+    static final int BW = 256, BH = 144;
 
     private static Source source;
     private static Bitmap work, blurred, spare;
@@ -51,7 +51,7 @@ final class Glass {
 
     static void setLowRam(boolean low) {
         lowRam = low;
-        if (low && periodMs < 650) periodMs = 650;
+        if (low && periodMs < 1600) periodMs = 1600;
     }
 
     private static final Runnable fastTick = () -> {
@@ -73,11 +73,40 @@ final class Glass {
     static void markDirty() {
         dirty = true;
         if (!running || !enabled || inFlight || fastPending) return;
-        long minGap = lowRam ? 180L : 120L;
+        long minGap = lowRam ? 900L : 120L;
         long elapsed = android.os.SystemClock.uptimeMillis() - lastCaptureAt;
         fastPending = true;
         if (elapsed >= minGap) U.MAIN.post(fastTick);
         else U.MAIN.postDelayed(fastTick, minGap - elapsed);
+    }
+
+    /** Very lightly blurred and tinted full-screen backdrop for top-right overlays (Control Center, Notifications, Profile). */
+    static Drawable backdrop(View host, final int veilColor, final float blurAlpha) {
+        register(host);
+        return new Drawable() {
+            private final Paint p = new Paint(Paint.FILTER_BITMAP_FLAG);
+            private final Rect dst = new Rect();
+            @Override public void draw(Canvas c) {
+                Bitmap bl = soft();
+                if (HomeActivity.onScreen() && bl != null && !bl.isRecycled()) {
+                    dst.set(0, 0, getBounds().width(), getBounds().height());
+                    p.setAlpha(Math.round(255 * Math.max(0f, Math.min(1f, blurAlpha))));
+                    c.drawBitmap(bl, null, dst, p);
+                }
+                c.drawColor(veilColor);
+            }
+            @Override public void setAlpha(int alpha) {}
+            @Override public void setColorFilter(ColorFilter cf) {}
+            @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
+        };
+    }
+
+    /** Blurred Frost panel layer behind {@code top} so pills and cards share the same creamy Frost blur. */
+    static Drawable frosted(View host, float radiusPx, boolean focused, Drawable top) {
+        if (host == null) return top;
+        Panel gp = new Panel(host, radiusPx / U.k, focused ? 0x6E141C2A : 0x520C1018, focused ? 225 : 210);
+        if (top == null) return gp;
+        return new android.graphics.drawable.LayerDrawable(new Drawable[] {gp, top});
     }
 
     static Bitmap latestBlurred() { return blurred; }
@@ -106,8 +135,12 @@ final class Glass {
         U.MAIN.removeCallbacks(loop);
     }
 
+    static void stop(Source s) {
+        if (source == s) stop();
+    }
+
     /** Slow down while nothing glassy is on screen (ambient mode). */
-    static void setPeriod(int ms) { periodMs = lowRam ? Math.max(650, ms) : Math.max(350, ms); }
+    static void setPeriod(int ms) { periodMs = lowRam ? Math.max(1600, ms) : Math.max(350, ms); }
 
     static void update() {
         if (source == null || !enabled || inFlight || (!dirty && blurred != null)) return;
@@ -138,13 +171,17 @@ final class Glass {
         } else {
             clear = null;
         }
-        final boolean skipBlur = Finish.kind == Finish.LIQUID_GLASS && Finish.glassTint == 0;
         U.BLUR.execute(() -> {
             if (clear != null) {
-                boxBlur(clear, t, BW, BH, 1);
+                boxBlur(clear, t, BW, BH, lowRam ? 6 : 4);
             }
-            if (!skipBlur) {
-                boxBlur(p, t, BW, BH, 5);
+            if (lowRam) {
+                boxBlur(p, t, BW, BH, 18);
+                boxBlur(p, t, BW, BH, 14);
+            } else {
+                boxBlur(p, t, BW, BH, 12);
+                boxBlur(p, t, BW, BH, 10);
+                boxBlur(p, t, BW, BH, 8);
             }
             U.MAIN.post(() -> {
                 inFlight = false;
@@ -286,15 +323,17 @@ final class Glass {
             this.sheenScale = (ba < 30 ? 0.35f : (ba < 90 ? 0.58f : 1f)) * finishStrength;
             // Subtle, genuinely see-through Liquid Glass: keep natural backdrop tones (avoid neon
             // oversaturation on vivid red/blue art) and let the real shaded background show through.
-            ColorMatrix cm = new ColorMatrix();
-            cm.setSaturation(1.12f);
-            ColorMatrix tone = new ColorMatrix(new float[] {
-                    0.78f, 0, 0, 0, 4,
-                    0, 0.78f, 0, 0, 4,
-                    0, 0, 0.80f, 0, 6,
-                    0, 0, 0, 1, 0});
-            cm.postConcat(tone);
-            glassPaint.setColorFilter(new ColorMatrixColorFilter(cm));
+            if (!lowRam) {
+                ColorMatrix cm = new ColorMatrix();
+                cm.setSaturation(1.12f);
+                ColorMatrix tone = new ColorMatrix(new float[] {
+                        0.78f, 0, 0, 0, 4,
+                        0, 0.78f, 0, 0, 4,
+                        0, 0, 0.80f, 0, 6,
+                        0, 0, 0, 1, 0});
+                cm.postConcat(tone);
+                glassPaint.setColorFilter(new ColorMatrixColorFilter(cm));
+            }
             glassPaint.setAlpha(ba);
             rimPaint.setStyle(Paint.Style.STROKE);
             rimPaint.setStrokeWidth(Math.max(1f, U.f(0.95f)));

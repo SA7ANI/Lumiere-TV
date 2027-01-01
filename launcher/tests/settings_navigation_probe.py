@@ -64,6 +64,7 @@ public class NavProbe {
     interface Label { CharSequence of(int n,String label); }
     interface Num { int get(); }
     static class GlassMenu { interface Pick extends Menu.Pick { } }
+    static class Streaming { static void dropOpening() {} }
     static class Prefs {
         int value=117;
         int getInt(String key,int fallback) { return value; }

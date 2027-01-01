@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Renders Lumiere TV brand assets (icon.png, banner.png, social-preview.png) cross-platform using Pillow."""
+"""Renders Lumiere TV brand assets matching KC900/vesper-home's CoreGraphics design at 4x supersampling."""
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 FONT_PATH = ROOT / "launcher/assets/manrope.ttf"
@@ -9,40 +9,50 @@ ICON_OUT = ROOT / "launcher/res/drawable-xxhdpi/icon.png"
 BANNER_OUT = ROOT / "launcher/res/drawable-xxhdpi/banner.png"
 SOCIAL_OUT = ROOT / "branding/social-preview.png"
 
+MIDNIGHT_TOP = (0x1B, 0x24, 0x45)
+MIDNIGHT_BOT = (0x08, 0x0B, 0x16)
+BANNER_TOP = (0x16, 0x1F, 0x3D)
+BANNER_BOT = (0x07, 0x0A, 0x14)
+WARM_WHITE = (0xF8, 0xED, 0xDC)
+AMBER = (0xE8, 0xB4, 0x7B)
+GLOW_ICON = (0xC9, 0x7E, 0x42)
+GLOW_BANNER = (0xC9, 0x7E, 0x42)
+HORIZON_LINE = (0xD5, 0xAB, 0x77)
+
 
 def lerp_color(c1, c2, t):
     return tuple(int(c1[i] + (c2[i] - c1[i]) * t) for i in range(3)) + (255,)
 
 
-def radial_bg(w, h, top_col, bot_col, glow_col=None, glow_center=(0.5, 0.72), glow_radius=0.65):
+def make_bg(w, h, top_col, bot_col, end_x_frac, glow_col, glow_alpha, glow_cy_frac, glow_r_frac):
     img = Image.new("RGBA", (w, h))
     px = img.load()
-    gx, gy = w * glow_center[0], h * glow_center[1]
-    gr = max(w, h) * glow_radius
+    gx, gy = w * 0.5, h * glow_cy_frac
+    gr = h * glow_r_frac
+    denom = max(1.0, h * h + (w * end_x_frac) ** 2)
     for y in range(h):
-        base = lerp_color(top_col, bot_col, y / max(1, h - 1))
         for x in range(w):
-            if glow_col is None:
-                px[x, y] = base
-            else:
-                d = ((x - gx) ** 2 + (y - gy) ** 2) ** 0.5 / gr
-                if d < 1.0:
-                    a = (1.0 - d) ** 2 * 0.42
-                    px[x, y] = tuple(int(base[i] * (1 - a) + glow_col[i] * a) for i in range(3)) + (255,)
-                else:
-                    px[x, y] = base
+            # Linear gradient from top-left (0, 0) to (w*end_x_frac, h)
+            t = max(0.0, min(1.0, (x * (w * end_x_frac) + y * h) / denom))
+            r, g, b, _ = lerp_color(top_col, bot_col, t)
+            d = ((x - gx) ** 2 + (y - gy) ** 2) ** 0.5 / gr
+            if d < 1.0:
+                a = ((1.0 - d) ** 1.8) * glow_alpha
+                r = int(r * (1 - a) + glow_col[0] * a)
+                g = int(g * (1 - a) + glow_col[1] * a)
+                b = int(b * (1 - a) + glow_col[2] * a)
+            px[x, y] = (min(255, r), min(255, g), min(255, b), 255)
     return img
 
 
-def star_points(cx, cy, rx, ry, steps=24):
-    # Quadratic Bezier 4-point star matching branding/lumiere-mark.svg
-    # Control point at 14% of radius
-    ctrl_x, ctrl_y = rx * 0.14 / 0.76, ry * 0.14
+def star_points(cx, cy, r, steps=40):
+    w = r * 0.76
+    k = r * 0.14
     corners = [
-        ((0, -ry), (ctrl_x, -ctrl_y), (rx, 0)),
-        ((rx, 0), (ctrl_x, ctrl_y), (0, ry)),
-        ((0, ry), (-ctrl_x, ctrl_y), (-rx, 0)),
-        ((-rx, 0), (-ctrl_x, -ctrl_y), (0, -ry)),
+        ((0, -r), (k, -k), (w, 0)),
+        ((w, 0), (k, k), (0, r)),
+        ((0, r), (-k, k), (-w, 0)),
+        ((-w, 0), (-k, -k), (0, -r)),
     ]
     pts = []
     for p0, p1, p2 in corners:
@@ -55,61 +65,104 @@ def star_points(cx, cy, rx, ry, steps=24):
     return pts
 
 
-def draw_star_with_halo(img, cx, cy, rx, ry, star_col, halo_col):
-    overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(overlay)
-    for r_scale, alpha in [(2.2, 18), (1.6, 28), (1.2, 42)]:
-        d.ellipse(
-            [cx - ry * r_scale, cy - ry * r_scale, cx + ry * r_scale, cy + ry * r_scale],
-            fill=halo_col + (alpha,),
-        )
-    img.alpha_composite(overlay)
-    d2 = ImageDraw.Draw(img)
-    d2.polygon(star_points(cx, cy, rx, ry), fill=star_col + (255,))
+def draw_star(img, cx, cy, r, star_col, blur_px):
+    pts = star_points(cx, cy, r)
+    halo = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    hd = ImageDraw.Draw(halo)
+    hd.polygon(pts, fill=AMBER + (120,))
+    halo = halo.filter(ImageFilter.GaussianBlur(radius=blur_px))
+    img.alpha_composite(halo)
+
+    fg = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    fd = ImageDraw.Draw(fg)
+    fd.polygon(pts, fill=star_col + (255,))
+    img.alpha_composite(fg)
+
+
+def add_starfield(img, count, seed, ss):
+    import random
+    rng = random.Random(seed)
+    w, h = img.size
+    layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    hues = [(248, 237, 220), (111, 195, 255), (232, 180, 123), (199, 166, 255)]
+    for _ in range(count):
+        x = rng.uniform(0.06, 0.94) * w
+        y = rng.uniform(0.06, 0.84) * h
+        r = rng.uniform(0.8, 1.8) * ss
+        col = rng.choice(hues)
+        a = rng.randint(55, 160)
+        d.ellipse([x - r, y - r, x + r, y + r], fill=col + (a,))
+    img.alpha_composite(layer)
 
 
 def render_icon():
-    w, h = 144, 144
-    img = radial_bg(w, h, (0x17, 0x1D, 0x33), (0x0C, 0x10, 0x20), (0xA5, 0x6B, 0x3C), (0.5, 0.85), 0.75)
-    draw_star_with_halo(img, w / 2, h / 2, 34, 45, (0xF8, 0xED, 0xDC), (0xE8, 0xB4, 0x7B))
-    img.save(ICON_OUT)
+    ss = 4
+    s = 144 * ss
+    img = make_bg(s, s, MIDNIGHT_TOP, MIDNIGHT_BOT, 0.72, GLOW_ICON, 0.56, 1.12, 0.74)
+    add_starfield(img, 18, 42, ss)
+    draw_star(img, s / 2, s * 0.485, s * 0.30, WARM_WHITE, 9 * ss)
+    img.resize((144, 144), Image.Resampling.LANCZOS).convert("RGB").save(ICON_OUT)
     print(f"Wrote {ICON_OUT}")
 
 
-def render_banner():
-    w, h = 480, 270
-    img = radial_bg(w, h, (0x11, 0x17, 0x2A), (0x0A, 0x0F, 0x1D), (0xB7, 0x7A, 0x42), (0.5, 0.92), 0.7)
-    draw_star_with_halo(img, 128, h / 2, 26, 35, (0xE8, 0xB4, 0x7B), (0xE8, 0xB4, 0x7B))
-    d = ImageDraw.Draw(img)
-    font = ImageFont.truetype(str(FONT_PATH), 46)
-    d.text((186, h / 2), "Lumiere TV", font=font, fill=(0xF8, 0xED, 0xDC, 255), anchor="lm")
-    # Thin horizon arc along bottom
-    d.arc([-w * 0.25, h - 22, w * 1.25, h + 180], start=195, end=345, fill=(0xD5, 0xAB, 0x77, 140), width=2)
-    img.save(BANNER_OUT)
-    print(f"Wrote {BANNER_OUT}")
+def render_scene(w_out, h_out, word_pt, mid_yk, out_path, tagline=None):
+    ss = 4 if w_out <= 640 else 2
+    w, h = w_out * ss, h_out * ss
+    k = word_pt / 80.0
+    img = make_bg(w, h, BANNER_TOP, BANNER_BOT, 1.0, GLOW_BANNER, 0.52, 1.28, 0.95)
+    add_starfield(img, 36, 99, ss)
 
+    # Horizon arc at bottom (matching render-assets.swift)
+    hbox = [-w * 0.25, h * 0.88, w * 1.25, h * 1.62]
+    h_glow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    hgd = ImageDraw.Draw(h_glow)
+    hgd.ellipse(hbox, fill=(0x0B, 0x0B, 0x10, 140), outline=HORIZON_LINE + (90,), width=max(2, int(round(3 * k * ss))))
+    h_glow = h_glow.filter(ImageFilter.GaussianBlur(radius=max(2, 10 * k * ss)))
+    img.alpha_composite(h_glow)
 
-def render_social():
-    w, h = 1280, 640
-    img = radial_bg(w, h, (0x11, 0x17, 0x2A), (0x0A, 0x0F, 0x1D), (0xB7, 0x7A, 0x42), (0.5, 0.92), 0.68)
-    draw_star_with_halo(img, w / 2, 225, 52, 70, (0xE8, 0xB4, 0x7B), (0xE8, 0xB4, 0x7B))
-    d = ImageDraw.Draw(img)
-    title_font = ImageFont.truetype(str(FONT_PATH), 88)
-    sub_font = ImageFont.truetype(str(FONT_PATH), 30)
-    d.text((w / 2, 365), "Lumiere TV", font=title_font, fill=(0xF8, 0xED, 0xDC, 255), anchor="mm")
-    d.text(
-        (w / 2, 438),
-        "An Android TV home screen you might leave on just for the pictures.",
-        font=sub_font,
-        fill=(0xD5, 0xAB, 0x77, 230),
-        anchor="mm",
-    )
-    d.arc([-w * 0.2, h - 42, w * 1.2, h + 320], start=195, end=345, fill=(0xD5, 0xAB, 0x77, 140), width=3)
-    img.save(SOCIAL_OUT)
-    print(f"Wrote {SOCIAL_OUT}")
+    h_line = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    hld = ImageDraw.Draw(h_line)
+    hld.ellipse(hbox, fill=(0x0B, 0x0B, 0x10, 140))
+    hld.ellipse(hbox, outline=HORIZON_LINE + (108,), width=max(2, int(round(1.4 * k * ss))))
+    img.alpha_composite(h_line)
+
+    # Wordmark + amber star centered horizontally (matching vesper-home)
+    font = ImageFont.truetype(str(FONT_PATH), int(round(word_pt * ss)))
+    try:
+        font.set_variation_by_axes([500])
+    except Exception:
+        pass
+
+    tmp = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    td = ImageDraw.Draw(tmp)
+    word = "lumiere"
+    bbox = td.textbbox((0, 0), word, font=font)
+    text_w = bbox[2] - bbox[0]
+    star_r = 31 * k * ss
+    gap = 28 * k * ss
+    total_w = star_r * 2 * 0.76 + gap + text_w
+    left_x = (w - total_w) / 2.0
+    mid_y = h * mid_yk
+    star_cx = left_x + star_r * 0.76
+    text_x = left_x + star_r * 2 * 0.76 + gap - bbox[0]
+
+    draw_star(img, star_cx, mid_y + 2 * k * ss, star_r, AMBER, max(2, 10 * k * ss))
+
+    txt_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(txt_layer)
+    d.text((text_x, mid_y), word, font=font, fill=WARM_WHITE + (255,), anchor="lm")
+
+    if tagline:
+        sub_font = ImageFont.truetype(str(FONT_PATH), int(round(28 * ss)))
+        d.text((w / 2, mid_y + 92 * ss), tagline, font=sub_font, fill=WARM_WHITE + (185,), anchor="mm")
+
+    img.alpha_composite(txt_layer)
+    img.resize((w_out, h_out), Image.Resampling.LANCZOS).convert("RGB").save(out_path)
+    print(f"Wrote {out_path}")
 
 
 if __name__ == "__main__":
     render_icon()
-    render_banner()
-    render_social()
+    render_scene(480, 270, 62, 0.455, BANNER_OUT)
+    render_scene(1280, 640, 128, 0.42, SOCIAL_OUT, "An Android TV home screen you might leave on just for the pictures.")

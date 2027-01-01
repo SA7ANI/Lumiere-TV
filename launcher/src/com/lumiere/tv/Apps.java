@@ -16,6 +16,9 @@ import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
+import android.os.Build;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.widget.Toast;
 
@@ -47,6 +50,12 @@ final class Apps {
         boolean packed;
         String category;
         int color = 0xFF2A2F3A;
+
+        /** A tile in its own colour, under the icon of an app without a wide picture: in All apps and the dock's wide shapes. */
+        GradientDrawable tint() {
+            return new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                    new int[] {U.alpha(U.mix(color, 0xFFFFFFFF, 0.14f), 0.72f), U.alpha(U.mix(color, 0xFF000000, 0.55f), 0.78f)});
+        }
     }
 
     private static final Map<String, String> KNOWN = new HashMap<>();
@@ -229,15 +238,19 @@ final class Apps {
         String k = KNOWN.get(pkg);
         if (k != null) return k;
         if (ai != null) {
-            if ((ai.flags & ApplicationInfo.FLAG_IS_GAME) != 0) return PLAY;
-            switch (ai.category) {
-                case ApplicationInfo.CATEGORY_GAME: return PLAY;
-                case ApplicationInfo.CATEGORY_AUDIO: return LISTEN;
-                case ApplicationInfo.CATEGORY_VIDEO: case ApplicationInfo.CATEGORY_IMAGE: return WATCH;
-                case ApplicationInfo.CATEGORY_PRODUCTIVITY: case ApplicationInfo.CATEGORY_NEWS:
-                case ApplicationInfo.CATEGORY_MAPS: case ApplicationInfo.CATEGORY_SOCIAL: return TOOLS;
-                default: break;
-            }
+            try {
+                if ((ai.flags & ApplicationInfo.FLAG_IS_GAME) != 0) return PLAY;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    switch (ai.category) {
+                        case ApplicationInfo.CATEGORY_GAME: return PLAY;
+                        case ApplicationInfo.CATEGORY_AUDIO: return LISTEN;
+                        case ApplicationInfo.CATEGORY_VIDEO: case ApplicationInfo.CATEGORY_IMAGE: return WATCH;
+                        case ApplicationInfo.CATEGORY_PRODUCTIVITY: case ApplicationInfo.CATEGORY_NEWS:
+                        case ApplicationInfo.CATEGORY_MAPS: case ApplicationInfo.CATEGORY_SOCIAL: return TOOLS;
+                        default: break;
+                    }
+                }
+            } catch (Throwable ignored) {}
         }
         String p = pkg.toLowerCase(Locale.ROOT);
         if (p.matches(".*(music|radio|audio|podcast|\\.fm|saavn|gaana|spotify).*")) return LISTEN;
@@ -406,7 +419,12 @@ final class Apps {
         return null;
     }
 
+    static long usedAt(Context c, String pkg) {
+        return c == null || pkg == null ? 0L : U.prefs(c).getLong("last_" + pkg, 0L);
+    }
+
     static void noteLaunch(Context c, String pkg) {
+        FireHome.opening(pkg, SystemClock.uptimeMillis());
         SharedPreferences p = U.prefs(c);
         p.edit().putLong("last_" + pkg, System.currentTimeMillis())
                 .putInt("count_" + pkg, p.getInt("count_" + pkg, 0) + 1).apply();
@@ -432,7 +450,7 @@ final class Apps {
                     return true;
                 } catch (Throwable ignored) {}
             }
-            Toast.makeText(c, Tr.s(R.string.ap_open_failed, a.label), Toast.LENGTH_SHORT).show();
+            Say.show(c, Tr.s(R.string.ap_open_failed, a.label), Toast.LENGTH_SHORT);
             return false;
         }
     }
@@ -515,18 +533,60 @@ final class Apps {
         }
     }
 
+    static boolean removable(int flags, String pkg, String own) {
+        return (flags & ApplicationInfo.FLAG_SYSTEM) == 0 && !own.equals(pkg);
+    }
+
+    static boolean removable(Context c, String pkg) {
+        try {
+            return removable(c.getPackageManager().getApplicationInfo(pkg, 0).flags, pkg, c.getPackageName());
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    static void uninstall(Context c, String pkg) {
+        Uri app = Uri.parse("package:" + pkg);
+        if (!start(c, new Intent(Intent.ACTION_DELETE, app))) start(c, new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app));
+    }
+
     static boolean start(Context c, Intent i) {
+        FireHome.opening(i.getAction(), SystemClock.uptimeMillis());
         // Fire OS (seen on 8) opens its settings through Amazon's home screen, and Back ended there. Asked for by name, Back
         // is Lumiere again. Other TVs don't have this page and go on with the ordinary request.
         if (Settings.ACTION_SETTINGS.equals(i.getAction()) && start(c, new Intent().setClassName("com.amazon.tv.launcher",
                 "com.amazon.tv.launcher.ui.MainSettingsActivity").addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK))) return true;
         try {
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | (ownPage(i.getAction()) ? Intent.FLAG_ACTIVITY_CLEAR_TASK : 0));
+            String nuvio = LastLists.nuvioIn(i);
+            boolean fresh = nuvio != null && LastLists.fresh(c, nuvio);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | (ownPage(i.getAction()) || fresh ? Intent.FLAG_ACTIVITY_CLEAR_TASK : 0));
             c.startActivity(i);
+            if (nuvio != null) LastLists.openedBy(c, nuvio);
             return true;
         } catch (Throwable t) {
             return false;
         }
+    }
+
+    /** Open the TV's Accessibility settings, falling back to TV System settings when the TV has no standalone Accessibility page. */
+    static void openAccessibility(Context c) {
+        Intent[] tries = new Intent[] {
+                new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS),
+                new Intent().setClassName("com.android.tv.settings", "com.android.tv.settings.system.AccessibilityActivity"),
+                new Intent().setClassName("com.android.tv.settings", "com.android.tv.settings.accessibility.AccessibilityActivity"),
+                new Intent().setClassName("com.android.tv.settings", "com.android.tv.settings.system.accessibility.AccessibilityActivity"),
+                new Intent().setClassName("com.android.tv.settings", "com.android.tv.settings.device.apps.AccessibilityActivity"),
+                new Intent().setClassName("com.android.settings", "com.android.settings.Settings$AccessibilitySettingsActivity"),
+                new Intent(Settings.ACTION_SETTINGS)
+        };
+        PackageManager pm = c.getPackageManager();
+        for (Intent it : tries) {
+            ResolveInfo ri = pm.resolveActivity(it, 0);
+            if (ri == null || ri.activityInfo == null) continue;
+            if ("com.google.android.tv.frameworkpackagestubs".equals(ri.activityInfo.packageName)) continue;
+            if (start(c, it)) return;
+        }
+        start(c, new Intent(Settings.ACTION_SETTINGS));
     }
 
     /** A page of Android's own settings: it starts fresh, or Back would go to the page left open there, not to Lumiere. */

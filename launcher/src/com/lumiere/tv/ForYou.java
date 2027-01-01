@@ -420,6 +420,16 @@ final class ForYou {
                 }
             }
         }
+        // Exclude already-seen titles synced from Nuvio Connect so For you stays fresh.
+        try {
+            String ncRaw = p.getString(NuvioConnect.PREF_CACHE_PREFIX + expectedProfileId, "");
+            for (NuvioAccount.Entry e : Tracker.decodeEntries(ncRaw)) {
+                if (e != null && e.done && e.id != null && e.id.startsWith("tmdb:")) {
+                    long tid = Long.parseLong(e.id.substring(5));
+                    if (tid > 0) excludeKeys.add(("series".equals(e.type) || "show".equals(e.type) ? "series:" : "movie:") + tid);
+                }
+            }
+        } catch (Throwable ignored) {}
         if (seeds.isEmpty()) {
             synchronized (Profiles.class) {
                 if (sameProfile(expectedProfileRev, expectedProfileId, Profiles.revision(c), Profiles.activeId(c))) {
@@ -512,6 +522,27 @@ final class ForYou {
                 it.genre = w.genre;
                 it.channel = w.reason;
                 out.items.add(it);
+            }
+        }
+        if (PublicMetaDb.isConnected(c)) {
+            List<Nuvio.Item> pmdb = PublicMetaDb.loadPicks(c, false);
+            if (!pmdb.isEmpty()) {
+                List<Nuvio.Item> merged = new ArrayList<>();
+                Set<String> seenKeys = new HashSet<>(excludeKeys);
+                for (Nuvio.Item pItem : pmdb) {
+                    String pk = itemKey(pItem);
+                    if (!pk.isEmpty() && !seenKeys.add(pk)) continue;
+                    merged.add(pItem);
+                    if (merged.size() >= 8) break;
+                }
+                for (Nuvio.Item tItem : out.items) {
+                    String tk = itemKey(tItem);
+                    if (!tk.isEmpty() && !seenKeys.add(tk)) continue;
+                    merged.add(tItem);
+                    if (merged.size() >= MAX_ITEMS) break;
+                }
+                out.items.clear();
+                out.items.addAll(merged);
             }
         }
         // Only into the profile this was built for. A switch (or restore) while queued or while TMDB answered would

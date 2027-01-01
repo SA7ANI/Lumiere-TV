@@ -27,7 +27,6 @@ class HeroWall extends FrameLayout implements Glass.Source {
 
     HeroWall(Context c) {
         super(c);
-        this.driftOff = U.lowRam(c);
         setBackgroundColor(Color.BLACK);
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 new int[] {0xFF06070C, 0xFF151A3A, 0xFF3A1D3F, 0xFF8A4A2A});
@@ -50,7 +49,6 @@ class HeroWall extends FrameLayout implements Glass.Source {
     private boolean driftOff;
 
     void setDriftOff(boolean off) {
-        off = off || U.lowRam(getContext());
         if (off == driftOff) return;
         driftOff = off;
         removeCallbacks(driftTick);
@@ -72,6 +70,7 @@ class HeroWall extends FrameLayout implements Glass.Source {
         t = Math.max(0f, Math.min(1f, t));
         if (Math.abs(t - tone) < 0.002f && (t > 0f || tone == 0f)) return;
         tone = t;
+        if (U.lowRam(getContext())) return;
         ColorMatrixColorFilter cf = t <= 0f ? null : new ColorMatrixColorFilter(new ColorMatrix(new float[] {
                 1f - 0.12f * t, 0, 0, 0, 0,
                 0, 1f - 0.16f * t, 0, 0, 0,
@@ -119,10 +118,11 @@ class HeroWall extends FrameLayout implements Glass.Source {
         n.setImageBitmap(b);
         n.bringToFront();
         n.animate().alpha(1f).setDuration(fade).setInterpolator(new LinearInterpolator())
-                .withEndAction(Glass::markDirty).start();
+                .setUpdateListener(a -> Glass.markDirty()).start();
         Glass.markDirty();
 
         driftView = n;
+        way = nextWay(way, (int) (Math.random() * 3));
         driftStart = System.currentTimeMillis() + 3000; // rest on the picture a moment first
         removeCallbacks(driftTick);
         postDelayed(driftTick, 3000);
@@ -138,10 +138,7 @@ class HeroWall extends FrameLayout implements Glass.Source {
             }, fade + 60);
         } else {
             postDelayed(() -> {
-                if (gen == showGen) {
-                    fallback.setVisibility(View.GONE);
-                    Glass.markDirty();
-                }
+                if (gen == showGen) fallback.setVisibility(View.GONE);
             }, fade + 60);
         }
     }
@@ -163,6 +160,27 @@ class HeroWall extends FrameLayout implements Glass.Source {
         currentBitmap = null;
         driftView = null;
         Glass.markDirty();
+    }
+
+    /**
+     * Which way each picture drifts (1.9.2): left or right, up or down, as signs of today's left-and-up. Every next
+     * picture takes another one, so Home doesn't pull the same way all evening.
+     */
+    static final int[][] WAYS = {{1, 1}, {-1, -1}, {-1, 1}, {1, -1}};
+    private int way = -1;
+
+    /** The next picture's way: one of the three others, by {@code roll} (0 to 2); the first of all goes left and up. */
+    static int nextWay(int last, int roll) {
+        return last < 0 ? 0 : (last + 1 + Math.floorMod(roll, WAYS.length - 1)) % WAYS.length;
+    }
+
+    /**
+     * Where the drift has the picture at {@code d} (0 at rest, 1 at its end) going {@code way}: {larger by, to the
+     * side, up or down}, the last two as parts of the screen. Growing always outruns moving, so no edge comes into view.
+     */
+    static float[] drift(float d, int way) {
+        int[] w = WAYS[Math.max(0, way)];
+        return new float[] {1f + 0.08f * d, -0.035f * d * w[0], -0.012f * d * w[1]};
     }
 
     private ImageView driftView;
@@ -194,11 +212,12 @@ class HeroWall extends FrameLayout implements Glass.Source {
             float t = (elapsed % cycle) / (float) cycle;
             float d = t < 0.5f ? t * 2f : 2f - t * 2f;            // 0 -> 1 -> 0
             d = d * d * (3f - 2f * d);                              // ease in/out
-            float z = 1f + 0.08f * d;
-            driftView.setScaleX(z);
-            driftView.setScaleY(z);
-            driftView.setTranslationX(-getWidth() * 0.035f * d);
-            driftView.setTranslationY(-getHeight() * 0.012f * d);
+            float[] at = drift(d, way);
+            driftView.setScaleX(at[0]);
+            driftView.setScaleY(at[0]);
+            driftView.setTranslationX(getWidth() * at[1]);
+            driftView.setTranslationY(getHeight() * at[2]);
+            if (Finish.isGlass()) Glass.markDirty();
             postDelayed(this, 100);
         }
     };
@@ -239,10 +258,7 @@ class HeroWall extends FrameLayout implements Glass.Source {
         pausedAt = 0;
         paused = false;
         removeCallbacks(driftTick);
-        if (driftView != null) {
-            post(driftTick);
-            Glass.markDirty();
-        }
+        if (driftView != null) post(driftTick);
     }
 
     @Override

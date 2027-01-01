@@ -39,14 +39,21 @@ jobs:
         run: BUILD_TOOLS=34.0.0 launcher/check.sh
       - uses: actions/upload-artifact@v4
         with: { name: LumiereTV, path: launcher/build/LumiereTV.apk }
-      - name: Publish as the "latest" release
+      - name: Publish as the "latest" release and versioned release
         if: env.RELEASE_SIGNED == '1' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           VN=$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' launcher/AndroidManifest.xml)
+          TAG="v${VN#v}"
+          VER_APK="launcher/build/LumiereTV-${TAG}.apk"
+          cp launcher/build/LumiereTV.apk "$VER_APK"
           gh release delete latest -y --cleanup-tag 2>/dev/null || true
-          gh release create latest launcher/build/LumiereTV.apk -t "Lumiere TV $VN (latest build)" \
-            -n "Lumiere TV $VN, built automatically from commit ${GITHUB_SHA::7}. Install via mac/install-lumiere.command or windows/install-lumiere.bat."
+          gh release create latest launcher/build/LumiereTV.apk "$VER_APK" -t "Lumiere TV $TAG" \
+            -n "Lumiere TV $TAG, built automatically from commit ${GITHUB_SHA::7}. Install via mac/install-lumiere.command or windows/install-lumiere.bat."
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" launcher/build/LumiereTV.apk "$VER_APK" -t "Lumiere TV $TAG" \
+              -n "Lumiere TV $TAG (archived release from commit ${GITHUB_SHA::7})."
+          fi
       - name: Remove the release key
         if: always()
         run: rm -rf "$HOME/.config/lumiere-kit/signing"

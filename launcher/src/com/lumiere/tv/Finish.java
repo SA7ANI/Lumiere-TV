@@ -36,12 +36,14 @@ final class Finish {
 
     static final String P_KIND = "finish";
     static final String P_GLASS_TINT = "liquid_glass_tint";
+    static final String P_CRYSTAL_TINT = "crystal_tint";
     static final int FROST = 0, CRYSTAL = 1, BASALT = 2, LIQUID_GLASS = 3;
     /** Names, like the themes': the same in every language. */
     static final String[] NAMES = {"Frost", "Crystal", "Basalt", "Liquid Glass"};
 
     static int kind = FROST;
     static int glassTint = 35;
+    static int crystalTint = 35;
 
     static boolean isGlass() { return kind == CRYSTAL || kind == LIQUID_GLASS; }
 
@@ -55,6 +57,7 @@ final class Finish {
     static void load(Context c) {
         kind = of(c);
         glassTint = clampTint(U.prefs(c).getInt(P_GLASS_TINT, 35));
+        crystalTint = clampTint(U.prefs(c).getInt(P_CRYSTAL_TINT, 35));
         if (!isGlass()) Arrays.fill(SHADERS, null); // they hold the pictures
     }
 
@@ -104,6 +107,18 @@ final class Finish {
     /** How strongly a card's own picture shows: more through Crystal/Liquid Glass, not through stone. */
     static float art(float frost) {
         return kind == LIQUID_GLASS ? Math.min(1f, frost * 1.65f) : kind == CRYSTAL ? Math.min(1f, frost * 1.5f) : kind == BASALT ? 0f : frost;
+    }
+
+    /**
+     * Over an app's picture, on the dock and in All apps: in Frost a thin light edge and nothing else (1.9.2).
+     * Crystal/Liquid Glass and Basalt draw their own.
+     */
+    static Drawable tile(View host, float radiusDp, float edgeDp, int edge) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(0);
+        g.setCornerRadius(V.dpf(radiusDp));
+        g.setStroke(Math.max(1, V.dp(edgeDp)), edge);
+        return cap(host, V.dpf(radiusDp), g);
     }
 
     /** The dark veil over that picture, lighter for Crystal/Liquid Glass and gone for Basalt. */
@@ -437,6 +452,7 @@ final class Finish {
         private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint mesh = new Paint(Paint.FILTER_BITMAP_FLAG);
         private final RectF box = new RectF();
+        private final RectF glowBox = new RectF();
         private final int[] loc = new int[2];
         private final Matrix m = new Matrix();
 
@@ -469,6 +485,9 @@ final class Finish {
         void setRing(boolean ring) {
             if (this.ring != ring) {
                 this.ring = ring;
+                if (w > 0 && h > 0 && look == CARD) {
+                    shadow = (MESH && !lowRam && ring) ? shadow(0.46f, V.dpf(14), V.dpf(6)) : null;
+                }
                 invalidateSelf();
             }
         }
@@ -483,16 +502,36 @@ final class Finish {
             if (shadow != null && c.isHardwareAccelerated() && !clipped()) { mesh.setShader(null); mesh.setColorFilter(null); mesh.setAlpha(255); shadow.draw(c, mesh); }
             if (kind == BASALT) stone(c); else glass(c);
             if (look == FOCUSED || ring) {
-                if (kind == LIQUID_GLASS) stroke(c, V.dpf(1.0f), null, 0x70FFFFFF);
-                else stroke(c, V.dpf(1.5f), null, V.FOCUS);
+                if (kind == LIQUID_GLASS) {
+                    LinearGradient focRim = new LinearGradient(0, 0, w, h,
+                            new int[] {0xE8FFFFFF, 0x68FFFFFF, 0x48FFFFFF, 0xB0FFFFFF},
+                            new float[] {0f, 0.35f, 0.65f, 1f}, Shader.TileMode.CLAMP);
+                    stroke(c, Math.max(1f, V.dpf(1.1f)), focRim, 0xCCFFFFFF);
+                } else {
+                    stroke(c, V.dpf(1.0f), null, V.FOCUS);
+                }
             }
             c.restoreToCount(s);
         }
 
-        /** The shadow falls outside the view: none where its parent would cut it off. */
+        /** The shadow falls outside the view: none where its layer or any clipping ancestor would cut it off. */
         private boolean clipped() {
-            android.view.ViewParent p = host.getParent();
-            return p instanceof android.view.ViewGroup && ((android.view.ViewGroup) p).getClipChildren();
+            if (host.getLayerType() != View.LAYER_TYPE_NONE) return true;
+            float pad = V.dpf(18);
+            float l = 0, t = 0, r = w, b = h;
+            View child = host;
+            for (android.view.ViewParent p = child.getParent(); p instanceof android.view.ViewGroup; p = p.getParent()) {
+                android.view.ViewGroup vg = (android.view.ViewGroup) p;
+                float dx = child.getLeft() - vg.getScrollX();
+                float dy = child.getTop() - vg.getScrollY();
+                l += dx; t += dy; r += dx; b += dy;
+                if ((vg.getClipChildren() || vg.getClipToOutline())
+                        && (l - pad < 0 || t - pad < 0 || r + pad > vg.getWidth() || b + pad > vg.getHeight())) {
+                    return true;
+                }
+                child = vg;
+            }
+            return false;
         }
 
         /** Everything that only depends on the size. */
@@ -502,12 +541,12 @@ final class Finish {
             r = Math.min(radius, Math.min(w, h) / 2f);
             boolean stone = kind == BASALT;
             boolean solid = look != RIM && look != CAP;
-            shadow = null;
+            shadow = (MESH && !lowRam && (look == FOCUSED || (look == CARD && ring)))
+                    ? shadow(0.46f, V.dpf(14), V.dpf(6)) : null;
             lens = null;
             light = null;
-            if (MESH && solid && kind != LIQUID_GLASS && !lowRam) shadow = shadow(stone ? 0.50f : 0.28f, V.dpf(stone ? 4.5f : 4f), V.dpf(stone ? 2.5f : 2f));
             if (stone) {
-                float lift = look == FOCUSED ? 17 : look == PANEL ? 2 : 0;
+                float lift = look == FOCUSED ? 20 : look == PANEL ? 2 : 0;
                 body = new LinearGradient(0, 0, 0, h, grey(29 + lift), grey(19 + lift), Shader.TileMode.CLAMP);
                 BitmapShader g = new BitmapShader(grain(), Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
                 grained = g;
@@ -516,7 +555,7 @@ final class Finish {
             }
             float most = Math.min(w, h) / 2f * 0.72f;
             float wide = Math.min(most, V.dpf(look == DOCK ? 15 : look == PANEL || look == RIM ? 14 : look == CAP ? 5 : 11));
-            if (MESH && !(kind == LIQUID_GLASS && look == CARD)) {
+            if (MESH && !lowRam && !(kind == LIQUID_GLASS && look == CARD)) {
                 if (look != CARD && look != CAP) lens = lens(wide);
                 light = light(wide);
             }
@@ -587,8 +626,8 @@ final class Finish {
         private void glass(Canvas c) {
             boolean hw = c.isHardwareAccelerated();
             host.getLocationInWindow(loc);
-            if (kind == LIQUID_GLASS && look != CAP && look != CARD && look != RIM) {
-                drawLiquidFallback(c, hw);
+            if (kind == LIQUID_GLASS && look != CAP && look != RIM) {
+                if (!hw || !drawLiquidShader(c)) drawLiquidFallback(c, hw);
                 return;
             }
             if (look == PANEL || look == RIM) {
@@ -615,45 +654,73 @@ final class Finish {
                     }
                 }
                 if (look == PANEL) {
+                    float ct = clampTint(crystalTint) / 100f;
                     flat.setShader(null);
-                    flat.setColor(art == null ? 0xF2131822 : Math.round(255 * (0.60f + 0.27f * lightBehind())) << 24 | 0x0A0E16);
+                    flat.setColor(art == null ? 0xF2131822 : Math.round(255 * (0.22f + 0.40f * ct + 0.12f * lightBehind())) << 24 | 0x0A0E16);
                     c.drawRoundRect(box, r, r, flat);
                 }
             } else if (look == CARD) {
-                Bitmap art = kind == LIQUID_GLASS && homeBehind(host.getContext())
-                        ? Glass.latestBlurred() : null;
-                if (art != null && !art.isRecycled()) {
-                    if (shaderArt != art || shaderArtRef == null) {
-                        shaderArt = art;
-                        shaderArtRef = new BitmapShader(art, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
-                    }
-                    toHost(m, U.W / (float) art.getWidth(), U.H / (float) art.getHeight());
-                    shaderArtRef.setLocalMatrix(m);
-                    fill.setShader(shaderArtRef);
-                    c.drawRoundRect(box, r, r, fill);
-                    float t = clampTint(glassTint) / 100f;
-                    int dimA = Math.round(255 * (0.14f + 0.42f * t));
-                    flat.setShader(null);
-                    flat.setColor((dimA << 24) | 0x0E131D);
-                    c.drawRoundRect(box, r, r, flat);
-                    if (sheen != null) {
-                        fill.setShader(sheen);
+                if (kind == CRYSTAL && homeBehind(host.getContext())) {
+                    float ct = clampTint(crystalTint) / 100f;
+                    Bitmap art = Glass.soft();
+                    if (art != null && !art.isRecycled()) {
+                        BitmapShader s = shader(2, art);
+                        toHost(m, U.W / (float) art.getWidth(), U.H / (float) art.getHeight());
+                        s.setLocalMatrix(m);
+                        fill.setShader(s);
+                        fill.setAlpha(255);
                         c.drawRoundRect(box, r, r, fill);
                     }
-                    stroke(c, V.dpf(0.9f), null, 0x55FFFFFF);
-                    return;
-                }
-                flat.setShader(null);
-                flat.setColor(kind == LIQUID_GLASS ? 0x660E131D : 0x9E121722);
-                c.drawRoundRect(box, r, r, flat);
-                if (kind == LIQUID_GLASS) {
-                    stroke(c, V.dpf(0.9f), null, 0x55FFFFFF);
-                    return;
+                    if (lens != null && hw) bend(c);
+                    flat.setShader(null);
+                    flat.setColor(Math.round(255 * (0.18f + 0.36f * ct + 0.12f * lightBehind())) << 24 | 0x0A0E16);
+                    c.drawRoundRect(box, r, r, flat);
+                } else {
+                    Bitmap art = kind == LIQUID_GLASS && homeBehind(host.getContext())
+                            ? (glassTint >= 30 ? Glass.latestBlurred() : Glass.soft()) : null;
+                    if (art != null && !art.isRecycled()) {
+                        if (shaderArt != art || shaderArtRef == null) {
+                            shaderArt = art;
+                            shaderArtRef = new BitmapShader(art, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+                        }
+                        toHost(m, U.W / (float) art.getWidth(), U.H / (float) art.getHeight());
+                        shaderArtRef.setLocalMatrix(m);
+                        fill.setShader(shaderArtRef);
+                        c.drawRoundRect(box, r, r, fill);
+                        float t = clampTint(glassTint) / 100f;
+                        int dimA = Math.round(255 * (0.14f + 0.42f * t));
+                        flat.setShader(null);
+                        flat.setColor((dimA << 24) | 0x0E131D);
+                        c.drawRoundRect(box, r, r, flat);
+                        if (sheen != null) {
+                            fill.setShader(sheen);
+                            c.drawRoundRect(box, r, r, fill);
+                        }
+                        stroke(c, V.dpf(0.9f), null, 0x55FFFFFF);
+                        return;
+                    }
+                    flat.setShader(null);
+                    flat.setColor(kind == LIQUID_GLASS ? 0x660E131D : 0x9E121722);
+                    c.drawRoundRect(box, r, r, flat);
+                    if (kind == LIQUID_GLASS) {
+                        stroke(c, V.dpf(0.9f), null, 0x55FFFFFF);
+                        return;
+                    }
                 }
             } else if (look != CAP) {
+                float ct = clampTint(crystalTint) / 100f;
+                Bitmap art = homeBehind(host.getContext()) ? Glass.soft() : null;
+                if (art != null && !art.isRecycled()) {
+                    BitmapShader s = shader(2, art);
+                    toHost(m, U.W / (float) art.getWidth(), U.H / (float) art.getHeight());
+                    s.setLocalMatrix(m);
+                    fill.setShader(s);
+                    fill.setAlpha(255);
+                    c.drawRoundRect(box, r, r, fill);
+                }
                 if (lens != null && hw) bend(c);
-                float want = tint(lightBehind()) * (look == DOCK ? 0.42f : 1f);
-                if (dark < 0 || Math.abs(want - dark) < 0.01f) {
+                float want = 0.20f + 0.40f * ct + 0.12f * lightBehind();
+                if (lowRam || dark < 0 || Math.abs(want - dark) < 0.01f) {
                     dark = want;
                 } else { // over a few frames, so a new picture doesn't make it jump
                     dark += (want - dark) * 0.3f;
@@ -677,10 +744,16 @@ final class Finish {
                 mesh.setAlpha(255);
                 light.draw(c, mesh);
             }
-            if (look != FOCUSED && !ring) stroke(c, Math.max(1.5f, V.dpf(look == CAP ? 0.8f : 0.95f)), rimLight, look == PANEL || look == RIM ? 0xC8FFFFFF : 0xFFFFFFFF);
+            if (look != FOCUSED && !ring) stroke(c, Math.max(1f, V.dpf(look == CAP ? 0.65f : 0.8f)), rimLight, look == PANEL || look == RIM ? 0x48FFFFFF : 0x55FFFFFF);
         }
 
         private static volatile boolean shaderBroken;
+        private static final android.graphics.ColorMatrixColorFilter LIQUID_SAT;
+        static {
+            android.graphics.ColorMatrix cm = new android.graphics.ColorMatrix();
+            cm.setSaturation(1.24f);
+            LIQUID_SAT = new android.graphics.ColorMatrixColorFilter(cm);
+        }
         private android.graphics.RuntimeShader liquidShader;
 
         private static final String LIQUID_GLASS_AGSL =
@@ -713,9 +786,9 @@ final class Finish {
                 + "            col = (blurMix > 0.01) ? mix(clearCol, blurred.eval(coord).rgb, blurMix) : clearCol;\n"
                 + "        }\n"
                 + "        lum = dot(col, float3(0.2126, 0.7152, 0.0722));\n"
-                + "        col = clamp(mix(float3(lum), col, 1.18), float3(0.0), float3(1.0));\n"
-                + "        float topBounce = smoothstep(0.0, size.y * 0.45, size.y - coord.y) * 0.015;\n"
-                + "        col = col * (1.0 - dimAmount - smoothstep(0.58, 0.96, lum) * 0.22) + float3(topBounce);\n"
+                + "        col = clamp(mix(float3(lum), col, 1.24), float3(0.0), float3(1.0));\n"
+                + "        float topBounce = smoothstep(0.0, size.y * 0.45, size.y - coord.y) * 0.035;\n"
+                + "        col = col * (1.0 - dimAmount - smoothstep(0.30, 0.88, lum) * 0.28) + float3(topBounce);\n"
                 + "        return half4(half3(clamp(col, float3(0.0), float3(1.0)) * cov), half(cov));\n"
                 + "    }\n"
                 + "    float dx = sdRoundBox(p + float2(1.0, 0.0), halfB, radius) - d;\n"
@@ -736,22 +809,22 @@ final class Finish {
                 + "    }\n"
                 + "    col = (blurMix > 0.01) ? mix(clearCol, blurred.eval(cG).rgb, blurMix) : clearCol;\n"
                 + "    lum = dot(col, float3(0.2126, 0.7152, 0.0722));\n"
-                + "    col = clamp(mix(float3(lum), col, 1.18), float3(0.0), float3(1.0));\n"
-                + "    float topBounce = smoothstep(0.0, size.y * 0.45, size.y - coord.y) * 0.015;\n"
-                + "    col = col * (1.0 - dimAmount - smoothstep(0.58, 0.96, lum) * 0.22) + float3(topBounce);\n"
+                + "    col = clamp(mix(float3(lum), col, 1.24), float3(0.0), float3(1.0));\n"
+                + "    float topBounce = smoothstep(0.0, size.y * 0.45, size.y - coord.y) * 0.035;\n"
+                + "    col = col * (1.0 - dimAmount - smoothstep(0.30, 0.88, lum) * 0.28) + float3(topBounce);\n"
                 + "    float2 lightDir = normalize(float2(-0.6, -0.8));\n"
                 + "    float facing = dot(n, -lightDir);\n"
                 + "    float fPos = max(facing, 0.0);\n"
                 + "    float fNeg = max(-facing, 0.0);\n"
                 + "    float lobeF = fPos * fPos * fPos;\n"
                 + "    float lobeB = fNeg * fNeg * fNeg;\n"
-                + "    float bandW = clamp(bevel * 0.42, 4.0, 10.0);\n"
-                + "    float glowIn = clamp((-d - 1.2) / 2.0, 0.0, 1.0);\n"
+                + "    float bandW = clamp(bevel * 0.55, 5.0, 14.0);\n"
+                + "    float glowIn = clamp((-d - 1.2) / 2.2, 0.0, 1.0);\n"
                 + "    float gT = clamp(1.0 - (-d - 2.2) / bandW, 0.0, 1.0);\n"
                 + "    float glow = glowIn * gT * gT * cov;\n"
-                + "    float hair = clamp(1.0 - abs(d + 1.1) / 1.0, 0.0, 1.0) * cov;\n"
-                + "    float rimStrength = 0.38 + 0.42 * max(lobeF, lobeB);\n"
-                + "    col += float3(glow * (0.04 + 0.12 * lobeF + 0.05 * lobeB));\n"
+                + "    float hair = clamp(1.0 - abs(d + 1.0) / 1.1, 0.0, 1.0) * cov;\n"
+                + "    float rimStrength = 0.10 + 0.28 * lobeF + 0.14 * lobeB;\n"
+                + "    col += float3(glow * (0.015 + 0.07 * lobeF + 0.03 * lobeB));\n"
                 + "    col = mix(col, float3(1.0), hair * rimStrength);\n"
                 + "    col = clamp(col, float3(0.0), float3(1.0));\n"
                 + "    return half4(half3(col * cov), half(cov));\n"
@@ -764,35 +837,84 @@ final class Finish {
         private float shaderScaleX = -1f, shaderScaleY = -1f;
 
         private void drawLiquidFallback(Canvas c, boolean hw) {
-            Bitmap art = homeBehind(host.getContext())
-                    ? (glassTint >= 25 ? Glass.latestBlurred() : Glass.soft()) : null;
-            if (art == null || art.isRecycled()) art = Glass.latestBlurred();
-            if (art != null && !art.isRecycled()) {
-                if (shaderArt != art || shaderArtRef == null) {
-                    shaderArt = art;
-                    shaderArtRef = new BitmapShader(art, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+            Bitmap softArt = homeBehind(host.getContext()) ? (lowRam ? Glass.latestBlurred() : Glass.soft()) : null;
+            Bitmap blurArt = homeBehind(host.getContext()) ? Glass.latestBlurred() : null;
+            if (softArt == null || softArt.isRecycled()) softArt = blurArt;
+            if (softArt != null && !softArt.isRecycled()) {
+                float t = clampTint(glassTint) / 100f;
+                float curve = (float) Math.pow(t, 0.55);
+                float blurMix = look == PANEL ? 0.28f + curve * 0.72f : 0.22f + curve * 0.78f;
+                fill.setFilterBitmap(true);
+                fill.setColorFilter(LIQUID_SAT);
+                if (shaderArt != softArt || shaderArtRef == null) {
+                    shaderArt = softArt;
+                    shaderArtRef = new BitmapShader(softArt, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
                 }
-                toHost(m, U.W / (float) art.getWidth(), U.H / (float) art.getHeight());
+                toHost(m, U.W / (float) softArt.getWidth(), U.H / (float) softArt.getHeight());
                 shaderArtRef.setLocalMatrix(m);
                 fill.setShader(shaderArtRef);
+                fill.setAlpha(255);
                 c.drawRoundRect(box, r, r, fill);
-                float t = clampTint(glassTint) / 100f;
-                float clearDim = look == PANEL ? 0.18f : 0.14f;
-                float tintedDim = look == PANEL ? 0.56f : 0.48f;
+                if (!lowRam && blurArt != null && !blurArt.isRecycled() && blurArt != softArt && blurMix > 0.02f) {
+                    if (shaderBlur != blurArt || shaderBlurRef == null) {
+                        shaderBlur = blurArt;
+                        shaderBlurRef = new BitmapShader(blurArt, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+                    }
+                    toHost(m, U.W / (float) blurArt.getWidth(), U.H / (float) blurArt.getHeight());
+                    shaderBlurRef.setLocalMatrix(m);
+                    fill.setShader(shaderBlurRef);
+                    fill.setAlpha(Math.round(255 * Math.min(1f, blurMix)));
+                    c.drawRoundRect(box, r, r, fill);
+                    fill.setAlpha(255);
+                }
+                fill.setColorFilter(null);
+                float clearDim = look == PANEL ? 0.22f : 0.24f;
+                float tintedDim = look == PANEL ? 0.56f : 0.54f;
                 float dim = clearDim + (tintedDim - clearDim) * t;
                 flat.setShader(null);
-                flat.setColor((Math.round(255 * dim) << 24) | 0x0A0E16);
+                flat.setColor(Math.round(255 * Math.min(0.80f, dim)) << 24);
                 c.drawRoundRect(box, r, r, flat);
             } else {
                 flat.setShader(null);
                 flat.setColor(look == PANEL ? 0xE6101520 : 0xB80E131D);
                 c.drawRoundRect(box, r, r, flat);
             }
-            flat.setShader(sheen);
-            flat.setColor(look == FOCUSED ? 0xFFFFFFFF : 0x99FFFFFF);
-            c.drawRoundRect(box, r, r, flat);
+            if (look == FOCUSED) {
+                flat.setShader(new LinearGradient(0, 0, 0, h,
+                        new int[] {0x1AFFFFFF, 0x04FFFFFF}, null, Shader.TileMode.CLAMP));
+                flat.setColor(0xFFFFFFFF);
+                c.drawRoundRect(box, r, r, flat);
+            }
+            if (light != null && hw) {
+                mesh.setShader(null);
+                mesh.setColorFilter(null);
+                mesh.setAlpha(look == FOCUSED ? 44 : 26);
+                light.draw(c, mesh);
+                mesh.setAlpha(255);
+            } else if (look != CAP) {
+                Shader cornerGlow = new LinearGradient(0, 0, w, h,
+                        new int[] {0x78FFFFFF, 0x00FFFFFF, 0x00FFFFFF, 0x60FFFFFF},
+                        new float[] {0f, 0.28f, 0.72f, 1f}, Shader.TileMode.CLAMP);
+                line.setShader(cornerGlow);
+                line.setColor(0xFFFFFFFF);
+                float maxIns = Math.min(w, h) * 0.26f;
+                float[] insArr = {V.dpf(1.5f), V.dpf(3.0f)};
+                float[] swArr = {V.dpf(2.4f), V.dpf(3.2f)};
+                int[] aArr = look == FOCUSED ? new int[] {36, 18} : new int[] {16, 7};
+                for (int i = 0; i < 2; i++) {
+                    float ins = insArr[i];
+                    if (ins >= maxIns) break;
+                    line.setStrokeWidth(swArr[i]);
+                    line.setAlpha(aArr[i]);
+                    glowBox.set(box.left + ins, box.top + ins, box.right - ins, box.bottom - ins);
+                    c.drawRoundRect(glowBox, Math.max(0f, r - ins), Math.max(0f, r - ins), line);
+                }
+                line.setAlpha(255);
+            }
             if (look != FOCUSED && !ring) {
-                stroke(c, Math.max(1.5f, V.dpf(0.95f)), rimLight, 0xD8FFFFFF);
+                stroke(c, Math.max(1f, V.dpf(0.85f)), new LinearGradient(0, 0, w, h,
+                        new int[] {0x44FFFFFF, 0x10FFFFFF, 0x0CFFFFFF, 0x36FFFFFF},
+                        new float[] {0f, 0.30f, 0.70f, 1f}, Shader.TileMode.CLAMP), 0xFFFFFFFF);
             }
         }
 
@@ -844,18 +966,30 @@ final class Finish {
                     shaderTint = glassTint;
                     liquidShader.setFloatUniform("size", (float) w, (float) h);
                     liquidShader.setFloatUniform("radius", r);
-                    float bevel = Math.min(Math.min(w, h) * 0.44f, V.dpf(16f));
+                    float bevel = Math.min(Math.min(w, h) * (look == CARD ? 0.38f : 0.46f), V.dpf(look == CARD ? 14f : 18f));
                     liquidShader.setFloatUniform("bevel", Math.max(6f, bevel));
-                    liquidShader.setFloatUniform("refractPx", V.dpf(14f));
-                    liquidShader.setFloatUniform("dispersion", (lowRam || look == DOCK || look == PANEL) ? 0f : 0.24f);
+                    liquidShader.setFloatUniform("refractPx", V.dpf(look == CARD ? 12f : 16f));
+                    liquidShader.setFloatUniform("dispersion", (lowRam || look == DOCK || look == PANEL || look == CARD) ? 0f : 0.24f);
                     float t = clampTint(glassTint) / 100f;
-                    liquidShader.setFloatUniform("blurMix", look == PANEL ? Math.max(0.55f, 0.45f + t * 0.50f) : 0.42f + t * 0.52f);
-                    float clearDim = look == PANEL ? 0.16f : 0.12f;
-                    float tintedDim = look == PANEL ? 0.50f : 0.44f;
+                    float curve = (float) Math.pow(t, 0.55);
+                    liquidShader.setFloatUniform("blurMix", look == PANEL ? 0.24f + curve * 0.76f : 0.18f + curve * 0.82f);
+                    float clearDim = look == PANEL ? 0.22f : 0.18f;
+                    float tintedDim = look == PANEL ? 0.56f : 0.48f;
                     liquidShader.setFloatUniform("dimAmount", clearDim + (tintedDim - clearDim) * t);
                 }
                 fill.setShader(liquidShader);
                 c.drawRoundRect(box, r, r, fill);
+                if (look == FOCUSED) {
+                    flat.setShader(new LinearGradient(0, 0, 0, h,
+                            new int[] {0x1AFFFFFF, 0x04FFFFFF}, null, Shader.TileMode.CLAMP));
+                    flat.setColor(0xFFFFFFFF);
+                    c.drawRoundRect(box, r, r, flat);
+                    if (!ring) {
+                        stroke(c, Math.max(1f, V.dpf(1.1f)), new LinearGradient(0, 0, w, h,
+                                new int[] {0xB8FFFFFF, 0x44FFFFFF, 0x38FFFFFF, 0x88FFFFFF},
+                                new float[] {0f, 0.35f, 0.65f, 1f}, Shader.TileMode.CLAMP), 0xFFFFFFFF);
+                    }
+                }
                 return true;
             } catch (Throwable t) {
                 shaderBroken = true;
@@ -875,7 +1009,11 @@ final class Finish {
                 shadedY = loc[1];
                 if (haze == null || haze.length != lens.color.length) haze = new int[lens.color.length];
                 for (int j = 0; j < lens.rings; j++) {
-                    int a = j == 0 || j == lens.rings - 1 ? 0 : j == lens.rings - 2 ? 170 : 255;
+                    float fade = j == 0 || j == lens.rings - 1 ? 0f
+                            : j == 1 ? 0.65f
+                            : j == 2 ? 0.95f
+                            : Math.max(0f, 1f - (j - 2f) / (lens.rings - 3f));
+                    int a = Math.round(255 * fade * fade);
                     for (int i = 0; i < N; i++) {
                         int o = (j * N + i) * 2;
                         shadeAt(shade, loc[0] + lens.tex[o], loc[1] + lens.tex[o + 1], U.W, U.H, one);
@@ -885,6 +1023,8 @@ final class Finish {
                     }
                 }
             }
+            float t = kind == LIQUID_GLASS ? clampTint(glassTint) / 100f : 0f;
+            float borderScale = kind == LIQUID_GLASS ? (1f - t * 0.45f) : 1f;
             for (int i = 0; i < n; i++) {
                 BitmapShader s = shader(i, pics[i]);
                 m.set(places[i]);
@@ -893,7 +1033,7 @@ final class Finish {
                 s.setLocalMatrix(m);
                 mesh.setShader(s);
                 mesh.setColorFilter(tones[i]);
-                mesh.setAlpha(Math.round(255 * strength[i]));
+                mesh.setAlpha(Math.round(255 * strength[i] * borderScale));
                 lens.draw(c, mesh);
                 pics[i] = null;
             }
@@ -903,7 +1043,7 @@ final class Finish {
             lens.tex = null;
             mesh.setShader(null);
             mesh.setColorFilter(null);
-            mesh.setAlpha(255);
+            mesh.setAlpha(kind == LIQUID_GLASS ? Math.round(255 * (0.45f * (1f - t * 0.65f))) : 255);
             mesh.setXfermode(ADD);
             lens.draw(c, mesh);
             mesh.setXfermode(null);
@@ -979,7 +1119,7 @@ final class Finish {
     /** Whether Home's picture is what lies behind this screen's panels (not a channel, or a service's own backdrop). */
     private static boolean homeBehind(Context c) {
         for (int i = 0; c != null && i < 8; i++) {
-            if (c instanceof HomeActivity || c instanceof AllAppsActivity) return true;
+            if (c instanceof HomeActivity || c instanceof AllAppsActivity || c instanceof RecentsActivity || c instanceof GuideActivity || c instanceof ServiceActivity || c instanceof SportsHubActivity) return true;
             if (c instanceof SettingsActivity) return HomeActivity.onScreen();
             if (c instanceof android.app.Activity || !(c instanceof android.content.ContextWrapper)) return false;
             c = ((android.content.ContextWrapper) c).getBaseContext();

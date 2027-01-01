@@ -163,6 +163,13 @@ final class Img {
         DECODE.add(uri + "@" + reqW + (download ? "" : "#disk"), prio, w, new Want(c.getApplicationContext(), uri, reqW, download));
     }
 
+    /** Only downloads a picture to the TV's storage, after everything else, and makes nothing ready in memory (1.9.2, low-RAM TVs). */
+    static void toDisk(Context c, String uri) {
+        if (TextUtils.isEmpty(uri) || !uri.startsWith("http")) return;
+        start(c);
+        FETCH.forward(uri, Lane.AHEAD, new ArrayList<>(), new Want(c.getApplicationContext(), uri, 0, true));
+    }
+
     /**
      * Nothing is wanted for {@code target} any more (a card taken off its row): its requests are let go, and an
      * answer already on its way is dropped (1.6.0-beta.3).
@@ -360,14 +367,18 @@ final class Img {
             BitmapFactory.Options o = new BitmapFactory.Options();
             o.inJustDecodeBounds = true;
             BitmapFactory.decodeFile(f.getAbsolutePath(), o);
+            final String mime = o.outMimeType;
             int sample = 1;
             while (o.outWidth / (sample * 2) >= reqW) sample *= 2;
             o = new BitmapFactory.Options();
             o.inSampleSize = sample;
             // Use 16-bit RGB_565 for opaque non-PNG images when enabled (50% less RAM on low-end TVs); PNGs keep ARGB_8888 alpha.
-            boolean use565 = rgb565 && !"image/png".equalsIgnoreCase(o.outMimeType);
+            boolean use565 = rgb565 && !"image/png".equalsIgnoreCase(mime);
             o.inPreferredConfig = use565 ? Bitmap.Config.RGB_565 : Bitmap.Config.ARGB_8888;
             Bitmap b = BitmapFactory.decodeFile(f.getAbsolutePath(), o);
+            if (b != null && !"image/png".equalsIgnoreCase(mime)) {
+                b = applyExifOrientation(f.getAbsolutePath(), b);
+            }
             // Power-of-two sampling can leave a picture far bigger than needed (a 2000 px poster for a
             // 160 px card); scale it to the exact size so memory matches what's on screen.
             if (b != null && b.getWidth() > reqW * 1.2f) {
@@ -382,6 +393,48 @@ final class Img {
             return b;
         } catch (Throwable t) {
             Log.w(TAG, "image load failed: " + t.getClass().getSimpleName()); // never the link: it can carry a login
+            return null;
+        }
+    }
+
+    private static Bitmap applyExifOrientation(String path, Bitmap b) {
+        try {
+            android.media.ExifInterface exif = new android.media.ExifInterface(path);
+            int ori = exif.getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION,
+                    android.media.ExifInterface.ORIENTATION_NORMAL);
+            android.graphics.Matrix m = new android.graphics.Matrix();
+            switch (ori) {
+                case android.media.ExifInterface.ORIENTATION_ROTATE_90: m.postRotate(90); break;
+                case android.media.ExifInterface.ORIENTATION_ROTATE_180: m.postRotate(180); break;
+                case android.media.ExifInterface.ORIENTATION_ROTATE_270: m.postRotate(270); break;
+                case android.media.ExifInterface.ORIENTATION_FLIP_HORIZONTAL: m.postScale(-1, 1); break;
+                case android.media.ExifInterface.ORIENTATION_FLIP_VERTICAL: m.postScale(1, -1); break;
+                case android.media.ExifInterface.ORIENTATION_TRANSPOSE: m.postRotate(90); m.postScale(-1, 1); break;
+                case android.media.ExifInterface.ORIENTATION_TRANSVERSE: m.postRotate(270); m.postScale(-1, 1); break;
+                default: return b;
+            }
+            Bitmap r = Bitmap.createBitmap(b, 0, 0, b.getWidth(), b.getHeight(), m, true);
+            if (r != b) b.recycle();
+            return r;
+        } catch (Throwable ignored) {
+            return b;
+        }
+    }
+
+    /** A picture as it was downloaded, for the phone's page (1.9.2): from the disk, or fetched now. Null: no such picture. */
+    static byte[] bytes(Context c, String uri) {
+        if (TextUtils.isEmpty(uri) || !uri.startsWith("https://")) return null;
+        try {
+            File f = file(c, uri);
+            if (!f.exists() || f.length() == 0) fetch(c, uri, f);
+            try (java.io.FileInputStream in = new java.io.FileInputStream(f);
+                 java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                return out.toByteArray();
+            }
+        } catch (Throwable t) {
             return null;
         }
     }
@@ -698,13 +751,14 @@ final class Img {
             int n = 0;
             for (Iterator<Job> it = jobs.values().iterator(); it.hasNext(); ) {
                 Job j = it.next();
+                final int had = j.waiters.size();
                 for (Iterator<Waiter> wi = j.waiters.iterator(); wi.hasNext(); ) {
                     if (wi.next().owner == owner) {
                         wi.remove();
                         n++;
                     }
                 }
-                if (j.waiters.isEmpty() && !j.running) {
+                if (had > 0 && j.waiters.isEmpty() && !j.running) {
                     it.remove();
                     queued--;
                 }
@@ -716,13 +770,14 @@ final class Img {
             int n = 0;
             for (Iterator<Job> it = jobs.values().iterator(); it.hasNext(); ) {
                 Job j = it.next();
+                final int had = j.waiters.size();
                 for (Iterator<Waiter> wi = j.waiters.iterator(); wi.hasNext(); ) {
                     if (wi.next().target == target) {
                         wi.remove();
                         n++;
                     }
                 }
-                if (j.waiters.isEmpty() && !j.running && !j.key.equals(sparedKey)) {
+                if (had > 0 && j.waiters.isEmpty() && !j.running && !j.key.equals(sparedKey)) {
                     it.remove();
                     queued--;
                 }

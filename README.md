@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="screenshots/lumiere-spotlight-v1.4.png" alt="Lumiere TV Spotlight with full-bleed film artwork above a floating Liquid Glass Cinema Dock" width="100%">
+<img src="screenshots/reddit_v160_hero.jpg" alt="Lumiere TV v1.6.0 Spotlight with full-bleed film artwork above a floating Liquid Glass Cinema Dock" width="100%">
 
 <br>
 
@@ -11,7 +11,7 @@ Zero ads. Zero tracking. Zero accounts. Just your films, shows, Live TV, and app
 
 <br>
 
-[![Release v1.5.6](https://img.shields.io/badge/Release-v1.5.6-E8B47B?style=flat&labelColor=0D1117)](https://github.com/SA7ANI/Lumiere-TV/releases/latest)
+[![Latest Release](https://img.shields.io/github/v/release/SA7ANI/Lumiere-TV?label=Release&style=flat&color=D8B66A&labelColor=0D1117)](https://github.com/SA7ANI/Lumiere-TV/releases/latest)
 [![Downloads](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/SA7ANI/Lumiere-TV/downloads-data/downloads.json&style=flat&color=38BDF8&labelColor=0D1117)](https://github.com/SA7ANI/Lumiere-TV/releases)
 [![Android TV 7.1+](https://img.shields.io/badge/Android%20TV-7.1%2B-34D399?style=flat&labelColor=0D1117)](#what-works-on-each-tv)
 [![Stars](https://img.shields.io/github/stars/SA7ANI/Lumiere-TV?style=flat&label=Stars&color=FBBF24&labelColor=0D1117)](https://github.com/SA7ANI/Lumiere-TV/stargazers)
@@ -19,10 +19,10 @@ Zero ads. Zero tracking. Zero accounts. Just your films, shows, Live TV, and app
 
 <br>
 
-[**Download `LumiereTV.apk` (v1.5.6)**](https://github.com/SA7ANI/Lumiere-TV/releases/latest)
+[**Download `LumiereTV.apk` (v1.6.0)**](https://github.com/SA7ANI/Lumiere-TV/releases/latest) &nbsp;·&nbsp; **Downloader code: `4983740`** (`aftv.news/4983740`)
 
 <sub>
-  <a href="https://raw.githubusercontent.com/SA7ANI/Lumiere-TV/main/screenshots/lumiere-1.6.0.mp4">Watch 1-min Demo</a> &nbsp;·&nbsp;
+  <a href="https://raw.githubusercontent.com/SA7ANI/Lumiere-TV/main/screenshots/lumiere-tv-showcase.mp4">Watch Showcase</a> &nbsp;·&nbsp;
   <a href="#install">Quick Setup</a> &nbsp;·&nbsp;
   <a href="#features">Features</a> &nbsp;·&nbsp;
   <a href="#what-works-on-each-tv">Device Support</a> &nbsp;·&nbsp;
@@ -47,8 +47,8 @@ Lumiere TV turns any Android TV 7.1+ (API 25+) device into a calm, responsive ci
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3>Liquid Glass &amp; 4 Finishes</h3>
-      Real-time refracting <b>Liquid Glass</b> (with a Clear-to-Tinted slider), <b>Frost</b>, <b>Crystal</b>, and <b>Basalt</b>, plus 8 curated themes and artwork-adaptive colours.
+      <h3>Liquid Glass &amp; 3 Finishes</h3>
+      Real-time refracting <b>Liquid Glass</b> (with a Clear-to-Tinted slider), <b>Frost</b>, and <b>Basalt</b>, plus 8 curated themes and artwork-adaptive colours.
     </td>
     <td width="50%" valign="top">
       <h3>Cinema Dock &amp; Control Center</h3>
@@ -80,19 +80,46 @@ Lumiere TV turns any Android TV 7.1+ (API 25+) device into a calm, responsive ci
 <br>
 
 <p align="center">
-  <img src="screenshots/v8-browse.jpg" alt="One shelf at a time on Lumiere TV with Dune: Part Two filling the screen" width="100%">
+  <img src="screenshots/lumiere-tv-showcase.avif" alt="Lumiere TV v1.6.0 animated showcase" width="100%">
   <br>
-  <b>One shelf at a time.</b><br>
-  <sub>Pause on a title and its artwork fills the screen.</sub>
+  <b>Lumiere TV v1.6.0 in motion.</b><br>
+  <sub>6-step Liquid Glass Initial Setup, Lumiere Sports, Nuvio Collections, Control Center Edit Mode, and 8 live themes.</sub>
 </p>
 
 <br>
 
 <p align="center">
-  <img src="screenshots/v6-details.jpg" alt="Details page for Dune: Part Two showing cast, collection, and recommendations" width="100%">
+  <img src="screenshots/reddit_v160_setup.jpg" alt="Lumiere TV 6-Step Liquid Glass Initial Setup Wizard" width="100%">
+  <br>
+  <b>6-Step Liquid Glass Initial Setup.</b><br>
+  <sub>Set up TMDB, Nuvio Connect, PublicMetaDB, Simkl, MDBList, Nuvio Collections, Live TV &amp; Sports, and Theme without digging through Settings.</sub>
+</p>
+
+<br>
+
+<p align="center">
+  <img src="screenshots/reddit_v160_details.jpg" alt="Liquid Glass Details sheet with cast, trailer, and Watchlist actions" width="100%">
   <br>
   <b>Deep title pages.</b><br>
   <sub>Select a director or actor above the title to jump straight into their filmography.</sub>
+</p>
+
+<br>
+
+<p align="center">
+  <img src="screenshots/reddit_v160_sports.jpg" alt="Lumiere Sports 5-sport hub with live match ticker" width="100%">
+  <br>
+  <b>Lumiere Sports Hub.</b><br>
+  <sub>Football, Cricket, F1, MotoGP, and Basketball with live match tickers and nuviosports.xyz QR setup.</sub>
+</p>
+
+<br>
+
+<p align="center">
+  <img src="screenshots/reddit_v160_control_center.jpg" alt="Liquid Glass Control Center with Edit Mode and 1s RAM HUD" width="100%">
+  <br>
+  <b>Control Center &amp; TV Notifications.</b><br>
+  <sub>Resize and reorder tiles in 2D, check live RAM, or dismiss TV alerts from the top-bar Bell pill.</sub>
 </p>
 
 ---
@@ -103,7 +130,7 @@ Lumiere TV turns any Android TV 7.1+ (API 25+) device into a calm, responsive ci
 
 Lumiere follows your TV's language (**English, Dutch, French, German, Italian, Spanish, Portuguese (Brazil), and Polish**).
 
-1. **Install:** Download `LumiereTV.apk` from the [latest release](https://github.com/SA7ANI/Lumiere-TV/releases/latest) and install it on your TV (or run `adb install -r LumiereTV.apk`).
+1. **Install:** Enter Downloader code **`4983740`** (`aftv.news/4983740`) in the **Downloader** app on your TV, or download `LumiereTV.apk` from the [latest release](https://github.com/SA7ANI/Lumiere-TV/releases/latest) (or run `adb install -r LumiereTV.apk`).
 2. **Add TMDB Key:** Open **Lumiere TV** -> **Open setup checklist**. Scan the QR code with a phone on the same Wi-Fi to paste your free [TMDB API key](https://www.themoviedb.org/settings/api), type it on the TV, or [set up from a computer](docs/help-and-privacy.md#install-from-a-computer).
 3. **Optional Permissions:** Set Lumiere as your **Default home app**, enable **Lumiere TV button** in Accessibility, and allow **Continue watching access**. Revisit anytime in **Settings -> Content & system -> Backup & updates -> Setup checklist**.
 
@@ -188,7 +215,7 @@ Open **Settings -> Content & system -> Apps & Live TV -> Open TV guide** and pic
 
 - **2-Category Settings & Bento Groups:** Clean **Appearance** and **Content & system** categories with collapsible Bento groups (*Spotlight filters*, *Dock appearance & behavior*, *Ambient & screensaver*).
 - **Cinema Dock:** Switch between **Icons** and **Banners**, choose **Pill**, **Rounded**, or **Square** shapes with concentric app icons and focus rings, adjust icon size, divider, pinned count (4 to 10), **Auto-hide dock when idle**, **Dock hint caption**, and **One shelf at a time** (or Classic layout).
-- **4 Material Finishes:** **Liquid Glass** (with a **Clear to Tinted** slider), **Frost**, **Crystal**, and **Basalt**.
+- **3 Material Finishes:** **Liquid Glass** (with a **Clear to Tinted** slider), **Frost**, and **Basalt**.
 - **Themes, Size & Motion:** Pick from 8 glass themes, enable **Colours from artwork**, choose **Compact**, **Normal**, or **Large** interface size, or enable **Reduced motion**.
 - **Custom Wallpapers & Icon Packs:** Upload up to 20 wallpapers from your phone or apply Android icon packs and custom tile icons.
 
@@ -224,6 +251,13 @@ Open **Settings -> Content & system -> Apps & Live TV -> Open TV guide** and pic
   <b>Leave the remote on the sofa.</b><br>
   <sub>In Ambient mode, the controls fade and the cinema stays. Press <b>OK</b> on Home to open the title page.</sub>
 </p>
+
+---
+
+## Credits & Acknowledgements
+
+- **Upstream & Foundations:** Forked from [Vesper Home](https://github.com/KC900/vesper-home) by **KC900**, built upon [Horizon Home Kit](https://github.com/jyotiprakash101/horizon-home-kit) and [Veil](https://github.com/trbrnt/Veil) by **trbrnt** (GPL-3.0).
+- **Services & Metadata:** [TMDB](https://www.themoviedb.org) (posters, logos & metadata; not endorsed or certified by TMDB), [PublicMetaDB](https://publicmetadb.com), [Nuvio](https://nuvio.tv), [Simkl](https://simkl.com), and [MDBList](https://mdblist.com).
 
 ---
 

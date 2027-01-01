@@ -109,26 +109,23 @@ final class WeatherGlyph extends View {
     }
 
     private void moon(Canvas c, float cx, float cy, float s) {
-        path.reset();
-        path.addCircle(cx, cy, 7f * s, Path.Direction.CW);
-        cut.reset();
-        cut.addCircle(cx + 3.6f * s, cy - 2.8f * s, 5.8f * s, Path.Direction.CW);
-        path.op(cut, Path.Op.DIFFERENCE);
         fill.setColor(MOON);
+        path.reset();
+        path.moveTo(cx + 1.5f * s, cy - 6.6f * s);
+        path.quadTo(cx - 6.2f * s, cy - 5.2f * s, cx - 5.6f * s, cy + 1.4f * s);
+        path.quadTo(cx - 4.8f * s, cy + 7.2f * s, cx + 2.4f * s, cy + 6.4f * s);
+        path.quadTo(cx + 5.8f * s, cy + 5.8f * s, cx + 6.8f * s, cy + 2.8f * s);
+        path.quadTo(cx + 1.2f * s, cy + 4.4f * s, cx - 1.0f * s, cy + 0.6f * s);
+        path.quadTo(cx - 2.6f * s, cy - 3.2f * s, cx + 1.5f * s, cy - 6.6f * s);
+        path.close();
         c.drawPath(path, fill);
     }
 
     private void cloud(Canvas c, float dx, float dy, int color) {
-        path.reset();
-        r.set(3f + dx, 12.2f + dy, 21f + dx, 19f + dy);
-        path.addRoundRect(r, 3.4f, 3.4f, Path.Direction.CW);
-        cut.reset();
-        cut.addCircle(8.6f + dx, 12.6f + dy, 4.1f, Path.Direction.CW);
-        path.op(cut, Path.Op.UNION);
-        cut.reset();
-        cut.addCircle(14.2f + dx, 10.8f + dy, 5.4f, Path.Direction.CW);
-        path.op(cut, Path.Op.UNION);
         fill.setColor(color);
-        c.drawPath(path, fill);
+        r.set(3f + dx, 12.2f + dy, 21f + dx, 19f + dy);
+        c.drawRoundRect(r, 3.4f, 3.4f, fill);
+        c.drawCircle(8.6f + dx, 12.6f + dy, 4.1f, fill);
+        c.drawCircle(14.2f + dx, 10.8f + dy, 5.4f, fill);
     }
 }

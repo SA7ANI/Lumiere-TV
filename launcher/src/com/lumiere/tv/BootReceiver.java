@@ -16,6 +16,7 @@ public class BootReceiver extends BroadcastReceiver {
         String action = intent.getAction();
         if (!Intent.ACTION_BOOT_COMPLETED.equals(action)
                 && !Intent.ACTION_LOCKED_BOOT_COMPLETED.equals(action)
+                && !Intent.ACTION_USER_UNLOCKED.equals(action)
                 && !"android.intent.action.QUICKBOOT_POWERON".equals(action)) return;
         if (Build.VERSION.SDK_INT >= 24) {
             UserManager um = (UserManager) context.getSystemService(Context.USER_SERVICE);

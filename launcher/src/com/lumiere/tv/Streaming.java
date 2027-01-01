@@ -52,9 +52,13 @@ final class Streaming {
     static final class Row {
         final String title;
         final List<Nuvio.Item> items;
+        final String id, from;
         String moreUrl, moreType;
         Service moreService;
-        Row(String title, List<Nuvio.Item> items) { this.title = title; this.items = items; }
+        Row(String title, List<Nuvio.Item> items) { this(title, items, null, null); }
+        Row(String title, List<Nuvio.Item> items, String id, String from) {
+            this.title = title; this.items = items; this.id = id; this.from = from;
+        }
         Row withMore(String url, String type, Service svc) {
             this.moreUrl = url;
             this.moreType = type;
@@ -385,6 +389,11 @@ final class Streaming {
          * The link that opens a title's page in LumiereTV, as agreed on GitHub #9: both ids when known (the best match),
          * and only real ones. Lumiere keeps "tmdb:603" where a title has no IMDb id. Null without any id.
          */
+        static String ownUri(String scheme, String type, String imdbId) {
+            String imdb = Addons.imdbOf(imdbId);
+            return imdb == null ? null : scheme + "://" + ("series".equals(type) ? "series" : "movie") + "/" + imdb;
+        }
+
         static String lumiereTvUri(String type, String imdbId, long tmdbId) {
             String imdb = Addons.imdbOf(imdbId);
             long tmdb = tmdbId > 0 ? tmdbId : Addons.tmdbOf(imdbId);
@@ -663,6 +672,49 @@ final class Streaming {
         return rows;
     }
 
+    /** Fetches a TMDB-backed Nuvio collection source (LIST, COLLECTION, COMPANY, or DISCOVER). */
+    static Row fetchTmdbFolderRow(Context c, String type, String spec, String title, String rowId) {
+        String k = tmdbKey(c);
+        if (k.isEmpty() || spec == null || spec.isEmpty()) return null;
+        String lang = contentLanguage(c);
+        String mediaPath = "series".equals(type) ? "tv" : "movie";
+        int q = spec.indexOf('?');
+        String head = q >= 0 ? spec.substring(0, q) : spec;
+        String query = q >= 0 ? "&" + spec.substring(q + 1) : "";
+        String url;
+        String arrayKey;
+        String fallbackType = type;
+        boolean paged = false;
+        if (head.startsWith("LIST:")) {
+            url = "https://api.themoviedb.org/3/list/" + head.substring(5) + "?api_key=" + k + "&language=" + lang;
+            arrayKey = "items";
+        } else if (head.startsWith("COLLECTION:")) {
+            url = "https://api.themoviedb.org/3/collection/" + head.substring(11) + "?api_key=" + k + "&language=" + lang;
+            arrayKey = "parts";
+            fallbackType = "movie";
+        } else if (head.startsWith("COMPANY:")) {
+            url = "https://api.themoviedb.org/3/discover/" + mediaPath + "?api_key=" + k + "&language=" + lang
+                    + "&with_companies=" + head.substring(8) + query;
+            arrayKey = "results";
+            paged = true;
+        } else if (head.startsWith("DISCOVER:")) {
+            url = "https://api.themoviedb.org/3/discover/" + mediaPath + "?api_key=" + k + "&language=" + lang + query;
+            arrayKey = "results";
+            paged = true;
+        } else {
+            return null;
+        }
+        String label = title != null && !title.isEmpty() ? title : "TMDB";
+        if (paged) {
+            JSONObject obj = cachedObj(c, url, 6 * 3600_000L);
+            JSONArray a = obj == null ? null : obj.optJSONArray(arrayKey);
+            boolean more = a != null && SeeAll.offeredPages(a.length(), obj.optInt("total_pages"));
+            return new Row(label, parseTmdb(a, fallbackType, null), more ? rowId : null, more ? url : null);
+        }
+        List<Nuvio.Item> items = parseTmdb(cachedGet(c, url, arrayKey), fallbackType, null);
+        return new Row(label, items, items.size() > 10 ? rowId : null, null);
+    }
+
     /**
      * The service's rows in one region. When madeHere isn't null, it also fetches the series and films made in that
      * region and puts those rows there (only rows with enough titles to look like a row). With madeHereLang (one of
@@ -696,48 +748,54 @@ final class Streaming {
                 !also ? null : base + "/discover/movie?api_key=" + k + prov + alsoOrigin
                         + "&sort_by=popularity.desc&vote_count.gte=25&with_runtime.gte=60&without_genres=99"
         };
-        JSONArray[] res = cachedGetAll(c, urls, "results");
+        JSONObject[] res = cachedObjAll(c, urls, 6 * 3600_000L);
         if (madeHere != null) {
-            List<Nuvio.Item> tv = parseTmdb(res[5], "series", s), films = parseTmdb(res[6], "movie", s);
-            String tvUrl = urls[5], filmUrl = urls[6];
-            String tvTitle = LocaleCfg.madeHereTitle("series", region), filmTitle = LocaleCfg.madeHereTitle("movie", region);
+            Row tv = row(LocaleCfg.madeHereTitle("series", region), "series", s, region, urls, res, 5, null);
+            Row films = row(LocaleCfg.madeHereTitle("movie", region), "movie", s, region, urls, res, 6, null);
             if (madeHereLang != null) {
-                // the picked language first; with too few titles in it, all of the region's languages as with Auto
-                List<Nuvio.Item> tvIn = parseTmdb(res[7], "series", s), filmsIn = parseTmdb(res[8], "movie", s);
-                if (tvIn.size() >= LocaleCfg.MADE_HERE_MIN) {
-                    tv = tvIn;
-                    tvUrl = urls[7];
-                    tvTitle = LocaleCfg.madeHereTitle("series", region, madeHereLang);
-                }
-                if (filmsIn.size() >= LocaleCfg.MADE_HERE_MIN) {
-                    films = filmsIn;
-                    filmUrl = urls[8];
-                    filmTitle = LocaleCfg.madeHereTitle("movie", region, madeHereLang);
-                }
+                Row tvIn = row(LocaleCfg.madeHereTitle("series", region, madeHereLang), "series", s, region, urls, res, 7, madeHereLang);
+                Row filmsIn = row(LocaleCfg.madeHereTitle("movie", region, madeHereLang), "movie", s, region, urls, res, 8, madeHereLang);
+                if (tvIn.items.size() >= LocaleCfg.MADE_HERE_MIN) tv = tvIn;
+                if (filmsIn.items.size() >= LocaleCfg.MADE_HERE_MIN) films = filmsIn;
             }
-            if (tv.size() >= LocaleCfg.MADE_HERE_MIN) madeHere.add(new Row(tvTitle, tv).withMore(tvUrl, "series", s));
-            if (films.size() >= LocaleCfg.MADE_HERE_MIN) madeHere.add(new Row(filmTitle, films).withMore(filmUrl, "movie", s));
-            if (also) { // the second country's, after the region's
-                List<Nuvio.Item> tv2 = parseTmdb(res[9], "series", s), films2 = parseTmdb(res[10], "movie", s);
-                if (tv2.size() >= LocaleCfg.MADE_HERE_MIN) madeHere.add(new Row(LocaleCfg.madeHereTitle("series", second), tv2).withMore(urls[9], "series", s));
-                if (films2.size() >= LocaleCfg.MADE_HERE_MIN) madeHere.add(new Row(LocaleCfg.madeHereTitle("movie", second), films2).withMore(urls[10], "movie", s));
+            add(madeHere, tv, LocaleCfg.MADE_HERE_MIN);
+            add(madeHere, films, LocaleCfg.MADE_HERE_MIN);
+            if (also) {
+                add(madeHere, row(LocaleCfg.madeHereTitle("series", second), "series", s, region, urls, res, 9, second), LocaleCfg.MADE_HERE_MIN);
+                add(madeHere, row(LocaleCfg.madeHereTitle("movie", second), "movie", s, region, urls, res, 10, second), LocaleCfg.MADE_HERE_MIN);
             }
         }
         List<Row> rows = new ArrayList<>();
-        add(rows, Tr.s(R.string.st_row_popular_series), parseTmdb(res[0], "series", s), urls[0], "series", s);
-        add(rows, Tr.s(R.string.st_row_popular_movies), parseTmdb(res[1], "movie", s), urls[1], "movie", s);
-        add(rows, Tr.s(R.string.st_row_new_series), parseTmdb(res[2], "series", s), urls[2], "series", s);
-        add(rows, Tr.s(R.string.st_row_new_movies), parseTmdb(res[3], "movie", s), urls[3], "movie", s);
-        add(rows, Tr.s(R.string.st_row_top_rated), parseTmdb(res[4], "movie", s), urls[4], "movie", s);
+        add(rows, row(Tr.s(R.string.st_row_popular_series), "series", s, region, urls, res, 0, null), 1);
+        add(rows, row(Tr.s(R.string.st_row_popular_movies), "movie", s, region, urls, res, 1, null), 1);
+        add(rows, row(Tr.s(R.string.st_row_new_series), "series", s, region, urls, res, 2, null), 1);
+        add(rows, row(Tr.s(R.string.st_row_new_movies), "movie", s, region, urls, res, 3, null), 1);
+        add(rows, row(Tr.s(R.string.st_row_top_rated), "movie", s, region, urls, res, 4, null), 1);
         return rows;
     }
 
-    private static void add(List<Row> rows, String title, List<Nuvio.Item> items) {
-        if (!items.isEmpty()) rows.add(new Row(title, items));
+    private static Row row(String title, String type, Service s, String region, String[] urls, JSONObject[] res, int n, String picked) {
+        JSONArray a = res[n] == null ? null : res[n].optJSONArray("results");
+        boolean more = a != null && SeeAll.offeredPages(a.length(), res[n].optInt("total_pages"));
+        return new Row(title, parseTmdb(a, type, s), more ? region + "." + n + (picked == null ? "" : "." + picked) : null, more ? urls[n] : null)
+                .withMore(urls[n], type, s);
     }
 
-    private static void add(List<Row> rows, String title, List<Nuvio.Item> items, String moreUrl, String moreType, Service s) {
-        if (!items.isEmpty()) rows.add(new Row(title, items).withMore(moreUrl, moreType, s));
+    static JSONArray nextPage(Context c, Row r, int received) {
+        if (r == null || r.from == null) return new JSONArray();
+        return cachedGet(c, r.from + "&page=" + SeeAll.page(received), "results");
+    }
+
+    static List<Nuvio.Item> titles(JSONArray page, Row r, Service s) {
+        return parseTmdb(page, r.items.get(0).type, s);
+    }
+
+    private static void add(List<Row> rows, Row r, int least) {
+        if (r.items.size() >= least) rows.add(r);
+    }
+
+    private static void add(List<Row> rows, String title, List<Nuvio.Item> items) {
+        add(rows, new Row(title, items), 1);
     }
 
     /** Fetches extra TMDB pages (2..maxPage) for a "See all" grid view. */
@@ -848,6 +906,30 @@ final class Streaming {
                     o.optInt("width", 0), o.optDouble("aspect_ratio", 0), o.optInt("vote_count", 0), o.optDouble("vote_average", 0)));
         }
         return Art.backdrop(FilmPictures.choose(list, first));
+    }
+
+    /** Clean widescreen backdrop file paths for a title from TMDB /images, sorted by quality. */
+    static List<String> tmdbBackdrops(Context c, Nuvio.Item it) {
+        List<String> out = new ArrayList<>();
+        String k = tmdbKey(c), title = it == null ? null : it.tmdbPath();
+        if (TextUtils.isEmpty(k) || title == null) return out;
+        String prefLang = LocaleCfg.langCode(contentLanguage(c));
+        JSONArray all = cachedGet(c, "https://api.themoviedb.org/3/" + title
+                + "/images?api_key=" + k + "&include_image_language=" + LocaleCfg.logoLanguages(prefLang), "backdrops");
+        if (all == null || all.length() == 0) return out;
+        for (int i = 0; i < all.length(); i++) {
+            JSONObject o = all.optJSONObject(i);
+            if (o == null) continue;
+            String lang = o.isNull("iso_639_1") ? null : o.optString("iso_639_1", "");
+            if (!TextUtils.isEmpty(lang)) continue;
+            String fp = o.optString("file_path", "");
+            int w = o.optInt("width", 0);
+            double ar = o.optDouble("aspect_ratio", 0);
+            if (!TextUtils.isEmpty(fp) && w >= FilmPictures.MIN_W && ar >= FilmPictures.MIN_ASPECT) {
+                out.add(fp);
+            }
+        }
+        return out;
     }
 
     /** Official 16:9 landscape poster with title artwork (non-null language backdrop from TMDB /images). */
@@ -1507,6 +1589,7 @@ final class Streaming {
     static final class Details {
         String overview, runtimeText, credit, voteText, genres, year, trailerKey, imdbId;
         String ageRating; // see Ratings
+        int minutes;
         /** One short note for the metadata line: "At home since 14 Oct", "New episode …", "Ended" (see Dates). */
         String dateNote;
         /** The collection a film belongs to (TMDB's belongs_to_collection), for "More from …"; 0 when none. */
@@ -1769,6 +1852,7 @@ final class Streaming {
         } else {
             int mins = o.optInt("runtime", 0);
             if (mins > 0) d.runtimeText = mins >= 60 ? Tr.s(R.string.st_runtime_hm, mins / 60, mins % 60) : Tr.s(R.string.st_runtime_m, mins);
+            if (mins > 0 && Dates.isOut(date, today)) d.minutes = mins;
         }
         JSONArray ga = o.optJSONArray("genres");
         if (ga != null && ga.length() > 0) {
@@ -2260,7 +2344,7 @@ final class Streaming {
     // ---------------------------------------------------------------- open in player (Nuvio forks, Stremio, LumiereTV)
 
     static boolean open(Context c, Nuvio.Item it) {
-        return openIn(c, it, U.playerPkg(c));
+        return openIn(c, it, U.playerPkg(c), true);
     }
 
     /** What to say when a title didn't open, so pressing Open never just does nothing. Plain Java. */
@@ -2278,11 +2362,13 @@ final class Streaming {
 
     /** Nuvio, Stremio, LumiereTV, or the app picked as the player: an app a title's page opens in. */
     private static boolean isPlayer(Context c, String pkg) {
-        return U.isNuvioPkg(pkg) || U.isStremioPkg(pkg) || U.LUMIERETV.equals(pkg) || (pkg != null && pkg.equals(U.playerPkg(c)));
+        return U.isNuvioPkg(pkg) || U.isStremioPkg(pkg) || U.LUMIERETV.equals(pkg) || U.isJellyfinPkg(pkg) || U.playerScheme(pkg) != null || (pkg != null && pkg.equals(U.playerPkg(c)));
     }
 
-    /** Opens an app for {@code title}, or says why it didn't open. */
+    /** Opens an app for {@code title}, or says why it didn't open. Jellyfin opens with the title already searched. */
     static boolean openApp(Context c, String pkg, String title) {
+        Intent search = U.isJellyfinPkg(pkg) && !TextUtils.isEmpty(title) ? U.jellyfinSearch(c, pkg, title) : null;
+        if (search != null && Apps.start(c, search)) { Apps.noteLaunch(c, pkg); return true; }
         if (Apps.launchPackage(c, pkg)) return true;
         sayNotOpened(c, pkg, title);
         return false;
@@ -2297,76 +2383,150 @@ final class Streaming {
                 android.widget.Toast.LENGTH_LONG).show();
     }
 
-    /** Opens a title in a specific player package (Nuvio fork, Stremio or LumiereTV). Says so when it can't. */
+    /** Opens a title's page in a specific player package (Nuvio fork, Stremio or LumiereTV). Says so when it can't. */
     static boolean openIn(Context c, Nuvio.Item it, String pkg) {
+        return openIn(c, it, pkg, false);
+    }
+
+    /** What's on its way to a player: the last Open only (1.9.2). */
+    private static final Opening OPENING = new Opening(new Opening.Time() {
+        @Override public void later(Runnable r, long ms) { U.MAIN.postDelayed(r, ms); }
+        @Override public void aside(Runnable r) { U.IO.execute(r); }
+    });
+
+    /** Back, Home, another title, or this screen isn't in front any more: what's still being looked up opens nothing. */
+    static void dropOpening() { OPENING.drop(); }
+
+    private static boolean openIn(Context c, Nuvio.Item it, String pkg, boolean streams) {
         if (it == null) return false;
         final String target = TextUtils.isEmpty(pkg) ? U.playerPkg(c) : pkg;
-        // No player on the TV at all: say so now, before looking the title up and "Opening in Nuvio…".
+        final String what = target + "|" + streams + "|" + it.type + "|" + it.tmdbId + "|" + it.imdbId + "|" + it.key();
+        if (OPENING.waitsFor(what)) return true;
+        OPENING.drop();
         if (isPlayer(c, target) && !U.isInstalled(c.getPackageManager(), target) && U.installedPlayerPkgs(c).isEmpty()) {
             sayNotOpened(c, target, it.title);
             return false;
         }
-        Profiles.claimCwOnOpen(c, it);
-        // Populate discovered Nuvio/Stremio sets on cold start if a saved custom fork package isn't a known prefix.
         if (!U.isNuvioPkg(target) && !U.isStremioPkg(target)) U.installedPlayerPkgs(c);
-        if (U.isStremioPkg(target)) {
+        final Context app = c.getApplicationContext();
+        if (U.isStremioPkg(target) || U.playerScheme(target) != null) {
             if (!TextUtils.isEmpty(it.imdbId) && it.imdbId.startsWith("tt")) {
+                goes(c, it, target);
                 return launchStremio(c, target, it.type, it.imdbId, it.title);
             }
-            if (stremioLaunching) return true;
-            stremioLaunching = true;
-            final Context app = c.getApplicationContext();
-            U.MAIN.post(() -> android.widget.Toast.makeText(app, Tr.s(R.string.st_opening_in, U.playerLabel(app, target)),
-                    android.widget.Toast.LENGTH_SHORT).show());
-            // Resolve IMDb ID from TMDB external_ids off the main thread when launching directly (e.g. long-press).
-            U.IO.execute(() -> {
-                String imdb = null;
-                try {
-                    if (it.tmdbId <= 0) resolveTmdb(app, it);
-                    imdb = resolveImdbId(app, it);
-                } finally {
-                    final String resolved = imdb;
-                    U.MAIN.post(() -> {
-                        stremioLaunching = false;
-                        if (!TextUtils.isEmpty(resolved)) launchStremio(app, target, it.type, resolved, it.title);
-                        else openApp(app, target, it.title);
-                    });
-                }
+            lookUp(app, it, target, what, 0, 0, () -> {
+                if (it.tmdbId <= 0) resolveTmdb(app, it);
+                return resolveImdbId(app, it);
+            }, imdb -> {
+                if (!TextUtils.isEmpty(imdb)) launchStremio(app, target, it.type, imdb, it.title);
+                else openApp(app, target, it.title);
             });
             return true;
         }
+        if (U.isJellyfinPkg(target)) {
+            goes(c, it, target);
+            if (!TextUtils.isEmpty(it.title)) {
+                try {
+                    Intent s = new Intent("android.intent.action.SEARCH").setPackage(target)
+                            .putExtra("query", it.title);
+                    if (Apps.start(c, s)) return true;
+                } catch (Throwable ignored) {}
+            }
+            return openApp(c, target, it.title);
+        }
         if (!U.isNuvioPkg(target) && !U.LUMIERETV.equals(target)) {
+            goes(c, it, target);
             return openApp(c, target, it.title);
         }
         final boolean lumiereTv = U.LUMIERETV.equals(target);
         if (lumiereTv ? LocaleCfg.missesAnId(it.imdbId, it.linkId()) : it.tmdbId <= 0 && TextUtils.isEmpty(it.imdbId)) {
-            // Known only by name (a title from a Stremio add-on list with the add-on's own id): find it on TMDB first.
-            // LumiereTV finds a title by its IMDb id in add-ons and by its TMDB id in playlists, so it gets both.
-            if (titleLaunching) return true;
-            titleLaunching = true;
-            final Context app = c.getApplicationContext();
-            U.MAIN.post(() -> android.widget.Toast.makeText(app, Tr.s(R.string.st_opening_in, U.playerLabel(app, target)),
-                    android.widget.Toast.LENGTH_SHORT).show());
-            U.IO.execute(() -> {
-                String imdb = null;
-                try {
-                    if (lumiereTv && it.tmdbId <= 0) it.tmdbId = Addons.tmdbOf(it.imdbId);
-                    resolveTmdb(app, it);
-                    if (lumiereTv) imdb = resolveImdbId(app, it);
-                } catch (Throwable ignored) {
-                    // opened with what is known, or by name in the app below
-                } finally {
-                    final String found = imdb;
-                    U.MAIN.post(() -> {
-                        titleLaunching = false;
-                        if (lumiereTv || it.tmdbId > 0) launchTitle(app, it, target, found);
-                        else openApp(app, target, it.title);
-                    });
-                }
+            lookUp(app, it, target, what, 0, 0, () -> {
+                if (lumiereTv && it.tmdbId <= 0) it.tmdbId = Addons.tmdbOf(it.imdbId);
+                resolveTmdb(app, it);
+                return lumiereTv ? resolveImdbId(app, it) : null;
+            }, imdb -> {
+                if (lumiereTv || it.tmdbId > 0) launchTitle(app, it, target, imdb);
+                else openApp(app, target, it.title);
             });
             return true;
         }
-        return launchTitle(c, it, target, null);
+        final boolean toStreams = streams && toStreams(c, it, target);
+        if (toStreams && !Streams.now(it)) {
+            lookUp(app, it, target, what, STREAMS_SAY_MS, STREAMS_LOOKUP_MS, () -> resolveImdbId(app, it), imdb -> {
+                if (imdb == null || !startStreams(app, it.title, target, imdb)) launchTitle(app, it, target, null);
+            });
+            return true;
+        }
+        goes(c, it, target);
+        return toStreams && startStreams(c, it.title, target, it.imdbId) || launchTitle(c, it, target, null);
+    }
+
+    private static void goes(Context c, Nuvio.Item it, String target) {
+        Profiles.claimCwOnOpen(c, it);
+        if (isPlayer(c, target)) Opened.note(c, it);
+    }
+
+    private static void lookUp(Context app, Nuvio.Item it, String target, String what, long sayMs, long mostMs, Opening.Lookup lookup, Opening.Open open) {
+        OPENING.after(what, lookup, () -> android.widget.Toast.makeText(app, Tr.s(R.string.st_opening_in, U.playerLabel(app, target)),
+                android.widget.Toast.LENGTH_SHORT).show(), sayMs, mostMs, found -> {
+            goes(app, it, target);
+            open.with(found);
+        });
+    }
+
+    /** When a film goes straight to its list of streams (1.9.2). Plain Java. */
+    static final class Streams {
+        private static final String[][] TO_STREAMS = {{"com.nuvio.tv", "1.1.1"}, {"com.nuvio.tv.test", "1.2.0-arc.6"}};
+
+        static boolean takes(String pkg, String version) {
+            for (String[] a : TO_STREAMS) if (a[0].equals(pkg)) return version != null && !version.isEmpty() && !olderThan(version, a[1]);
+            return false;
+        }
+
+        static boolean olderThan(String version, String min) {
+            if (Updater.Meta.isNewerVersion(version, min)) return true;
+            if (Updater.Meta.isNewerVersion(min, version) || version.indexOf('-') < 0 || min.indexOf('-') < 0) return false;
+            String[] a = build(version), b = build(min);
+            for (int i = 0; i < Math.max(a.length, b.length); i++) {
+                long va = number(a, i), vb = number(b, i);
+                if (va != vb) return va < vb;
+            }
+            return false;
+        }
+
+        private static String[] build(String s) { return s.substring(s.indexOf('-') + 1).replaceAll("^\\D+", "").split("\\D+"); }
+        private static long number(String[] all, int i) { return i >= all.length || all[i].isEmpty() || all[i].length() > 9 ? 0 : Long.parseLong(all[i]); }
+
+        static boolean now(Nuvio.Item it) {
+            return "movie".equals(it.type) && !it.numbered && it.imdbId != null && it.imdbId.matches("tt\\d+");
+        }
+
+        static boolean afterLookup(Nuvio.Item it) {
+            return "movie".equals(it.type) && !it.numbered && !now(it) && it.tmdbId > 0 && !it.guess();
+        }
+    }
+
+    private static final long STREAMS_LOOKUP_MS = 2500, STREAMS_SAY_MS = 600;
+
+    private static boolean toStreams(Context c, Nuvio.Item it, String target) {
+        return (Streams.now(it) || Streams.afterLookup(it) && !TextUtils.isEmpty(tmdbKey(c))) && takesStreams(c, target);
+    }
+
+    static boolean takesStreams(Context c, String target) {
+        String version = null;
+        try { version = c.getPackageManager().getPackageInfo(target, 0).versionName; } catch (Throwable ignored) {}
+        return Streams.takes(target, version);
+    }
+
+    private static boolean startStreams(Context c, String title, String pkg, String imdb) {
+        android.content.pm.ResolveInfo r = c.getPackageManager().resolveActivity(
+                new Intent(Intent.ACTION_VIEW, Uri.parse("nuvio://movie/" + imdb)).setPackage(pkg), android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
+        if (r == null || r.activityInfo == null) return false;
+        Intent i = new Intent().setClassName(pkg, r.activityInfo.name).putExtra("contentId", imdb).putExtra("contentType", "movie")
+                .putExtra("videoId", imdb).putExtra("name", title).putExtra("launchMode", "stream");
+        if (!Apps.start(c, i)) return false;
+        Apps.noteLaunch(c, pkg);
+        return true;
     }
 
     /**
@@ -2393,7 +2553,8 @@ final class Streaming {
     }
 
     private static boolean launchStremio(Context c, String pkg, String type, String imdbId, String title) {
-        String uri = LocaleCfg.stremioUri(type, imdbId);
+        String own = U.playerScheme(pkg);
+        String uri = own != null ? LocaleCfg.ownUri(own, type, imdbId) : LocaleCfg.stremioUri(type, imdbId);
         if (uri != null) {
             Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(uri)).setPackage(pkg);
             if (Apps.start(c, i)) { Apps.noteLaunch(c, pkg); return true; }
@@ -2431,7 +2592,7 @@ final class Streaming {
 
     // ---------------------------------------------------------------- http + disk cache
 
-    private static JSONObject cachedObj(Context c, String url) {
+    static JSONObject cachedObj(Context c, String url) {
         return cachedObj(c, url, 6 * 3600_000L);
     }
 
@@ -2477,7 +2638,14 @@ final class Streaming {
     }
 
     static JSONArray[] cachedGetAll(final Context c, final String[] urls, final String arrayKey, final long maxAgeMs) {
-        final JSONArray[] out = new JSONArray[urls.length];
+        JSONObject[] all = cachedObjAll(c, urls, maxAgeMs);
+        JSONArray[] out = new JSONArray[all.length];
+        for (int i = 0; i < all.length; i++) out[i] = all[i] == null ? null : all[i].optJSONArray(arrayKey);
+        return out;
+    }
+
+    private static JSONObject[] cachedObjAll(final Context c, final String[] urls, final long maxAgeMs) {
+        final JSONObject[] out = new JSONObject[urls.length];
         Thread[] workers = new Thread[urls.length];
         long now = System.currentTimeMillis();
         for (int i = 0; i < urls.length; i++) {
@@ -2489,37 +2657,24 @@ final class Streaming {
                 fresh = f.exists() && now - f.lastModified() < maxAgeMs;
             } catch (Throwable ignored) {}
             if (fresh) {
-                out[i] = cachedGet(c, u, arrayKey, maxAgeMs);
+                out[i] = cachedObj(c, u, maxAgeMs);
             } else {
                 final int idx = i;
-                workers[i] = new Thread(() -> out[idx] = cachedGet(c, u, arrayKey, maxAgeMs), "tmdb-" + i);
+                workers[i] = new Thread(() -> out[idx] = cachedObj(c, u, maxAgeMs), "tmdb-" + i);
                 workers[i].start();
             }
         }
-        // One shared deadline, longer than a single request may take (8 s connect + 15 s read), so a slow answer is
-        // still used. Anything not back by then falls back to the last saved copy, as the one-by-one fetch did.
         long end = System.currentTimeMillis() + 25_000L;
         for (Thread w : workers) {
             if (w == null) continue;
             long left = end - System.currentTimeMillis();
             if (left > 0) try { w.join(left); } catch (InterruptedException ignored) {}
         }
-        JSONArray[] res = out.clone(); // a late worker must not change what the caller is reading
+        JSONObject[] res = out.clone();
         for (int i = 0; i < urls.length; i++) {
-            if (res[i] == null && urls[i] != null) res[i] = savedCopy(c, urls[i], arrayKey);
+            if (res[i] == null && urls[i] != null) res[i] = savedObj(c, urls[i]);
         }
         return res;
-    }
-
-    /** The last saved answer for a URL, however old, or null. */
-    private static JSONArray savedCopy(Context c, String url, String arrayKey) {
-        try {
-            File f = Img.file(c, "json:" + url);
-            if (!f.exists()) return null;
-            return new JSONObject(read(f)).optJSONArray(arrayKey);
-        } catch (Throwable t) {
-            return null;
-        }
     }
 
     private static String get(String url) {

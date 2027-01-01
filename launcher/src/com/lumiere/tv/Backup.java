@@ -30,7 +30,8 @@ final class Backup {
             "nextdns_key", // NextDnsStats' API key
             Playlist.P_URL,
             Playlist.P_GUIDE,
-            Addons.P_LIST // Stremio add-on links often hold an API key or a password in their config
+            Addons.P_LIST, // Stremio add-on links often hold an API key or a password in their config
+            Folders.P_FILE // your collections (1.9.2): a picture's link can hold a key, and they need those add-ons
     ));
 
     private static final Set<String> TRANSIENT_KEYS = new HashSet<>(Arrays.asList(
@@ -43,7 +44,11 @@ final class Backup {
             SettingsActivity.P_LAST_PAGE, // where Settings was left: this TV's, not a setting
             SettingsActivity.P_HIDE_SETUP, // this TV's own setup checklist, hidden or not (1.6.1, GitHub #5)
             SettingsActivity.P_DREAM_BEFORE, // the screensaver this TV had before Lumiere's: no other TV's business
-            SettingsActivity.P_DREAM_WAS_OFF // and whether it was switched off
+            SettingsActivity.P_DREAM_WAS_OFF, // and whether it was switched off
+            U.P_HDMI_LAST,
+            U.P_CW_SHARED,
+            U.P_NO_KEYS,
+            U.P_NIGHT_DIM
     ));
 
     private static final Set<String> MANUAL_CITY_KEYS = new HashSet<>(Arrays.asList("wx_lat", "wx_lon", Weather.P_CC));
@@ -84,7 +89,9 @@ final class Backup {
         static boolean shouldRestoreKey(String key) {
             return key != null && !SettingsActivity.P_LAST_PAGE.equals(key) && !key.startsWith("upd_")
                     && !SettingsActivity.P_HIDE_SETUP.equals(key) && !SettingsActivity.P_DREAM_BEFORE.equals(key)
-                    && !SettingsActivity.P_DREAM_WAS_OFF.equals(key);
+                    && !SettingsActivity.P_DREAM_WAS_OFF.equals(key)
+                    && !U.P_HDMI_LAST.equals(key) && !U.P_NIGHT_DIM.equals(key)
+                    && !U.P_CW_SHARED.equals(key) && !U.P_NO_KEYS.equals(key);
         }
 
         /**
@@ -93,7 +100,8 @@ final class Backup {
          * off, so "give it back" still can after a restore.
          */
         static final String[] KEPT_ON_RESTORE = {SettingsActivity.P_HIDE_SETUP,
-                SettingsActivity.P_DREAM_BEFORE, SettingsActivity.P_DREAM_WAS_OFF};
+                SettingsActivity.P_DREAM_BEFORE, SettingsActivity.P_DREAM_WAS_OFF, U.P_HDMI_LAST, U.P_NIGHT_DIM,
+                U.P_NO_KEYS, U.P_CW_SHARED};
 
         /**
          * Where a city picked by hand is (wx_lat, wx_lon, wx_cc) is part of that setting, so a backup keeps it.
@@ -113,13 +121,13 @@ final class Backup {
                 case "ambient_art": case "ambient_clock": case "apps_first": case "art_colours":
                 case "auto_upd_check": case "bright_svc": case "cinema_dock": case "clock_24h":
                 case "evening": case "fy_on": case "guide_home_v1": case "hero_fill":
-                case "hdmi_button": case "home_in_front": case "intro_on": case "live_home": case "one_shelf": case "profile_wake": case "quiet_netflix":
+                case "hdmi_button": case "home_in_front": case "home_no_keys": case "intro_on": case "list_shelves": case "live_home": case "one_shelf": case "profile_wake": case "quiet_netflix": case "recently_opened": case "services_shelf":
                 case "shelf_cw": case "shelf_wl": case "shelf_svc": case "ui_sounds": case "launch_on_boot": case "auto_boost_wake":
                 case "perf_rgb565": case "perf_fast_nav": case "perf_smooth_scroll":
                 case "dock_autohide": case "dock_caption": case "perf_hud": case "perf_hud_tiny": case "spot_minimal":
                 case "spot_mix_fy": case "temp_f": case "v41_artframe": case "v4_ambient_off":
                 case "weather": case "wl_fy": case "wx_day": case "wx_manual": return "b";
-                case "addons_rev": case "ambient_min": case "atmosphere": case "bedtime": case "edge": case "ui_size":
+                case "addons_rev": case "ambient_min": case "atmosphere": case "bedtime": case "dock_shape": case "dock_tile_shape": case "edge": case "ui_size":
                 case "hero_secs": case "icon_rev": case "pl_count": case "pl_guide_n":
                 case "poster_labels": case "perf_hud_mode": case "profile_rev": case "sleep_boots": case "sleep_mode": case "song_top":
                 case "spot_batch_min": case "spot_min_rating": case "spot_refresh_min": case "spot_type":
@@ -660,6 +668,9 @@ final class Backup {
             aed.commit();
         }
         restores++;
+        for (Tracker t : Tracker.ALL) t.clear(c);
+        LastLists.clear(c);
+        StremioRow.forgetWho();
         Sleep.arm(c); // a Bedtime from the backup counts from now, not from the next time Home opens
         return Profiles.list(c).size();
     }

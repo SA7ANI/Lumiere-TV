@@ -18,15 +18,15 @@ import java.util.Set;
 final class SpotSource {
     private SpotSource() {}
 
-    /** The two lists Lumiere keeps itself; "" is Lumiere's picks, anything else an add-on list's {@link Addons.HomeList#key}. */
-    static final String PICKS = "", CW = "cw", WL = "wl";
+    /** The lists Lumiere keeps itself; "" is Lumiere's picks, anything else an add-on list's {@link Addons.HomeList#key}. */
+    static final String PICKS = "", CW = "cw", WL = "wl", PMDB = "pmdb";
 
     static String of(SharedPreferences p) {
         return p.getString(U.P_SPOT_SOURCE, PICKS);
     }
 
     static boolean isAddonList(String src) {
-        return !PICKS.equals(src) && !CW.equals(src) && !WL.equals(src);
+        return !PICKS.equals(src) && !CW.equals(src) && !WL.equals(src) && !PMDB.equals(src);
     }
 
     /**
@@ -46,6 +46,7 @@ final class SpotSource {
         String src = of(U.prefs(c));
         if (CW.equals(src)) return Tr.s(R.string.hm_cw);
         if (WL.equals(src)) return Tr.s(R.string.hm_watchlist);
+        if (PMDB.equals(src)) return "PublicMetaDB Picks";
         Addons.HomeList h = Addons.homeList(c, src);
         return h != null ? h.name : Tr.s(R.string.addon_not_loaded);
     }
@@ -93,6 +94,8 @@ final class SpotSource {
             from = HomeActivity.readContinue(app, U.nuvioPkg(app), p.getBoolean(U.P_HERO_FILL, true)).continueWatching;
         } else if (WL.equals(src)) {
             from = Watchlist.load(app);
+        } else if (PMDB.equals(src)) {
+            from = PublicMetaDb.loadPicks(app, false);
         } else if (!TextUtils.isEmpty(src)) {
             Addons.warm(app);
             Addons.HomeList h = Addons.homeList(app, src);

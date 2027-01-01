@@ -1,10 +1,10 @@
 # Lumiere TV · Help, setup and privacy
 
-Device setup, troubleshooting, privacy details and acknowledgements for Lumiere TV 1.5.12. Return to the [README](../README.md), or see [Features and Live TV](features.md) and [Build and tools](build-and-tools.md).
+Device setup, troubleshooting, privacy details and acknowledgements for Lumiere TV 1.6.0. Return to the [README](../README.md), or see [Features and Live TV](features.md) and [Build and tools](build-and-tools.md).
 
 ## Install from a computer
 
-Most people install Lumiere straight on the TV with Downloader code **`4975548`** (see [Set up your TV](../README.md#install)). If you prefer ADB from a computer, use the scripts below. For a locked Home button on Android 13 and newer you no longer need one: [your phone unlocks it](#unlock-the-home-button-with-your-phone).
+Most people install Lumiere straight on the TV with Downloader code **`4983740`** (see [Set up your TV](../README.md#install)). If you prefer ADB from a computer, use the scripts below. For a locked Home button on Android 13 and newer you no longer need one: [your phone unlocks it](#unlock-the-home-button-with-your-phone).
 
 <details>
 <summary><b>From a Mac (ADB toolkit)</b></summary>
@@ -58,7 +58,7 @@ The install scripts send your keys straight from your computer to your TV over l
 - **From v1.6.0 onwards:** with **Check for updates** on (**Settings → Backup & updates**), Lumiere checks GitHub at most once a day and offers each new version once on Home. Choose **Install now** to start the download (Android asks you to confirm installation, and the first time to allow **Install unknown apps** for Lumiere TV), or come back to it in Settings.
 - **Manual updates from v1.4.0 onwards:** open **Settings → Backup & updates → About & updates** and choose **Install now**.
 - **Manual updates on v1.3.3:** open **Settings → Device & Live TV → About** and choose **Install now**.
-- **Earlier versions (or any version):** enter code **`4975548`** in Downloader and install. Your settings stay either way.
+- **Earlier versions (or any version):** enter code **`4983740`** in Downloader and install. Your settings stay either way.
 - **Returning to your original launcher:** on Google TV or Android TV with Google’s launcher, open **Settings → Device & remote → Uninstall Lumiere**. Lumiere checks that Google Home is back before opening Android’s uninstall prompt; if the restore check fails, follow Lumiere’s recovery prompt (Network debugging may be needed if Google Home is still disabled). On stock Fire TV, use **Settings → Device & remote → Uninstall Lumiere** too, or remove it through the TV’s app settings; Amazon’s Home is always there. On other TVs without Google’s launcher, make sure another launcher handles Home first, then remove Lumiere through the device’s app settings. From a computer, you can also run `mac/use-original-home.command` or `windows/use-original-home.bat` (or `uninstall-lumiere`).
 
 ## Privacy

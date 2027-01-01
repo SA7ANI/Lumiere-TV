@@ -57,6 +57,9 @@ class Context {
         opened = i;
     }
 }
+class FireHome { static void opening(String w, long now) {} }
+class LastLists { static String nuvioIn(Intent i) { return null; } static boolean fresh(Context c, String n) { return false; } static void openedBy(Context c, String n) {} }
+class SystemClock { static long uptimeMillis() { return 0; } }
 class Apps {
 @APPS@
 }

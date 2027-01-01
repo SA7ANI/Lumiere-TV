@@ -48,6 +48,14 @@ public class RecentsActivity extends Activity {
     private final List<RowItem> lastRows = new ArrayList<>();
     private static final String P_RECENTS_LOCKED = "recents_locked";
 
+    @Override public boolean dispatchGenericMotionEvent(android.view.MotionEvent e) {
+        return U.handleRightClickBack(this, e) || super.dispatchGenericMotionEvent(e);
+    }
+
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent e) {
+        return U.handleRightClickBack(this, e) || super.dispatchTouchEvent(e);
+    }
+
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         if (U.isNetflixButton(e)) return true;
         if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) U.playUiTick(this, e.getKeyCode());
@@ -244,7 +252,7 @@ public class RecentsActivity extends Activity {
             U.MAIN.post(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 updateRamSummary();
-                Toast.makeText(this, Tr.s(R.string.rec_cache_trimmed), Toast.LENGTH_SHORT).show();
+                Say.show(this, Tr.s(R.string.rec_cache_trimmed), Toast.LENGTH_SHORT);
             });
         });
     }
@@ -255,7 +263,7 @@ public class RecentsActivity extends Activity {
         final List<String> toClose = new ArrayList<>();
         for (String p : shownPkgs) if (!locked.contains(p)) toClose.add(p);
         if (toClose.isEmpty()) {
-            Toast.makeText(this, "All visible apps are locked", Toast.LENGTH_SHORT).show();
+            Say.show(this, "All visible apps are locked", Toast.LENGTH_SHORT);
             return;
         }
         clearing = true;
@@ -281,7 +289,7 @@ public class RecentsActivity extends Activity {
                 String msg = freedKb >= 1024
                         ? Tr.s(R.string.rec_freed, MemStats.mb(freedKb))
                         : Tr.s(R.string.rec_cleared);
-                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+                Say.show(this, msg, Toast.LENGTH_SHORT);
             });
         });
     }
@@ -341,7 +349,7 @@ public class RecentsActivity extends Activity {
         if (nowLocked) s.add(pkg);
         else s.remove(pkg);
         U.prefs(this).edit().putStringSet(P_RECENTS_LOCKED, s).apply();
-        Toast.makeText(this, nowLocked ? "App locked (kept on Clear all)" : "App unlocked", Toast.LENGTH_SHORT).show();
+        Say.show(this, nowLocked ? "App locked (kept on Clear all)" : "App unlocked", Toast.LENGTH_SHORT);
         renderCards(new ArrayList<>(lastRows));
     }
 

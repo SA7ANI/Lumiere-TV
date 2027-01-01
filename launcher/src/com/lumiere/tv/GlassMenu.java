@@ -3,6 +3,13 @@ package com.lumiere.tv;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.ColorFilter;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.PixelFormat;
+import android.graphics.Rect;
+import android.graphics.RectF;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.text.InputType;
 import android.text.TextUtils;
@@ -25,20 +32,41 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sleek floating Liquid Glass context menu & confirmation modal replacing stock Android
- * AlertDialogs. Traps D-pad focus cleanly while open, removes synchronously when handing off
- * to another modal, and notifies the host on open/close so Atmosphere can pause/resume.
+ * Lumiere's own menus and questions in place of Android's dialogs. Keeps the remote's highlight inside while open,
+ * goes at once when it hands over to another sheet, and tells its screen when it opens and closes.
  */
 final class GlassMenu {
     interface Pick { void onPick(int index); }
     interface Text { void onText(String text); }
+    /** What the rows say after OK on {@code index}, for a menu that stays open; null for a row that leaves it. */
+    interface Stay { String[] after(int index); }
     /** Search's results for what's typed so far, as the rows to show (at most a handful). */
     interface Finder { List<CharSequence> find(String query); }
+
+    /**
+     * The screens whose menus open next to what you hold (1.9.2: Home, All apps, the service page). Without one, and
+     * for questions, text fields and menus that come by themselves, a menu is in the middle of a dark screen.
+     */
+    interface Near {
+        /** Whether it may now: not over a playing picture, which would compete with the menu. */
+        boolean now();
+        /** The corners of {@code item}'s own ring, in px; below 0: half its height. */
+        float corner(View item);
+        /** How thick that ring is, in px. */
+        float ring();
+        /** How far inside {@code item} its picture is, in px: the ring lies on that picture's edge ({@link EdgeRing}); 0: on its own. */
+        int pad(View item);
+    }
+
+    Near near;
 
     private final Activity act;
     private final FrameLayout host;
     private final Runnable onStateChange;
     private FrameLayout overlay;
+    /** The menu on screen stays open while its values change ({@link #showStaying}); null: a pick closes it, as usual. */
+    private Stay stay;
+    interface Reorder { String[] move(int from, int to); }
     /** Runs once when the dialog on screen goes, however it goes; see {@link #onClose}. */
     private Runnable closeHook;
     private View returnFocus;
@@ -76,11 +104,24 @@ final class GlassMenu {
     }
 
     void show(String title, String[] options, final Pick pick) {
-        showInternal(title, null, options, 0, -1, pick);
+        show(title, options, 0, pick);
     }
 
+    /** A menu you open yourself: a film still being looked up doesn't come up over it (1.9.2). Not so for {@link #offer}. */
     void show(String title, String[] options, int initialFocus, final Pick pick) {
+        Streaming.dropOpening();
         showInternal(title, null, options, initialFocus, -1, pick);
+    }
+
+    /**
+     * A menu of values that stays open while they change: only the words change. Closing it and opening it again let
+     * Home light up behind it with every OK (1.9.1-beta.7; Kristof, 23 Dec). A row for which {@code changed} gives null
+     * closes it, and then {@code leave} runs, as in every other menu.
+     */
+    void showStaying(String title, String[] options, int initialFocus, Stay changed, final Pick leave) {
+        Streaming.dropOpening(); // you open this one yourself too (1.9.2)
+        showInternal(title, null, options, initialFocus, -1, leave);
+        stay = changed;
     }
 
     /** A menu whose options each start with a colour dot ({@code colors[i]}, or 0 for none). */
@@ -159,6 +200,274 @@ final class GlassMenu {
         showInternal(title, message, options, 0, danger, pick);
     }
 
+    /** Shows a list where short OK toggles in place and long OK grabs a row to move with Up/Down, with Reset/Done + info in footer. */
+    void showReorderable(String title, String footer, String[] options, final int count, int initialFocus,
+                         final Stay toggle, final Reorder reorder, final java.util.function.Supplier<String[]> onReset,
+                         final Runnable onDelete) {
+        showInternal(title, null, options, initialFocus, -1, null, null);
+        this.stay = new Stay() {
+            @Override public String[] after(int which) {
+                return null;
+            }
+        };
+        if (overlay == null) return;
+        final List<TextView> rows = new ArrayList<>();
+        collectOptionRows(overlay, rows);
+        if (rows.size() < count) return;
+        final String offSuffix = " \u00b7 " + Tr.s(R.string.off);
+        final java.util.function.BiConsumer<TextView, String> applyRow = (r, opt) -> {
+            say(r, opt, true);
+            boolean isOff = opt != null && opt.endsWith(offSuffix);
+            r.setTag(V.R_DIM, isOff ? 0.52f : null);
+            r.setTextColor(U.alpha(V.TEXT, r.hasFocus() ? 1f : (isOff ? 0.52f : 0.86f)));
+        };
+        final String[] curOptions = new String[count];
+        for (int i = 0; i < count && i < options.length; i++) {
+            curOptions[i] = options[i];
+            applyRow.accept(rows.get(i), options[i]);
+        }
+        final TextView[] ftHolder = new TextView[1];
+        if (overlay.getChildCount() > 0 && overlay.getChildAt(0) instanceof LinearLayout) {
+            LinearLayout card = (LinearLayout) overlay.getChildAt(0);
+            LinearLayout footerBar = U.row(act);
+            footerBar.setGravity(Gravity.CENTER_VERTICAL);
+            footerBar.setClipChildren(false);
+            footerBar.setClipToPadding(false);
+            LinearLayout.LayoutParams fbp = new LinearLayout.LayoutParams(U.MATCH, U.WRAP);
+            fbp.topMargin = V.dp(12);
+
+            final String baseFooter = footer != null ? footer : "";
+            final TextView ft = V.text(act, baseFooter, 9.5f, 500, U.alpha(V.TEXT, 0.58f));
+            ft.setMaxLines(2);
+            ftHolder[0] = ft;
+            LinearLayout.LayoutParams ftp = new LinearLayout.LayoutParams(0, U.WRAP, 1f);
+            ftp.rightMargin = V.dp(10);
+            footerBar.addView(ft, ftp);
+
+            final FrameLayout delBtn = onDelete != null ? footerIcon(Icon.TRASH) : null;
+            final TextView resetBtn = footerPill(Tr.s(R.string.col_reset), ft, baseFooter, Tr.s(R.string.col_reset_info));
+            final TextView doneBtn = footerPill(Tr.s(R.string.done), ft, baseFooter, Tr.s(R.string.col_done_info));
+            resetBtn.setId(View.generateViewId());
+            doneBtn.setId(View.generateViewId());
+            if (delBtn != null) {
+                delBtn.setId(View.generateViewId());
+                delBtn.setNextFocusLeftId(delBtn.getId());
+                delBtn.setNextFocusRightId(resetBtn.getId());
+                resetBtn.setNextFocusLeftId(delBtn.getId());
+                final View.OnFocusChangeListener prevDel = delBtn.getOnFocusChangeListener();
+                delBtn.setOnFocusChangeListener((v, has) -> {
+                    if (prevDel != null) prevDel.onFocusChange(v, has);
+                    ft.setText(has ? Tr.s(R.string.col_delete_info) : baseFooter);
+                });
+                delBtn.setOnClickListener(v -> {
+                    dismiss(false);
+                    onDelete.run();
+                });
+            } else {
+                resetBtn.setNextFocusLeftId(resetBtn.getId());
+            }
+            resetBtn.setNextFocusRightId(doneBtn.getId());
+            doneBtn.setNextFocusLeftId(resetBtn.getId());
+            doneBtn.setNextFocusRightId(doneBtn.getId());
+            if (count > 0) {
+                int lastId = rows.get(count - 1).getId();
+                if (lastId == View.NO_ID) { lastId = View.generateViewId(); rows.get(count - 1).setId(lastId); }
+                if (delBtn != null) delBtn.setNextFocusUpId(lastId);
+                resetBtn.setNextFocusUpId(lastId);
+                doneBtn.setNextFocusUpId(lastId);
+                rows.get(count - 1).setNextFocusDownId(doneBtn.getId());
+            }
+            resetBtn.setOnClickListener(v -> {
+                if (onReset != null) {
+                    String[] updated = onReset.get();
+                    for (int n = 0; n < count && n < updated.length; n++) {
+                        curOptions[n] = updated[n];
+                        applyRow.accept(rows.get(n), updated[n]);
+                    }
+                }
+            });
+            doneBtn.setOnClickListener(v -> dismiss(true));
+
+            if (delBtn != null) {
+                footerBar.addView(delBtn);
+                LinearLayout.LayoutParams rbp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
+                rbp.leftMargin = V.dp(6);
+                footerBar.addView(resetBtn, rbp);
+            } else {
+                footerBar.addView(resetBtn);
+            }
+            LinearLayout.LayoutParams dbp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
+            dbp.leftMargin = V.dp(6);
+            footerBar.addView(doneBtn, dbp);
+            card.addView(footerBar, fbp);
+        }
+        final int[] moving = {-1};
+        final boolean[] skipNextUp = {false};
+        final android.graphics.drawable.Drawable[] savedBg = new android.graphics.drawable.Drawable[count];
+        for (int i = 0; i < count; i++) savedBg[i] = rows.get(i).getBackground();
+        final java.util.function.IntConsumer styleGrab = idx -> {
+            TextView r = rows.get(idx);
+            String[] parts = value(curOptions[idx]);
+            String arrows = count <= 1 ? "" : idx == 0 ? "\u25bc" : idx == count - 1 ? "\u25b2" : "\u25b2  \u25bc";
+            say(r, parts[0] + "  \u00b7  " + arrows, true);
+            r.setBackground(Finish.onPicture(r, V.dpf(12), true, V.shape(0x34FFFFFF, 12, V.TEXT)));
+            r.setTextColor(V.TEXT);
+            r.setAlpha(1f);
+            r.setTranslationZ(V.dpf(8));
+            r.animate().scaleX(1.025f).scaleY(1.025f).setDuration(140).start();
+        };
+        final java.util.function.IntConsumer clearGrab = idx -> {
+            if (idx < 0 || idx >= count) return;
+            TextView r = rows.get(idx);
+            applyRow.accept(r, curOptions[idx]);
+            r.setBackground(savedBg[idx]);
+            r.setTextColor(V.TEXT);
+            r.setTranslationZ(0f);
+            r.animate().scaleX(1f).scaleY(1f).setDuration(120).start();
+        };
+        final java.util.function.IntConsumer grab = idx -> {
+            clearGrab.accept(moving[0]);
+            moving[0] = idx;
+            skipNextUp[0] = true;
+            styleGrab.accept(idx);
+        };
+        final Runnable drop = () -> {
+            clearGrab.accept(moving[0]);
+            moving[0] = -1;
+            skipNextUp[0] = true;
+        };
+        for (int i = 0; i < count; i++) {
+            final int idx = i;
+            final TextView row = rows.get(i);
+            final View.OnFocusChangeListener prevFocus = row.getOnFocusChangeListener();
+            row.setOnFocusChangeListener((v, has) -> {
+                if (prevFocus != null) prevFocus.onFocusChange(v, has);
+                if (has && ftHolder[0] != null) ftHolder[0].setText(footer != null ? footer : "");
+            });
+            row.setOnClickListener(v -> {
+                if (moving[0] >= 0) {
+                    drop.run();
+                    return;
+                }
+                String[] updated = toggle.after(idx);
+                if (updated != null) {
+                    for (int n = 0; n < count && n < updated.length; n++) {
+                        curOptions[n] = updated[n];
+                        applyRow.accept(rows.get(n), updated[n]);
+                    }
+                }
+            });
+            row.setOnLongClickListener(v -> {
+                if (moving[0] < 0) grab.accept(idx);
+                return true;
+            });
+            row.setOnKeyListener((v, code, ev) -> {
+                if (early(code, ev.getDownTime(), armedAt)) return true;
+                boolean isOk = code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER
+                        || code == KeyEvent.KEYCODE_NUMPAD_ENTER || code == KeyEvent.KEYCODE_BUTTON_A;
+                if (isOk && ev.getAction() == KeyEvent.ACTION_DOWN && ev.getRepeatCount() >= 1) {
+                    if (moving[0] < 0) grab.accept(idx);
+                    return true;
+                }
+                if (isOk && ev.getAction() == KeyEvent.ACTION_UP && skipNextUp[0]) {
+                    skipNextUp[0] = false;
+                    return true;
+                }
+                if (moving[0] >= 0) {
+                    if (ev.getAction() == KeyEvent.ACTION_DOWN) {
+                        if (code == KeyEvent.KEYCODE_DPAD_UP && moving[0] > 0) {
+                            int from = moving[0], to = from - 1;
+                            String[] updated = reorder.move(from, to);
+                            for (int n = 0; n < count && n < updated.length; n++) {
+                                curOptions[n] = updated[n];
+                                applyRow.accept(rows.get(n), updated[n]);
+                            }
+                            clearGrab.accept(from);
+                            moving[0] = to;
+                            styleGrab.accept(to);
+                            rows.get(to).requestFocus();
+                            return true;
+                        }
+                        if (code == KeyEvent.KEYCODE_DPAD_DOWN && moving[0] < count - 1) {
+                            int from = moving[0], to = from + 1;
+                            String[] updated = reorder.move(from, to);
+                            for (int n = 0; n < count && n < updated.length; n++) {
+                                curOptions[n] = updated[n];
+                                applyRow.accept(rows.get(n), updated[n]);
+                            }
+                            clearGrab.accept(from);
+                            moving[0] = to;
+                            styleGrab.accept(to);
+                            rows.get(to).requestFocus();
+                            return true;
+                        }
+                        if (code == KeyEvent.KEYCODE_BACK || isOk) {
+                            drop.run();
+                            return true;
+                        }
+                        if (code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT) return true;
+                    }
+                    if (ev.getAction() == KeyEvent.ACTION_UP && isOk) return true;
+                }
+                return ev.getAction() == KeyEvent.ACTION_DOWN
+                        && (code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT);
+            });
+        }
+    }
+
+    private TextView footerPill(String label, final TextView ft, final String baseFooter, final String info) {
+        final TextView p = V.text(act, label, 10.5f, 600, U.alpha(V.TEXT, 0.86f));
+        p.setPadding(V.dp(12), V.dp(6), V.dp(12), V.dp(6));
+        p.setFocusable(true);
+        p.setFocusableInTouchMode(true);
+        final GradientDrawable idle = V.shape(0x14FFFFFF, 99, 0x24FFFFFF);
+        final android.graphics.drawable.Drawable idleBg = Finish.onPicture(p, V.dpf(99), false, idle);
+        GradientDrawable foc = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[] {0x2EFFFFFF, 0x760C1018});
+        foc.setCornerRadius(V.dpf(99));
+        foc.setStroke(Math.max(1, V.dp(1.4f)), V.FOCUS);
+        final android.graphics.drawable.Drawable focBg = Finish.onPicture(p, V.dpf(99), true, foc);
+        p.setBackground(idleBg);
+        p.setOnFocusChangeListener((v, has) -> {
+            p.setBackground(has ? focBg : idleBg);
+            p.setTextColor(has ? V.TEXT : U.alpha(V.TEXT, 0.86f));
+            if (ft != null && has) ft.setText(info);
+            else if (ft != null) ft.setText(baseFooter);
+        });
+        return p;
+    }
+
+    private FrameLayout footerIcon(int iconType) {
+        final FrameLayout box = new FrameLayout(act);
+        int sz = V.dp(28);
+        box.setLayoutParams(new LinearLayout.LayoutParams(sz, sz));
+        box.setFocusable(true);
+        box.setFocusableInTouchMode(true);
+        final Icon ic = new Icon(act, iconType);
+        ic.setColor(0xFFFF7A7A);
+        int pad = V.dp(6);
+        ic.setPadding(pad, pad, pad, pad);
+        box.addView(ic, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        final GradientDrawable idle = V.shape(0x18FF5A5A, 99, 0x38FF6B6B);
+        final android.graphics.drawable.Drawable idleBg = Finish.onPicture(box, V.dpf(99), false, idle);
+        GradientDrawable foc = V.shape(0x38FF5A5A, 99, 0xFFFF7A7A);
+        final android.graphics.drawable.Drawable focBg = Finish.onPicture(box, V.dpf(99), true, foc);
+        box.setBackground(idleBg);
+        box.setOnFocusChangeListener((v, has) -> {
+            box.setBackground(has ? focBg : idleBg);
+            ic.setColor(has ? 0xFFFFFFFF : 0xFFFF7A7A);
+        });
+        return box;
+    }
+
+    private static void collectOptionRows(View v, List<TextView> out) {
+        if (v instanceof TextView && v.isFocusable()) out.add((TextView) v);
+        else if (v instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) v;
+            for (int i = 0; i < vg.getChildCount(); i++) collectOptionRows(vg.getChildAt(i), out);
+        }
+    }
+
     void confirm(String title, String message, String yesLabel, final Runnable onYes) {
         showInternal(title, message, new String[] {yesLabel, Tr.s(R.string.cancel)}, 0, -1, which -> {
             if (which == 0 && onYes != null) onYes.run();
@@ -182,7 +491,9 @@ final class GlassMenu {
                               final int[] swatches, final Pick pick) {
         dismissImmediate(false);
         armedAt = 0; // offer() arms its own after this
+        stay = null; // and showStaying() sets its own
         returnFocus = act.getCurrentFocus();
+        final View item = near != null && near.now() && !itemGone && TextUtils.isEmpty(message) && danger < 0 ? returnFocus : null;
         blockSiblings();
         final FrameLayout ov = newOverlay();
         final LinearLayout card = newCard();
@@ -206,16 +517,19 @@ final class GlassMenu {
 
         LinearLayout listBox = options.length > 7 ? U.col(act) : card;
         if (listBox != card) {
-            listBox.setPadding(V.dp(4), V.dp(3), V.dp(4), V.dp(3));
+            listBox.setPadding(V.dp(4), V.dp(8), V.dp(4), V.dp(8));
             listBox.setClipChildren(false);
             listBox.setClipToPadding(false);
         }
 
         View focusBtn = null;
+        final TextView[] rows = new TextView[options.length];
         int wantFocus = Math.max(0, Math.min(options.length - 1, initialFocus));
         for (int i = 0; i < options.length; i++) {
             final int idx = i;
-            final TextView row = optionRow(options[i], i == danger);
+            final TextView row = optionRow("", i == danger);
+            say(row, options[i], item != null);
+            rows[i] = row;
             if (swatches != null && i < swatches.length && swatches[i] != 0) {
                 GradientDrawable dot = new GradientDrawable();
                 dot.setShape(GradientDrawable.OVAL);
@@ -230,6 +544,13 @@ final class GlassMenu {
                             && (code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT))
                             || early(code, ev.getDownTime(), armedAt)); // its press and its release: no pick
             row.setOnClickListener(v -> {
+                if (overlay != ov) return; // fading out (Back, or a quick second OK): no second pick (sweep, 21 Dec)
+                String[] now = stay == null ? null : stay.after(idx);
+                if (now != null) {
+                    for (int n = 0; n < rows.length; n++) say(rows[n], now[n], item != null);
+                    row.announceForAccessibility(now[idx]); // a screen reader said it when the menu opened again
+                    return;
+                }
                 View prev = returnFocus;
                 // Hand focus back before the overlay goes: when the focused button is removed, Android moves
                 // focus to the first focusable view on screen (in Settings, the back arrow).
@@ -237,7 +558,10 @@ final class GlassMenu {
                 if (prev != null && prev.isAttachedToWindow()) prev.requestFocus();
                 // Remove synchronously so handing off to DetailsSheet never ghosts or collides
                 dismissImmediate(false);
+                // its card was filled in again behind this menu: the next one has nothing to stand next to
+                itemGone = prev == null || !prev.isAttachedToWindow();
                 if (pick != null) pick.onPick(idx);
+                itemGone = false;
                 // If callback didn't open another modal or move focus, restore focus cleanly
                 if (act.getCurrentFocus() == null && prev != null && prev.isAttachedToWindow()) {
                     prev.post(prev::requestFocus);
@@ -262,7 +586,7 @@ final class GlassMenu {
                 }
             };
             sv.setVerticalScrollBarEnabled(false);
-            sv.setOverScrollMode(View.OVER_SCROLL_NEVER);
+            sv.setPadding(V.dp(4), 0, V.dp(4), 0);
             sv.setClipChildren(false);
             sv.setClipToPadding(false);
             sv.addView(listBox, new FrameLayout.LayoutParams(U.MATCH, U.WRAP));
@@ -270,7 +594,182 @@ final class GlassMenu {
         }
 
         int widthDp = TextUtils.isEmpty(message) ? 340 : 410;
-        present(ov, card, new FrameLayout.LayoutParams(V.dp(widthDp), U.WRAP, Gravity.CENTER), focusBtn);
+        FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(V.dp(widthDp), U.WRAP, Gravity.CENTER);
+        Spot spot = item == null ? null : new Spot(item, card);
+        if (spot != null && spot.fits()) {
+            ov.setBackground(null);
+            ov.addView(spot, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+            cp = new FrameLayout.LayoutParams(V.dp(NEAR_W), U.WRAP, Gravity.TOP | Gravity.START);
+            // the next menu of the same item (the sleep timer's, from the gear's): no second fade, or Home would flash
+            atOnce = item == goneFrom && android.os.SystemClock.uptimeMillis() - goneAt < 250;
+        }
+        present(ov, card, cp, focusBtn);
+        atOnce = false;
+    }
+
+    // ------------------------------------------------------------------ next to its item (1.9.2)
+
+    /** dp: such a menu's width, the gap to its item, and the room it keeps to the top and bottom of the screen. */
+    private static final float NEAR_W = 300, NEAR_GAP = 7, NEAR_END = 24;
+    /** The rest of the screen at 45% of its light: you still see what a choice does. */
+    static final int NEAR_DIM = 0x8C05070C;
+
+    /** What the last menu was about and when it went; whether the one opening now takes its place without a fade. */
+    private View goneFrom;
+    private long goneAt;
+    private boolean atOnce;
+    /** While a pick runs: what its menu was about isn't on screen any more, and the focus is just somewhere. */
+    private boolean itemGone;
+
+    /**
+     * Where a menu of {@code w} by {@code h} goes, next to its item ({@code l, t, r, b}): above it in the lower half
+     * of the screen, below it in the upper half, lined up with its left side and inside the margins ({@code side},
+     * {@code end}); else on the other side of it; else beside it. Never over the item. {x, y}, or null when it fits
+     * nowhere.
+     */
+    static int[] place(int l, int t, int r, int b, int w, int h, int screenW, int screenH, int side, int end, int gap) {
+        if (w > screenW - 2 * side || h > screenH - 2 * end) return null;
+        int x = Math.max(side, Math.min(l, screenW - side - w));
+        int above = t - gap - h, below = b + gap;
+        boolean up = above >= end, down = below + h <= screenH - end, lower = (t + b) / 2 > screenH / 2;
+        if (up && (lower || !down)) return new int[] {x, above};
+        if (down) return new int[] {x, below};
+        int y = Math.max(end, Math.min(lower ? b - h : t, screenH - end - h));
+        int right = Math.max(side, r + gap), left = Math.min(l - gap, screenW - side) - w; // an item half off the screen
+        if (right + w <= screenW - side) return new int[] {right, y};
+        if (left >= side) return new int[] {left, y};
+        return null;
+    }
+
+    /** An option's label and its value ("Date  ·  On", as SettingsActivity.dot joins them); the value null when it has none. */
+    static String[] value(String option) {
+        int i = option == null ? -1 : option.lastIndexOf("  \u00b7  ");
+        return i <= 0 ? new String[] {option, null} : new String[] {option.substring(0, i), option.substring(i + 5)};
+    }
+
+    /** Writes an option in its row: next to its item ({@code apart}) the value stands at the right, else all in one line. */
+    private static void say(TextView row, String option, boolean apart) {
+        String[] parts = apart ? value(option) : new String[] {option, null};
+        boolean two = parts[1] != null;
+        row.setText(parts[0]);
+        row.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, two ? new Value(row, parts[1]) : null, null);
+        row.setCompoundDrawablePadding(two ? V.dp(10) : 0);
+        row.setContentDescription(two ? parts[0] + ", " + parts[1] : null);
+    }
+
+    /** An option's value, at the right end of its row. */
+    private static final class Value extends Drawable {
+        private final android.text.TextPaint paint;
+        private final String text;
+
+        Value(TextView row, String value) {
+            paint = new android.text.TextPaint(row.getPaint());
+            paint.setColor(V.accent());
+            text = TextUtils.ellipsize(value, paint, V.dp(130), TextUtils.TruncateAt.END).toString();
+        }
+
+        @Override public int getIntrinsicWidth() { return (int) Math.ceil(paint.measureText(text)); }
+        @Override public int getIntrinsicHeight() { return Math.round(paint.getTextSize()); }
+        @Override public void draw(Canvas c) {
+            c.drawText(text, getBounds().left, getBounds().exactCenterY() - (paint.ascent() + paint.descent()) / 2f, paint);
+        }
+        @Override public void setAlpha(int a) { paint.setAlpha(a); }
+        @Override public void setColorFilter(ColorFilter f) { paint.setColorFilter(f); }
+        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
+    }
+
+    /**
+     * The layer behind a menu next to its item: the rest dims, the item stays bright in its own ring. The item itself
+     * isn't touched. It has lost the highlight, so it's taken at its size at rest; and it's followed while the menu is
+     * there (the pill grows by the date, a row glides to its place), menu and all.
+     */
+    private final class Spot extends View implements android.view.ViewTreeObserver.OnPreDrawListener {
+        private final View item, card;
+        private final float corner;
+        private final int pad;
+        private final RectF box = new RectF();
+        private final Rect at = new Rect(), now = new Rect();
+        private final Path rest = new Path();
+        private final Paint dim = new Paint(Paint.ANTI_ALIAS_FLAG), ring = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        Spot(View item, View card) {
+            super(act);
+            this.item = item;
+            this.card = card;
+            corner = near.corner(item);
+            pad = near.pad(item);
+            dim.setColor(NEAR_DIM);
+            ring.setStyle(Paint.Style.STROKE);
+        }
+
+        /** Whether the menu fits next to its item; it's put there then. */
+        boolean fits() {
+            card.measure(MeasureSpec.makeMeasureSpec(V.dp(NEAR_W), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+            return find(now) && follow();
+        }
+
+        private boolean follow() {
+            int[] to = place(now.left, now.top, now.right, now.bottom, V.dp(NEAR_W), card.getMeasuredHeight(), host.getWidth(), host.getHeight(),
+                    V.px(V.edge(act)), V.px(NEAR_END), V.dp(NEAR_GAP));
+            if (to == null) return false; // grown out of room since: the menu stays where it is
+            at.set(now);
+            card.setTranslationX(to[0]);
+            card.setTranslationY(to[1]);
+            invalidate();
+            return true;
+        }
+
+        /** Where the item is in the host, without the zoom and lift of the highlight. False: it's gone. */
+        private boolean find(Rect out) {
+            if (!item.isAttachedToWindow() || !item.isShown() || item.getWidth() == 0) return false;
+            float x = 0, y = 0;
+            for (View v = item; v != host; v = (View) v.getParent()) {
+                x += v.getLeft() + (v == item ? 0f : v.getTranslationX());
+                y += v.getTop() + (v == item ? 0f : v.getTranslationY());
+                if (!(v.getParent() instanceof View)) return false;
+                x -= ((View) v.getParent()).getScrollX();
+                y -= ((View) v.getParent()).getScrollY();
+            }
+            out.set(Math.round(x), Math.round(y), Math.round(x) + item.getWidth(), Math.round(y) + item.getHeight());
+            return true;
+        }
+
+        @Override public boolean onPreDraw() {
+            if (overlay != getParent()) return true; // on its way out: it stays as it is
+            if (!find(now)) {
+                if (!at.isEmpty()) { // the item went (its row was filled again): only the dim is left
+                    at.setEmpty();
+                    invalidate();
+                }
+            } else if (!now.equals(at)) {
+                follow();
+            }
+            return true;
+        }
+
+        @Override protected void onAttachedToWindow() {
+            super.onAttachedToWindow();
+            getViewTreeObserver().addOnPreDrawListener(this);
+        }
+
+        @Override protected void onDetachedFromWindow() {
+            getViewTreeObserver().removeOnPreDrawListener(this);
+            super.onDetachedFromWindow();
+        }
+
+        @Override protected void onDraw(Canvas c) {
+            rest.reset();
+            rest.setFillType(Path.FillType.EVEN_ODD);
+            rest.addRect(0, 0, getWidth(), getHeight(), Path.Direction.CW);
+            float wide = near.ring(), half = wide / 2f, in = pad > 0 ? V.ringIn(pad) : half; // to the middle of the ring's line
+            float r = Math.max(0f, (corner < 0 ? at.height() / 2f : corner) - in);
+            box.set(at);
+            box.inset(in - half, in - half); // bright up to the ring's outside
+            if (!at.isEmpty()) rest.addRoundRect(box, r + half, r + half, Path.Direction.CW);
+            c.drawPath(rest, dim);
+            box.inset(half, half);
+            if (!at.isEmpty()) EdgeRing.draw(c, box, r, wide, pad > 0, V.FOCUS, ring);
+        }
     }
 
     /**
@@ -305,7 +804,8 @@ final class GlassMenu {
             card.addView(tt, tp);
         }
 
-        final EditText input = newField(hint, initial, inputType, EditorInfo.IME_ACTION_DONE);
+        final EditText input = newField(hint, initial, inputType,
+                EditorInfo.IME_ACTION_DONE);
         card.addView(input, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
 
         final boolean[] done = {false};
@@ -445,6 +945,7 @@ final class GlassMenu {
                         && (code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT
                         || (code == KeyEvent.KEYCODE_DPAD_DOWN && idx == rows.size() - 1)));
                 row.setOnClickListener(v -> {
+                    if (overlay != ov) return; // fading out: no second pick
                     View prev = returnFocus;
                     restoreSiblings();
                     if (prev != null && prev.isAttachedToWindow()) prev.requestFocus();
@@ -566,22 +1067,26 @@ final class GlassMenu {
         row.setPadding(V.dp(14), V.dp(10), V.dp(14), V.dp(10));
         row.setFocusable(true);
         row.setFocusableInTouchMode(true);
+        V.round(row, 12f);
         final GradientDrawable idle = V.shape(red ? 0x1AFF5A5A : 0x14FFFFFF, 12, 0);
         idle.setStroke(Math.max(1, V.dp(0.8f)), red ? 0x59FF6B6B : 0x24FFFFFF);
-        row.setBackground(idle);
+        final android.graphics.drawable.Drawable idleBg = red ? idle : Finish.onPicture(row, V.dpf(12), false, idle);
+        GradientDrawable foc = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[] {0x26FFFFFF, 0x6E0C1018});
+        foc.setCornerRadius(V.dpf(12));
+        foc.setStroke(Math.max(1, V.dp(1.5f)), V.FOCUS);
+        final android.graphics.drawable.Drawable focBg = red ? foc : Finish.onPicture(row, V.dpf(12), true, foc);
+        row.setBackground(idleBg);
         row.setOnFocusChangeListener((v, has) -> {
+            Object dim = row.getTag(V.R_DIM);
             if (has) {
-                GradientDrawable foc = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                        new int[] {0x26FFFFFF, 0x6E0C1018});
-                foc.setCornerRadius(V.dpf(12));
-                foc.setStroke(Math.max(1, V.dp(1.5f)), V.FOCUS);
-                row.setBackground(foc);
+                row.setBackground(focBg);
                 row.setTextColor(red ? DANGER : V.TEXT);
             } else {
-                row.setBackground(idle);
-                row.setTextColor(ink);
+                row.setBackground(idleBg);
+                row.setTextColor(red ? DANGER : (dim != null ? U.alpha(V.TEXT, (Float) dim) : ink));
             }
-            row.animate().scaleX(has ? 1.025f : 1f).scaleY(has ? 1.025f : 1f).setDuration(V.FOCUS_MS).setInterpolator(V.EASE_OUT).start();
+            row.animate().scaleX(has ? 1.025f : 1f).scaleY(has ? 1.025f : 1f).setDuration(V.FOCUS_MS).start();
         });
         return row;
     }
@@ -598,18 +1103,12 @@ final class GlassMenu {
         host.addView(ov, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         ov.bringToFront();
 
-        if (V.reducedMotion(act)) {
-            ov.setAlpha(1f);
-            card.setScaleX(1f);
-            card.setScaleY(1f);
-            card.setTranslationY(0f);
-        } else {
+        if (!atOnce) {
             ov.setAlpha(0f);
-            card.setScaleX(0.95f);
-            card.setScaleY(0.95f);
-            card.setTranslationY(V.dpf(8));
-            ov.animate().alpha(1f).setDuration(160).setInterpolator(V.EASE_OUT).start();
-            card.animate().scaleX(1f).scaleY(1f).translationY(0f).setDuration(200).setInterpolator(V.EASE_OUT).start();
+            card.setScaleX(0.94f);
+            card.setScaleY(0.94f);
+            ov.animate().alpha(1f).setDuration(160).start();
+            card.animate().scaleX(1f).scaleY(1f).setDuration(190).setInterpolator(new DecelerateInterpolator(1.6f)).start();
         }
 
         if (onStateChange != null) onStateChange.run();
@@ -642,6 +1141,8 @@ final class GlassMenu {
 
     void dismissImmediate(boolean restoreFocus) {
         if (overlay == null) return;
+        goneFrom = returnFocus;
+        goneAt = android.os.SystemClock.uptimeMillis();
         final FrameLayout ov = overlay;
         overlay = null;
         closePrompt();

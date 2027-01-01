@@ -128,7 +128,7 @@ final class DetailsSheet {
         this.onDismiss = onDismiss;
 
         overlay = new FrameLayout(a);
-        overlay.setBackgroundColor(0xC205070C);
+        overlay.setBackgroundColor(0x6E050810);
         overlay.setClickable(true);
         overlay.setFocusable(false);
         overlay.setAlpha(0f);
@@ -139,28 +139,15 @@ final class DetailsSheet {
         card.setClipChildren(true);
         card.setClipToOutline(true);
         V.round(card, 22);
-        GradientDrawable cardBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[] {0xE6141926, 0xE60B0E16});
-        cardBg.setCornerRadius(V.dpf(22));
-        card.setBackground(Finish.panel(card, V.dpf(22), cardBg));
+        final View glassBg = new View(a);
+        glassBg.setBackground(Finish.dock(glassBg, V.dpf(22), new Glass.Panel(glassBg, V.dp(22) / U.k, 0x820C1018, 215)));
+        if (Finish.kind == Finish.LIQUID_GLASS && android.os.Build.VERSION.SDK_INT >= 33) glassBg.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        card.addView(glassBg, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
 
         cardArt = new ImageView(a);
         cardArt.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        cardArt.setAlpha(Finish.art(0.24f));
+        cardArt.setAlpha(Finish.art(0.18f));
         card.addView(cardArt, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
-
-        View veil = new View(a);
-        veil.setBackground(Finish.veil(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[] {0x700A0D14, 0xB80A0D14, 0xE0080A10}));
-        card.addView(veil, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
-
-        View rim = new View(a);
-        GradientDrawable rimBg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[] {0x1AFFFFFF, 0x00FFFFFF, 0x08FFFFFF});
-        rimBg.setCornerRadius(V.dpf(22));
-        rimBg.setStroke(Math.max(1, V.dp(1)), 0x45FFFFFF);
-        rim.setBackground(Finish.rim(rim, V.dpf(22), rimBg));
-        card.addView(rim, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
 
         // ------------------------------------------------------------ TITLE VIEW
         titlePage = U.col(a);
@@ -190,19 +177,21 @@ final class DetailsSheet {
         creditPill.setFocusableInTouchMode(true);
         final GradientDrawable cpIdle = V.shape(0x18FFFFFF, 11, 0);
         cpIdle.setStroke(Math.max(1, V.dp(0.8f)), 0x3CFFFFFF);
-        creditPill.setBackground(cpIdle);
-        creditPillText = V.caps(a, "", 8.5f, V.accent());
+        final android.graphics.drawable.Drawable cpIdleBg = Finish.onPicture(creditPill, V.dpf(11), false, cpIdle);
+        GradientDrawable cpFoc = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[] {0x26FFFFFF, 0x6E0C1018});
+        cpFoc.setCornerRadius(V.dpf(11));
+        cpFoc.setStroke(Math.max(1, V.dp(1.5f)), V.FOCUS);
+        final android.graphics.drawable.Drawable cpFocBg = Finish.onPicture(creditPill, V.dpf(11), true, cpFoc);
+        creditPill.setBackground(cpIdleBg);
+        creditPillText = shadow(V.caps(a, "", 8.5f, V.accent()));
         creditPill.addView(creditPillText);
         creditPill.setOnFocusChangeListener((v, has) -> {
             if (has) {
-                GradientDrawable foc = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                        new int[] {0x26FFFFFF, 0x6E0C1018});
-                foc.setCornerRadius(V.dpf(11));
-                foc.setStroke(Math.max(1, V.dp(1.5f)), V.FOCUS);
-                creditPill.setBackground(foc);
+                creditPill.setBackground(cpFocBg);
                 creditPillText.setTextColor(V.TEXT);
             } else {
-                creditPill.setBackground(cpIdle);
+                creditPill.setBackground(cpIdleBg);
                 creditPillText.setTextColor(V.accent());
             }
             creditPill.animate().scaleX(has ? 1.05f : 1f).scaleY(has ? 1.05f : 1f).setDuration(V.FOCUS_MS).start();
@@ -230,12 +219,12 @@ final class DetailsSheet {
         titleText.setShadowLayer(V.dpf(10), 0, V.dpf(2), 0xB3000000);
         info.addView(titleText, lp(U.WRAP, U.WRAP, 0, 5, 0, 0));
 
-        metaText = V.text(a, "", 12, 500, U.alpha(V.TEXT, 0.86f));
+        metaText = shadow(V.text(a, "", 12, 500, U.alpha(V.TEXT, 0.86f)));
         metaText.setSingleLine(true);
         metaText.setEllipsize(TextUtils.TruncateAt.END);
         info.addView(metaText, lp(U.WRAP, U.WRAP, 0, 6, 0, 0));
 
-        synopsis = V.text(a, "", 11.5f, 400, U.alpha(V.TEXT, 0.78f));
+        synopsis = shadow(V.text(a, "", 11.5f, 400, U.alpha(V.TEXT, 0.78f)));
         synopsis.setMaxLines(3);
         synopsis.setEllipsize(TextUtils.TruncateAt.END);
         synopsis.setLineSpacing(V.dpf(2), 1f);
@@ -254,15 +243,15 @@ final class DetailsSheet {
 
         // TMDB Score Glass Badge
         scoreBox = U.col(a);
-        scoreBox.setGravity(Gravity.END);
+        scoreBox.setGravity(Gravity.START); // all three start on one line, also where the votes are the widest (1.9.2)
         scoreBox.setPadding(V.dp(14), V.dp(9), V.dp(14), V.dp(9));
         GradientDrawable sb = V.shape(0x16FFFFFF, 14, 0);
         sb.setStroke(Math.max(1, V.dp(0.8f)), 0x33FFFFFF);
-        scoreBox.setBackground(sb);
-        scoreBox.addView(V.caps(a, "TMDB", 8, U.alpha(V.TEXT, 0.6f)));
-        scoreVal = V.text(a, "", 18, 800, V.accent());
+        scoreBox.setBackground(Finish.onPicture(scoreBox, V.dpf(14), false, sb));
+        scoreBox.addView(shadow(V.caps(a, "TMDB", 8, U.alpha(V.TEXT, 0.6f))));
+        scoreVal = shadow(V.text(a, "", 18, 800, V.accent()));
         scoreBox.addView(scoreVal, lp(U.WRAP, U.WRAP, 0, 2, 0, 0));
-        scoreSub = V.text(a, "", 8.5f, 500, U.alpha(V.TEXT, 0.55f));
+        scoreSub = shadow(V.text(a, "", 8.5f, 500, U.alpha(V.TEXT, 0.55f)));
         scoreBox.addView(scoreSub, lp(U.WRAP, U.WRAP, 0, 1, 0, 0));
         scoreBox.setVisibility(View.GONE);
         top.addView(scoreBox, lp(U.WRAP, U.WRAP, 18, 0, 0, 0));
@@ -341,7 +330,7 @@ final class DetailsSheet {
 
         castCol = U.col(a);
         castCol.setClipChildren(false);
-        castCol.addView(V.caps(a, Tr.s(R.string.ds_top_cast), 8.5f, U.alpha(V.TEXT, 0.6f)));
+        castCol.addView(shadow(V.caps(a, Tr.s(R.string.ds_top_cast), 8.5f, U.alpha(V.TEXT, 0.6f))));
         castRow = U.row(a);
         castRow.setGravity(Gravity.TOP);
         castRow.setClipChildren(false);
@@ -350,10 +339,9 @@ final class DetailsSheet {
 
         simCol = U.col(a);
         simCol.setClipChildren(false);
-        simCaps = V.caps(a, Tr.s(R.string.ds_more_like_this), 8.5f, U.alpha(V.TEXT, 0.6f));
+        simCaps = shadow(V.caps(a, Tr.s(R.string.ds_more_like_this), 8.5f, U.alpha(V.TEXT, 0.6f)));
         simCol.addView(simCaps);
         simScroll = new HorizontalScrollView(a);
-        simScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         simScroll.setHorizontalScrollBarEnabled(false);
         simScroll.setHorizontalFadingEdgeEnabled(false);
         simScroll.setClipChildren(false);
@@ -370,7 +358,7 @@ final class DetailsSheet {
         franchiseCol = U.col(a);
         franchiseCol.setClipChildren(false);
         franchiseCol.setVisibility(View.GONE);
-        franchiseCaps = V.caps(a, "", 8.5f, U.alpha(V.TEXT, 0.6f));
+        franchiseCaps = shadow(V.caps(a, "", 8.5f, U.alpha(V.TEXT, 0.6f)));
         franchiseCaps.setSingleLine(true);
         franchiseCaps.setAllCaps(true); // after setSingleLine, which swaps out the capitals of V.caps
         franchiseCol.addView(franchiseCaps, lp(U.WRAP, U.WRAP, 3, 0, 0, 5));
@@ -382,7 +370,7 @@ final class DetailsSheet {
         strip.addView(franchiseCol);
         simGroup = U.col(a);
         simGroup.setClipChildren(false);
-        simCapsInner = V.caps(a, Tr.s(R.string.ds_more_like_this), 8.5f, U.alpha(V.TEXT, 0.6f));
+        simCapsInner = shadow(V.caps(a, Tr.s(R.string.ds_more_like_this), 8.5f, U.alpha(V.TEXT, 0.6f)));
         simCapsInner.setVisibility(View.GONE);
         simGroup.addView(simCapsInner, lp(U.WRAP, U.WRAP, 3, 0, 0, 5));
         simRow = U.row(a);
@@ -428,7 +416,7 @@ final class DetailsSheet {
         pInfo.setClipChildren(false);
         LinearLayout pHeader = U.row(a);
         pHeader.setGravity(Gravity.CENTER_VERTICAL);
-        personEyebrow = V.caps(a, "", 9, V.accent());
+        personEyebrow = shadow(V.caps(a, "", 9, V.accent()));
         pHeader.addView(personEyebrow, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
         final TextView[] pBackRef = new TextView[1];
         personBackBtn = pill(false, -1, Tr.s(R.string.ds_back), pBackRef, v -> handleBack());
@@ -441,7 +429,7 @@ final class DetailsSheet {
         personName.setShadowLayer(V.dpf(10), 0, V.dpf(2), 0xB3000000);
         pInfo.addView(personName, lp(U.WRAP, U.WRAP, 0, 3, 0, 0));
 
-        personBio = V.text(a, "", 11.5f, 400, U.alpha(V.TEXT, 0.78f));
+        personBio = shadow(V.text(a, "", 11.5f, 400, U.alpha(V.TEXT, 0.78f)));
         personBio.setMaxLines(3);
         personBio.setEllipsize(TextUtils.TruncateAt.END);
         personBio.setLineSpacing(V.dpf(2), 1f);
@@ -484,7 +472,6 @@ final class DetailsSheet {
             }
         };
         personCreditsScroll.setSmoothScrollingEnabled(true);
-        personCreditsScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         personCreditsScroll.setHorizontalScrollBarEnabled(false);
         personCreditsScroll.setHorizontalFadingEdgeEnabled(false); // it ended before the panel does: a hard strip after the fade
         personCreditsScroll.setClipChildren(false);
@@ -510,7 +497,6 @@ final class DetailsSheet {
         th.addView(textOverlayClose, lp(U.WRAP, V.dp(30), 12, 0, 0, 0));
         textOverlay.addView(th, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
         final ScrollView tsv = new ScrollView(a);
-        tsv.setOverScrollMode(View.OVER_SCROLL_NEVER);
         tsv.setVerticalScrollBarEnabled(true);
         tsv.setFocusable(true);
         tsv.setPadding(V.dp(14), V.dp(12), V.dp(14), V.dp(12));
@@ -616,6 +602,8 @@ final class DetailsSheet {
     private void openWith(NavNode node) {
         history.clear();
         closedByBack = false;
+        playerMenu.dismissImmediate(false); // "Open with…" of the film before: another one was tapped on your phone (1.9.2)
+        textReturnFocus = null;
         closeFullText();
         if (!open) {
             open = true;
@@ -636,19 +624,11 @@ final class DetailsSheet {
             overlay.setVisibility(View.VISIBLE);
             overlay.animate().cancel();
             card.animate().cancel();
-            if (V.reducedMotion(act)) {
-                overlay.setAlpha(1f);
-                card.setScaleX(1f);
-                card.setScaleY(1f);
-                card.setTranslationY(0f);
-            } else {
-                overlay.setAlpha(0f);
-                card.setScaleX(0.95f);
-                card.setScaleY(0.95f);
-                card.setTranslationY(V.dpf(10));
-                overlay.animate().alpha(1f).setDuration(200).setInterpolator(V.EASE_OUT).start();
-                card.animate().scaleX(1f).scaleY(1f).translationY(0f).setDuration(230).setInterpolator(V.EASE_OUT).start();
-            }
+            overlay.setAlpha(0f);
+            card.setScaleX(0.95f);
+            card.setScaleY(0.95f);
+            overlay.animate().alpha(1f).setDuration(220).start();
+            card.animate().scaleX(1f).scaleY(1f).setDuration(260).setInterpolator(new DecelerateInterpolator(1.6f)).start();
         }
         bindNode(node);
     }
@@ -718,6 +698,8 @@ final class DetailsSheet {
         if (!open) return;
         open = false;
         loadToken++;
+        Streaming.dropOpening();
+        U.MAIN.removeCallbacks(showFacts);
         Img.cancel(this); // pictures still on their way for this title
         if (playerMenu != null) playerMenu.dismiss(false);
         closeFullText();
@@ -756,7 +738,9 @@ final class DetailsSheet {
     }
 
     private void bindNode(NavNode node) {
+        Streaming.dropOpening(); // the one before, if it was still being looked up (1.9.2)
         current = node;
+        facts = null; // the line's clock stops with the title it was about
         if (node.isPerson()) {
             titlePage.setVisibility(View.GONE);
             personPage.setVisibility(View.VISIBLE);
@@ -766,6 +750,16 @@ final class DetailsSheet {
             titlePage.setVisibility(View.VISIBLE);
             bindTitle(node.item);
         }
+    }
+
+    /** The film's logo in place of its name. A black one can't be read on this dark panel: then the name stays, as in Ambient (1.9.2). */
+    private void loadLogo(String url, final int token) {
+        Img.load(act, url, V.dp(340), Img.Lane.HERO, this, null, bm -> {
+            if (token != loadToken || bm == null || GuideActivity.darkLogo(bm)) return;
+            logoView.setImageBitmap(bm);
+            logoView.setVisibility(View.VISIBLE);
+            titleText.setVisibility(View.GONE);
+        });
     }
 
     // ---------------------------------------------------------------- TITLE VIEW
@@ -823,15 +817,7 @@ final class DetailsSheet {
             });
         }
 
-        if (!TextUtils.isEmpty(it.logo)) {
-            Img.load(act, it.logo, V.dp(340), Img.Lane.HERO, this, null, bm -> {
-                if (token == loadToken && bm != null) {
-                    logoView.setImageBitmap(bm);
-                    logoView.setVisibility(View.VISIBLE);
-                    titleText.setVisibility(View.GONE);
-                }
-            });
-        }
+        if (!TextUtils.isEmpty(it.logo)) loadLogo(it.logo, token);
 
         playBtnText.setText(Nuvio.Resume.useOwnLink(it.watchNext, it.positionMs, it.intentUri)
                 ? Nuvio.Resume.label(it.watchNextType, it.positionMs, U.nuvioLabel(act, it.pkg))
@@ -855,14 +841,7 @@ final class DetailsSheet {
                 if (l != null) {
                     it.logo = l;
                     U.MAIN.post(() -> {
-                        if (token != loadToken || !open) return;
-                        Img.load(act, l, V.dp(340), Img.Lane.HERO, this, null, bm -> {
-                            if (token == loadToken && bm != null) {
-                                logoView.setImageBitmap(bm);
-                                logoView.setVisibility(View.VISIBLE);
-                                titleText.setVisibility(View.GONE);
-                            }
-                        });
+                        if (token == loadToken && open) loadLogo(l, token);
                     });
                 }
             }
@@ -952,6 +931,7 @@ final class DetailsSheet {
 
     private void showPlayerChooser(final Nuvio.Item it) {
         final int token = loadToken, ask = ++chooserAsk;
+        Streaming.dropOpening(); // you want another player: Open's own film doesn't come up over the list (1.9.2, Codex)
         final Context app = act.getApplicationContext();
         U.IO.execute(() -> { // every installed app's name and icon is read: never on the main thread
             final List<String> pkgs = new ArrayList<>();
@@ -978,6 +958,34 @@ final class DetailsSheet {
         });
     }
 
+    /** What the line under the title says, and about which title; null until TMDB answered. */
+    private Streaming.Details facts;
+    private Nuvio.Item factsOf;
+
+    /** Writes that line; again as each minute begins while it says "done by" (1.9.2). */
+    private final Runnable showFacts = new Runnable() {
+        @Override public void run() {
+            U.MAIN.removeCallbacks(this);
+            if (!open || facts == null || factsOf == null) return;
+            long takes = facts.minutes > 0 ? factsOf.toWatchMs(facts.minutes) : 0;
+            String line = factLine(facts, takes > 0 ? Sleep.doneBy(act, takes) : null);
+            if (!line.isEmpty() && !line.contentEquals(metaText.getText())) metaText.setText(line);
+            if (takes > 0) U.MAIN.postDelayed(this, 60_000 - System.currentTimeMillis() % 60_000 + 20);
+        }
+    };
+
+    /** The line under the title: year, date note, age, how long, {@code doneBy} (null: not said) and genres. */
+    static String factLine(Streaming.Details d, String doneBy) {
+        StringBuilder line = new StringBuilder();
+        // dateNote: "At home since 14 Oct", "New episode …" (see Dates); the age rating is the content region's, else the US one
+        for (String part : new String[] {d.year, d.dateNote, d.ageRating, d.runtimeText, d.minutes > 0 ? doneBy : null, d.genres}) {
+            if (part == null || part.isEmpty()) continue;
+            if (line.length() > 0) line.append("  \u00b7  ");
+            line.append(part);
+        }
+        return line.toString();
+    }
+
     private void applyDetails(Nuvio.Item it, Streaming.Details d, Streaming.Collection col, final int token) {
         String baseType = "series".equals(it.type) ? Tr.s(R.string.one_series) : Tr.s(R.string.film);
         eyebrow.setText(baseType);
@@ -993,13 +1001,9 @@ final class DetailsSheet {
             }
         }
 
-        List<String> parts = new ArrayList<>();
-        if (!TextUtils.isEmpty(d.year)) parts.add(d.year);
-        if (!TextUtils.isEmpty(d.dateNote)) parts.add(d.dateNote); // "At home since 14 Oct", "New episode …" (see Dates)
-        if (!TextUtils.isEmpty(d.ageRating)) parts.add(d.ageRating); // the content region's, else the US one
-        if (!TextUtils.isEmpty(d.runtimeText)) parts.add(d.runtimeText);
-        if (!TextUtils.isEmpty(d.genres)) parts.add(d.genres);
-        if (!parts.isEmpty()) metaText.setText(TextUtils.join("  \u00b7  ", parts));
+        facts = d;
+        factsOf = it;
+        showFacts.run();
 
         if (!TextUtils.isEmpty(d.overview)) {
             fullSynopsis = d.overview;
@@ -1065,18 +1069,19 @@ final class DetailsSheet {
 
                 c.addView(avWrap, new LinearLayout.LayoutParams(V.dp(46), V.dp(46)));
 
-                final TextView nm = V.text(act, cm.name, 9, 600, U.alpha(V.TEXT, 0.90f));
+                final TextView nm = shadow(V.text(act, cm.name, 9, 600, U.alpha(V.TEXT, 0.90f)));
                 nm.setGravity(Gravity.CENTER);
-                nm.setSingleLine(true);
+                nm.setMaxLines(2); // first name and last name: one line cut most of them (1.9.2)
                 nm.setEllipsize(TextUtils.TruncateAt.END);
-                c.addView(nm, lp(V.dp(60), U.WRAP, 0, 3, 0, 0));
+                V.fitWords(nm, V.dp(64));
+                c.addView(nm, lp(V.dp(64), U.WRAP, 0, 3, 0, 0));
 
                 if (!TextUtils.isEmpty(cm.role)) {
-                    TextView rl = V.text(act, cm.role, 8, 400, U.alpha(V.TEXT, 0.55f));
+                    TextView rl = shadow(V.text(act, cm.role, 8, 400, U.alpha(V.TEXT, 0.55f)));
                     rl.setGravity(Gravity.CENTER);
                     rl.setSingleLine(true);
                     rl.setEllipsize(TextUtils.TruncateAt.END);
-                    c.addView(rl, lp(V.dp(60), U.WRAP, 0, 1, 0, 0));
+                    c.addView(rl, lp(V.dp(64), U.WRAP, 0, 1, 0, 0));
                 }
 
                 c.setOnFocusChangeListener((v, has) -> {
@@ -1139,7 +1144,7 @@ final class DetailsSheet {
         for (int i = 0; i < items.size(); i++) {
             final Nuvio.Item rec = items.get(i);
             if (lblMode == 0) {
-                row.addView(posterTile(rec, pw, ph, pad, null, token), lp(pw + pad * 2, ph + pad * 2, i == 0 ? 0 : 6, 0, 0, 0));
+                row.addView(posterTile(rec, pw, ph, pad, null, false, token), lp(pw + pad * 2, ph + pad * 2, i == 0 ? 0 : 6, 0, 0, 0));
             } else {
                 LinearLayout col = U.col(act);
                 col.setClipChildren(false);
@@ -1150,7 +1155,7 @@ final class DetailsSheet {
                 cap.setEllipsize(TextUtils.TruncateAt.END);
                 cap.setGravity(Gravity.CENTER);
                 cap.setAlpha(lblMode == 2 || note != null ? 0.85f : 0f);
-                FrameLayout tile = posterTile(rec, pw, ph, pad, lblMode == 1 && note == null ? cap : null, token);
+                FrameLayout tile = posterTile(rec, pw, ph, pad, cap, lblMode == 1 && note == null, token);
                 col.addView(tile, new LinearLayout.LayoutParams(pw + pad * 2, ph + pad * 2));
                 col.addView(cap, lp(pw + pad * 2, U.WRAP, 0, 2, 0, 0));
                 row.addView(col, lp(U.WRAP, U.WRAP, i == 0 ? 0 : 6, 0, 0, 0));
@@ -1259,7 +1264,7 @@ final class DetailsSheet {
             styleFilterChip(chip, fKey.equals(personFilter), false);
             chip.setOnFocusChangeListener((v, has) -> {
                 styleFilterChip(chip, fKey.equals(personFilter), has);
-                chip.animate().scaleX(has ? 1.05f : 1f).scaleY(has ? 1.05f : 1f).setDuration(130).setInterpolator(V.EASE_OUT).start();
+                chip.animate().scaleX(has ? 1.05f : 1f).scaleY(has ? 1.05f : 1f).setDuration(130).start();
             });
             chip.setOnClickListener(v -> {
                 if (fKey.equals(personFilter)) return;
@@ -1283,17 +1288,17 @@ final class DetailsSheet {
                     new int[] {0x26FFFFFF, 0x6E0C1018});
             bg.setCornerRadius(V.dpf(11));
             bg.setStroke(Math.max(1, V.dp(1.5f)), V.FOCUS);
-            chip.setBackground(bg);
+            chip.setBackground(Finish.onPicture(chip, V.dpf(11), true, bg));
             chip.setTextColor(V.TEXT);
         } else if (active) {
             GradientDrawable bg = V.shape(0x28FFFFFF, 11, 0);
             bg.setStroke(Math.max(1, V.dp(1.1f)), U.alpha(V.accent(), 0.72f));
-            chip.setBackground(bg);
+            chip.setBackground(Finish.onPicture(chip, V.dpf(11), false, bg));
             chip.setTextColor(V.TEXT);
         } else {
             GradientDrawable bg = V.shape(0x14FFFFFF, 11, 0);
             bg.setStroke(Math.max(1, V.dp(0.8f)), 0x2EFFFFFF);
-            chip.setBackground(bg);
+            chip.setBackground(Finish.onPicture(chip, V.dpf(11), false, bg));
             chip.setTextColor(U.alpha(V.TEXT, 0.72f));
         }
     }
@@ -1311,12 +1316,12 @@ final class DetailsSheet {
             if ("directing".equals(personFilter) && !cr.directed) continue;
             String sub = !TextUtils.isEmpty(cr.year) ? cr.year + (!TextUtils.isEmpty(cr.rating) ? " \u00b7 " + cr.rating : "")
                     : (!TextUtils.isEmpty(cr.rating) ? cr.rating : cr.channel);
-            View cardView = posterTile(cr, pw, ph, pad, null, token);
             LinearLayout col = U.col(act);
             col.setClipChildren(false);
             col.setGravity(Gravity.CENTER_HORIZONTAL);
-            col.addView(cardView, new LinearLayout.LayoutParams(pw + pad * 2, ph + pad * 2));
             TextView t = V.text(act, cr.title, 9.5f, 600, V.TEXT);
+            View cardView = posterTile(cr, pw, ph, pad, t, false, token);
+            col.addView(cardView, new LinearLayout.LayoutParams(pw + pad * 2, ph + pad * 2));
             t.setSingleLine(true);
             t.setEllipsize(TextUtils.TruncateAt.END);
             t.setGravity(Gravity.CENTER);
@@ -1340,7 +1345,8 @@ final class DetailsSheet {
 
     // ---------------------------------------------------------------- shared pieces
 
-    private FrameLayout posterTile(final Nuvio.Item rec, int pw, int ph, int pad, final TextView focusCaption, final int token) {
+    /** A poster; its {@code caption} (or null) passes by when it's cut off and you're on it, and only shows then if it {@code fades}. */
+    private FrameLayout posterTile(final Nuvio.Item rec, int pw, int ph, int pad, final TextView caption, final boolean fades, final int token) {
         final FrameLayout wrap = new FrameLayout(act);
         wrap.setFocusable(true);
         wrap.setFocusableInTouchMode(true);
@@ -1373,9 +1379,10 @@ final class DetailsSheet {
         wrap.addView(ring, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
 
         wrap.setOnFocusChangeListener((v, has) -> {
-            wrap.animate().scaleX(has ? POSTER_ZOOM : 1f).scaleY(has ? POSTER_ZOOM : 1f).setDuration(150).setInterpolator(V.EASE_OUT).start();
+            wrap.animate().scaleX(has ? POSTER_ZOOM : 1f).scaleY(has ? POSTER_ZOOM : 1f).setDuration(150).start();
             ring.animate().alpha(has ? 1f : 0f).setDuration(140).start();
-            if (focusCaption != null) focusCaption.animate().alpha(has ? 1f : 0f).setDuration(140).start();
+            if (fades) caption.animate().alpha(has ? 1f : 0f).setDuration(140).start();
+            if (caption != null) V.marquee(caption, has);
         });
         wrap.setTag(RET + "t:" + rec.type + ":" + (rec.tmdbId > 0 ? Long.toString(rec.tmdbId) : rec.title));
         wrap.setOnClickListener(v -> navigateTo(new NavNode(rec)));
@@ -1391,31 +1398,38 @@ final class DetailsSheet {
         p.setFocusableInTouchMode(true);
         final GradientDrawable idleBg = V.shape(primary ? 0x26FFFFFF : 0x16FFFFFF, 17, 0);
         idleBg.setStroke(Math.max(1, V.dp(0.9f)), 0x44FFFFFF);
-        p.setBackground(idleBg);
+        final android.graphics.drawable.Drawable idleFin = Finish.onPicture(p, V.dpf(17), false, Glass.frosted(p, V.dpf(17), false, idleBg));
+        GradientDrawable foc = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[] {0x26FFFFFF, 0x6E0C1018});
+        foc.setCornerRadius(V.dpf(17));
+        foc.setStroke(Math.max(1, V.dp(1.5f)), V.FOCUS);
+        final android.graphics.drawable.Drawable focFin = Finish.onPicture(p, V.dpf(17), true, Glass.frosted(p, V.dpf(17), true, foc));
+        p.setBackground(idleFin);
         if (iconType >= 0) {
             Icon ic = new Icon(act, iconType);
             p.addView(ic, new LinearLayout.LayoutParams(V.dp(11), V.dp(11)));
         }
-        TextView tv = V.text(act, label, 11, 700, V.TEXT);
+        TextView tv = shadow(V.text(act, label, 11, 700, V.TEXT));
         if (labelOut != null && labelOut.length > 0) labelOut[0] = tv;
         p.addView(tv, lp(U.WRAP, U.WRAP, iconType >= 0 ? 7 : 0, 0, 0, 0));
         V.tint(p, V.TEXT);
         p.setOnFocusChangeListener((v, has) -> {
             if (has) {
-                GradientDrawable foc = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                        new int[] {0x26FFFFFF, 0x6E0C1018});
-                foc.setCornerRadius(V.dpf(17));
-                foc.setStroke(Math.max(1, V.dp(1.5f)), V.FOCUS);
-                p.setBackground(foc);
+                p.setBackground(focFin);
                 V.tint(p, V.TEXT);
             } else {
-                p.setBackground(idleBg);
+                p.setBackground(idleFin);
                 V.tint(p, U.alpha(V.TEXT, 0.80f));
             }
             p.animate().scaleX(has ? 1.04f : 1f).scaleY(has ? 1.04f : 1f).setDuration(V.FOCUS_MS).start();
         });
         p.setOnClickListener(onClick);
         return p;
+    }
+
+    private static <T extends TextView> T shadow(T tv) {
+        tv.setShadowLayer(V.dpf(6), 0, V.dpf(1.5f), 0xCC000000);
+        return tv;
     }
 
     private static LinearLayout.LayoutParams lp(int w, int h, float l, float t, float r, float b) {
