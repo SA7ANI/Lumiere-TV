@@ -48,6 +48,7 @@ final class PhoneSetup {
     }
 
     static final int MAX_BODY = 5 * 1024 * 1024;
+    static final int MAX_VIDEO_BODY = 25 * 1024 * 1024;
     /** A backup with up to 6 photos (512 px PNGs, base64) can pass 5 MB; only Restore may send this much. */
     static final int MAX_RESTORE_BODY = 16 * 1024 * 1024;
     static final int HEAD_TIMEOUT_MS = 5000;
@@ -431,7 +432,8 @@ final class PhoneSetup {
             if (colon > 0 && "content-length".equalsIgnoreCase(line.substring(0, colon).trim())) {
                 try {
                     long parsed = Long.parseLong(line.substring(colon + 1).trim());
-                    if (parsed < 0 || parsed > (isRestore(target) ? MAX_RESTORE_BODY : MAX_BODY)) tooLarge = true;
+                    int limit = isRestore(target) ? MAX_RESTORE_BODY : (target != null && target.endsWith("/wallpaper") ? MAX_VIDEO_BODY : MAX_BODY);
+                    if (parsed < 0 || parsed > limit) tooLarge = true;
                     else contentLen = (int) parsed;
                 } catch (Throwable ignored) {}
             }
@@ -1110,7 +1112,7 @@ final class PhoneSetup {
                         bold(path(R.string.search_rail_page, R.string.page_look, R.string.set_look_backdrop))) + "</p>"
                 + "<div id=wps class=wpgrid></div>"
                 + "<button type=button class='filebtn wide'>" + html(Tr.s(R.string.ps_wp_add))
-                + "<input type=file accept='image/png,image/jpeg,image/webp' multiple "
+                + "<input type=file accept='image/png,image/jpeg,image/webp,video/mp4,.mp4' multiple "
                 + "onchange='addWps(this.files);this.value=\"\"'></button>"
                 + "<div id=wpmsg class=msg></div></div>"
                 + "<div class=card id=sec-profs><div class=ch><span class=ci><svg viewBox='0 0 24 24' fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round><circle cx=9 cy=8 r=3.5/><path d='M2.5 20a6.5 6.5 0 0 1 13 0'/><circle cx=17 cy=9 r=2.5/><path d='M16 14.5a5 5 0 0 1 5.5 5.5'/></svg></span><h2>" + html(Tr.s(R.string.ps_card_profiles)) + "</h2></div>"
@@ -1313,7 +1315,7 @@ final class PhoneSetup {
                 // cropped to 16:9 and sized for the TV on the phone: a small upload, and the picture as the phone shows it
                 // The decoded photo and the canvas are let go of after each picture (also for one that's too small):
                 // Safari on a phone runs out of picture memory after a few 12 MP photos otherwise.
-                + "async function wpBlob(file){let bmp;try{bmp=await createImageBitmap(file);}catch(e){return file;}"
+                + "async function wpBlob(file){if((file.type&&file.type.startsWith('video/'))||/\\.mp4$/i.test(file.name||''))return file;let bmp;try{bmp=await createImageBitmap(file);}catch(e){return file;}"
                 + "let cv=null;try{if(bmp.width<640||bmp.height<360)throw new Error('small');"
                 + "try{const W=1920,H=1080,s=Math.max(W/bmp.width,H/bmp.height),sw=W/s,sh=H/s;"
                 + "cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');"

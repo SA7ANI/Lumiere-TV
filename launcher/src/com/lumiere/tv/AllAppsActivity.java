@@ -570,8 +570,10 @@ public class AllAppsActivity extends Activity {
             for (int g = 0; g < groups.length; g++) {
                 if (!groups[g][0].equals(a.category)) { labels.add(Tr.s(R.string.aa_move_to, groups[g][1])); actions.add(g + 1); }
             }
+            labels.add(Tr.s(R.string.aa_choose_icon)); actions.add(9);
             labels.add(Tr.s(R.string.aa_hide)); actions.add(5);
             if (Apps.removable(this, a.pkg)) { labels.add(Tr.s(R.string.aa_uninstall)); actions.add(8); }
+            labels.add(Tr.s(R.string.hm_app_force_stop)); actions.add(10);
             labels.add(Tr.s(R.string.hm_app_info)); actions.add(6);
             glassMenu.show(a.label, labels.toArray(new String[0]), pick -> {
                 final int which = actions.get(pick);
@@ -607,6 +609,8 @@ public class AllAppsActivity extends Activity {
                     }
                     case 7: startTileMove(wrap); return;
                     case 8: Apps.uninstall(this, a.pkg); return;
+                    case 9: Ui.pickAppIcon(this, glassMenu, a, () -> load(a.pkg)); return;
+                    case 10: Ui.forceStopApp(this, a); return;
                     case 6: Apps.start(this, new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.pkg))); return;
                 }
                 if (which >= 1 && which <= 4) { // in its new group it has no place of its own yet

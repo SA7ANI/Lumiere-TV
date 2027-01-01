@@ -35,6 +35,8 @@ final class Wallpapers {
 
     static final int MAX = 20;
     static final int W = 1920, H = 1080;
+    /** Max size for an uploaded MP4 live wallpaper (25 MB). */
+    static final int MAX_VIDEO_BYTES = 25 * 1024 * 1024;
     /** A new wallpaper after this long on Home. */
     static final long ROTATE_MS = 30 * 60_000L;
 
@@ -43,9 +45,17 @@ final class Wallpapers {
 
     // ------------------------------------------------------------------ pure helpers (host-testable)
 
-    /** A wallpaper's id: "wp_" and 12 hex digits (also its file name, with ".jpg"). */
+    /** A wallpaper's id: "wp_" (JPEG) or "wv_" (MP4) followed by 12 hex digits. */
     static boolean isValidId(String id) {
-        return id != null && id.matches("wp_[0-9a-f]{12}");
+        return id != null && id.matches("w[pv]_[0-9a-f]{12}");
+    }
+
+    static boolean isVideo(String id) {
+        return id != null && id.startsWith("wv_");
+    }
+
+    static boolean isMp4(byte[] raw) {
+        return raw != null && raw.length >= 12 && raw[4] == 'f' && raw[5] == 't' && raw[6] == 'y' && raw[7] == 'p';
     }
 
     /**
@@ -93,7 +103,7 @@ final class Wallpapers {
     }
 
     static File file(Context c, String id) {
-        return isValidId(id) ? new File(dir(c), id + ".jpg") : null;
+        return isValidId(id) ? new File(dir(c), id + (isVideo(id) ? ".mp4" : ".jpg")) : null;
     }
 
     /** The wallpapers on the TV, oldest first. */
@@ -107,7 +117,7 @@ final class Wallpapers {
         });
         for (File f : fs) {
             String n = f.getName();
-            if (!n.endsWith(".jpg")) continue;
+            if (!n.endsWith(".jpg") && !n.endsWith(".mp4")) continue;
             String id = n.substring(0, n.length() - 4);
             if (isValidId(id) && f.length() > 0) out.add(id);
         }
@@ -130,6 +140,34 @@ final class Wallpapers {
      */
     static String save(Context c, byte[] raw) throws Exception {
         if (raw == null || raw.length < 32) throw new Exception(Tr.s(R.string.wp_empty));
+        if (isMp4(raw)) {
+            if (raw.length > MAX_VIDEO_BYTES) throw new Exception(Tr.s(R.string.wp_video_too_large, 25));
+            String id;
+            synchronized (LOCK) {
+                if (count(c) >= MAX) throw new Exception(Tr.n(R.plurals.wp_full, MAX));
+                byte[] b = new byte[6];
+                RNG.nextBytes(b);
+                StringBuilder sb = new StringBuilder("wv_");
+                for (byte x : b) sb.append(String.format(Locale.ROOT, "%02x", x));
+                id = sb.toString();
+                File f = file(c, id);
+                File tmp = new File(f.getPath() + ".tmp");
+                try (FileOutputStream fos = new FileOutputStream(tmp)) {
+                    fos.write(raw);
+                } catch (Exception e) {
+                    //noinspection ResultOfMethodCallIgnored
+                    tmp.delete();
+                    throw new Exception(Tr.s(R.string.wp_save_failed));
+                }
+                if (!tmp.renameTo(f)) {
+                    //noinspection ResultOfMethodCallIgnored
+                    tmp.delete();
+                    throw new Exception(Tr.s(R.string.wp_save_failed));
+                }
+            }
+            bump(c);
+            return id;
+        }
         BitmapFactory.Options bounds = new BitmapFactory.Options();
         bounds.inJustDecodeBounds = true;
         BitmapFactory.decodeByteArray(raw, 0, raw.length, bounds);
@@ -186,14 +224,37 @@ final class Wallpapers {
         return id;
     }
 
+    /** A sample frame from an MP4 live wallpaper for colour extraction and thumbnails, or null. */
+    static Bitmap videoFrame(Context c, String id) {
+        File f = file(c, id);
+        if (f == null || !f.exists() || !isVideo(id)) return null;
+        android.media.MediaMetadataRetriever mmr = new android.media.MediaMetadataRetriever();
+        try {
+            mmr.setDataSource(f.getAbsolutePath());
+            return mmr.getFrameAtTime(0);
+        } catch (Throwable t) {
+            return null;
+        } finally {
+            try { mmr.release(); } catch (Throwable ignored) {}
+        }
+    }
+
     /** A small JPEG of a wallpaper for the phone page, or null. */
     static byte[] thumb(Context c, String id) {
         File f = file(c, id);
         if (f == null || !f.exists()) return null;
         try {
-            BitmapFactory.Options o = new BitmapFactory.Options();
-            o.inSampleSize = 4; // 480x270
-            Bitmap b = BitmapFactory.decodeFile(f.getAbsolutePath(), o);
+            Bitmap b;
+            if (isVideo(id)) {
+                Bitmap frame = videoFrame(c, id);
+                if (frame == null) return null;
+                b = Bitmap.createScaledBitmap(frame, 480, 270, true);
+                if (b != frame) frame.recycle();
+            } else {
+                BitmapFactory.Options o = new BitmapFactory.Options();
+                o.inSampleSize = 4; // 480x270
+                b = BitmapFactory.decodeFile(f.getAbsolutePath(), o);
+            }
             if (b == null) return null;
             ByteArrayOutputStream bos = new ByteArrayOutputStream();
             b.compress(Bitmap.CompressFormat.JPEG, 80, bos);

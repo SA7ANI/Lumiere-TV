@@ -766,6 +766,27 @@
     <!-- en: PublicMetaDB rejected that API key. -->
     <string name="ps_pmdb_rejected">PublicMetaDB hat diesen API-Schlüssel abgelehnt.</string>
 
+    <!-- en: Choose icon… -->
+    <string name="aa_choose_icon">Symbol wählen…</string>
+
+    <!-- en: Default (global pack) -->
+    <string name="aa_icon_default">Standard (globales Paket)</string>
+
+    <!-- en: App\'s own icon (no pack) -->
+    <string name="aa_icon_stock">Eigenes App-Symbol (kein Paket)</string>
+
+    <!-- en: Force stop -->
+    <string name="hm_app_force_stop">Stopp erzwingen</string>
+
+    <!-- en: Stopped %s -->
+    <string name="hm_app_stopped">%s gestoppt</string>
+
+    <!-- en: Enable Wireless debugging in Settings for one-click Force stop — opening App info -->
+    <string name="hm_app_force_stop_adb">Aktiviere Kabelloses Debugging in den Einstellungen für sofortiges Stoppen — App-Info wird geöffnet</string>
+
+    <!-- en: Video wallpaper is too large (max %d MB) -->
+    <string name="wp_video_too_large">Video-Hintergrund ist zu groß (max. %d MB)</string>
+
     <!-- en: TMDB API key -->
     <string name="set_sources_tmdb_key">TMDB-API-Schlüssel</string>
 

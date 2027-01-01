@@ -218,4 +218,42 @@ final class Ui {
         iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
         return iv;
     }
+
+    /** Per-app icon pack picker (Global default, App's own icon, or any installed icon pack). */
+    static void pickAppIcon(final android.app.Activity act, final GlassMenu menu, final Apps.App a, final Runnable after) {
+        final java.util.List<IconPacks.Pack> packs = IconPacks.installed(act);
+        final java.util.List<String> labels = new java.util.ArrayList<>();
+        final java.util.List<String> keys = new java.util.ArrayList<>();
+        final String cur = IconPacks.appPack(act, a.pkg);
+        labels.add((cur.isEmpty() ? "\u2713  " : "") + Tr.s(R.string.aa_icon_default));
+        keys.add("");
+        labels.add((IconPacks.PACK_NONE.equals(cur) ? "\u2713  " : "") + Tr.s(R.string.aa_icon_stock));
+        keys.add(IconPacks.PACK_NONE);
+        for (IconPacks.Pack p : packs) {
+            labels.add((p.pkg.equals(cur) ? "\u2713  " : "") + p.label);
+            keys.add(p.pkg);
+        }
+        menu.show(a.label, labels.toArray(new String[0]), which -> {
+            IconPacks.setAppPack(act, a.pkg, keys.get(which));
+            if (after != null) after.run();
+        });
+    }
+
+    /** Force-stops an app over local ADB, or opens App info if Wireless debugging isn't enabled. */
+    static void forceStopApp(final android.app.Activity act, final Apps.App a) {
+        final Context appCtx = act.getApplicationContext();
+        U.IO.execute(() -> {
+            final String out = AdbLocal.exec(appCtx, "am force-stop " + a.pkg);
+            U.MAIN.post(() -> {
+                if (act.isFinishing() || act.isDestroyed()) return;
+                if (out != null) {
+                    Say.show(act, Tr.s(R.string.hm_app_stopped, a.label), android.widget.Toast.LENGTH_SHORT);
+                } else {
+                    Say.show(act, Tr.s(R.string.hm_app_force_stop_adb), android.widget.Toast.LENGTH_LONG);
+                    Apps.start(act, new android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            android.net.Uri.parse("package:" + a.pkg)));
+                }
+            });
+        });
+    }
 }

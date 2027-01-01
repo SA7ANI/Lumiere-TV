@@ -87,10 +87,15 @@ class HeroWall extends FrameLayout implements Glass.Source {
 
     boolean hasImage() { return front >= 0; }
 
+    private android.view.TextureView videoView;
+    private android.media.MediaPlayer videoPlayer;
+    private String videoPath;
+
     void show(Bitmap b) { show(b, 0); }
 
     /** fadeMs 0 = the usual smooth cross-fade; ambient mode uses a slow one. */
     void show(Bitmap b, int fadeMs) {
+        stopVideo();
         if (b == null || b == currentBitmap) return;
         currentBitmap = b;
         final int old = front;
@@ -147,7 +152,78 @@ class HeroWall extends FrameLayout implements Glass.Source {
      * Lets go of the pictures (Home is out of sight on a low-RAM TV): the plain gradient shows until the next
      * {@link #show}, which fades in as on a first start.
      */
+    /** Plays a muted looping MP4 live wallpaper behind Home. */
+    void showVideo(final String path) {
+        if (path == null) return;
+        if (path.equals(videoPath) && videoPlayer != null) return;
+        stopVideo();
+        removeCallbacks(driftTick);
+        showGen++;
+        videoPath = path;
+        if (videoView == null) {
+            videoView = new android.view.TextureView(getContext());
+            videoView.setSurfaceTextureListener(new android.view.TextureView.SurfaceTextureListener() {
+                @Override public void onSurfaceTextureAvailable(android.graphics.SurfaceTexture st, int w, int h) {
+                    startVideo(st);
+                }
+                @Override public void onSurfaceTextureSizeChanged(android.graphics.SurfaceTexture st, int w, int h) {}
+                @Override public boolean onSurfaceTextureDestroyed(android.graphics.SurfaceTexture st) {
+                    releasePlayerOnly();
+                    return true;
+                }
+                @Override public void onSurfaceTextureUpdated(android.graphics.SurfaceTexture st) {}
+            });
+            addView(videoView, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+        }
+        videoView.setVisibility(View.VISIBLE);
+        if (videoView.isAvailable()) startVideo(videoView.getSurfaceTexture());
+    }
+
+    private void startVideo(android.graphics.SurfaceTexture st) {
+        if (st == null || videoPath == null) return;
+        releasePlayerOnly();
+        try {
+            final android.media.MediaPlayer mp = new android.media.MediaPlayer();
+            videoPlayer = mp;
+            mp.setDataSource(videoPath);
+            mp.setSurface(new android.view.Surface(st));
+            mp.setLooping(true);
+            mp.setVolume(0f, 0f);
+            mp.setVideoScalingMode(android.media.MediaPlayer.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING);
+            mp.setOnPreparedListener(p -> {
+                if (videoPlayer != p) return;
+                try {
+                    p.start();
+                    fallback.setVisibility(View.GONE);
+                    for (ImageView v : iv) { v.animate().cancel(); v.setAlpha(0f); v.setImageDrawable(null); }
+                    front = -1;
+                    currentBitmap = null;
+                    Glass.markDirty();
+                } catch (Throwable ignored) {}
+            });
+            mp.setOnErrorListener((p, w, e) -> { stopVideo(); return true; });
+            mp.prepareAsync();
+        } catch (Throwable t) {
+            stopVideo();
+        }
+    }
+
+    private void releasePlayerOnly() {
+        if (videoPlayer != null) {
+            try { videoPlayer.stop(); } catch (Throwable ignored) {}
+            try { videoPlayer.release(); } catch (Throwable ignored) {}
+            videoPlayer = null;
+        }
+    }
+
+    void stopVideo() {
+        videoPath = null;
+        releasePlayerOnly();
+        if (videoView != null) videoView.setVisibility(View.GONE);
+    }
+
     void release() {
+        stopVideo();
         removeCallbacks(driftTick);
         showGen++; // a cross-fade still running mustn't touch the layers afterwards
         for (ImageView v : iv) {

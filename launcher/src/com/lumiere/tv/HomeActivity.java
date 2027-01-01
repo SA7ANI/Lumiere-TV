@@ -686,6 +686,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         U.MAIN.post(ambientPick);
         spotArm(true); // in front again (Settings closed, say): a fresh countdown, not the one that waited behind it (1.9.0)
+        if (wallpaperMode() && Wallpapers.isVideo(wpShownId) && !picturesAway() && !ambient) showWallpaper(false);
         if (settingsOver) { // back from Settings: Home's own things return
             settingsOver = false;
             U.MAIN.removeCallbacks(settingsDidntOpen);
@@ -749,6 +750,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         stopDockMove(); // leaving Home ends moving an app
         stopTileMove();
         if (searchSheet != null) searchSheet.stopVoiceListening();
+        if (wall != null) wall.stopVideo();
     }
 
     @Override protected void onStop() {
@@ -3600,6 +3602,28 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         wpShownId = id;
         wpShownAt = System.currentTimeMillis();
         final boolean useArtColours = prefs.getBoolean("art_colours", true);
+        if (Wallpapers.isVideo(id)) {
+            wall.showVideo(Wallpapers.file(this, id).getAbsolutePath());
+            wpActive = true;
+            wpAsked = false;
+            if (root.getBackground() != null) root.setBackground(null);
+            setShadeLevel(1f);
+            U.ART.execute(() -> {
+                Bitmap frame = Wallpapers.videoFrame(this, id);
+                if (frame == null) return;
+                final Integer rawColor = useArtColours ? ArtColor.extract(frame) : null;
+                final Bitmap glowBm = rawColor == null ? null : Shade.bakeGlow(Shade.GLOW_W, Shade.GLOW_H, ArtColor.asGlow(rawColor));
+                final Tone.Levels t = sampleTone(frame);
+                frame.recycle();
+                U.MAIN.post(() -> {
+                    if (token != wpToken || wall == null || !wallpaperMode() || isDestroyed() || picturesAway()) return;
+                    setTextShade(t);
+                    if (useArtColours) setAccent(rawColor, glowBm);
+                    else lastArtRaw = null;
+                });
+            });
+            return;
+        }
         // through the picture lanes like the films' backdrops: first in line, and a newer one replaces it
         Img.load(this, uri, WALL_W, Img.Lane.HERO, this, backdropSlot, bm -> {
             if (bm == null || token != wpToken) return;
@@ -7877,7 +7901,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         ids.add(inDock ? (cinemaDock ? R.string.hm_app_dock_remove : R.string.hm_app_unpin)
                 : (cinemaDock ? R.string.hm_app_dock_add : R.string.hm_app_pin));
         if (Apps.hasCustomIcon(this, a.pkg)) ids.add(R.string.reset_icon);
+        ids.add(R.string.aa_choose_icon);
         ids.add(R.string.hm_app_hide);
+        ids.add(R.string.hm_app_force_stop);
         ids.add(R.string.hm_app_info);
         for (int id : ids) items.add(Tr.t(id));
         glassMenu.show(a.label, items.toArray(new String[0]), which -> {
@@ -7899,6 +7925,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             } else if (pick == R.string.reset_icon) {
                 Apps.clearCustomIcon(this, a.pkg);
                 android.widget.Toast.makeText(this, Tr.s(R.string.icon_restored, a.label), android.widget.Toast.LENGTH_SHORT).show();
+            } else if (pick == R.string.aa_choose_icon) {
+                Ui.pickAppIcon(this, glassMenu, a, null);
+            } else if (pick == R.string.hm_app_force_stop) {
+                Ui.forceStopApp(this, a);
             } else if (pick == R.string.hm_app_hide) {
                 // Hidden apps leave the dock too, and nothing takes their place.
                 int at = dock.indexOf(a.pkg);

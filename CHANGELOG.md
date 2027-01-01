@@ -7,6 +7,7 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 
 | Version | Date | In short |
 |---|---|---|
+| [v1.6.1](#v161) | 2 Jan 2027 | **Per-App Icon Pack Picker** (`Choose icon…` per app), **Long-Press Force Stop** (`am force-stop` via local ADB or App info fallback), and **MP4 Live Wallpapers** (up to 25 MB, muted looping playback with adaptive Liquid Glass accent colours) |
 | [v1.6.0](#v160) | 1 Jan 2027 | **New Lumiere TV Identity & Champagne Gold Welcome**, **6-Step Liquid Glass Initial Setup Wizard** & clean Settings Setup page, **Nuvio Collections** (JSON import, animated GIF/WebP folders & Hold-OK folder/service reorder), **PublicMetaDB Picks & Watch History Sync**, **Lumiere Sports 5-Sport Hub + `nuviosports.xyz` QR**, **Nuvio Connect, OneList, Simkl & MDBList**, **Liquid Glass All Apps Drawer, Picture Chooser & Pill Toasts**, **Tidied Collapsible Settings**, **Notifications & Control Center Edit Mode**, and **New Year 2027** |
 | [v1.5.12](#v1512) | 25 Dec 2026 | Region-based **Indian festivals** in Special days (`IN`), smoother live **Liquid Glass tint slider** without Home rebuilds, louder click sound feedback, and `HeroWall` `Glass.markDirty()` refresh fix |
 | [v1.5.11](#v1511) | 25 Dec 2026 | Fixed `MemStats` ANR black-screen/force-close, added **Performance &amp; navigation** sub-category (`RGB565` image decoding, Fast horizontal navigation, Smooth row scrolling), fixed Android 11 `FrameworkPackageStubs` Accessibility dead-end, and deferred `ServiceActivity` scroll inflation |
@@ -72,6 +73,13 @@ What changed in each release of **Lumiere TV** (`com.lumiere.tv`).
 | [v1.0.0](#v100) | 3 Dec 2026 | First release |
 
 ---
+
+<a id="v161"></a>
+## v1.6.1 — 2 Jan 2027
+
+- **Per-App Icon Pack Picker:** Added **Choose icon…** to the long-press menu on Home & All Apps (`IconPacks.P_APP_PACKS`), letting you mix and match installed icon packs per app (e.g., a global pack alongside an individual pack like Nuvio Arc's, or the app's own stock icon) with a multi-pack LRU cache.
+- **Long-Press Force Stop:** Added **Force stop** to the app tile long-press menu on Home & All Apps (`Ui.forceStopApp`), running `am force-stop` via local ADB when Wireless Debugging is enabled or opening **App info** as a fallback.
+- **MP4 Live Wallpapers:** Added `.mp4` live wallpaper uploads (up to 25 MB) in Phone Setup (`Wallpapers`), with muted looping playback in `HeroWall` (`TextureView` + `MediaPlayer`), automatic pause/resume on Home lifecycle changes, thumbnail previews, and frame-based adaptive Liquid Glass accent colours.
 
 <a id="v160"></a>
 ## v1.6.0 — 1 Jan 2027

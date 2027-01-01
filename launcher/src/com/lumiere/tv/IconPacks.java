@@ -33,6 +33,9 @@ final class IconPacks {
 
     /** The icon pack in use (its package name), or "" for none. */
     static final String P_PACK = "icon_pack";
+    /** Per-app icon pack overrides (JSON {pkg: packPkg}, or PACK_NONE for app's own icon). */
+    static final String P_APP_PACKS = "app_icon_packs";
+    static final String PACK_NONE = "__none__";
 
     /** How launchers find icon packs: each pack answers one or more of these. */
     private static final String[] ACTIONS = {
@@ -133,9 +136,38 @@ final class IconPacks {
         forget(); // the old pack's list (thousands of entries) and its resources aren't needed any more
     }
 
-    /** Lets go of the pack read last. */
+    /** Per-app icon pack override: "" for global default, PACK_NONE for stock icon, or pack package name. */
+    static String appPack(Context c, String pkg) {
+        if (c == null || TextUtils.isEmpty(pkg)) return "";
+        String raw = U.prefs(c).getString(P_APP_PACKS, "");
+        if (raw.isEmpty()) return "";
+        try {
+            return new org.json.JSONObject(raw).optString(pkg, "");
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    /** Sets or clears ("" or null) a per-app icon pack override and refreshes Home & All apps. */
+    static void setAppPack(Context c, String pkg, String packPkg) {
+        if (c == null || TextUtils.isEmpty(pkg)) return;
+        android.content.SharedPreferences p = U.prefs(c);
+        org.json.JSONObject o;
+        try {
+            String raw = p.getString(P_APP_PACKS, "");
+            o = raw.isEmpty() ? new org.json.JSONObject() : new org.json.JSONObject(raw);
+        } catch (Throwable t) {
+            o = new org.json.JSONObject();
+        }
+        if (packPkg == null || packPkg.isEmpty()) o.remove(pkg);
+        else try { o.put(pkg, packPkg); } catch (Throwable ignored) {}
+        p.edit().putString(P_APP_PACKS, o.length() == 0 ? "" : o.toString())
+                .putInt(U.P_ICON_REV, p.getInt(U.P_ICON_REV, 0) + 1).apply();
+    }
+
+    /** Lets go of the packs read last. */
     private static void forget() {
-        synchronized (IconPacks.class) { loaded = null; }
+        synchronized (IconPacks.class) { cache.clear(); }
     }
 
     /** The name of the pack in use, or null when none is picked or it was uninstalled. */
@@ -161,8 +193,13 @@ final class IconPacks {
         Map<String, String> map;
     }
 
-    private static Loaded loaded;
-    private static boolean warming;
+    private static final int MAX_CACHED_PACKS = 6;
+    private static final Map<String, Loaded> cache = new LinkedHashMap<String, Loaded>(MAX_CACHED_PACKS + 1, 0.75f, true) {
+        @Override protected boolean removeEldestEntry(Map.Entry<String, Loaded> eldest) {
+            return size() > MAX_CACHED_PACKS;
+        }
+    };
+    private static final java.util.Set<String> warming = new java.util.HashSet<>();
 
     /**
      * The pack's icon for an app's activity, or null (no pack, no icon for it, or the pack isn't read yet on the
@@ -170,7 +207,10 @@ final class IconPacks {
      */
     static Drawable icon(Context c, ComponentName cn) {
         if (cn == null) return null;
-        Loaded p = current(c);
+        String over = appPack(c, cn.getPackageName());
+        if (PACK_NONE.equals(over)) return null;
+        String packPkg = !over.isEmpty() ? over : selected(c);
+        Loaded p = current(c, packPkg);
         if (p == null) return null;
         String name = p.map.get(componentKey(cn.getPackageName(), cn.getClassName()));
         if (name == null) name = p.map.get(packageKey(cn.getPackageName()));
@@ -185,30 +225,26 @@ final class IconPacks {
         }
     }
 
-    /** The pack in use, read once (again after it's updated); null when there's none. */
-    private static Loaded current(Context c) {
-        final String pkg = selected(c);
-        if (pkg.isEmpty()) {
-            forget();
-            return null;
-        }
+    /** The pack requested, read once (again after it's updated); null when there's none. */
+    private static Loaded current(Context c, final String pkg) {
+        if (TextUtils.isEmpty(pkg)) return null;
         final Context app = c.getApplicationContext();
         long updated;
         try {
             PackageInfo pi = app.getPackageManager().getPackageInfo(pkg, 0);
             updated = pi.lastUpdateTime;
         } catch (Throwable t) {
-            forget();
+            synchronized (IconPacks.class) { cache.remove(pkg); }
             return null; // uninstalled: the apps' own icons
         }
         synchronized (IconPacks.class) {
-            if (loaded != null && pkg.equals(loaded.pkg) && loaded.updated == updated) return loaded;
+            Loaded hit = cache.get(pkg);
+            if (hit != null && hit.updated == updated) return hit;
             if (Looper.myLooper() == Looper.getMainLooper()) {
                 // a big appfilter takes a moment to read: never on the main thread
-                if (!warming) {
-                    warming = true;
+                if (warming.add(pkg)) {
                     U.IO.execute(() -> {
-                        try { current(app); } finally { synchronized (IconPacks.class) { warming = false; } }
+                        try { current(app, pkg); } finally { synchronized (IconPacks.class) { warming.remove(pkg); } }
                     });
                 }
                 return null;
@@ -224,9 +260,7 @@ final class IconPacks {
         }
         l.updated = updated;
         synchronized (IconPacks.class) {
-            // switched off or swapped while it was read: neither kept nor used (the apps load again for the new one)
-            if (!pkg.equals(selected(app))) return null;
-            loaded = l;
+            cache.put(pkg, l);
         }
         return l;
     }

@@ -275,6 +275,13 @@
     <string name="ps_pmdb_replace">Saved (%s) — paste a new one to replace</string>
     <string name="ps_pmdb_verified">PublicMetaDB (verified)</string>
     <string name="ps_pmdb_rejected">PublicMetaDB rejected that API key.</string>
+    <string name="aa_choose_icon">Choose icon…</string>
+    <string name="aa_icon_default">Default (global pack)</string>
+    <string name="aa_icon_stock">App\'s own icon (no pack)</string>
+    <string name="hm_app_force_stop">Force stop</string>
+    <string name="hm_app_stopped">Stopped %s</string>
+    <string name="hm_app_force_stop_adb">Enable Wireless debugging in Settings for one-click Force stop — opening App info</string>
+    <string name="wp_video_too_large">Video wallpaper is too large (max %d MB)</string>
     <string name="set_sources_tmdb_key">TMDB API key</string>
     <string name="set_sources_tmdb_key_help">Paste either TMDB\'s short 32-char API Key or long Read Access Token</string>
     <string name="set_sources_tmdb_key_words">token</string>

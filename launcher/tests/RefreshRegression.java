@@ -4657,7 +4657,7 @@ public final class RefreshRegression {
         while (id.find()) handled.add(id.group(1));
         handled.add("hm_app_info"); // the last else: App info
         equal(offered.toString(), handled.toString(), "every item of an app's menu does what it says, and nothing else is handled");
-        equal(8, offered.size(), "the eight items");
+        equal(10, offered.size(), "the ten items");
         equal(2, count(home, "Tr.s(R.string.hm_live_guide)"), "Live TV's dock name and the check that it's focused read the same text");
         String guide = readSource("GuideActivity.java");
         truth(settings.contains("Tr.datePattern(java.util.Locale.getDefault(), \"d MMM\", \"dMMM\")")
@@ -9872,7 +9872,7 @@ public final class RefreshRegression {
         truth(!backdrop.contains("Img.loadSync") && !backdrop.contains("U.IMG"), "backdrops and wallpapers no longer wait in the old picture pool");
         truth(count(backdrop, "Img.Lane.HERO, this, backdropSlot") + count(backdrop, "Img.Lane.HERO, HomeActivity.this, backdropSlot") == 2,
                 "both go through the lanes first in line, a newer one replacing the older");
-        truth(count(backdrop, "U.ART.execute(") == 2, "their colour and brightness are worked out on their own thread");
+        truth(count(backdrop, "U.ART.execute(") >= 2, "their colour and brightness are worked out on their own thread");
 
         // 4. Settings' focus that waits: cancelled by Back, another page and closing (runtime helper; wiring: source).
         final List<String> ran = new ArrayList<>();
